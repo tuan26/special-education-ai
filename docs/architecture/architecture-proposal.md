@@ -1,0 +1,293 @@
+# Đề xuất Kiến trúc — Modular Monolith tối ưu chi phí
+
+**Phiên bản:** 0.1 — 2026-12-01 · Trạng thái: **đề xuất, chờ founder phê duyệt (D-04 → D-08)**
+Liên quan: Hiến chương (`.specify/memory/constitution.md`), `../product/feature-dependencies.md`
+
+> Tài liệu này ở mức kiến trúc. Lựa chọn thư viện chi tiết sẽ được chốt trong `plan.md` của từng
+> feature (bắt đầu từ 001) qua `/speckit-plan`.
+
+---
+
+## 1. Tiêu chí lựa chọn
+
+1. Một người (founder) + AI agents vận hành được → **ít ngôn ngữ, ít dịch vụ, ít thành phần chạy**.
+2. Chi phí hạ tầng pilot ≤ 3 triệu đồng/tháng.
+3. Bảo mật/tenant isolation là thuộc tính của kiến trúc, không phụ thuộc vào việc lập trình viên "nhớ".
+4. AI là thành phần thay thế được và có thể tắt mà hệ thống vẫn chạy.
+5. AI coding agents viết code tốt và nhất quán (hệ sinh thái phổ biến, kiểu dữ liệu chặt).
+
+## 2. Lựa chọn backend: TypeScript vs FastAPI
+
+| Tiêu chí | **TypeScript (đề xuất)** | FastAPI (Python) |
+|---|---|---|
+| Số ngôn ngữ trong dự án | 1 (frontend Next.js đã là TS) | 2 |
+| Chia sẻ schema/kiểu giữa FE–BE | Trực tiếp (Zod dùng chung → OpenAPI) | Qua sinh mã từ OpenAPI |
+| Hệ sinh thái AI/ML | Đủ cho gọi API (SDK chính thức của các LLM/STT provider) | Mạnh hơn nếu tự xử lý mô hình |
+| Nhu cầu tự chạy mô hình ML | Không có (Hiến chương VIII: không tự huấn luyện) | — |
+| Chi phí vận hành, CI | Một toolchain, một image cơ sở | Hai toolchain |
+| Rủi ro | Kỷ luật ranh giới module phải được ép bằng lint | — |
+
+**Đề xuất (D-04):** TypeScript end-to-end. Nếu sau này cần xử lý âm thanh/ML cục bộ, thêm một
+worker Python riêng cho đúng phần đó (vẫn là một job type trong cùng hàng đợi).
+
+## 3. Tổng quan kiến trúc
+
+```mermaid
+graph LR
+  subgraph Client
+    PWA[Next.js PWA<br/>giáo viên · chuyên gia · phụ huynh · quản lý]
+  end
+  subgraph "Máy chủ ứng dụng (1 VM, Docker Compose)"
+    RP[Reverse proxy<br/>TLS tự động]
+    WEB[web: Next.js]
+    API[api: HTTP API<br/>Modular Monolith]
+    WK[worker: cùng codebase api<br/>chạy job nền]
+  end
+  DB[(PostgreSQL<br/>RLS theo tenant<br/>+ hàng đợi job)]
+  OBJ[(Object Storage S3<br/>mã hóa, URL ký ngắn hạn)]
+  AIP[[AI providers<br/>STT · LLM<br/>qua lớp trừu tượng]]
+  MON[[Giám sát lỗi<br/>đã lọc PII]]
+
+  PWA --> RP --> WEB
+  RP --> API
+  API --> DB
+  WK --> DB
+  API --> OBJ
+  WK --> OBJ
+  WK --> AIP
+  API --> MON
+  WK --> MON
+```
+
+- **3 tiến trình, 1 codebase backend:** `web` (Next.js), `api` (HTTP), `worker` (job nền). `api` và
+  `worker` là hai entrypoint của cùng một ứng dụng → chung module, chung kiểm tra quyền.
+- **PostgreSQL làm cả hàng đợi job** (thư viện queue trên Postgres, ví dụ pg-boss): không cần Redis
+  hay message broker → bớt một dịch vụ, job được lưu bền và phục hồi được (FR-115).
+- **Không có Redis/Elasticsearch/Kafka** ở MVP. Tìm kiếm thư viện dùng full-text search của
+  PostgreSQL (có hỗ trợ bỏ dấu tiếng Việt qua `unaccent`). Bổ sung chỉ khi có số liệu chứng minh.
+
+### Công nghệ đề xuất
+
+| Lớp | Lựa chọn | Lý do |
+|---|---|---|
+| Monorepo | pnpm workspaces | Có sẵn trong môi trường; nhẹ |
+| Frontend | Next.js (App Router) + TypeScript + Tailwind CSS + component dựa trên Radix (shadcn/ui) | Đúng mục 6.1; Radix hỗ trợ accessibility |
+| PWA/offline | Service worker + IndexedDB cho bản nháp buổi học | FR-043, mạng yếu |
+| API | Node.js + Fastify + Zod (schema → OpenAPI) | Nhẹ, nhanh, schema validation ở biên |
+| Truy cập DB | Kysely (query builder có kiểu) + migration up/down | Dễ đặt `SET LOCAL` cho RLS; migration rollback được |
+| Database | PostgreSQL 16+ | Mục 6.1 |
+| Job queue | pg-boss (trên PostgreSQL) | Idempotency key, retry, lưu trạng thái |
+| Auth | Session phía server (cookie HttpOnly, token opaque lưu băm trong DB), mật khẩu argon2id, TOTP cho vai trò đặc quyền | Thu hồi phiên tức thì (FR-003); chi tiết thư viện chốt ở plan 001 |
+| Test | Vitest (unit/integration), Testcontainers PostgreSQL, Playwright (E2E, mobile viewport) | Chromium/Playwright có sẵn |
+| CI | GitHub Actions: lint, typecheck, test, migration up/down, kiểm tra ranh giới module | Mục 8.5 |
+| Deploy | Docker Compose trên 1 VM + reverse proxy TLS tự động | Rẻ, đơn giản; nâng cấp lên 2 VM khi cần |
+
+## 4. Module và ranh giới
+
+Mỗi module là một thư mục `apps/api/src/modules/<module>/` với cấu trúc:
+`api/` (route + schema), `application/` (use case), `domain/` (logic thuần, test được),
+`infra/` (repository, SQL), `index.ts` (**interface công khai duy nhất**). Quy tắc lint cấm import
+vào bên trong module khác. Mỗi module **sở hữu bảng của mình**; module khác chỉ đọc qua interface
+công khai (không join chéo module trong code nghiệp vụ; view đọc-chỉ cho báo cáo được phép nếu ghi
+rõ trong plan).
+
+| Module | Bảng sở hữu (entity Master Req. mục 7) | Feature | Release |
+|---|---|---|---|
+| `identity` | User, Credential, Session, MfaFactor, PasswordResetToken | 001 | R0 |
+| `tenancy` | Organization, Branch, Membership, RoleAssignment, FeatureFlag (theo tổ chức) | 001 | R0 |
+| `authz` | (không bảng riêng; chính sách quyền + đọc assignment) | 001 | R0 |
+| `audit` | AuditEvent (append-only) | 001 | R0 |
+| `platform` | BackgroundJob (của queue), FileObject | 001 | R0 |
+| `students` | Student, Guardian, GuardianRelationship, Enrollment, StudentAssignment, BranchTransfer, DiagnosticDocument, DevelopmentProfile, TimelineEvent | 002 | R1 |
+| `consent` | ConsentRecord, ProcessingPurpose (R1); DataRequest, RetentionPolicy, DataProcessor (R3) | 002, 014 | R1/R3 |
+| `library` | SkillDomain, SkillGroup, Skill, SkillGoal, Activity, KnowledgeSource, KnowledgeReview, ContentVersion | 003 | R1 |
+| `planning` | Assessment, EducationPlan, PlanVersion, PlanGoal, Approval | 004 | R1 |
+| `sessions` | Schedule (tối thiểu), TeachingSession, SessionGoal, Observation, Measurement, Incident | 005 | R1 |
+| `progress` | GoalProgress (dẫn xuất), WeeklyReview, MonthlyReview, ParentReport | 007, 008 | R1 |
+| `voice` | AudioRecording, Transcript, ExtractionResult | 006 | R2 |
+| `ai` | AiProviderConfig, AiInvocation, UsageRecord | 006 | R2 |
+| `parents` | HomeActivity, ParentObservation, ReportView | 009 | R3 |
+| `notifications` | Notification, NotificationPreference | 009 | R3 |
+| `recommendations` | Recommendation, ReviewAlert | 010 | R4 |
+| `operations` | Class, Room, StaffProfile, StaffAssignment, Attendance (mở rộng Schedule) | 011 | R5 |
+| `billing` | TuitionPlan, Invoice, Payment | 012 | R5 |
+| `saas` | Plan, Subscription, SupportTicket | 013 | R5 |
+
+## 5. Tách biệt tenant (FR-110, Hiến chương VI)
+
+Mô hình: **một database, một schema, cột `organization_id` trên mọi bảng thuộc tenant**, hai lớp bảo vệ:
+
+1. **Lớp ứng dụng:** mọi request có `TenantContext` (người dùng, tổ chức đang hoạt động, vai trò,
+   phạm vi). Repository bắt buộc nhận context; không có hàm truy vấn "không tenant". Mọi thao tác
+   đi qua `authz.can(actor, action, resource)`.
+2. **Lớp database — Row-Level Security:** mỗi transaction đặt `SET LOCAL app.organization_id`; chính
+   sách RLS trên mọi bảng tenant chỉ cho thấy dòng khớp. Ứng dụng kết nối bằng role **không có**
+   `BYPASSRLS`. Chỉ migration và job hệ thống có kiểm soát mới dùng role đặc quyền.
+3. **Kiểm thử:** bộ test tự động tạo 2 tổ chức × 2 chi nhánh × nhiều vai trò, thử mọi endpoint với
+   ID chéo → phải trả 404 (không lộ sự tồn tại). Chạy trong CI cho mọi PR.
+
+Khóa chính dùng UUID (v7 — có thứ tự thời gian) để không đoán được ID và index tốt.
+
+Quyền theo trẻ: chính sách mặc định — giáo viên chỉ thấy trẻ được phân công; chuyên gia thấy trẻ
+được phân công hoặc trẻ trong chi nhánh được cấp phạm vi; quản lý chi nhánh thấy trẻ trong chi
+nhánh; nhân viên hành chính chỉ thấy trường hành chính (không thấy dữ liệu chuyên môn); quản trị
+SaaS không thấy dữ liệu trẻ (D-06).
+
+## 6. ERD mức khái niệm (R0–R1)
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ BRANCH : has
+  ORGANIZATION ||--o{ MEMBERSHIP : has
+  USER ||--o{ MEMBERSHIP : holds
+  MEMBERSHIP ||--o{ ROLE_ASSIGNMENT : grants
+  BRANCH ||--o{ ROLE_ASSIGNMENT : "scopes (optional)"
+  USER ||--o{ SESSION : has
+  ORGANIZATION ||--o{ AUDIT_EVENT : records
+
+  BRANCH ||--o{ STUDENT : enrolls
+  STUDENT ||--o{ GUARDIAN_RELATIONSHIP : has
+  GUARDIAN ||--o{ GUARDIAN_RELATIONSHIP : has
+  STUDENT ||--o{ STUDENT_ASSIGNMENT : "assigned to"
+  MEMBERSHIP ||--o{ STUDENT_ASSIGNMENT : "teacher/specialist"
+  STUDENT ||--o{ CONSENT_RECORD : has
+  STUDENT ||--o{ DIAGNOSTIC_DOCUMENT : has
+  STUDENT ||--|| DEVELOPMENT_PROFILE : has
+  STUDENT ||--o{ BRANCH_TRANSFER : history
+
+  SKILL_DOMAIN ||--o{ SKILL : contains
+  SKILL ||--o{ SKILL_GOAL : has
+  SKILL_GOAL }o--o{ ACTIVITY : "suggested"
+
+  STUDENT ||--o{ ASSESSMENT : has
+  STUDENT ||--o{ EDUCATION_PLAN : has
+  EDUCATION_PLAN ||--o{ PLAN_VERSION : versions
+  PLAN_VERSION ||--o{ PLAN_GOAL : contains
+  PLAN_GOAL }o--|| SKILL_GOAL : "based on (optional)"
+  PLAN_VERSION ||--o{ APPROVAL : approvals
+
+  STUDENT ||--o{ TEACHING_SESSION : attends
+  TEACHING_SESSION ||--o{ OBSERVATION : records
+  OBSERVATION ||--o{ MEASUREMENT : has
+  MEASUREMENT }o--|| PLAN_GOAL : measures
+  PLAN_GOAL ||--o{ GOAL_PROGRESS : derived
+  STUDENT ||--o{ WEEKLY_REVIEW : has
+```
+
+Nguyên tắc toàn vẹn lịch sử:
+- `PlanVersion` đã duyệt **bất biến**; sửa = tạo phiên bản mới. `Measurement` tham chiếu
+  `PlanGoal` của phiên bản cụ thể → báo cáo cũ luôn tái tạo được.
+- Quan sát đã xác nhận không bị sửa đè: sửa = tạo bản ghi sửa đổi + lý do (FR-043).
+- `GoalProgress` là dữ liệu **dẫn xuất**, có thể tính lại từ `Measurement`.
+- Xóa mềm (soft delete) cho dữ liệu nghiệp vụ; xóa cứng chỉ qua quy trình xóa dữ liệu (FR-112) có audit.
+- Khóa ngoại đầy đủ (referential integrity); mọi bảng tenant có index bắt đầu bằng `organization_id`.
+
+**Migration strategy:** mỗi feature thêm migration của riêng nó; mỗi migration có `down`; thay đổi
+phá vỡ theo mô hình expand → migrate → contract qua hai lần phát hành; CI chạy up → down → up.
+
+**Backup:** sao lưu toàn phần hằng ngày + WAL liên tục (khôi phục theo thời điểm), mã hóa, lưu ở
+object storage khác vùng/khác nhà cung cấp; thử restore định kỳ hằng tháng (runbook).
+
+## 7. Kiến trúc AI (R2, R4)
+
+Quy trình theo mục 6.3 Master Requirements, triển khai như chuỗi job idempotent:
+
+```
+Audio (tải lên, mã hóa) → [job] STT → Transcript
+  → [job] Trích xuất: LLM structured output với danh sách mục tiêu ĐANG ÁP DỤNG của trẻ
+  → Kiểm tra schema → Kiểm tra quy tắc nghiệp vụ (số liệu phải xuất hiện trong transcript,
+    mục tiêu phải thuộc IEP đang áp dụng, đánh dấu chưa rõ)
+  → ExtractionResult (nháp) → Giáo viên xác nhận → Observation chính thức (module sessions)
+```
+
+- **Lớp trừu tượng provider:** interface `SpeechToText` và `StructuredExtractor`; provider cấu
+  hình theo tổ chức; có provider "giả lập" (fake) cho test và demo.
+- **Giảm thiểu dữ liệu:** chỉ gửi transcript + mã mục tiêu + mô tả mục tiêu; thay tên trẻ bằng
+  nhãn ("Trẻ"); không gửi chẩn đoán, ngày sinh, thông tin gia đình.
+- **Không có AI → vẫn chạy:** lỗi/timeout/vượt hạn mức → giữ audio + transcript (nếu có) → giáo
+  viên nhập thủ công; job retry có giới hạn.
+- **Chi phí:** mỗi lần gọi ghi `AiInvocation` (provider, model, token/giây âm thanh, chi phí ước
+  tính, tổ chức) → `UsageRecord`; hạn mức cứng theo tổ chức.
+- **Eval:** bộ câu mẫu tiếng Việt giả lập (đọc bởi nhiều giọng vùng miền) + đáp án chuẩn; chạy
+  trước mỗi lần đổi model/prompt; chỉ số: độ chính xác trường, tỷ lệ bịa số liệu (mục tiêu 0).
+
+### Lựa chọn provider (D-08)
+
+| Thành phần | Phương án | Ghi chú |
+|---|---|---|
+| STT tiếng Việt | (a) Provider Việt Nam (FPT.AI, Viettel AI…) · (b) API quốc tế (OpenAI, Google, …) · (c) Tự chạy Whisper/PhoWhisper | (a) dữ liệu ở trong nước, cần đánh giá chất lượng giọng trẻ/lớp học; (b) chất lượng tốt, chuyển dữ liệu ra nước ngoài; (c) cần GPU → không phù hợp ngân sách. **Đề xuất: so sánh (a) và (b) bằng eval trước khi chọn.** |
+| LLM trích xuất | Claude Haiku 5.5 (mặc định đề xuất, chi phí thấp) · Claude Sonnet 5.5 (khi eval cho thấy Haiku chưa đạt) | Dùng structured outputs; quyết định cuối dựa trên eval |
+| LLM tóm tắt/đề xuất (R4) | Claude Sonnet 5.5 hoặc Opus 5.5 | Khối lượng thấp (1 lần/trẻ/tuần) |
+
+Giá LLM tham khảo (bảng giá Anthropic, cập nhật 2026-11-03, USD / 1 triệu token, vào/ra):
+Haiku 5.5: 0,10 / 0,50 · Sonnet 5.5: 2 / 10 · Opus 5.5: 4 / 20. Chính sách lưu giữ dữ liệu
+(bao gồm khả năng zero-data-retention theo thỏa thuận) **phải được xác minh với điều khoản hiện hành
+trước khi gửi dữ liệu thật** (FR-113).
+
+## 8. Bảo mật nền (FR-110, FR-111)
+
+- TLS mọi kết nối; HSTS; cookie `HttpOnly; Secure; SameSite=Lax`; chống CSRF.
+- Mã hóa lưu trữ: ổ đĩa VM/DB mã hóa; backup mã hóa; object storage mã hóa phía server; file nhạy
+  cảm truy cập qua URL ký ≤ 5 phút sau kiểm tra quyền.
+- Log có cấu trúc, **danh sách trắng trường được ghi**; không ghi body request, tên trẻ, nội dung
+  ghi chú; giám sát lỗi bật lọc PII.
+- Rate limit đăng nhập/khôi phục mật khẩu; khóa tạm theo tài khoản + IP.
+- Secret qua biến môi trường/secret store; quét secret trong CI.
+- Header bảo mật (CSP, X-Frame-Options…); kiểm tra dependency tự động.
+
+## 9. Triển khai và hạ tầng (D-05)
+
+| Môi trường | Cấu hình | Dữ liệu |
+|---|---|---|
+| Local | Docker Compose (Postgres, MinIO giả lập S3) | Giả lập |
+| Staging | 1 VM nhỏ | Giả lập |
+| Production | 1 VM 4 vCPU/8 GB (app + worker), PostgreSQL trên VM riêng hoặc dịch vụ managed, object storage | Thật (sau cổng FR-116) |
+
+**Vị trí lưu trữ (D-05):** đề xuất đặt production tại **nhà cung cấp cloud ở Việt Nam** cho dữ
+liệu trẻ em để giảm rủi ro pháp lý về chuyển dữ liệu ra nước ngoài; staging/dev có thể ở bất kỳ
+đâu vì chỉ chứa dữ liệu giả lập. Cần ý kiến pháp lý (NB-03).
+
+## 10. Ước tính chi phí
+
+Tỷ giá giả định 1 USD ≈ 26.000 đ. Mọi con số là **ước tính để ra quyết định**, cần báo giá thực tế.
+
+### 10.1. Hạ tầng hằng tháng
+
+| Hạng mục | R0–R1 (dev/staging) | Pilot (production + staging) |
+|---|---|---|
+| VM ứng dụng | 300–600 nghìn | 800 nghìn – 1,5 triệu |
+| PostgreSQL (VM riêng/managed) | dùng chung VM | 500 nghìn – 1,2 triệu |
+| Object storage + backup (≤ 200 GB) | ~50 nghìn | 150–400 nghìn |
+| Email giao dịch, giám sát lỗi, CI | gói miễn phí | 0–300 nghìn |
+| Tên miền, chứng chỉ | ~30 nghìn (300 nghìn/năm) | ~30 nghìn |
+| **Cộng** | **~0,4–0,7 triệu** | **~1,5–3,4 triệu** |
+
+### 10.2. Chi phí AI trên mỗi trẻ/tháng (R2+)
+
+Giả định: 20 buổi/tháng × 1,5 ghi chú/buổi = 30 ghi chú, mỗi ghi chú ~1 phút âm thanh, trích xuất
+~3.000 token vào + ~1.500 token ra (kể cả suy luận của model).
+
+| Thành phần | Tính toán | USD/trẻ/tháng | đồng/trẻ/tháng |
+|---|---|---|---|
+| STT (giả định 0,003–0,006 USD/phút, **cần kiểm chứng**) | 30 phút | 0,09–0,18 | 2.300–4.700 |
+| Trích xuất — Haiku 5.5 | 30 × (3k×0,10 + 1,5k×0,50)/1M | ~0,03 | ~800 |
+| Trích xuất — Sonnet 5.5 (phương án) | 30 × (3k×2 + 1,5k×10)/1M | ~0,63 | ~16.400 |
+| Tóm tắt tuần R4 — Sonnet 5.5 | 4,3 × (10k×2 + 3k×10)/1M | ~0,22 | ~5.600 |
+
+- Phương án tiết kiệm (STT + Haiku, chưa có R4): **~3.000–5.500 đ/trẻ/tháng ≈ 5–9% doanh thu** ở mức
+  giá 59.000–79.000 đ/trẻ.
+- Phương án Sonnet cho trích xuất: ~19.000–21.000 đ/trẻ ≈ 25–35% doanh thu → chỉ dùng nếu eval bắt buộc.
+- Mục tiêu đề xuất: **chi phí AI ≤ 10% giá bán/trẻ**, giám sát bằng UsageRecord.
+
+### 10.3. Phân bổ ngân sách 100 triệu (12 tháng, đề xuất — D-13)
+
+| Hạng mục | Ước tính |
+|---|---|
+| Hạ tầng (4 tháng dev + 8 tháng pilot) | 15–30 triệu |
+| AI usage pilot (~80–280 trẻ) | 5–15 triệu |
+| Công cụ phát triển AI (gói Claude/coding agents — theo bảng giá hiện hành) | **cần founder xác nhận**; có thể là khoản lớn nhất (vd. 2,6–5,2 triệu/tháng) |
+| Pháp lý bảo vệ dữ liệu + rà soát bảo mật độc lập (FR-116) | 15–30 triệu |
+| Thiết bị test (điện thoại Android tầm trung), tên miền, khác | 3–5 triệu |
+| Dự phòng (≥ 15%) | 15 triệu |
+
+Nếu tính cả chi phí công cụ AI ở mức cao, tổng có thể vượt 100 triệu → cần quyết định (D-13).

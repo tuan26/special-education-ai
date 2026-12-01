@@ -1,0 +1,165 @@
+# Special Education AI SaaS — Hiến chương dự án (Constitution)
+
+Hiến chương này là bộ nguyên tắc **bắt buộc** cho mọi specification, kế hoạch, task, mã nguồn,
+database, API, test và tài liệu của dự án. Khi có mâu thuẫn, Hiến chương được ưu tiên hơn mọi
+tài liệu khác (trừ yêu cầu pháp luật). Nguồn gốc: Master Requirements v2.0
+(`docs/product/master-requirements-v2.0.md`), mục 2 và 8.2.
+
+Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** = mặc định, chỉ bỏ qua khi có lý do
+được ghi lại; **KHÔNG ĐƯỢC** = cấm.
+
+## Core Principles
+
+### I. An toàn của trẻ (Child Safety First)
+
+- Mọi tính năng PHẢI lấy trẻ làm trung tâm: chương trình dựa trên năng lực, nhu cầu hỗ trợ, sở
+  thích, điểm mạnh — KHÔNG ĐƯỢC chỉ dựa trên chẩn đoán.
+- Phần mềm KHÔNG ĐƯỢC chẩn đoán, KHÔNG ĐƯỢC đưa ra kết luận y khoa, KHÔNG ĐƯỢC cam kết chữa khỏi
+  hoặc dự đoán chắc chắn khả năng phát triển của trẻ.
+- Kết quả chẩn đoán chỉ được ghi nhận từ hồ sơ do người giám hộ cung cấp và chỉ được cập nhật khi
+  có hồ sơ đánh giá mới đã được xác minh.
+- Vấn đề an toàn khẩn cấp PHẢI có quy trình thông báo và xử lý bởi con người; cảnh báo hệ thống
+  không phải kết luận chẩn đoán.
+
+*Lý do:* người dùng cuối là trẻ em dễ tổn thương; sai sót chuyên môn có hậu quả thật.
+
+### II. Bảo mật và quyền riêng tư ngay từ thiết kế (Security & Privacy by Design)
+
+- Dữ liệu trẻ em được coi là **dữ liệu nhạy cảm** ở mọi tầng: lưu trữ, truyền tải, log, backup,
+  export, môi trường phát triển.
+- Kiểm tra quyền PHẢI thực hiện ở backend cho mọi truy vấn/thao tác; kiểm tra ở giao diện chỉ để
+  hỗ trợ trải nghiệm. Áp dụng nguyên tắc quyền tối thiểu (least privilege).
+- Chỉ thu thập dữ liệu cần thiết cho mục đích đã khai báo; mục đích xử lý và sự đồng ý của người
+  giám hộ PHẢI được ghi nhận trước khi xử lý dữ liệu trẻ thật.
+- KHÔNG ĐƯỢC đưa dữ liệu nhạy cảm vào URL, log không được bảo vệ, thông báo lỗi, analytics, hoặc
+  môi trường phát triển/test. KHÔNG ĐƯỢC dùng dữ liệu trẻ thật trong phát triển và test.
+- KHÔNG ĐƯỢC gửi dữ liệu nhạy cảm tới nhà cung cấp bên ngoài (AI, SMS, email, analytics…) khi
+  chưa đáp ứng điều kiện pháp lý, hợp đồng xử lý dữ liệu và cấu hình giảm thiểu dữ liệu.
+- Trước khi sử dụng dữ liệu thật của trẻ, PHẢI có đánh giá độc lập về bảo mật, quyền riêng tư,
+  pháp luật và an toàn chuyên môn (FR-116).
+
+### III. Con người phê duyệt (Human in Control of AI)
+
+- AI chỉ tạo **bản nháp** và **đề xuất**. AI KHÔNG ĐƯỢC tự phê duyệt, tự công bố, tự thay đổi
+  chương trình đã phê duyệt, hoặc tự ghi đè dữ liệu đã xác nhận.
+- Dữ liệu AI trích xuất PHẢI được giáo viên xác nhận trước khi trở thành quan sát chính thức.
+- IEP và nội dung chuyên môn chỉ có hiệu lực sau khi người có thẩm quyền phê duyệt.
+- Giao diện và dữ liệu PHẢI phân biệt rõ: bản nháp AI / đã xác nhận / đã phê duyệt / đã công bố,
+  và phân biệt nguồn: giáo viên / phụ huynh / chuyên gia / AI suy luận.
+
+### IV. Đề xuất dựa trên bằng chứng (Evidence-Based Recommendations)
+
+- Mỗi nội dung chuyên môn PHẢI có: nguồn tham khảo, mức độ bằng chứng, điều kiện áp dụng, giới
+  hạn sử dụng, phiên bản, người kiểm định.
+- Chỉ nội dung ở trạng thái **Đã duyệt** mới được dùng làm nguồn chuyên môn chính thức cho AI.
+- Mỗi đề xuất AI PHẢI kèm: dữ liệu căn cứ, khoảng thời gian, mục tiêu liên quan, nguồn đã kiểm
+  định, giới hạn của đề xuất.
+- KHÔNG ĐƯỢC sao chép công cụ đánh giá, chương trình thương mại, mã nguồn, giao diện hay tài liệu
+  độc quyền (bao gồm của S-Edu, Luca Education, CentralReach) khi không có quyền sử dụng.
+
+### V. Ưu tiên trải nghiệm giáo viên (Teacher Experience First)
+
+- Thiết kế mobile-first; nút lớn; tối thiểu nhập bàn phím; hỗ trợ giọng nói và nhập nhanh.
+- KHÔNG ĐƯỢC bắt nhập lại dữ liệu hệ thống đã có; PHẢI cho phép lưu nháp; PHẢI có đường thay thế
+  khi mạng yếu hoặc AI lỗi (nhập thủ công luôn khả dụng).
+- Mỗi tính năng mới PHẢI trả lời được: "Việc này giảm hay tăng công việc của giáo viên?". Tính
+  năng làm tăng việc hành chính phải có lý do được founder phê duyệt.
+- Dashboard quản lý KHÔNG ĐƯỢC dùng tiến bộ của trẻ làm căn cứ duy nhất để xếp hạng/xử phạt giáo viên.
+
+### VI. Tách biệt dữ liệu tenant (Tenant Isolation — NON-NEGOTIABLE)
+
+- Mọi bản ghi thuộc tổ chức PHẢI mang định danh tổ chức (tenant) và mọi truy vấn PHẢI bị giới
+  hạn theo tenant ở tầng truy cập dữ liệu, kèm một lớp phòng thủ thứ hai tại database.
+- Phân quyền PHẢI hỗ trợ ba phạm vi: tổ chức → chi nhánh → từng trẻ.
+- Quản trị viên SaaS KHÔNG mặc định có quyền đọc hồ sơ nhạy cảm của trẻ.
+- Mỗi feature chạm vào dữ liệu tenant PHẢI có test truy cập chéo tenant và chéo chi nhánh.
+
+### VII. Kiểm thử trước đối với luồng quan trọng (Test-First for Critical Flows)
+
+- Luồng quan trọng PHẢI viết test trước khi triển khai: phân quyền/tenant, phê duyệt IEP, xác nhận
+  dữ liệu AI, công bố báo cáo, sự đồng ý, chuyển chi nhánh, thanh toán.
+- Mỗi feature PHẢI có unit test cho business logic, integration test cho API + database, và
+  permission test. Luồng người dùng chính PHẢI có end-to-end test.
+- KHÔNG ĐƯỢC tuyên bố test thành công nếu chưa thực sự chạy. Test do AI tạo không thay thế trách
+  nhiệm rà soát của con người.
+
+### VIII. Kiến trúc đơn giản (Simplicity)
+
+- Modular Monolith; KHÔNG triển khai microservices, KHÔNG tự huấn luyện foundation model, KHÔNG
+  thêm hạ tầng (cache, message broker, search engine…) khi chưa chứng minh được lợi ích bằng số liệu.
+- Ranh giới module rõ ràng: module chỉ giao tiếp qua interface công khai; không truy cập trực tiếp
+  bảng của module khác.
+- Mọi thêm mới về độ phức tạp PHẢI được ghi lý do trong plan (mục Complexity Tracking).
+
+### IX. Khả năng truy vết (Traceability)
+
+- Mọi thay đổi quan trọng (quyền, IEP, phê duyệt, công bố, chuyển chi nhánh, truy cập hồ sơ nhạy
+  cảm) PHẢI có nhật ký kiểm toán append-only: ai, khi nào, làm gì, trên đối tượng nào, lý do.
+- Chương trình giáo dục và nội dung chuyên môn PHẢI có phiên bản; phiên bản đã phê duyệt là bất biến.
+- Mọi requirement, task, test và commit NÊN tham chiếu mã yêu cầu (FR-xxx, feature NNN).
+
+### X. Tối ưu chi phí (Cost Discipline)
+
+- Tổng vốn ban đầu dưới 100 triệu đồng. Mỗi lựa chọn hạ tầng/dịch vụ trả phí PHẢI có ước tính chi
+  phí hằng tháng; mọi dịch vụ mới có phí định kỳ cần founder phê duyệt.
+- Chi phí AI PHẢI được đo theo tổ chức (usage record), có hạn mức và cảnh báo ngân sách.
+- Ưu tiên dịch vụ có thể thay thế (provider abstraction), tránh khóa chặt nhà cung cấp.
+
+### XI. Không tạo dữ liệu quan sát giả (No Fabricated Observations)
+
+- AI KHÔNG ĐƯỢC tự tạo số liệu, mục tiêu, bằng chứng hoặc quan sát không có trong đầu vào. Thông
+  tin không rõ PHẢI được đánh dấu "chưa rõ", không được đoán.
+- Đầu ra AI PHẢI qua kiểm tra schema và kiểm tra quy tắc nghiệp vụ trước khi hiển thị.
+- Dữ liệu mẫu/demo PHẢI là dữ liệu giả lập, được đánh dấu rõ, và KHÔNG ĐƯỢC lẫn vào dữ liệu thật.
+
+### XII. Phát triển tăng dần (Incremental Delivery)
+
+- Mỗi feature là một lát cắt có thể dùng và kiểm thử độc lập; KHÔNG gộp toàn bộ sản phẩm vào một
+  specification.
+- Release 1 PHẢI hoạt động khi chưa kết nối AI bên ngoài; mọi tính năng AI PHẢI có chế độ suy
+  giảm (degraded mode) để chức năng cơ bản vẫn chạy khi AI lỗi.
+- Chỉ tạo bảng/database entity cần cho feature đang triển khai.
+
+## Ràng buộc kỹ thuật và pháp lý
+
+- **Ngôn ngữ:** tài liệu, spec, báo cáo, câu hỏi làm rõ và giao diện người dùng bằng tiếng Việt;
+  tên biến, class, API, database entity, mã nguồn và commit message bằng tiếng Anh.
+- **Dữ liệu:** mã hóa khi truyền tải (TLS) bắt buộc; mã hóa khi lưu trữ cho database, backup và
+  file; file tài liệu chỉ truy cập qua URL ký có thời hạn ngắn sau kiểm tra quyền.
+- **Pháp lý:** tuân thủ pháp luật Việt Nam về bảo vệ dữ liệu cá nhân (bao gồm quy định về dữ liệu
+  của trẻ em và chuyển dữ liệu ra nước ngoài). Mọi tích hợp bên ngoài xử lý dữ liệu cá nhân phải
+  có hồ sơ bên xử lý dữ liệu (FR-112) và được founder phê duyệt.
+- **Bí mật:** KHÔNG ĐƯỢC commit secret, khóa API, dữ liệu thật vào repository.
+- **API:** có kiểu dữ liệu xác định, schema validation ở biên (request/response), lỗi trả về
+  không làm lộ dữ liệu nhạy cảm.
+- **Background jobs:** PHẢI idempotent, có retry, lưu trạng thái và có thể phục hồi.
+- **Migration:** có khả năng rollback khi phù hợp; không phá hủy dữ liệu lịch sử.
+
+## Quy trình phát triển và cổng chất lượng
+
+1. Quy trình mỗi feature: Specify → Clarify → Plan → Tasks → Analyze → Implement → Test → Review →
+   Document → Phê duyệt phát hành, dùng các lệnh Spec-Kit thực tế đã cài (`/speckit-*`).
+2. Git: bảo vệ nhánh main; làm việc trên feature branch; commit nhỏ; chạy test trước khi merge;
+   không sửa feature không liên quan khi chưa được phê duyệt.
+3. AI Agents: mọi agent dùng chung specification và Hiến chương; không tự ý thay đổi yêu cầu; chỉ
+   chạy song song khi ranh giới module và database contract đã được thống nhất; bắt buộc có
+   integration test khi ghép kết quả.
+4. **Definition of Done** (mục 15 Master Requirements): spec đã duyệt; acceptance criteria đã triển
+   khai; test liên quan đã chạy thành công; phân quyền đã kiểm tra; lỗi đã xử lý; UI responsive;
+   toàn vẹn dữ liệu đã kiểm tra; tài liệu cập nhật; giới hạn còn tồn tại được ghi nhận; đã demo
+   bằng dữ liệu giả lập. KHÔNG đánh dấu hoàn thành chỉ vì đã tạo code.
+5. **Cổng phê duyệt của founder** chỉ áp dụng cho thay đổi ảnh hưởng: phạm vi sản phẩm, kiến trúc,
+   bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp bên ngoài, ngân sách, triển khai
+   production. Chi tiết triển khai nhỏ không cần phê duyệt.
+
+## Governance
+
+- Hiến chương có hiệu lực cao nhất trong dự án. Mọi review (spec, plan, PR) PHẢI kiểm tra tuân thủ;
+  mục "Constitution Check" trong plan PHẢI liệt kê nguyên tắc liên quan và cách đáp ứng.
+- Sửa đổi Hiến chương: đề xuất bằng văn bản (lý do, tác động, kế hoạch chuyển đổi) → founder phê
+  duyệt → cập nhật phiên bản và ngày sửa đổi → rà soát các spec/plan bị ảnh hưởng.
+- Phiên bản theo Semantic Versioning: MAJOR = bỏ/định nghĩa lại nguyên tắc; MINOR = thêm nguyên
+  tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
+- Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
