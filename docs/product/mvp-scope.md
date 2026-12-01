@@ -22,7 +22,7 @@ chuyển sang release sau. Không có chức năng nào bị loại khỏi backl
 
 | Release | Bắt buộc để pilot | Có thể trì hoãn (không chặn pilot) |
 |---|---|---|
-| R0 (001) | Tổ chức, chi nhánh, mời/kích hoạt (email + tên đăng nhập), phân quyền 3 phạm vi, MFA cho vai trò quản trị, hết hạn/thu hồi phiên, tách biệt tenant mọi kênh, audit, backup/restore, khung UI theo vai trò | Thông báo đăng nhập từ thiết bị mới qua email (giữ thông báo trong ứng dụng); xuất XLSX (giữ CSV); logo tổ chức |
+| R0 (001) | Tổ chức, chi nhánh, mời/kích hoạt (email + tên đăng nhập), phân quyền 3 phạm vi, MFA cho vai trò quản trị, hết hạn/thu hồi phiên, tách biệt tenant mọi kênh, audit, backup/restore, khung UI theo vai trò | Logo tổ chức (FR-016a cảnh báo thiết bị mới và FR-039 xuất CSV/XLSX là bắt buộc theo spec 001) |
 | R1 (002) | Hồ sơ cơ bản, người giám hộ, **hồ sơ đồng ý**, phân công trẻ, hồ sơ khám + xác minh, hồ sơ phát triển, audit truy cập | Import Excel nâng cao (ánh xạ cột tự do; giữ import theo mẫu cố định); chuyển chi nhánh (làm khi có nhu cầu thật); dòng thời gian đầy đủ |
 | R1 (003) | Cấu trúc phân cấp, thư viện mục tiêu + hoạt động, quy trình kiểm định, tìm kiếm theo lĩnh vực/kỹ năng | Thư viện riêng nâng cao (chia sẻ có phân quyền chi tiết); tìm kiếm theo đủ 8 tiêu chí |
 | R1 (004) | Đánh giá đầu vào, IEP thủ công, tiêu chí đo, phê duyệt, phiên bản bất biến | So sánh phiên bản dạng trực quan (giữ danh sách thay đổi); gợi ý mục tiêu theo quy tắc; nhắc đánh giá quá hạn |
@@ -30,7 +30,7 @@ chuyển sang release sau. Không có chức năng nào bị loại khỏi backl
 | R1 (007) | Tiến bộ theo mục tiêu, nhãn nguồn dữ liệu, truy về buổi gốc | So sánh giai đoạn, chỉ báo thiếu dữ liệu nâng cao |
 | R1 (008) | Nháp đánh giá tuần theo quy tắc, chuyên gia duyệt, xuất PDF | Đánh giá tháng (làm sau khi đánh giá tuần ổn định) |
 | R2 (006) | Ghi âm, STT, trích xuất, màn hình xác nhận, giảm thiểu dữ liệu, quota + đo chi phí, eval, nhập thủ công thay thế | Đo thời gian chỉnh sửa chi tiết; ghi âm khi offline rồi xử lý sau |
-| R3 (009, 014) | Kích hoạt phụ huynh (không bắt buộc email), báo cáo đã duyệt, tiến bộ đơn giản, thông báo trong ứng dụng, rút đồng ý, yêu cầu xuất/xóa | Hoạt động tại nhà có phản hồi; phụ huynh gửi quan sát/ghi âm; Web Push; tải hồ sơ khám từ phụ huynh |
+| R3 (009, 014 — 014 chờ D-02) | Kích hoạt phụ huynh (không bắt buộc email), báo cáo đã duyệt, tiến bộ đơn giản, thông báo trong ứng dụng, rút đồng ý, yêu cầu xuất/xóa | Hoạt động tại nhà có phản hồi; phụ huynh gửi quan sát/ghi âm; Web Push; tải hồ sơ khám từ phụ huynh |
 
 ## 2. Release 1 — phạm vi tối thiểu hoàn chỉnh
 
@@ -55,7 +55,7 @@ cho phụ huynh.
 | Tài khoản phụ huynh, công bố báo cáo trực tuyến | R3 (009) | Cổng phụ huynh có rủi ro quyền riêng tư cao hơn; R1 gửi PDF qua kênh hiện có của trung tâm |
 | Lịch đầy đủ (lớp, phòng, nhóm), điểm danh, nhân sự | R5 (011) | Thuộc Commercial V1; R1 chỉ cần lịch tối thiểu để có "Hôm nay" |
 | Học phí, gói SaaS, tự đăng ký | R5 (012, 013) | Thuộc Commercial V1; trung tâm đang có công cụ học phí riêng |
-| Yêu cầu xuất/xóa dữ liệu tự phục vụ | R3 (014) | R1–R2 xử lý thủ công theo runbook |
+| Yêu cầu xuất/xóa dữ liệu tự phục vụ | R3 (014 — chờ D-02) | R1–R2 xử lý thủ công theo runbook |
 
 ### Tiêu chí chấp nhận R1
 

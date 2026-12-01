@@ -1,0 +1,267 @@
+# Data Model — 001 Foundation: Auth, Tenancy
+
+**Ngày:** 2026-12-01 · Nguồn: [spec.md](./spec.md) (Key Entities, FR), [research.md](./research.md)
+
+Quy ước:
+- Tên bảng và cột dùng tiếng Anh, `snake_case`. Khóa chính `id uuid` (UUIDv7, sinh ở ứng dụng).
+- Thời gian dùng `timestamptz` (UTC). Mọi bảng có `created_at`; bảng sửa được có `updated_at`.
+- **RLS**: các bảng ghi "RLS tenant" bật `ENABLE` + `FORCE ROW LEVEL SECURITY` với policy
+  `organization_id = current_setting('app.org_id', true)::uuid`.
+- Module sở hữu ghi trong ngoặc. Module khác chỉ truy cập qua interface công khai.
+
+---
+
+## 1. Sơ đồ quan hệ
+
+```mermaid
+erDiagram
+  organizations ||--o{ branches : has
+  organizations ||--o{ memberships : has
+  organizations ||--o{ module_settings : configures
+  organizations ||--o{ invitations : issues
+  organizations ||--o{ audit_events : records
+  organizations ||--o{ file_objects : owns
+  organizations ||--o{ data_exports : owns
+  users ||--o{ memberships : holds
+  users ||--o{ sessions : has
+  users ||--o{ mfa_recovery_codes : has
+  users ||--o{ credential_tokens : has
+  users ||--o| platform_admins : "may be"
+  users ||--o{ known_devices : uses
+  memberships ||--o{ role_assignments : grants
+  branches ||--o{ role_assignments : "scopes (nullable)"
+  data_exports }o--|| file_objects : produces
+```
+
+## 2. Bảng
+
+### 2.1 `organizations` (tenancy) — không bật RLS tenant; truy cập qua policy riêng
+
+| Cột | Kiểu | Ràng buộc / ghi chú |
+|---|---|---|
+| id | uuid | PK |
+| name | text | 1–200 ký tự, bắt buộc |
+| display_name | text | hiển thị, mặc định = name |
+| contact_email | citext | tùy chọn |
+| contact_phone | text | tùy chọn, định dạng VN |
+| address | text | tùy chọn |
+| timezone | text | mặc định `Asia/Ho_Chi_Minh` |
+| logo_file_id | uuid | FK → file_objects, tùy chọn |
+| status | enum `org_status` | `active` \| `suspended` |
+| is_synthetic | boolean | true cho dữ liệu giả lập (R-26) |
+| session_policy | jsonb | ghi đè thời hạn tuyệt đối theo vai trò, phải ≤ trần FR-017; mặc định `{}` |
+| version | int | khóa lạc quan |
+| created_at, updated_at | timestamptz | |
+
+Policy: `app_user` chỉ thấy dòng có `id = app.org_id`. `app_platform` thấy mọi dòng (chỉ dữ liệu quản trị).
+Chuyển trạng thái: `active ⇄ suspended` (chỉ QT SaaS). Khi `suspended`, mọi phiên có `active_organization_id` là tổ chức này bị từ chối.
+
+### 2.2 `branches` (tenancy) — RLS tenant
+
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK, NOT NULL |
+| name | text | 1–200 ký tự; UNIQUE `(organization_id, lower(name))` |
+| address, phone | text | tùy chọn |
+| status | enum `branch_status` | `active` \| `inactive` |
+| version | int | khóa lạc quan |
+| created_at, updated_at | timestamptz | |
+
+Chuyển trạng thái: `active → inactive` (Chủ TT); `inactive → active` (Chủ TT). Khi `inactive`, không thể tạo role_assignment mới với branch này (FR-004).
+
+### 2.3 `users` (identity) — danh tính toàn cục
+
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| id | uuid | PK |
+| email | citext | UNIQUE, nullable |
+| username | citext | UNIQUE, nullable; `^[a-z0-9._-]{4,32}$` |
+| display_name | text | 1–120 ký tự |
+| password_hash | text | nullable cho tới khi kích hoạt; chứa tham số argon2id |
+| password_changed_at | timestamptz | |
+| mfa_enabled | boolean | |
+| mfa_secret_enc | bytea | AES-256-GCM, nullable |
+| mfa_key_version | smallint | |
+| mfa_last_used_step | bigint | chống dùng lại mã TOTP |
+| status | enum `user_status` | `active` \| `disabled_global` (chỉ QT SaaS, cho sự cố) |
+| created_at, updated_at | timestamptz | |
+
+CHECK: `email IS NOT NULL OR username IS NOT NULL`.
+Policy RLS: thấy dòng khi `id = app.user_id` **hoặc** tồn tại membership trong `app.org_id`. Tra cứu khi đăng nhập dùng hàm `SECURITY DEFINER auth_lookup_credentials(identifier citext)`; hàm chỉ trả `id, password_hash, mfa_enabled, status`.
+
+### 2.4 `platform_admins` (identity)
+
+`user_id uuid PK FK`, `created_at`, `created_by`. Chỉ `app_platform` và migrator truy cập.
+
+### 2.5 `memberships` (tenancy) — RLS tenant
+
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK |
+| user_id | uuid | FK; UNIQUE `(organization_id, user_id)` |
+| status | enum `membership_status` | `invited` \| `active` \| `deactivated` |
+| invited_by | uuid | FK users |
+| activated_at, deactivated_at | timestamptz | |
+| deactivated_by | uuid | |
+| deactivation_reason | text | tùy chọn |
+| created_at, updated_at | timestamptz | |
+
+Chuyển trạng thái: `invited → active` (kích hoạt), `active → deactivated` (FR-015, thu hồi phiên), `deactivated → active` (kích hoạt lại, giữ lịch sử, không tạo bản sao).
+Bất biến FR-020: mỗi tổ chức luôn có ≥ 1 membership `active` có role `owner` đang hiệu lực. Bất biến này được kiểm ở application service trong transaction `SERIALIZABLE`, có thêm deferred constraint trigger.
+
+### 2.6 `role_assignments` (tenancy) — RLS tenant
+
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK |
+| membership_id | uuid | FK |
+| role | enum `org_role` | `owner`, `branch_manager`, `specialist`, `teacher`, `parent`, `admin_staff` |
+| branch_id | uuid | FK branches, nullable (NULL = toàn tổ chức) |
+| granted_by | uuid | |
+| granted_at | timestamptz | |
+| revoked_at, revoked_by | | nullable |
+
+CHECK phạm vi hợp lệ (R-10): `owner` ⇒ branch_id NULL; `branch_manager`, `teacher` ⇒ branch_id NOT NULL.
+UNIQUE một phần `(membership_id, role, coalesce(branch_id, '00000000-…'))` WHERE `revoked_at IS NULL`.
+Thu hồi là cập nhật `revoked_at`, không xóa dòng, để giữ lịch sử.
+
+### 2.7 `invitations` (tenancy) — RLS tenant
+
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | |
+| kind | enum | `email_invite` \| `username_activation` |
+| email | citext | cho `email_invite` |
+| user_id | uuid | user đã tạo sẵn (username) hoặc khớp email |
+| intended_roles | jsonb | `[{role, branchId}]`, được kiểm tra theo FR-010 lúc tạo **và** lúc kích hoạt |
+| token_hash | bytea | SHA-256 |
+| expires_at | timestamptz | email 7 ngày; username 72 giờ |
+| used_at, revoked_at | timestamptz | |
+| created_by | uuid | |
+
+Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, email|user_id)`: tạo lời mời mới sẽ thu hồi các lời mời cũ.
+
+### 2.8 `credential_tokens` (identity)
+
+Mã đặt lại mật khẩu: `id, user_id, kind (email_reset|admin_reset_code), token_hash, organization_id (nullable, với admin_reset_code), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+
+### 2.9 `mfa_recovery_codes` (identity)
+
+`id, user_id, code_hash, used_at, created_at`. Tạo lại bộ mới thì vô hiệu toàn bộ bộ cũ.
+
+### 2.10 `sessions` (identity)
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK |
+| token_hash | bytea | UNIQUE, SHA-256 của cookie |
+| active_organization_id | uuid | nullable (QT SaaS ở ngữ cảnh nền tảng) |
+| active_role | text | nullable |
+| mfa_verified_at | timestamptz | nullable; bắt buộc với vai trò cần MFA |
+| last_auth_at | timestamptz | phục vụ xác thực lại |
+| created_at, last_seen_at | timestamptz | |
+| idle_timeout_seconds | int | tính theo FR-017 (ngắn nhất), cập nhật khi đổi ngữ cảnh |
+| absolute_expires_at | timestamptz | |
+| device_id_hash | bytea | từ cookie thiết bị |
+| user_agent_summary | text | đã rút gọn (R-27) |
+| ip_address | inet | phục vụ bảo mật; lưu 90 ngày sau khi phiên hết hạn |
+| revoked_at | timestamptz | |
+| revoked_reason | enum | `logout`, `user_revoked`, `password_changed`, `deactivated`, `role_revoked`, `mfa_reset`, `risk_lockout`, `org_suspended` |
+
+Hợp lệ khi: `revoked_at IS NULL AND now() < absolute_expires_at AND now() < last_seen_at + idle_timeout_seconds`.
+Truy cập chỉ qua module identity (không có `organization_id`, nên không thuộc RLS tenant). Policy: `user_id = app.user_id`, cộng hàm `SECURITY DEFINER` để tra cứu bằng token hash.
+
+### 2.11 `known_devices` (identity)
+
+`user_id, device_id_hash, first_seen_at, last_seen_at`. PK `(user_id, device_id_hash)`.
+
+### 2.12 `auth_throttles` (identity)
+
+`key_hash bytea PK` (hash của định danh hoặc IP), `failure_count`, `window_started_at`, `locked_until`, `lock_level`. Bảng không chứa định danh gốc.
+
+### 2.13 `module_settings` (tenancy) — RLS tenant (đọc) / `app_platform` (ghi)
+
+`organization_id, module_key text, enabled boolean, updated_by, updated_at`. PK `(organization_id, module_key)`.
+Danh mục `module_key` khai báo trong code. Mặc định bật: `core`. Các module khác mặc định tắt.
+
+### 2.14 `audit_events` (audit) — RLS tenant, append-only
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid | PK (UUIDv7 nên có thứ tự thời gian) |
+| organization_id | uuid | nullable = sự kiện cấp nền tảng (chỉ `app_platform` đọc) |
+| branch_id | uuid | nullable; dùng để lọc cho Quản lý chi nhánh |
+| actor_type | enum | `user` \| `system` \| `platform_admin` |
+| actor_user_id | uuid | nullable |
+| action | text | danh mục cố định, ví dụ `auth.login.succeeded`, `membership.deactivated` |
+| target_type, target_id | text, uuid | |
+| outcome | enum | `success` \| `denied` \| `failure` |
+| before, after | jsonb | đã qua danh sách trắng |
+| reason | text | tùy chọn |
+| ip_address | inet | |
+| user_agent_summary | text | |
+| request_id | text | |
+| created_at | timestamptz | |
+
+Quyền: `app_user` có `INSERT, SELECT`. Trigger `BEFORE UPDATE OR DELETE` → `RAISE EXCEPTION`.
+Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_at DESC)`, `(organization_id, branch_id, created_at DESC)`.
+
+### 2.15 `file_objects` (platform) — RLS tenant
+
+`id, organization_id, storage_key (UNIQUE), purpose enum (org_logo|data_export|…), content_type, size_bytes, sha256, created_by, created_at, deleted_at`.
+
+### 2.16 `data_exports` (platform) — RLS tenant
+
+`id, organization_id, requested_by, export_key, format (csv|xlsx), status (queued|running|ready|failed|expired), file_object_id, error_code, created_at, completed_at, expires_at (+24 giờ)`.
+
+### 2.17 `ops_error_events` (platform, không có dữ liệu tenant)
+
+`id, occurred_at, source (api|worker|web), fingerprint, message_redacted, count`. Phục vụ cảnh báo (R-17).
+
+## 3. Role PostgreSQL và quyền
+
+| Role | Thuộc tính | Quyền |
+|---|---|---|
+| `app_migrator` | chủ sở hữu schema | DDL, chỉ dùng trong migration |
+| `app_user` | `NOBYPASSRLS`, `NOINHERIT` | DML trên bảng nghiệp vụ, chịu RLS; `audit_events`: INSERT, SELECT; không có quyền trên `platform_admins` |
+| `app_platform` | `NOBYPASSRLS` | SELECT/UPDATE `organizations`, `module_settings`; INSERT `organizations`; SELECT view `v_org_admin_stats` (chỉ số lượng); INSERT `audit_events` (sự kiện nền tảng); **không có quyền** trên bảng nghiệp vụ tenant khác |
+| `app_job` | như `app_user` | dùng cho worker; ngữ cảnh được đặt bằng `runTenantJob` |
+
+## 4. Kiểm tra dữ liệu (validation) chính
+
+| Trường | Quy tắc | FR |
+|---|---|---|
+| Mật khẩu | 10–128 ký tự, không thuộc danh sách phổ biến, khác tên đăng nhập/email | FR-012 |
+| Tên đăng nhập | `^[a-z0-9._-]{4,32}$`, duy nhất toàn hệ thống | FR-011 |
+| Tên chi nhánh | 1–200, duy nhất trong tổ chức (không phân biệt hoa thường) | FR-004 |
+| Gán vai trò | phạm vi hợp lệ theo vai trò; người gán không vượt quyền (FR-010, FR-010a); chi nhánh `active` | FR-007, FR-010 |
+| Phiên | thời hạn theo bảng FR-017, ghi đè tổ chức ≤ trần | FR-017 |
+
+## 5. Migration
+
+Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. Thứ tự dự kiến:
+
+1. `0001_roles_and_extensions`: citext; các role DB.
+2. `0002_identity`: users, platform_admins, credential_tokens, mfa_recovery_codes, sessions, known_devices, auth_throttles; hàm `SECURITY DEFINER`.
+3. `0003_tenancy`: organizations, branches, memberships, role_assignments, invitations, module_settings; policy RLS.
+4. `0004_audit`: audit_events, trigger append-only.
+5. `0005_platform`: file_objects, data_exports, ops_error_events, view thống kê.
+
+CI chạy up → down → up trên DB trống (TC-26).
+
+## 6. Đánh giá dữ liệu cá nhân của feature 001 (Hiến chương II)
+
+| Dữ liệu | Mục đích | Ai truy cập | Lưu ở | Thời hạn (đề xuất, chốt ở 014/pháp lý) | Rời hệ thống? |
+|---|---|---|---|---|---|
+| Họ tên hiển thị, email/tên đăng nhập | Tài khoản, liên lạc | Người cùng tổ chức theo quyền | DB | Tới khi xóa tài khoản + thời hạn lưu trữ | Email đi qua nhà cung cấp email |
+| Hash mật khẩu, secret MFA (mã hóa) | Xác thực | Chỉ hệ thống | DB | Tới khi đổi/xóa | Không |
+| IP, User-Agent rút gọn | Bảo mật phiên, điều tra sự cố | Chủ TT (qua audit), founder (vận hành) | DB | Phiên: 90 ngày sau hết hạn; audit: 2 năm | Không |
+| Nhật ký kiểm toán | Truy vết | Chủ TT, QL chi nhánh (phạm vi) | DB | ≥ 2 năm | Không |
+| Tệp xuất dữ liệu | Xuất dữ liệu (XIII) | Người yêu cầu | Object storage | 24 giờ | Người dùng tải về |
+
+Feature 001 **không xử lý dữ liệu trẻ**.

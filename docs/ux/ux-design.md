@@ -69,7 +69,7 @@ mockup tương tác sẽ làm sau khi founder duyệt luồng.
 │ Mức hỗ trợ: (Độc lập)(Lời)   │
 │   (Cử chỉ/hình)(Làm mẫu)     │
 │   (Thể chất)  ← thang 5 mức  │
-│   theo D-18, cấu hình được   │
+│   đề xuất D-18 (chờ duyệt)   │
 │ Kết quả:  (Đạt)(Một phần)    │
 │           (Chưa đạt)(Không   │
 │           thực hiện)         │
@@ -116,7 +116,7 @@ Luồng: chạm giữ/chạm nút 🎤 → ghi âm (sóng âm + đồng hồ, n�
 Danh sách trẻ phụ trách → hồ sơ rút gọn cho giáo viên: mục tiêu đang áp dụng (đã duyệt), gợi ý hỗ trợ, sở thích/điểm mạnh (giúp dạy), biểu đồ tiến bộ đơn giản. **Không** hiển thị chi tiết hồ sơ khám trừ khi được cấp quyền.
 
 ### 2.5. Báo cáo · Cá nhân
-Báo cáo: nhật ký đã ghi, đánh giá tuần cần bổ sung nhận xét. Cá nhân: đổi vai trò, phiên đăng nhập, mật khẩu, hướng dẫn sử dụng.
+Báo cáo: nhật ký đã ghi, đánh giá tuần cần bổ sung nhận xét. Cá nhân: đổi vai trò, phiên đăng nhập (xem/đăng xuất thiết bị khác), mật khẩu, **tự bật xác thực hai lớp** (bắt buộc với vai trò quản trị — D-16), bổ sung email để tự khôi phục mật khẩu, hướng dẫn sử dụng.
 
 ---
 
@@ -173,13 +173,13 @@ Biểu đồ theo mục tiêu (đường xu hướng + mức hỗ trợ dạng d
 
 - **Tổng quan:** việc cần xử lý (tài khoản chờ kích hoạt, nhật ký chưa hoàn thành theo chi nhánh, báo cáo quá hạn duyệt); vài chỉ số vận hành; lọc theo chi nhánh.
 - **Chất lượng:** tỷ lệ hoàn thành nhật ký, báo cáo đúng hạn — trình bày để **hỗ trợ**, không xếp hạng giáo viên theo tiến bộ của trẻ (FR-095).
-- **Cài đặt:** thông tin tổ chức, chi nhánh, vai trò & phân quyền (ma trận dễ đọc), xem module đang bật (bật/tắt do Quản trị viên SaaS theo gói — spec 001), nhật ký kiểm toán.
+- **Cài đặt:** thông tin tổ chức, chi nhánh, vai trò & phân quyền (ma trận dễ đọc), xem module đang bật (bật/tắt do Quản trị viên SaaS theo gói — spec 001), nhật ký kiểm toán, **xuất dữ liệu** (CSV/XLSX, Hiến chương XIII).
 
 ---
 
 ## 6. Luồng xuyên vai trò quan trọng
 
-1. **Kích hoạt tài khoản:** quản lý mời → người dùng nhận liên kết → đặt mật khẩu → (vai trò đặc quyền) bật MFA → vào trang chủ đúng vai trò.
+1. **Kích hoạt tài khoản (D-11):** (a) có email: quản lý mời → người dùng nhận liên kết → đặt mật khẩu →; (b) không có email (giáo viên/phụ huynh): quản lý tạo tên đăng nhập → hệ thống hiển thị **một lần** phiếu kích hoạt (tên đăng nhập + mã, hạn 72 giờ) để in hoặc trao tay → người dùng đăng nhập bằng mã → đặt mật khẩu → (vai trò đặc quyền) bật MFA → vào trang chủ đúng vai trò.
 2. **Vòng giáo dục:** Chuyên gia đánh giá → soạn IEP → duyệt → Giáo viên thấy mục tiêu ở "Hôm nay" → ghi nhận → Hệ thống tính tiến bộ → Nháp đánh giá tuần → Chuyên gia duyệt → Công bố/xuất cho phụ huynh.
 3. **Sự việc cần quan tâm:** Giáo viên chạm "Báo sự việc" → chọn loại/mức độ → thông báo ngay cho chuyên gia + quản lý chi nhánh → người nhận xác nhận đã xử lý (D-12).
 

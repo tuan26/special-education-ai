@@ -113,7 +113,7 @@ rõ trong plan).
 | `billing` | TuitionPlan, Invoice, Payment | 012 | R5 |
 | `saas` | Plan, Subscription, SupportTicket, SupportAccessGrant | 013 | R5 |
 
-## 5. Tách biệt tenant (FR-110, Hiến chương VI)
+## 5. Tách biệt tenant (FR-110, Hiến chương VI) — *đề xuất, chờ D-15*
 
 Mô hình: **một database, một schema, cột `organization_id` trên mọi bảng thuộc tenant**, hai lớp bảo vệ:
 
@@ -122,7 +122,7 @@ Mô hình: **một database, một schema, cột `organization_id` trên mọi b
    đi qua `authz.can(actor, action, resource)`.
 2. **Lớp database — Row-Level Security:** mỗi transaction đặt `SET LOCAL app.organization_id`; chính
    sách RLS trên mọi bảng tenant chỉ cho thấy dòng khớp. Ứng dụng kết nối bằng role **không có**
-   `BYPASSRLS`. Chỉ migration và job hệ thống có kiểm soát mới dùng role đặc quyền.
+   `BYPASSRLS`. **Tác vụ nền cũng chạy bằng role ứng dụng**, với ngữ cảnh tổ chức lấy từ payload (FR-021a). Role đặc quyền chỉ dùng cho migration. Thao tác của QT SaaS dùng role nền tảng riêng, không có quyền trên bảng nghiệp vụ tenant.
 3. **Kiểm thử:** bộ test tự động tạo 2 tổ chức × 2 chi nhánh × nhiều vai trò, thử mọi endpoint với
    ID chéo → phải trả 404 (không lộ sự tồn tại). Chạy trong CI cho mọi PR.
 

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — **còn 3** (FR-011 định danh đăng nhập, FR-014 phạm vi MFA, FR-017 thời hạn phiên)
+- [x] No [NEEDS CLARIFICATION] markers remain — đã giải quyết bằng D-11, D-16, D-17 (founder duyệt 2026-12-01)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -37,5 +37,10 @@
 - Lần kiểm tra 2 (2026-12-01, sau rà soát QA độc lập): làm rõ FR-007 (mô hình vai trò đang chọn), thêm FR-010a (giới hạn quyền quản lý chi nhánh với người nhiều phạm vi/nhiều tổ chức), thống nhất bật/tắt module do QT SaaS, bổ sung TC-17 → TC-26 (chéo chi nhánh, tệp, xuất nhật ký, rollback, các scenario US1–US2 chưa có test).
 - Spec bổ sung các mục Master Requirements yêu cầu (Data Contracts, Security Requirements, Test
   Cases, Dependencies, Definition of Done) ngoài template Spec-Kit mặc định.
-- Sau khi founder trả lời: cập nhật FR-011/014/017, đánh dấu mục còn lại, rồi chạy
-  `/speckit-clarify` (tùy chọn) hoặc `/speckit-plan`.
+- Lần kiểm tra 3 (2026-12-01, sau quyết định của founder + rà soát QA lần 2):
+  - Đã mã hóa D-11/D-16/D-17 vào FR-011, FR-013, FR-014, FR-016a, FR-017; thêm FR-021a (tenant mọi kênh), FR-039 (xuất dữ liệu).
+  - Bổ sung quy trình đặt lại cho tài khoản thuộc nhiều tổ chức, dòng ma trận "Đặt lại MFA"; Quản lý chi nhánh gán được vai trò Phụ huynh.
+  - Bổ sung TC-33 → TC-41 để mọi acceptance scenario và FR có test.
+  - Diễn đạt lại "cookie", "TOTP", "salt" thành yêu cầu, không phải công nghệ.
+  - Hành chính/Kế toán 7 ngày đánh dấu áp tạm, chờ D-17b.
+- Trạng thái: sẵn sàng cho `/speckit-plan` (đã chạy) → founder duyệt plan + checklist bảo mật → `/speckit-tasks`.

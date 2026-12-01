@@ -22,7 +22,7 @@ không theo số feature** (ví dụ 006 triển khai sau 007, 008 vì Release 1
 | **R0 — Nền tảng** | Repo, Spec-Kit, CI, auth, tenant, bảo mật nền | 001-foundation-auth-tenancy | Nội bộ, demo |
 | **R1 — Giáo dục cốt lõi (không AI)** | Quy trình hồ sơ → IEP → buổi học → tiến bộ → báo cáo tuần, nhập thủ công | 002-student-profile → 003-educational-goal-library → 004-iep-management → 005-teaching-sessions → 007-progress-tracking → 008-weekly-report | Chi nhánh design partner |
 | **R2 — AI giọng nói** | Ghi âm → STT → trích xuất → giáo viên xác nhận | 006-voice-observation | Design partner + pilot |
-| **R3 — Phụ huynh** | Cổng phụ huynh, báo cáo đã duyệt, phản hồi, hoạt động tại nhà, quyền dữ liệu | 009-parent-portal, 014-privacy-data-rights *(mới)* | Pilot 2 chi nhánh |
+| **R3 — Phụ huynh** | Cổng phụ huynh, báo cáo đã duyệt, phản hồi, hoạt động tại nhà, quyền dữ liệu | 009-parent-portal, 014-privacy-data-rights *(mới — đề xuất, chờ D-02)* | Pilot 2 chi nhánh |
 | **R4 — AI hỗ trợ chuyên môn** | AI nháp IEP, phân tích tiến bộ, đề xuất, cảnh báo | 010-specialist-recommendations | Pilot mở rộng |
 | **R5 — Thương mại** | Vận hành đa chi nhánh, học phí, gói SaaS, onboarding | 011-multi-branch-operations, 012-commercial-billing, 013-saas-subscriptions | 7 chi nhánh + trung tâm độc lập |
 
@@ -79,7 +79,7 @@ Ký hiệu ưu tiên (MoSCoW trong phạm vi release): **M** = Must, **S** = Sho
 
 | FR | Nội dung | Feature | Release | Ưu tiên | Ghi chú / Lý do |
 |---|---|---|---|---|---|
-| FR-040 | Lịch học hằng ngày | 005 (lịch buổi học cá nhân lặp lại tối thiểu) | R1 | M | Lịch đầy đủ (lớp, phòng, nhóm, calendar) ở 011/R5 — xem D-07 |
+| FR-040 | Lịch học hằng ngày | 005 (lịch buổi học cá nhân lặp lại tối thiểu) | R1 | M | Lịch đầy đủ (lớp, phòng, nhóm, calendar) ở 011/R5 — đề xuất, chờ D-07 |
 | FR-041 | Không gian làm việc buổi học | 005 | R1 | M | |
 | FR-042 | Nhập kết quả nhanh | 005 (thủ công) · 006 (giọng nói) | R1 / R2 | M | |
 | FR-043 | Lưu nháp và xác nhận | 005 | R1 | M | Lưu nháp offline trên thiết bị |
@@ -126,7 +126,7 @@ Ký hiệu ưu tiên (MoSCoW trong phạm vi release): **M** = Must, **S** = Sho
 | FR-081 | Báo cáo tuần | 008 (soạn, duyệt) · 009 (công bố, hiển thị) | R1 / R3 | M | R1 có thể in/xuất PDF báo cáo đã duyệt để gửi tay |
 | FR-082 | Phản hồi của phụ huynh | 009 | R3 | M | |
 | FR-083 | Hoạt động tại nhà | 009 | R3 | M | |
-| FR-084 | Thông báo | 005 (thông báo trong ứng dụng tối thiểu cho "Báo sự việc") · 009 (trong ứng dụng + Web Push + email giao dịch không chứa dữ liệu trẻ) · 011 (Zalo OA/ZNS, SMS) | R1 / R3 / R5 | M/S | Kênh ngoài cần đồng ý + hợp đồng xử lý dữ liệu — D-10 |
+| FR-084 | Thông báo | 005 (thông báo trong ứng dụng tối thiểu cho "Báo sự việc") · 009 (trong ứng dụng + Web Push + email giao dịch không chứa dữ liệu trẻ) · 011 (Zalo OA/ZNS, SMS) | R1 / R3 / R5 | M/S | Kênh ngoài cần đồng ý + hợp đồng xử lý dữ liệu — đề xuất, chờ D-10 |
 
 ### EPIC 10 — Quản lý vận hành trung tâm (gốc: Commercial V1)
 
@@ -182,8 +182,8 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-001-10 Bảo mật nền: TLS, mã hóa lưu trữ, log không chứa dữ liệu nhạy cảm, rate limit (FR-111)
 - PB-001-11 Hạ tầng tin cậy: backup tự động + thử restore, giám sát lỗi, job queue (FR-115)
 - PB-001-12 Khung giao diện theo vai trò (menu riêng 4 nhóm vai trò), PWA shell, tiếng Việt (mục 5)
-- PB-001-14 Xuất dữ liệu quản trị tổ chức CSV/XLSX + khung xuất dữ liệu dùng chung cho các feature sau (Hiến chương XIII)
 - PB-001-13 CI: lint, type-check, test, migration check; dữ liệu giả lập cho demo (mục 8.5, 14)
+- PB-001-14 Xuất dữ liệu quản trị tổ chức CSV/XLSX + khung xuất dữ liệu dùng chung cho các feature sau (Hiến chương XIII)
 
 ### 002-student-profile — R1
 - PB-002-01 Tạo/sửa hồ sơ cơ bản trẻ, mã học sinh, trạng thái học tập (FR-010)
@@ -250,10 +250,10 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-006-06 Màn hình xác nhận song song transcript–dữ liệu (FR-054)
 - PB-006-07 Giảm thiểu/ẩn danh dữ liệu gửi đi, không lưu audio quá thời hạn (FR-113)
 - PB-006-08 Quota AI riêng cho từng trung tâm, đo chi phí theo từng tác vụ, cảnh báo 80%, chặn tác vụ không thiết yếu khi vượt, rate limit (FR-101 lõi, Hiến chương X)
-- PB-006-11 Module AI độc lập: contract có phiên bản, ports/adapters, định tuyến model theo tác vụ, đổi provider bằng cấu hình (D-04, D-08)
-- PB-006-12 Thực nghiệm E1 (STT) và E2 (trích xuất) bằng dữ liệu giả lập, cập nhật mô hình chi phí trước khi chốt provider (`docs/business/ai-cost-model.md`)
 - PB-006-09 Đo thời gian xử lý, thời gian chỉnh sửa, tỷ lệ sửa (FR-055)
 - PB-006-10 Bộ đánh giá (eval) trích xuất tiếng Việt bằng dữ liệu giả lập (mục 14.2)
+- PB-006-11 Module AI độc lập: contract có phiên bản, ports/adapters, định tuyến model theo tác vụ, đổi provider bằng cấu hình (D-04, D-08)
+- PB-006-12 Thực nghiệm E1 (STT) và E2 (trích xuất) bằng dữ liệu giả lập, cập nhật mô hình chi phí trước khi chốt provider (`docs/business/ai-cost-model.md`)
 
 ### 009-parent-portal — R3
 - PB-009-01 Kích hoạt tài khoản phụ huynh bằng lời mời; liên kết trẻ (FR-080)
@@ -266,7 +266,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-009-08 Phụ huynh tải lên hồ sơ khám để trung tâm xác minh (vai trò R6, FR-011; ở Release 1 nhân viên tải lên thay)
 - PB-009-09 Trao đổi giữa phụ huynh và giáo viên/chuyên gia theo quyền được cấp (vai trò R5, R6)
 
-### 014-privacy-data-rights — R3 *(feature mới đề xuất — D-02)*
+### 014-privacy-data-rights — R3 *(feature mới — đề xuất, chờ D-02)*
 - PB-014-01 Phụ huynh xem/rút sự đồng ý theo mục đích (FR-112)
 - PB-014-02 Yêu cầu truy cập/xuất/xóa dữ liệu, quy trình xử lý và thời hạn (FR-112)
 - PB-014-03 Chính sách lưu trữ dữ liệu cấu hình theo tổ chức (FR-001, FR-112)
@@ -300,7 +300,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-013-02 Chi phí AI theo gói, cảnh báo ngân sách (FR-101)
 - PB-013-03 Tự đăng ký tổ chức, wizard thiết lập, checklist đào tạo (FR-102)
 - PB-013-04 Quản lý tài khoản khách hàng, thanh toán SaaS, hỗ trợ, retention/churn (FR-103)
-- PB-013-05 Chủ trung tâm cấp quyền hỗ trợ có thời hạn (≤ 72 giờ) cho Quản trị viên SaaS, có audit và thu hồi được (D-06, vai trò R1)
+- PB-013-05 Chủ trung tâm cấp quyền hỗ trợ có thời hạn (≤ 72 giờ — đề xuất, chờ D-06) cho Quản trị viên SaaS, có audit và thu hồi được (D-06, vai trò R1)
 
 ---
 

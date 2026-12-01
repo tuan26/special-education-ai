@@ -80,9 +80,9 @@ Usability first.
 
 ### ⏳ D-13b · Con số phân bổ ngân sách
 
-- **Nội dung:** bảng tại `docs/business/budget-allocation.md`: công cụ 24 tr · API AI 8 tr · hạ tầng 20 tr · thuê ngoài (pháp lý + bảo mật) 22 tr · thiết bị 4 tr · dự phòng 22 tr. Giải ngân 3 đợt gắn cổng kết quả.
+- **Nội dung:** bảng tại `docs/business/budget-allocation.md`: công cụ 20 tr · API AI 8 tr · hạ tầng 30 tr · thuê ngoài (pháp lý + bảo mật) 22 tr · thiết bị 4 tr · dự phòng 16 tr. Giải ngân 3 đợt gắn cổng kết quả.
 - **Cần founder:** xác nhận gói công cụ AI coding đang dùng và chi phí thực, duyệt trần từng nhóm.
-- **Rủi ro:** nếu chi phí công cụ thực tế > 2 triệu/tháng thì phải giảm hạng mục khác hoặc dùng dự phòng.
+- **Rủi ro:** nếu chi phí công cụ thực tế > 1,7 triệu/tháng thì phải giảm hạng mục khác hoặc dùng dự phòng.
 
 ### ⏳ D-14 · Thời gian founder
 
@@ -116,7 +116,7 @@ Usability first.
 ### ⏳ D-20 · Mục tiêu chi phí AI
 
 - **Nội dung:** theo `ai-cost-model.md`, tổ hợp đề xuất tốn ~6.300 đ/trẻ (R2–R3) và ~8.000 đ/trẻ (R4) với giá STT trung bình. **STT là khoản lớn nhất.**
-- **Phương án:** (A) Mục tiêu ≤ 10% giá bán, quota cứng theo trung tâm, cảnh báo 80%. (B) ≤ 15% trong pilot, ≤ 10% khi thương mại.
+- **Phương án:** (A) Mục tiêu ≤ 10% giá bán ngay từ pilot. (B) ≤ 15% trong pilot, ≤ 10% khi thương mại. (Quota theo trung tâm và cảnh báo 80% đã là nguyên tắc được duyệt — Hiến chương X.)
 - **Gợi ý:** B. Mục tiêu 10% chỉ đạt được nếu giá STT thực tế ở mức thấp–trung bình. Chốt sau thực nghiệm E1, E2.
 
 ### ⏳ D-22 · Quy trình Git và bảo vệ nhánh

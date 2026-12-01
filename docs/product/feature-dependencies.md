@@ -18,7 +18,7 @@ graph TD
   F008[008 weekly-report<br/>R1]
   F006[006 voice-observation<br/>R2]
   F009[009 parent-portal<br/>R3]
-  F014[014 privacy-data-rights<br/>R3]
+  F014[014 privacy-data-rights<br/>R3 · chờ D-02]
   F010[010 specialist-recommendations<br/>R4]
   F011[011 multi-branch-operations<br/>R5]
   F012[012 commercial-billing<br/>R5]
@@ -60,7 +60,7 @@ graph TD
 | 008 | 007 | WeeklyReview, MonthlyReview, ParentReport (trạng thái duyệt/công bố) | — |
 | 006 | 005 (+ 001 job queue) | Transcript, ExtractionResult → **tạo Observation nháp qua API của 005** | 009 (khác module) |
 | 009 | 002, 003, 008 | ParentReport đã duyệt, HomeActivity, ParentObservation | 006 |
-| 014 | 002, 009 | ConsentRecord (từ 002), DataRequest, RetentionPolicy | 010 |
+| 014 *(chờ D-02)* | 002, 009 | ConsentRecord (từ 002), DataRequest, RetentionPolicy | 010 |
 | 010 | 003, 006, 007 | Recommendation, ReviewAlert; AI provider abstraction (từ 006) | 014, 011 |
 | 011 | 005 (lịch tối thiểu sẽ được mở rộng, không viết lại) | Schedule/Class/Attendance | 010 |
 | 012 | 002, 011 | TuitionPlan, Invoice, Payment | 013 |

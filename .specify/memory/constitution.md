@@ -80,6 +80,9 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 - Giáo viên PHẢI ghi nhận được một buổi học thông thường nhanh chóng trên điện thoại (mục tiêu
   ≤ 2 phút thủ công, ~60 giây bằng giọng nói); mọi thay đổi làm tăng thời gian này phải được đo và
   có lý do.
+- Usability first áp dụng cho **mọi vai trò**: phụ huynh dùng được không cần đào tạo và không cần
+  email; chuyên gia và quản lý hoàn thành việc phê duyệt/quản trị với ít bước nhất; mọi màn hình có
+  trạng thái tải, rỗng, lỗi rõ ràng.
 - KHÔNG ĐƯỢC bắt nhập lại dữ liệu hệ thống đã có; PHẢI cho phép lưu nháp; PHẢI có đường thay thế
   khi mạng yếu hoặc AI lỗi (nhập thủ công luôn khả dụng).
 - Mỗi tính năng mới PHẢI trả lời được: "Việc này giảm hay tăng công việc của giáo viên?". Tính

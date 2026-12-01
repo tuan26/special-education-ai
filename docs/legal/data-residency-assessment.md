@@ -29,7 +29,7 @@ Cột "Xuyên biên giới?" ghi theo thiết kế dự kiến. Cột "Nghĩa v�
 
 | # | Thành phần | Dữ liệu | Có dữ liệu trẻ? | Phương án vị trí | Xuyên biên giới? | Giảm thiểu | Nghĩa vụ pháp lý | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Database production | Toàn bộ dữ liệu nghiệp vụ | Có | Cloud tại Việt Nam (ưu tiên) | Không (nếu chọn VN) | Mã hóa lưu trữ, RLS | _chờ_ | Chờ báo giá ≥ 2 nhà cung cấp |
+| 1 | Database production | Toàn bộ dữ liệu nghiệp vụ | Có | Cloud tại Việt Nam (ưu tiên) | Không (nếu chọn VN) | Mã hóa lưu trữ, RLS (đề xuất, chờ D-15) | _chờ_ | Chờ báo giá ≥ 2 nhà cung cấp |
 | 2 | Object storage (hồ sơ khám, PDF, âm thanh) | Tệp nhạy cảm | Có | Cùng nhà cung cấp/vùng với DB | Không | Mã hóa, URL ký ngắn hạn | _chờ_ | Chờ báo giá |
 | 3 | Backup | Bản sao DB và tệp | Có | Vùng hoặc nhà cung cấp khác **tại Việt Nam** | Không | Mã hóa phía client trước khi tải lên | _chờ_ | Chờ báo giá |
 | 4 | Staging/dev | Chỉ dữ liệu giả lập | Không | Bất kỳ | Không áp dụng | Cấm dữ liệu thật | Không áp dụng | Đã quy định trong Hiến chương |
