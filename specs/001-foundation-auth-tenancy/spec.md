@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft — chờ founder trả lời 3 câu hỏi làm rõ (mục "Câu hỏi làm rõ")
+**Status**: Draft — đã làm rõ (Clarifications 2026-12-01); chờ founder duyệt plan và checklist bảo mật trước khi triển khai
 
 **Release**: R0 — Nền tảng
 
@@ -12,6 +12,14 @@
 
 > **Quy ước mã:** `FR-0xx` trong tài liệu này là mã yêu cầu **cục bộ của spec 001**. Mã của Master
 > Requirements được ghi là `MR FR-0xx`.
+
+## Clarifications
+
+### Session 2026-12-01 (founder)
+
+- Q: Định danh đăng nhập? → A: Người có email đăng nhập bằng email. Giáo viên hoặc phụ huynh không có email được quản lý cấp **tên đăng nhập** và mật khẩu ban đầu; có cơ chế đặt lại mật khẩu an toàn; không bắt phụ huynh tạo email mới chỉ để xem báo cáo. (D-11)
+- Q: Vai trò nào bắt buộc xác thực hai lớp (MFA)? → A: Bắt buộc với Quản trị viên SaaS, Chủ trung tâm và **mọi người có quyền quản trị dữ liệu hoặc phân quyền người dùng** (ở R0 gồm Quản lý chi nhánh). Giáo viên, chuyên gia, phụ huynh không bắt buộc ở giai đoạn đầu nhưng phải có biện pháp bảo vệ tài khoản và được hỗ trợ tự bật MFA. (D-16)
+- Q: Thời hạn phiên? → A: Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày; Phụ huynh 14 ngày; Chủ trung tâm và các vai trò quản trị 12 giờ. Thời hạn tuyệt đối cấu hình được; thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro. (D-17)
 
 ## Mục tiêu
 
@@ -64,6 +72,8 @@ chi nhánh trong phạm vi.
 3. **Given** quản lý chi nhánh, **When** cố gán vai trò Chủ trung tâm hoặc gán quyền ở chi nhánh khác, **Then** hệ thống từ chối và ghi nhật ký lần thử.
 4. **Given** một người dùng có vai trò Chuyên gia ở chi nhánh 1 và Giáo viên ở chi nhánh 2, **When** đăng nhập, **Then** người dùng chọn/chuyển được vai trò đang làm việc và giao diện thay đổi menu tương ứng (Giáo viên: Hôm nay, Học sinh, Ghi nhận buổi học, Báo cáo, Cá nhân; Chuyên gia: Công việc chờ duyệt, Học sinh, Đánh giá, Chương trình IEP, Tiến bộ, Thư viện; Quản lý: Tổng quan, Chi nhánh, Học sinh, Nhân sự, Lịch học, Chất lượng, Tài chính, Cài đặt; Phụ huynh: Con của tôi, Tiến bộ, Báo cáo, Hoạt động tại nhà, Trao đổi). Các mục thuộc feature chưa triển khai hiển thị trạng thái "Sắp có" hoặc được ẩn theo cấu hình module.
 5. **Given** chi nhánh không còn hoạt động, **When** chủ trung tâm chuyển chi nhánh sang "Ngừng hoạt động", **Then** không thể gán người mới vào chi nhánh đó; dữ liệu và lịch sử được giữ nguyên.
+6. **Given** quản lý chi nhánh 1 và một giáo viên/phụ huynh không có email, **When** tạo tài khoản bằng tên đăng nhập, **Then** hệ thống tạo mã kích hoạt dùng một lần (hết hạn 72 giờ) để trao trực tiếp; người dùng đăng nhập lần đầu bằng mã và bắt buộc tự đặt mật khẩu; không ai xem lại được mật khẩu.
+7. **Given** một người vừa được gán vai trò Quản lý chi nhánh nhưng chưa thiết lập MFA, **When** đăng nhập, **Then** phải thiết lập MFA trước khi dùng bất kỳ quyền quản trị nào.
 
 ---
 
@@ -107,6 +117,8 @@ viên khác và tài khoản đó bị đăng xuất khỏi mọi thiết bị t
 4. **Given** người dùng đã đăng nhập, **When** mở "Phiên đăng nhập", **Then** thấy danh sách thiết bị/phiên (loại thiết bị, thời điểm hoạt động gần nhất, vị trí ước lượng không chính xác) và có thể đăng xuất từng phiên hoặc tất cả phiên khác.
 5. **Given** vai trò bắt buộc xác thực hai lớp, **When** đăng nhập lần đầu, **Then** phải thiết lập yếu tố thứ hai và nhận mã khôi phục dự phòng trước khi vào hệ thống.
 6. **Given** đăng nhập sai liên tiếp quá ngưỡng, **When** tiếp tục thử, **Then** tài khoản bị tạm khóa theo thời gian tăng dần, người dùng thấy thông báo chung, và sự kiện được ghi nhật ký.
+7. **Given** giáo viên không hoạt động quá 7 ngày (phụ huynh 14 ngày, vai trò quản trị 12 giờ), **When** mở ứng dụng, **Then** phải đăng nhập lại; bản nháp chưa đồng bộ trên thiết bị (feature sau) không bị mất.
+8. **Given** người dùng đổi mật khẩu, **When** hoàn tất, **Then** mọi phiên khác bị thu hồi và có cảnh báo trong ứng dụng.
 
 ---
 
@@ -183,13 +195,30 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 - **FR-009**: Hệ thống PHẢI thực thi ma trận quyền mặc định ở mục "Ma trận quyền R0" và PHẢI kiểm tra quyền ở hệ thống cho mọi thao tác.
 - **FR-010**: Người gán vai trò chỉ được gán vai trò và phạm vi không vượt quá quyền của chính mình (không leo thang đặc quyền).
 - **FR-010a**: Quản lý chi nhánh chỉ được vô hiệu hóa, đổi vai trò, hoặc tạo mã đặt lại mật khẩu cho một người khi **mọi** vai trò của người đó trong tổ chức nằm trọn trong chi nhánh của quản lý và người đó không giữ vai trò quản lý. Vô hiệu hóa chỉ tác động tới tư cách thành viên trong tổ chức hiện hành, không tác động tới tổ chức khác. Mã đặt lại mật khẩu do người khác tạo chỉ áp dụng cho tài khoản không có địa chỉ khôi phục và chỉ thuộc duy nhất tổ chức hiện hành; các trường hợp khác phải do Chủ trung tâm xử lý hoặc người dùng tự khôi phục.
-- **FR-011**: Người dùng PHẢI được mời bằng lời mời có hạn 7 ngày, dùng một lần; kích hoạt bằng cách đặt mật khẩu. Định danh đăng nhập: [NEEDS CLARIFICATION: Chỉ email, hay email + tên đăng nhập do quản lý cấp cho người không có email, hay số điện thoại + OTP? Đề xuất D-11: email; người không có email dùng tên đăng nhập do quản lý cấp]
+- **FR-011**: Hệ thống PHẢI hỗ trợ hai loại định danh đăng nhập (D-11):
+  - **Email**: người dùng được mời qua email bằng lời mời có hạn 7 ngày, dùng một lần; kích hoạt bằng cách tự đặt mật khẩu.
+  - **Tên đăng nhập do quản lý cấp** (cho giáo viên, phụ huynh không có email): người có thẩm quyền tạo tài khoản với tên đăng nhập duy nhất trên toàn hệ thống và **mã kích hoạt dùng một lần** (hết hạn sau 72 giờ, trao trực tiếp cho người dùng); lần đăng nhập đầu tiên người dùng PHẢI tự đặt mật khẩu mới. Hệ thống KHÔNG lưu hoặc hiển thị lại mật khẩu của người dùng cho bất kỳ ai.
+  - Hệ thống KHÔNG ĐƯỢC yêu cầu phụ huynh tạo email mới để sử dụng. Người dùng tên đăng nhập có thể bổ sung email sau để tự khôi phục mật khẩu.
 - **FR-012**: Mật khẩu PHẢI dài tối thiểu 10 ký tự, bị từ chối nếu nằm trong danh sách mật khẩu phổ biến/đã lộ; KHÔNG áp đặt quy tắc ký tự phức tạp; lưu bằng thuật toán băm mật khẩu chuyên dụng có salt.
-- **FR-013**: Hệ thống PHẢI hỗ trợ khôi phục mật khẩu tự phục vụ (liên kết một lần, hết hạn 30 phút) và khôi phục do quản lý hỗ trợ (mã đặt lại một lần) cho người không có địa chỉ khôi phục; phản hồi không tiết lộ tài khoản có tồn tại hay không.
-- **FR-014**: Hệ thống PHẢI hỗ trợ xác thực hai lớp bằng ứng dụng tạo mã (TOTP) và mã khôi phục dự phòng. Phạm vi bắt buộc: [NEEDS CLARIFICATION: Bắt buộc cho vai trò nào? Đề xuất D-16: bắt buộc cho Quản trị viên SaaS và Chủ trung tâm, tùy chọn cho vai trò khác]
+- **FR-013**: Hệ thống PHẢI hỗ trợ khôi phục mật khẩu tự phục vụ qua email (liên kết một lần, hết hạn 30 phút) và khôi phục do người có thẩm quyền hỗ trợ cho tài khoản tên đăng nhập (mã đặt lại một lần, hết hạn 72 giờ, theo điều kiện FR-010a); phản hồi không tiết lộ tài khoản có tồn tại hay không. Mọi lần đặt lại mật khẩu PHẢI thu hồi mọi phiên hiện có của tài khoản và được ghi nhật ký.
+- **FR-014**: Hệ thống PHẢI hỗ trợ xác thực hai lớp bằng ứng dụng tạo mã (TOTP) và mã khôi phục dự phòng (D-16):
+  - **Bắt buộc** với Quản trị viên SaaS, Chủ trung tâm, và mọi vai trò có quyền phân quyền người dùng hoặc quản trị/xuất dữ liệu hàng loạt (ở R0: Quản lý chi nhánh). Người được gán một vai trò như vậy PHẢI thiết lập MFA trước khi dùng được quyền đó.
+  - **Tùy chọn** với Giáo viên, Chuyên gia, Phụ huynh, Hành chính/Kế toán; người dùng tự bật được trong trang Cá nhân.
+  - Biện pháp bảo vệ cho tài khoản không bật MFA: kiểm tra mật khẩu đã lộ (FR-012), giới hạn tần suất và khóa tăng dần (FR-018), thông báo đăng nhập từ thiết bị mới (FR-016a), thu hồi phiên khi có rủi ro (FR-017).
+  - Mất thiết bị MFA: dùng mã khôi phục; nếu mất cả mã khôi phục, người có thẩm quyền cao hơn đặt lại MFA sau khi xác minh danh tính, có ghi nhật ký.
 - **FR-015**: Quản lý có thẩm quyền PHẢI vô hiệu hóa/kích hoạt lại được tư cách thành viên; vô hiệu hóa PHẢI thu hồi mọi phiên của người đó trong vòng 1 phút.
 - **FR-016**: Người dùng PHẢI xem được các phiên đăng nhập của mình và đăng xuất từng phiên hoặc tất cả phiên khác; đổi mật khẩu PHẢI thu hồi mọi phiên khác.
-- **FR-017**: Phiên PHẢI hết hạn theo thời gian không hoạt động và thời hạn tối đa: [NEEDS CLARIFICATION: Thời hạn phiên? Đề xuất D-17: Giáo viên, Chuyên gia, Phụ huynh 14 ngày không hoạt động, tối đa 30 ngày; Quản trị viên SaaS, Chủ trung tâm, Quản lý chi nhánh, Hành chính/Kế toán 12 giờ không hoạt động; người nhiều vai trò áp thời hạn **ngắn nhất** trong các vai trò của họ ở tổ chức đang chọn]. Thao tác nhạy cảm (đổi mật khẩu, thay đổi vai trò, tắt xác thực hai lớp) PHẢI yêu cầu xác thực lại.
+- **FR-017**: Phiên PHẢI hết hạn theo thời gian không hoạt động (D-17):
+
+  | Vai trò | Hết hạn khi không hoạt động | Thời hạn tuyệt đối mặc định (cấu hình được theo tổ chức, không vượt trần) |
+  |---|---|---|
+  | Giáo viên, Chuyên gia | 7 ngày | 30 ngày (trần 30 ngày) |
+  | Phụ huynh | 14 ngày | 30 ngày (trần 60 ngày) |
+  | Hành chính/Kế toán | 7 ngày | 30 ngày (trần 30 ngày) |
+  | Chủ trung tâm, Quản lý chi nhánh, Quản trị viên SaaS | 12 giờ | 7 ngày (trần 7 ngày) |
+
+  Người giữ nhiều vai trò áp thời hạn **ngắn nhất** trong các vai trò của họ ở tổ chức đang chọn. Phiên PHẢI bị thu hồi khi: đổi hoặc đặt lại mật khẩu (trừ phiên đang thực hiện đổi), vô hiệu hóa tài khoản, thu hồi vai trò quản trị, đặt lại MFA, hoặc phát hiện rủi ro (khóa tài khoản do đăng nhập sai, người dùng báo mất thiết bị). Thao tác nhạy cảm (đổi mật khẩu, thay đổi vai trò, tắt MFA, xuất dữ liệu) PHẢI yêu cầu xác thực lại nếu lần xác thực gần nhất đã quá 15 phút.
+- **FR-016a**: Khi đăng nhập từ thiết bị/trình duyệt chưa từng dùng, hệ thống PHẢI tạo thông báo trong ứng dụng và (nếu có email) gửi email cảnh báo không chứa dữ liệu nhạy cảm, kèm hướng dẫn thu hồi phiên.
 - **FR-018**: Hệ thống PHẢI giới hạn tần suất đăng nhập, khôi phục mật khẩu và gửi lời mời; khóa tạm theo thời gian tăng dần sau nhiều lần đăng nhập sai.
 - **FR-019**: Người dùng nhiều vai trò hoặc nhiều tổ chức PHẢI chọn/chuyển được tổ chức và vai trò đang làm việc; mọi thao tác chỉ áp dụng trong ngữ cảnh đang chọn.
 - **FR-020**: Mỗi tổ chức PHẢI luôn có ít nhất một Chủ trung tâm đang hoạt động.
@@ -197,6 +226,7 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 **Tách biệt tenant (MR FR-110, Hiến chương VI)**
 
 - **FR-021**: Mọi dữ liệu thuộc tổ chức PHẢI gắn với đúng một tổ chức; mọi truy xuất PHẢI giới hạn theo tổ chức trong ngữ cảnh hiện hành.
+- **FR-021a**: Tách biệt tenant PHẢI áp dụng cho **mọi kênh**, không chỉ giao diện: (a) tác vụ nền mang ngữ cảnh tổ chức và chạy dưới cùng lớp bảo vệ dữ liệu như yêu cầu người dùng; (b) tệp được lưu tách theo tổ chức và chỉ tải được qua kiểm tra quyền; (c) log kỹ thuật và nhật ký kiểm toán gắn tổ chức, không chứa dữ liệu nhạy cảm, và người dùng một tổ chức không xem được log/nhật ký tổ chức khác; (d) dữ liệu xuất chỉ chứa dữ liệu của tổ chức người yêu cầu; (e) bộ nhớ đệm (nếu có) không dùng chung giữa tổ chức.
 - **FR-022**: Hệ thống PHẢI có lớp bảo vệ thứ hai ở tầng lưu trữ dữ liệu, độc lập với logic ứng dụng, ngăn trả về dữ liệu tổ chức khác ngay cả khi truy vấn thiếu điều kiện lọc.
 - **FR-023**: Truy cập tới tài nguyên ngoài phạm vi PHẢI trả về kết quả "không tìm thấy" không phân biệt được với tài nguyên không tồn tại, và PHẢI được ghi nhật ký.
 - **FR-024**: Định danh tài nguyên hiển thị ra ngoài PHẢI không đoán được (không tuần tự).
@@ -222,6 +252,7 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 
 - **FR-036**: Giao diện PHẢI bằng tiếng Việt, responsive trên điện thoại và máy tính, có thể cài như ứng dụng trên màn hình chính điện thoại; mỗi vai trò có menu và trang chủ riêng theo mục 5.2–5.5 Master Requirements.
 - **FR-037**: Mọi màn hình của feature PHẢI có trạng thái đang tải, rỗng, lỗi; thao tác vô hiệu hóa/thu hồi quyền PHẢI có bước xác nhận nêu rõ hậu quả.
+- **FR-039**: Chủ trung tâm PHẢI xuất được dữ liệu quản trị của tổ chức (thông tin tổ chức, chi nhánh, danh sách nhân sự, vai trò và phạm vi, nhật ký kiểm toán) ở định dạng phổ biến (CSV và XLSX); thao tác xuất yêu cầu xác thực lại, được ghi nhật ký và không bao gồm mật khẩu, mã hay token. Các feature sau PHẢI bổ sung dữ liệu của mình vào chức năng xuất theo nguyên tắc chung (Hiến chương — Khả năng xuất dữ liệu).
 - **FR-038**: Hệ thống PHẢI có bộ dữ liệu giả lập (2 tổ chức, nhiều chi nhánh, đủ vai trò) được đánh dấu rõ là giả lập, dùng cho demo và kiểm thử.
 
 ### Ma trận quyền R0 (mặc định)
@@ -234,6 +265,8 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 | Tạo/sửa/ngừng chi nhánh | — | ✔ | sửa thông tin CN mình | — | — | — | — |
 | Mời & gán vai trò | Chủ TT | mọi vai trò (trừ QT SaaS) | GV, CG, HC trong CN mình | — | — | — | — |
 | Vô hiệu hóa tài khoản (tư cách thành viên) | — | ✔ | chỉ khi thỏa FR-010a | — | — | — | — |
+| Tạo tài khoản tên đăng nhập + mã kích hoạt | — | ✔ | chỉ trong CN mình, cho GV/PH/HC | — | — | — | — |
+| Xuất dữ liệu quản trị tổ chức (FR-039) | — | ✔ | — | — | — | — | — |
 | Tạo mã đặt lại mật khẩu cho người khác | — | ✔ (điều kiện mã đặt lại ở FR-010a) | chỉ khi thỏa FR-010a | — | — | — | — |
 | Xem danh sách nhân sự | — | toàn tổ chức | CN mình | CN được cấp | — | — | CN được cấp |
 | Xem nhật ký kiểm toán | sự kiện cấp nền tảng | toàn tổ chức | CN mình | — | — | — | — |
@@ -305,6 +338,12 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 | TC-23 | Security | Kho tệp (FR-031): tải tệp của tổ chức/đối tượng khác; dùng lại liên kết đã hết hạn | Từ chối; liên kết hết hạn không dùng được |
 | TC-24 | Security | Xuất nhật ký kiểm toán (FR-028) bởi từng vai trò | Chỉ Chủ TT (toàn tổ chức) và QL CN (CN mình) xuất được, đúng phạm vi |
 | TC-25 | Reliability | Lỗi giả lập trong ứng dụng và tác vụ nền (FR-035) | Cảnh báo tới founder, không chứa dữ liệu nhạy cảm |
+| TC-27 | E2E | Tạo tài khoản tên đăng nhập cho phụ huynh không có email → đăng nhập bằng mã kích hoạt → bắt buộc đặt mật khẩu; mã hết hạn sau 72 giờ; dùng lại mã bị từ chối | Đúng FR-011 |
+| TC-28 | Security | Quản lý chi nhánh/Chủ TT chưa có MFA cố dùng quyền quản trị; người không bắt buộc tự bật/tắt MFA (tắt cần xác thực lại) | Bị chặn tới khi thiết lập MFA; đúng FR-014 |
+| TC-29 | Integration | Hết hạn phiên theo từng vai trò (đồng hồ giả lập), người nhiều vai trò, trần thời hạn tuyệt đối; thu hồi khi đổi/đặt lại mật khẩu, đặt lại MFA, khóa do sai mật khẩu | Đúng bảng FR-017 |
+| TC-30 | Security | Tác vụ nền và xuất dữ liệu chạy trong ngữ cảnh tổ chức A không đọc được dữ liệu/tệp tổ chức B; log không chứa dữ liệu nhạy cảm (FR-021a) | Đạt |
+| TC-31 | Integration | Chủ TT xuất dữ liệu quản trị CSV/XLSX (FR-039); vai trò khác bị từ chối | Tệp đúng định dạng, chỉ dữ liệu tổ chức mình, không có bí mật, có audit |
+| TC-32 | Integration | Đăng nhập từ thiết bị mới (FR-016a) | Thông báo trong ứng dụng + email (nếu có) không chứa dữ liệu nhạy cảm |
 | TC-26 | Reliability | Triển khai phiên bản mới rồi rollback về phiên bản trước (mục 14.5); migration up → down → up | Ứng dụng chạy lại bình thường, không mất dữ liệu |
 
 ## Success Criteria *(mandatory)*
@@ -325,7 +364,7 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 - Không phụ thuộc feature nào khác (feature đầu tiên).
 - Được dùng bởi: tất cả feature sau (ngữ cảnh tenant, kiểm tra quyền, nhật ký, tác vụ nền, kho tệp, khung giao diện).
 - Phụ thuộc bên ngoài: dịch vụ gửi email giao dịch (lời mời, khôi phục mật khẩu); hạ tầng lưu trữ — theo quyết định D-04, D-05.
-- Quyết định cần có trước `/speckit-plan`: D-04 (ngôn ngữ backend), D-11, D-16, D-17 (3 câu hỏi làm rõ bên dưới).
+- Quyết định đã có trước `/speckit-plan`: D-04 (TypeScript), D-05 (ưu tiên cloud Việt Nam, chờ đánh giá pháp lý), D-11, D-16, D-17 — đã duyệt 2026-12-01.
 
 ## Out of Scope (thuộc feature khác)
 
@@ -338,9 +377,9 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 
 ## Definition of Done
 
-1. Spec đã được founder duyệt (3 câu hỏi làm rõ đã trả lời).
+1. Spec đã được founder duyệt (3 câu hỏi làm rõ đã trả lời 2026-12-01); plan và checklist bảo mật đã được founder duyệt trước khi triển khai.
 2. Mọi acceptance scenario US1–US6 được triển khai và có test tương ứng.
-3. TC-01 → TC-26 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
+3. TC-01 → TC-32 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
 4. Ma trận quyền R0 đã được kiểm tra đủ ô.
 5. Trường hợp lỗi và edge cases đã xử lý.
 6. Giao diện responsive (điện thoại 360 px → máy tính).
@@ -349,10 +388,9 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 9. Giới hạn và vấn đề còn tồn tại được ghi nhận.
 10. Demo luồng US1–US3 bằng dữ liệu giả lập cho founder.
 
-## Câu hỏi làm rõ (cần founder trả lời)
+## Câu hỏi làm rõ
 
-Ba điểm `[NEEDS CLARIFICATION]` ở FR-011, FR-014, FR-017 — xem phần trả lời đề xuất trong báo cáo
-và `docs/decisions/decisions-for-approval.md` (D-11, D-16, D-17).
+Đã giải quyết toàn bộ — xem mục Clarifications (D-11, D-16, D-17 đã được founder duyệt ngày 2026-12-01).
 
 ## Assumptions
 

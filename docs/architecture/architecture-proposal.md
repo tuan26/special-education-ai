@@ -1,6 +1,6 @@
 # Đề xuất Kiến trúc — Modular Monolith tối ưu chi phí
 
-**Phiên bản:** 0.1 — 2026-12-01 · Trạng thái: **đề xuất, chờ founder phê duyệt (D-04 → D-08)**
+**Phiên bản:** 0.2 — 2026-12-01 · Trạng thái: **D-04, D-05 (có điều kiện), D-08 đã duyệt**; D-06, D-15, D-19 Pending
 Liên quan: Hiến chương (`.specify/memory/constitution.md`), `../product/feature-dependencies.md`
 
 > Tài liệu này ở mức kiến trúc. Lựa chọn thư viện chi tiết sẽ được chốt trong `plan.md` của từng
@@ -27,7 +27,7 @@ Liên quan: Hiến chương (`.specify/memory/constitution.md`), `../product/fea
 | Chi phí vận hành, CI | Một toolchain, một image cơ sở | Hai toolchain |
 | Rủi ro | Kỷ luật ranh giới module phải được ép bằng lint | — |
 
-**Đề xuất (D-04):** TypeScript end-to-end. Nếu sau này cần xử lý âm thanh/ML cục bộ, thêm một
+**Đã duyệt (D-04):** TypeScript end-to-end, PostgreSQL, Modular Monolith; **AI integration là module độc lập** (§7). Nếu sau này cần xử lý âm thanh/ML cục bộ, thêm một
 worker Python riêng cho đúng phần đó (vẫn là một job type trong cùng hàng đợi).
 
 ## 3. Tổng quan kiến trúc
@@ -97,7 +97,7 @@ rõ trong plan).
 | `tenancy` | Organization, Branch, Membership, Invitation, RoleAssignment, ModuleSetting (= FeatureFlag theo tổ chức ở MR §7) | 001 | R0 |
 | `authz` | Không bảng riêng. Role/Permission (MR §7) được hiện thực là **danh mục vai trò cố định + chính sách quyền trong code** (có version, có test), không phải bảng cấu hình, vì 7 vai trò đã xác định và quyền tùy biến làm tăng rủi ro leo thang đặc quyền. Cung cấp cơ chế SubjectAccessGrant (quyền theo đối tượng) để `students` cấp quyền theo trẻ | 001 | R0 |
 | `audit` | AuditEvent (append-only) | 001 | R0 |
-| `platform` | BackgroundJob (của queue), FileObject | 001 | R0 |
+| `platform` | BackgroundJob (của queue), FileObject, DataExport (khung xuất dữ liệu: mỗi module đăng ký exporter của mình — Hiến chương XIII) | 001 | R0 |
 | `students` | Student, Guardian, GuardianRelationship, Enrollment, StudentAssignment (dữ liệu cho SubjectAccessGrant), BranchTransfer, DiagnosticDocument, DevelopmentProfile, TimelineEvent | 002 | R1 |
 | `consent` | ConsentRecord, ProcessingPurpose (R1); DataRequest, RetentionPolicy, DataProcessor (R3) | 002, 014 | R1/R3 |
 | `library` | SkillDomain, SkillGroup, Skill, SkillGoal, Activity, KnowledgeSource, KnowledgeReview, ContentVersion | 003 | R1 |
@@ -105,7 +105,7 @@ rõ trong plan).
 | `sessions` | Schedule (tối thiểu), TeachingSession, SessionGoal, Observation, Measurement, Incident | 005 | R1 |
 | `progress` | GoalProgress (dẫn xuất), WeeklyReview, MonthlyReview, ParentReport | 007, 008 | R1 |
 | `voice` | AudioRecording, Transcript, ExtractionResult | 006 | R2 |
-| `ai` | AiProviderConfig, AiInvocation, UsageRecord | 006 | R2 |
+| `ai` | AiTask (hàng đợi + contract), AiProviderConfig, AiModelRoute, AiInvocation, UsageRecord, AiQuota | 006 | R2 |
 | `parents` | HomeActivity, ParentObservation, ReportView | 009 | R3 |
 | `notifications` | Notification (trong ứng dụng, tối thiểu — 005/R1 cho "Báo sự việc"), NotificationPreference, Web Push, email giao dịch (009/R3) | 005, 009 | R1/R3 |
 | `recommendations` | Recommendation, ReviewAlert | 010 | R4 |
@@ -200,14 +200,26 @@ Audio (tải lên, mã hóa) → [job] STT → Transcript
   → ExtractionResult (nháp) → Giáo viên xác nhận → Observation chính thức (module sessions)
 ```
 
-- **Lớp trừu tượng provider:** interface `SpeechToText` và `StructuredExtractor`; provider cấu
-  hình theo tổ chức; có provider "giả lập" (fake) cho test và demo.
+- **Module AI độc lập (D-04, D-08):** nghiệp vụ lõi chỉ biết các **contract có phiên bản**:
+  `AiTaskRequest` / `AiTaskResult` dạng JSON Schema. Mỗi loại tác vụ (transcribe, extract_observation,
+  classify, summarize, draft_plan) có schema đầu vào/đầu ra riêng. Module lõi (`sessions`, `planning`…)
+  **không import SDK của nhà cung cấp**, và quy tắc lint chặn điều này.
+- **Ports & adapters:** `SpeechToTextPort`, `StructuredGenerationPort` với adapter cho từng nhà cung cấp,
+  cộng một adapter giả lập (fake) cho test và demo. Đổi provider hoặc model = đổi cấu hình theo loại tác
+  vụ, không sửa nghiệp vụ.
+- **Ranh giới thực thi độc lập ngôn ngữ:** tác vụ AI được ghi vào hàng đợi trên PostgreSQL với payload
+  JSON theo schema. Bộ thực thi hiện tại viết bằng TypeScript. Nếu sau này cần, một **service Python** có
+  thể nhận cùng contract (đọc cùng hàng đợi hoặc qua HTTP nội bộ) mà không thay đổi module lõi.
+- **Định tuyến model theo tác vụ:** cấu hình `task_type → provider/model/effort`. Mặc định là model chi
+  phí thấp; chỉ nâng model khi eval chứng minh cần thiết (D-08).
 - **Giảm thiểu dữ liệu:** chỉ gửi transcript + mã mục tiêu + mô tả mục tiêu; thay tên trẻ bằng
   nhãn ("Trẻ"); không gửi chẩn đoán, ngày sinh, thông tin gia đình.
 - **Không có AI → vẫn chạy:** lỗi/timeout/vượt hạn mức → giữ audio + transcript (nếu có) → giáo
   viên nhập thủ công; job retry có giới hạn.
-- **Chi phí:** mỗi lần gọi ghi `AiInvocation` (provider, model, token/giây âm thanh, chi phí ước
-  tính, tổ chức) → `UsageRecord`; hạn mức cứng theo tổ chức.
+- **Kiểm soát chi phí (Hiến chương X):** kiểm tra quota của trung tâm **trước** mỗi lần gọi. Mỗi lần gọi
+  ghi `AiInvocation` (trung tâm, loại tác vụ, provider, model, token/giây âm thanh, chi phí ước tính),
+  được tổng hợp thành `UsageRecord`. Cảnh báo ở 80% quota; khi vượt quota, tác vụ không thiết yếu bị
+  dừng, chức năng thủ công vẫn chạy.
 - **Eval:** bộ câu mẫu tiếng Việt giả lập (đọc bởi nhiều giọng vùng miền) + đáp án chuẩn; chạy
   trước mỗi lần đổi model/prompt; chỉ số: độ chính xác trường, tỷ lệ bịa số liệu (mục tiêu 0).
 
@@ -216,8 +228,8 @@ Audio (tải lên, mã hóa) → [job] STT → Transcript
 | Thành phần | Phương án | Ghi chú |
 |---|---|---|
 | STT tiếng Việt | (a) Provider Việt Nam (FPT.AI, Viettel AI…) · (b) API quốc tế (OpenAI, Google, …) · (c) Tự chạy Whisper/PhoWhisper | (a) dữ liệu ở trong nước, cần đánh giá chất lượng giọng trẻ/lớp học; (b) chất lượng tốt, chuyển dữ liệu ra nước ngoài; (c) cần GPU → không phù hợp ngân sách. **Đề xuất: so sánh (a) và (b) bằng eval trước khi chọn.** |
-| LLM trích xuất | Claude Haiku 5.5 (mặc định đề xuất, chi phí thấp) · Claude Sonnet 5.5 (khi eval cho thấy Haiku chưa đạt) | Dùng structured outputs; quyết định cuối dựa trên eval |
-| LLM tóm tắt/đề xuất (R4) | Claude Sonnet 5.5 hoặc Opus 5.5 | Khối lượng thấp (1 lần/trẻ/tuần) |
+| LLM trích xuất, phân loại, tổng hợp | Model chi phí thấp (ứng viên: Claude Haiku 5.5) · nâng lên Sonnet 5.5 chỉ khi eval không đạt | Structured outputs; chọn bằng thực nghiệm E2 |
+| LLM nháp IEP (R4) | Ứng viên: Claude Sonnet 5.5 | Khối lượng thấp; có thể so sánh với nhà cung cấp khác qua cùng contract |
 
 Giá LLM tham khảo (USD / 1 triệu token, vào/ra) — nguồn: bảng giá chính thức trong tài liệu Claude API của Anthropic (https://platform.claude.com/docs/en/about-claude/pricing), bản lưu ngày 2026-11-03, tra cứu 2026-12-01; **phải tra lại trước khi chốt ngân sách**:
 Haiku 5.5: 0,10 / 0,50 · Sonnet 5.5: 2 / 10 · Opus 5.5: 4 / 20. Chính sách lưu giữ dữ liệu
@@ -243,9 +255,10 @@ trước khi gửi dữ liệu thật** (FR-113).
 | Staging | 1 VM nhỏ | Giả lập |
 | Production | 1 VM 4 vCPU/8 GB (app + worker), PostgreSQL trên VM riêng hoặc dịch vụ managed, object storage | Thật (sau cổng FR-116) |
 
-**Vị trí lưu trữ (D-05):** đề xuất đặt production tại **nhà cung cấp cloud ở Việt Nam** cho dữ
-liệu trẻ em để giảm rủi ro pháp lý về chuyển dữ liệu ra nước ngoài; staging/dev có thể ở bất kỳ
-đâu vì chỉ chứa dữ liệu giả lập. Cần ý kiến pháp lý (NB-03).
+**Vị trí lưu trữ (D-05 — đã duyệt có điều kiện):** **ưu tiên** cloud tại Việt Nam cho production,
+nhưng chưa phải kết luận pháp lý. Phải hoàn tất `docs/legal/data-residency-assessment.md` (vị trí lưu
+trữ, backup, nhà cung cấp, dữ liệu xuyên biên giới, nghĩa vụ pháp lý) trước khi có dữ liệu thật.
+Staging/dev đặt ở đâu cũng được vì chỉ chứa dữ liệu giả lập.
 
 ## 10. Ước tính chi phí
 
@@ -262,32 +275,13 @@ Tỷ giá giả định 1 USD ≈ 26.000 đ. Mọi con số là **ước tính �
 | Tên miền, chứng chỉ | ~30 nghìn (300 nghìn/năm) | ~30 nghìn |
 | **Cộng** | **~0,4–0,7 triệu** | **~1,5–3,4 triệu** |
 
-### 10.2. Chi phí AI trên mỗi trẻ/tháng (R2+)
+### 10.2. Chi phí AI
 
-Giả định: 20 buổi/tháng × 1,5 ghi chú/buổi = 30 ghi chú, mỗi ghi chú ~1 phút âm thanh, trích xuất
-~3.000 token vào + ~1.500 token ra (kể cả suy luận của model).
+Xem mô hình đầy đủ cho trung tâm 40 trẻ tại `docs/business/ai-cost-model.md` (tạo bằng
+`docs/business/ai_cost_model.py`). Tóm tắt, **chưa kiểm chứng**: tổ hợp đề xuất (Haiku 5.5 cho trích
+xuất/phân loại/tổng hợp, Sonnet 5.5 chỉ cho nháp IEP) tốn ~6.300 đ/trẻ/tháng ở R2–R3 và ~8.000 đ/trẻ ở
+R4, với giá STT trung bình. STT là khoản lớn nhất. Mục tiêu chi phí AI: D-20 (Pending).
 
-| Thành phần | Tính toán | USD/trẻ/tháng | đồng/trẻ/tháng |
-|---|---|---|---|
-| STT (giả định 0,003–0,006 USD/phút, **cần kiểm chứng**) | 30 phút | 0,09–0,18 | 2.300–4.700 |
-| Trích xuất — Haiku 5.5 | 30 × (3k×0,10 + 1,5k×0,50)/1M | ~0,03 | ~800 |
-| Trích xuất — Sonnet 5.5 (phương án) | 30 × (3k×2 + 1,5k×10)/1M | ~0,63 | ~16.400 |
-| Tóm tắt tuần R4 — Sonnet 5.5 | 4,3 × (10k×2 + 3k×10)/1M | ~0,22 | ~5.600 |
+### 10.3. Ngân sách
 
-- Phương án tiết kiệm (STT + Haiku, chưa có R4): **~3.000–5.500 đ/trẻ/tháng ≈ 4–9% doanh thu** ở mức
-  giá 59.000–79.000 đ/trẻ.
-- Phương án Sonnet cho trích xuất: ~19.000–21.000 đ/trẻ ≈ 25–35% doanh thu → chỉ dùng nếu eval bắt buộc.
-- Mục tiêu đề xuất: **chi phí AI ≤ 10% giá bán/trẻ**, giám sát bằng UsageRecord.
-
-### 10.3. Phân bổ ngân sách 100 triệu (12 tháng, đề xuất — D-13)
-
-| Hạng mục | Ước tính |
-|---|---|
-| Hạ tầng (4 tháng dev + 8 tháng pilot) | 15–30 triệu |
-| AI usage pilot (~80–280 trẻ) | 5–15 triệu |
-| Công cụ phát triển AI (gói Claude/coding agents — theo bảng giá hiện hành) | **cần founder xác nhận**; có thể là khoản lớn nhất (vd. 2,6–5,2 triệu/tháng) |
-| Pháp lý bảo vệ dữ liệu + rà soát bảo mật độc lập (FR-116) | 15–30 triệu |
-| Thiết bị test (điện thoại Android tầm trung), tên miền, khác | 3–5 triệu |
-| Dự phòng (≥ 15%) | 15 triệu |
-
-Nếu tính cả chi phí công cụ AI ở mức cao, tổng có thể vượt 100 triệu → cần quyết định (D-13).
+Xem `docs/business/budget-allocation.md` (D-13: nguyên tắc đã duyệt, con số Pending).

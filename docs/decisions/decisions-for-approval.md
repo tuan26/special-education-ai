@@ -1,72 +1,133 @@
-# Quyết định cần Founder phê duyệt & Câu hỏi còn mở
+# Quyết định của Founder — Đã duyệt & Đang chờ (Pending)
 
-**Ngày:** 2026-12-01 · Trạng thái mỗi mục: `Chờ duyệt` cho đến khi founder trả lời.
-Cách trả lời nhanh: "D-01: đồng ý; D-05: phương án B; …". Mục nào không trả lời sẽ **không** được
-coi là đã duyệt.
+**Cập nhật:** 2026-12-01 (sau phản hồi của founder)
+Quy ước trạng thái: ✅ **Đã duyệt** · ⏳ **Pending** (chưa được duyệt, không được coi là quyết định).
+Cách trả lời nhanh: "D-02: đồng ý; D-07: phương án B; …".
 
-Chỉ liệt kê những gì thuộc nhóm cần phê duyệt (mục 17 Master Requirements): phạm vi, kiến trúc,
-bảo mật & quyền riêng tư, đề xuất giáo dục, tích hợp bên ngoài, ngân sách, production.
+Chỉ liệt kê các quyết định thuộc nhóm founder cần duyệt (mục 17 Master Requirements): phạm vi, kiến
+trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp bên ngoài, ngân sách, production.
 
 ---
 
-## Phần A — Quyết định cần phê duyệt
+## Phần A1 — Quyết định đã duyệt (2026-12-01)
 
-### Nhóm 1 · Phạm vi sản phẩm
-
-| Mã | Quyết định | Đề xuất | Phương án khác | Tác động nếu chọn khác |
-|---|---|---|---|---|
-| **D-01** | Thứ tự feature và vị trí FR-031 | Giữ tên/số 001–013 như Master Req. nhưng **triển khai theo Release** (006 sau 007/008). FR-031 (AI nháp IEP) chuyển sang **R4**; R1 có gợi ý mục tiêu **theo quy tắc** | Giữ FR-031 trong MVP (R2) | R2 dài thêm ~4 tuần; AI soạn IEP khi thư viện và dữ liệu còn ít → chất lượng thấp, rủi ro chuyên môn |
-| **D-02** | Thêm feature **014-privacy-data-rights** (R3): rút đồng ý, yêu cầu xuất/xóa, chính sách lưu trữ, hồ sơ bên xử lý | Đồng ý; phần lõi đồng ý (ghi nhận, chặn xử lý khi chưa đồng ý) nằm trong 002 (R1) | Gộp toàn bộ vào 002 | 002 to và chậm hơn ~2 tuần |
-| **D-03** | Định nghĩa MVP | MVP thử nghiệm = R0+R1+R2+R3; R1 dùng tại 1 chi nhánh design partner (`docs/product/mvp-scope.md`) | MVP = R0+R1 | Pilot không có giọng nói và phụ huynh → khó kiểm chứng giá trị cốt lõi và KPI 30%, 50% |
-| **D-07** | Lịch học trong R1 | Lịch buổi cá nhân lặp lại **tối thiểu** trong 005; lịch đầy đủ (lớp, phòng, nhóm, calendar, điểm danh) ở 011/R5 | Làm FR-091 đầy đủ ở R1 | R1 dài thêm 3–4 tuần |
-
-### Nhóm 2 · Kiến trúc
-
-| Mã | Quyết định | Đề xuất | Phương án khác | Ghi chú |
-|---|---|---|---|---|
-| **D-04** | Ngôn ngữ backend | **TypeScript end-to-end** (Next.js + Node/Fastify, PostgreSQL, Kysely, pg-boss) | FastAPI (Python) | So sánh ở `architecture-proposal.md` §2 |
-| **D-05** | Vị trí lưu trữ production | **Cloud tại Việt Nam** cho production có dữ liệu trẻ; staging/dev ở đâu cũng được (chỉ dữ liệu giả lập) | Cloud quốc tế (rẻ hơn, nhưng chuyển dữ liệu ra nước ngoài) | Cần ý kiến pháp lý (NB-03) |
-| **D-15** | Mô hình tenant | 1 database + cột `organization_id` + **Row-Level Security** + kiểm tra quyền ở ứng dụng | Database riêng mỗi tổ chức | Phương án khác tốn vận hành, không cần ở quy mô hiện tại |
-
-### Nhóm 3 · Bảo mật & quyền riêng tư
-
-| Mã | Quyết định | Đề xuất | Phương án khác |
+| Mã | Quyết định đã duyệt | Điều kiện/ghi chú kèm theo | Đã phản ánh tại |
 |---|---|---|---|
-| **D-06** | Quyền của Quản trị viên SaaS với dữ liệu trẻ | **Không có quyền đọc**. Hỗ trợ kỹ thuật cần xem dữ liệu → chủ trung tâm cấp quyền hỗ trợ **có thời hạn** (tối đa 72 giờ), ghi audit, chủ trung tâm thấy và thu hồi được (làm ở 013/R5; trước đó hỗ trợ qua chia sẻ màn hình) | (a) Không bao giờ có quyền; (b) quyền đọc ẩn danh |
-| **D-11** | Định danh đăng nhập | **Email + mật khẩu** cho mọi vai trò ở R0–R1; người dùng không có email được quản lý cấp **tên đăng nhập + mã kích hoạt** và quản lý đặt lại mật khẩu; đăng nhập bằng số điện thoại/OTP (Zalo/SMS) xem xét ở R3 cho phụ huynh | Số điện thoại + OTP SMS ngay từ R0 (chi phí SMS, phụ thuộc nhà cung cấp) |
-| **D-16** | MFA | **Bắt buộc** cho Quản trị viên SaaS và Chủ trung tâm; tùy chọn cho vai trò khác | Bắt buộc cho tất cả (tăng ma sát với giáo viên) |
-| **D-17** | Thời hạn phiên | Giáo viên, Chuyên gia, Phụ huynh: hết hạn sau 14 ngày không hoạt động, tối đa 30 ngày; Quản trị viên SaaS, Chủ trung tâm, Quản lý chi nhánh, Hành chính/Kế toán: 12 giờ không hoạt động; người nhiều vai trò áp thời hạn ngắn nhất; thao tác nhạy cảm yêu cầu nhập lại mật khẩu | Phiên ngắn hơn (an toàn hơn nhưng giáo viên phải đăng nhập lại thường xuyên trên điện thoại) |
+| ✅ **D-01** | Giữ thứ tự feature 001–013, triển khai theo Release. Không loại bỏ chức năng; chức năng chưa cần cho MVP giữ ở Release sau. FR-031 (AI nháp IEP) ở R4 | — | `product-backlog.md` |
+| ✅ **D-03** | MVP = Release 0 → Release 3 | Phải phân biệt rõ chức năng **bắt buộc để pilot** và chức năng **có thể trì hoãn**. Không phát triển tất cả cùng lúc | `mvp-scope.md` §2–3 |
+| ✅ **D-04** | TypeScript cho frontend và backend, PostgreSQL, Modular Monolith | **AI integration là module độc lập** với contract có phiên bản, để sau này có thể thay bằng service Python nếu thực sự cần | `architecture-proposal.md` §4, §7 |
+| ✅ **D-05** | **Ưu tiên** cloud tại Việt Nam | **Chưa là kết luận pháp lý.** Bắt buộc có bảng đánh giá vị trí lưu trữ, backup, nhà cung cấp, dữ liệu xuyên biên giới, nghĩa vụ pháp lý trước khi đưa dữ liệu thật vào | `docs/legal/data-residency-assessment.md` |
+| ✅ **D-08** | Chọn nhà cung cấp AI dựa trên evaluation thực nghiệm. Không khóa cứng nhà cung cấp. Model chi phí thấp cho trích xuất, phân loại, tổng hợp; model mạnh chỉ khi thực sự cần | Đổi provider không được phải sửa nghiệp vụ lõi | `ai-cost-model.md`, kiến trúc §7 |
+| ✅ **D-11** | Có email: đăng nhập bằng email. Giáo viên/phụ huynh không có email: quản lý cấp tên đăng nhập. Đặt lại mật khẩu an toàn. Không bắt phụ huynh tạo email mới | — | Spec 001 FR-011, FR-013 |
+| ✅ **D-13** | Tách riêng chi phí: công cụ phát triển, API AI cho sản phẩm, hạ tầng, nhân sự. Có bảng phân bổ, giới hạn chi tiêu, dự phòng. Không tự động dùng hết ngân sách | **Nguyên tắc đã duyệt; con số phân bổ đang Pending (D-13b)** | `docs/business/budget-allocation.md` |
+| ✅ **D-16** | MFA bắt buộc: Quản trị viên SaaS, Chủ trung tâm, người có quyền quản trị dữ liệu/phân quyền. Vai trò khác tùy chọn, có biện pháp bảo vệ tài khoản và hỗ trợ bật MFA | Ở R0, "người có quyền phân quyền" gồm Quản lý chi nhánh | Spec 001 FR-014 |
+| ✅ **D-17** | Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày. Phụ huynh 14 ngày. Chủ trung tâm và quản trị viên 12 giờ. Thời hạn tuyệt đối cấu hình được. Thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro | Hành chính/Kế toán chưa được nêu, nên **áp tạm 7 ngày** như nhân sự nghiệp vụ (xem D-17b) | Spec 001 FR-017 |
+| ✅ **D-21** | Cổng pháp lý + bảo mật bắt buộc trước khi design partner dùng Release 1 với dữ liệu trẻ thật. Trước đó chỉ dữ liệu giả lập hoặc đã ẩn danh phù hợp | Ẩn danh phải được rà soát trong NB-03 | `mvp-scope.md` §4 |
 
-### Nhóm 4 · Đề xuất giáo dục & nội dung chuyên môn
+8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0**: Privacy by Design, Tenant
+isolation mọi kênh, AI human-in-the-loop, AI cost control, No vendor lock-in, Data export, Audit log,
+Usability first.
 
-| Mã | Quyết định | Đề xuất |
-|---|---|---|
-| **D-09** | Ai biên soạn và kiểm định nội dung thư viện khởi tạo | Chuyên gia của các chi nhánh biên soạn độc lập dựa trên nguồn công khai (WHO, NICE, CDC, NCAEP/AFIRM…), một chuyên gia được chỉ định làm **người kiểm định**; không dùng nội dung thương mại chưa có quyền. Cần founder chỉ định người và thời gian |
-| **D-12** | Quy trình sự việc an toàn khẩn cấp | Phần mềm chỉ **ghi nhận và thông báo** (nút "Báo sự việc" ở 005, R1); xử lý theo quy trình hiện có của trung tâm do con người thực hiện. Cần trung tâm cung cấp quy trình và người nhận thông báo |
-| **D-18** | Thang mức hỗ trợ (prompt levels) dùng chung | Đề xuất thang 5 mức: Độc lập · Gợi ý lời nói · Gợi ý cử chỉ/hình ảnh · Làm mẫu · Hỗ trợ thể chất; có thể cấu hình theo tổ chức. Cần chuyên gia xác nhận |
+---
 
-### Nhóm 5 · Tích hợp bên ngoài
+## Phần A2 — Quyết định đang chờ duyệt (Pending)
 
-| Mã | Quyết định | Đề xuất |
-|---|---|---|
-| **D-08** | AI providers | Lớp trừu tượng provider. STT: chạy eval so sánh 1 provider Việt Nam và 1 provider quốc tế bằng dữ liệu giả lập trước khi chọn. LLM trích xuất: **Claude Haiku 5.5** mặc định (chi phí ~800 đ/trẻ/tháng), nâng lên Sonnet 5.5 chỉ khi eval không đạt. Chỉ gửi dữ liệu thật sau khi pháp lý duyệt |
-| **D-10** | Kênh thông báo ngoài (Zalo OA/ZNS, SMS, email) | R3: chỉ thông báo trong ứng dụng + Web Push + email giao dịch không chứa dữ liệu trẻ (chỉ "Bạn có báo cáo mới"). Zalo ZNS xem xét ở R5 sau khi có pháp nhân và đồng ý |
-| **D-19** | Giám sát lỗi | Dịch vụ giám sát lỗi có gói miễn phí **với lọc PII bắt buộc**, hoặc tự host nếu pháp lý yêu cầu dữ liệu ở Việt Nam |
+### ⏳ D-02 · Thêm feature 014-privacy-data-rights (Release 3)
 
-### Nhóm 6 · Ngân sách & nguồn lực
+- **Nội dung:** feature riêng cho rút đồng ý, yêu cầu truy cập/xuất/xóa dữ liệu, chính sách lưu trữ, hồ sơ bên xử lý dữ liệu. Phần lõi (ghi nhận đồng ý, chặn xử lý khi chưa đồng ý) vẫn ở 002 (R1).
+- **Phương án:** (A) Feature 014 riêng ở R3 — *đề xuất*. (B) Gộp toàn bộ vào 002 (R1). (C) Để sau R5.
+- **Ưu/nhược:** A tách rõ, R1 gọn, nhưng giai đoạn R1–R2 xử lý yêu cầu xuất/xóa thủ công theo runbook. B đầy đủ sớm, nhưng 002 dài thêm ~2 tuần. C rủi ro pháp lý khi pilot có phụ huynh.
+- **Chi phí:** A ~3 tuần công ở R3. B dời ~2 tuần sang R1. Không phát sinh chi phí tiền mặt.
+- **Rủi ro:** luật sư (NB-03) có thể yêu cầu chức năng tự phục vụ sớm hơn, khi đó chuyển sang B.
 
-| Mã | Quyết định | Đề xuất |
-|---|---|---|
-| **D-13** | Phân bổ 100 triệu & chi phí công cụ AI | Theo bảng `architecture-proposal.md` §10.3. Cần founder xác nhận: chi phí gói công cụ AI coding (Claude Code…) có tính vào 100 triệu không? |
-| **D-14** | Thời gian founder | Lộ trình `mvp-scope.md` §5 giả định toàn thời gian. Nếu bán thời gian, nhân hệ số ~2 |
-| **D-20** | Mục tiêu chi phí AI | ≤ 10% giá bán/trẻ/tháng; hạn mức cứng theo tổ chức trong pilot |
+### ⏳ D-06 · Quyền của Quản trị viên SaaS với dữ liệu trẻ
 
-### Nhóm 7 · Production
+- **Nội dung:** spec 001 đã khóa mặc định: QT SaaS không đọc được dữ liệu trẻ. Câu hỏi còn lại là cơ chế hỗ trợ kỹ thuật.
+- **Phương án:** (A) Chủ trung tâm cấp quyền hỗ trợ **có thời hạn** (≤ 72 giờ), có audit, thu hồi được (làm ở 013/R5); trước đó hỗ trợ qua chia sẻ màn hình — *đề xuất*. (B) Không bao giờ có quyền, chỉ chia sẻ màn hình. (C) Quyền đọc dữ liệu đã ẩn danh.
+- **Ưu/nhược:** A cân bằng giữa hỗ trợ và quyền riêng tư nhưng cần xây cơ chế cấp quyền. B an toàn nhất nhưng khó xử lý lỗi dữ liệu. C phức tạp, ẩn danh dễ sót.
+- **Chi phí:** A ~1 tuần công ở R5. B: 0. C: 2–3 tuần.
+- **Rủi ro:** A cần audit chặt để tránh lạm dụng. B làm chậm hỗ trợ khi có nhiều khách hàng.
 
-| Mã | Quyết định | Đề xuất |
-|---|---|---|
-| **D-21** | Cổng trước dữ liệu thật | Checklist FR-116 tại `mvp-scope.md` §4 phải hoàn tất 100% và founder ký duyệt trước khi nhập dữ liệu trẻ thật đầu tiên — tức là **trước khi design partner dùng R1 thật** (NB-03 pháp lý và NB-04 rà soát bảo mật phải xong trong giai đoạn R1) |
-| **D-22** | Quy trình Git | Bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh; feature branch theo tên spec. (Cần founder bật branch protection trên GitHub) |
+### ⏳ D-07 · Lịch học trong Release 1
+
+- **Nội dung:** màn hình "Hôm nay" của giáo viên cần lịch, nhưng lịch đầy đủ (FR-091) thuộc Commercial V1.
+- **Phương án:** (A) Lịch buổi cá nhân lặp lại **tối thiểu** ở 005, mở rộng ở 011 mà không viết lại — *đề xuất*. (B) Làm FR-091 đầy đủ ở R1. (C) Nhập tay từng buổi, không có lịch lặp.
+- **Ưu/nhược:** A đủ cho "Hôm nay", R1 không bị dài thêm. B đầy đủ nhưng R1 dài thêm 3–4 tuần. C tạo gánh nặng nhập liệu (trái Hiến chương V).
+- **Chi phí:** A ~1 tuần công. B ~4–5 tuần. C ~0,5 tuần.
+- **Rủi ro:** A phải thiết kế mô hình dữ liệu lịch đủ mở để 011 mở rộng. Rủi ro này được kiểm tra trong plan 005.
+
+### ⏳ D-09 · Người biên soạn và kiểm định nội dung thư viện
+
+- **Nội dung:** IEP ở R1 dùng thư viện mục tiêu/hoạt động; thư viện trống thì R1 không dùng được.
+- **Phương án:** (A) Chuyên gia các chi nhánh biên soạn độc lập từ nguồn công khai (WHO, NICE, CDC, NCAEP/AFIRM…), có 1 người kiểm định được chỉ định — *đề xuất*. (B) Thuê chuyên gia bên ngoài. (C) Mua bản quyền bộ chương trình thương mại.
+- **Ưu/nhược:** A rẻ và phù hợp thực tế Việt Nam nhưng tốn thời gian của chuyên gia. B nhanh hơn nhưng tốn tiền. C có chất lượng sẵn nhưng chi phí cao, ràng buộc bản quyền, khó tùy biến.
+- **Chi phí:** A: 0 tiền mặt, ~40–80 giờ chuyên gia cho bộ khởi tạo (~100–150 mục tiêu). B: ước 10–30 triệu, vượt ngân sách hiện tại. C: chưa có báo giá.
+- **Rủi ro:** chất lượng chuyên môn và tiến độ. **Cần founder chỉ định người và thời gian.**
+
+### ⏳ D-10 · Kênh thông báo ngoài
+
+- **Phương án:** (A) R1: chỉ thông báo trong ứng dụng. R3: thêm Web Push + email giao dịch không chứa dữ liệu trẻ. R5: Zalo OA/ZNS, SMS sau khi có pháp nhân và đồng ý — *đề xuất*. (B) Zalo ngay từ R3.
+- **Ưu/nhược:** A ít rủi ro dữ liệu, chi phí thấp, nhưng phụ huynh phải mở ứng dụng. B tiếp cận phụ huynh tốt hơn (Zalo phổ biến) nhưng cần pháp nhân, xét duyệt mẫu tin, đồng ý, và tốn phí mỗi tin.
+- **Chi phí:** A ~0. B có phí mỗi tin nhắn (chưa có báo giá) + ~1–2 tuần tích hợp.
+- **Rủi ro:** A có thể làm KPI "50% phụ huynh mở báo cáo" khó đạt. Đo ở pilot rồi quyết định.
+
+### ⏳ D-12 · Quy trình sự việc an toàn khẩn cấp
+
+- **Phương án:** (A) Phần mềm chỉ ghi nhận + thông báo trong ứng dụng cho chuyên gia và quản lý chi nhánh; xử lý theo quy trình hiện có của trung tâm — *đề xuất*. (B) Thêm quy trình xử lý nhiều bước trong phần mềm.
+- **Ưu/nhược:** A đơn giản, không thay thế trách nhiệm con người, nhưng phụ thuộc người nhận mở ứng dụng. B theo dõi được nhưng phức tạp và dễ tạo cảm giác "phần mềm lo rồi".
+- **Chi phí:** A ~3–4 ngày công (trong 005). B ~2 tuần.
+- **Rủi ro:** thông báo trong ứng dụng có thể bị trễ. **Cần trung tâm cung cấp quy trình và danh sách người nhận.** Sự việc khẩn cấp vẫn phải gọi điện trực tiếp theo quy trình trung tâm.
+
+### ⏳ D-13b · Con số phân bổ ngân sách
+
+- **Nội dung:** bảng tại `docs/business/budget-allocation.md`: công cụ 24 tr · API AI 8 tr · hạ tầng 20 tr · thuê ngoài (pháp lý + bảo mật) 22 tr · thiết bị 4 tr · dự phòng 22 tr. Giải ngân 3 đợt gắn cổng kết quả.
+- **Cần founder:** xác nhận gói công cụ AI coding đang dùng và chi phí thực, duyệt trần từng nhóm.
+- **Rủi ro:** nếu chi phí công cụ thực tế > 2 triệu/tháng thì phải giảm hạng mục khác hoặc dùng dự phòng.
+
+### ⏳ D-14 · Thời gian founder
+
+- **Phương án:** (A) Toàn thời gian: R0–R3 khoảng 5–6 tháng. (B) Bán thời gian (~20 giờ/tuần): khoảng 10–12 tháng.
+- **Ảnh hưởng:** chi phí hạ tầng và công cụ tăng theo thời gian. Ở phương án B cần kéo dài đợt giải ngân.
+
+### ⏳ D-15 · Mô hình tách biệt tenant
+
+- **Phương án:** (A) 1 database, cột `organization_id` + Row-Level Security + kiểm tra quyền ở ứng dụng — *đề xuất*. (B) Mỗi tổ chức một schema. (C) Mỗi tổ chức một database.
+- **Ưu/nhược:** A rẻ nhất, migration một lần, hai lớp bảo vệ, nhưng phải kỷ luật RLS + test. B, C cô lập mạnh hơn nhưng vận hành phức tạp, migration nhân theo số khách hàng, chi phí tăng.
+- **Chi phí:** A: không phát sinh. C: thêm chi phí DB theo khách hàng.
+- **Rủi ro:** A sai cấu hình RLS có thể làm lộ dữ liệu. Giảm thiểu bằng test chéo tenant bắt buộc trong CI và rà soát bảo mật NB-04. Có thể chuyển khách hàng Enterprise sang C sau này.
+
+### ⏳ D-17b · Thời hạn phiên của Hành chính/Kế toán
+
+- **Phương án:** (A) 7 ngày như nhân sự nghiệp vụ — đang áp tạm. (B) 12 giờ như vai trò quản trị, vì có quyền xem dữ liệu tài chính.
+- **Gợi ý:** A đến R4. Khi feature học phí (012) có thêm quyền tài chính thì chuyển sang B.
+
+### ⏳ D-18 · Thang mức hỗ trợ dùng chung
+
+- **Phương án:** (A) Thang 5 mức: Độc lập · Gợi ý lời nói · Gợi ý cử chỉ/hình ảnh · Làm mẫu · Hỗ trợ thể chất, cấu hình được theo tổ chức — *đề xuất*. (B) Mỗi trung tâm tự định nghĩa từ đầu.
+- **Ưu/nhược:** A thống nhất dữ liệu, so sánh được tiến bộ, UX nhanh. B linh hoạt nhưng khó báo cáo và khó dùng cho AI.
+- **Rủi ro:** thuật ngữ phải được chuyên gia xác nhận (đề xuất giáo dục). Chốt trước plan 004.
+
+### ⏳ D-19 · Giám sát lỗi
+
+- **Phương án:** (A) Dịch vụ giám sát lỗi có gói miễn phí + **bắt buộc lọc PII** — nhanh, ~0 đ. (B) Tự host công cụ mã nguồn mở tại VN: dữ liệu ở trong nước, tốn ~0,3–0,5 triệu/tháng tài nguyên + công vận hành. (C) Chỉ dùng log trên server.
+- **Gợi ý:** A cho dev/staging ngay. Production theo kết luận pháp lý (dòng 6 bảng đánh giá D-05).
+- **Rủi ro:** A có thể là chuyển dữ liệu kỹ thuật ra nước ngoài (đã giảm thiểu). C phát hiện lỗi chậm.
+
+### ⏳ D-20 · Mục tiêu chi phí AI
+
+- **Nội dung:** theo `ai-cost-model.md`, tổ hợp đề xuất tốn ~6.300 đ/trẻ (R2–R3) và ~8.000 đ/trẻ (R4) với giá STT trung bình. **STT là khoản lớn nhất.**
+- **Phương án:** (A) Mục tiêu ≤ 10% giá bán, quota cứng theo trung tâm, cảnh báo 80%. (B) ≤ 15% trong pilot, ≤ 10% khi thương mại.
+- **Gợi ý:** B. Mục tiêu 10% chỉ đạt được nếu giá STT thực tế ở mức thấp–trung bình. Chốt sau thực nghiệm E1, E2.
+
+### ⏳ D-22 · Quy trình Git và bảo vệ nhánh
+
+- **Nội dung:** bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh, feature branch theo tên spec.
+- **Cần founder:** bật branch protection trên GitHub (cài đặt repository). Tác vụ này không làm được từ phiên này nếu thiếu quyền admin.
+- **Chi phí:** 0. **Rủi ro nếu không làm:** code chưa test có thể vào nhánh chính.
+
+### ⏳ D-23 · Phê duyệt chính thức Hiến chương v1.1.0
+
+- **Nội dung:** Hiến chương đã gồm 12 nguyên tắc gốc + 8 nguyên tắc bổ sung của founder (nguyên tắc XIII mới: Khả năng xuất dữ liệu). Khi duyệt sẽ ghi ngày phê chuẩn.
 
 ---
 

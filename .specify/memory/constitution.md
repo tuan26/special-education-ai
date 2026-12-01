@@ -1,3 +1,14 @@
+<!--
+Sync Impact Report
+- Version: 1.0.0 → 1.1.0 (MINOR: thêm nguyên tắc XIII, mở rộng II, III, V, VI, IX, X theo 8 nguyên tắc
+  bổ sung của founder ngày 2026-12-01)
+- Principles modified: II (privacy by design từ kiến trúc), III (phạm vi duyệt của con người),
+  V (ghi nhận nhanh trên điện thoại), VI (mọi kênh: API, truy vấn, tệp, log, tác vụ nền),
+  IX (phạm vi audit), X (quota AI theo trung tâm, chi phí theo tác vụ, chống khóa nhà cung cấp)
+- Added: XIII. Khả năng xuất dữ liệu (Data Portability)
+- Templates: plan-template "Constitution Check" đọc file này lúc chạy — không cần sửa template
+- Follow-up: RATIFICATION_DATE chờ founder phê duyệt chính thức Hiến chương
+-->
 # Special Education AI SaaS — Hiến chương dự án (Constitution)
 
 Hiến chương này là bộ nguyên tắc **bắt buộc** cho mọi specification, kế hoạch, task, mã nguồn,
@@ -25,6 +36,10 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 ### II. Bảo mật và quyền riêng tư ngay từ thiết kế (Security & Privacy by Design)
 
+- Bảo vệ dữ liệu trẻ em PHẢI là thuộc tính của **kiến trúc** (mô hình dữ liệu, ranh giới module,
+  luồng dữ liệu, hạ tầng), được thiết kế trong plan trước khi viết code — KHÔNG ĐƯỢC bổ sung sau.
+  Mỗi plan PHẢI có mục đánh giá dữ liệu cá nhân: dữ liệu nào, mục đích, ai truy cập, lưu ở đâu,
+  bao lâu, có rời hệ thống không.
 - Dữ liệu trẻ em được coi là **dữ liệu nhạy cảm** ở mọi tầng: lưu trữ, truyền tải, log, backup,
   export, môi trường phát triển.
 - Kiểm tra quyền PHẢI thực hiện ở backend cho mọi truy vấn/thao tác; kiểm tra ở giao diện chỉ để
@@ -43,7 +58,9 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 - AI chỉ tạo **bản nháp** và **đề xuất**. AI KHÔNG ĐƯỢC tự phê duyệt, tự công bố, tự thay đổi
   chương trình đã phê duyệt, hoặc tự ghi đè dữ liệu đã xác nhận.
 - Dữ liệu AI trích xuất PHẢI được giáo viên xác nhận trước khi trở thành quan sát chính thức.
-- IEP và nội dung chuyên môn chỉ có hiệu lực sau khi người có thẩm quyền phê duyệt.
+- Mục tiêu, kế hoạch (IEP), nội dung chuyên môn và báo cáo chuyên môn PHẢI được giáo viên/chuyên
+  gia có thẩm quyền duyệt **trước khi áp dụng hoặc gửi phụ huynh**; không có đường nào để nội dung
+  AI tới phụ huynh mà không qua bước duyệt của con người.
 - Giao diện và dữ liệu PHẢI phân biệt rõ: bản nháp AI / đã xác nhận / đã phê duyệt / đã công bố,
   và phân biệt nguồn: giáo viên / phụ huynh / chuyên gia / AI suy luận.
 
@@ -60,6 +77,9 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 ### V. Ưu tiên trải nghiệm giáo viên (Teacher Experience First)
 
 - Thiết kế mobile-first; nút lớn; tối thiểu nhập bàn phím; hỗ trợ giọng nói và nhập nhanh.
+- Giáo viên PHẢI ghi nhận được một buổi học thông thường nhanh chóng trên điện thoại (mục tiêu
+  ≤ 2 phút thủ công, ~60 giây bằng giọng nói); mọi thay đổi làm tăng thời gian này phải được đo và
+  có lý do.
 - KHÔNG ĐƯỢC bắt nhập lại dữ liệu hệ thống đã có; PHẢI cho phép lưu nháp; PHẢI có đường thay thế
   khi mạng yếu hoặc AI lỗi (nhập thủ công luôn khả dụng).
 - Mỗi tính năng mới PHẢI trả lời được: "Việc này giảm hay tăng công việc của giáo viên?". Tính
@@ -70,6 +90,8 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 - Mọi bản ghi thuộc tổ chức PHẢI mang định danh tổ chức (tenant) và mọi truy vấn PHẢI bị giới
   hạn theo tenant ở tầng truy cập dữ liệu, kèm một lớp phòng thủ thứ hai tại database.
+- Tách biệt áp dụng cho **mọi kênh**: API, truy vấn, tệp, log, nhật ký, dữ liệu xuất, bộ nhớ đệm và
+  tác vụ nền. Tác vụ nền PHẢI mang ngữ cảnh tổ chức và chạy dưới cùng lớp bảo vệ.
 - Phân quyền PHẢI hỗ trợ ba phạm vi: tổ chức → chi nhánh → từng trẻ.
 - Quản trị viên SaaS KHÔNG mặc định có quyền đọc hồ sơ nhạy cảm của trẻ.
 - Mỗi feature chạm vào dữ liệu tenant PHẢI có test truy cập chéo tenant và chéo chi nhánh.
@@ -93,8 +115,9 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 ### IX. Khả năng truy vết (Traceability)
 
-- Mọi thay đổi quan trọng (quyền, IEP, phê duyệt, công bố, chuyển chi nhánh, truy cập hồ sơ nhạy
-  cảm) PHẢI có nhật ký kiểm toán append-only: ai, khi nào, làm gì, trên đối tượng nào, lý do.
+- Mọi hành động quan trọng liên quan tới hồ sơ trẻ, đánh giá, kế hoạch (IEP), phê duyệt, công bố
+  báo cáo, chuyển chi nhánh, phân quyền, truy cập và xuất dữ liệu nhạy cảm PHẢI có nhật ký kiểm
+  toán append-only: ai, khi nào, làm gì, trên đối tượng nào, kết quả, lý do.
 - Chương trình giáo dục và nội dung chuyên môn PHẢI có phiên bản; phiên bản đã phê duyệt là bất biến.
 - Mọi requirement, task, test và commit NÊN tham chiếu mã yêu cầu (FR-xxx, feature NNN).
 
@@ -102,8 +125,16 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 - Tổng vốn ban đầu dưới 100 triệu đồng. Mỗi lựa chọn hạ tầng/dịch vụ trả phí PHẢI có ước tính chi
   phí hằng tháng; mọi dịch vụ mới có phí định kỳ cần founder phê duyệt.
-- Chi phí AI PHẢI được đo theo tổ chức (usage record), có hạn mức và cảnh báo ngân sách.
-- Ưu tiên dịch vụ có thể thay thế (provider abstraction), tránh khóa chặt nhà cung cấp.
+- Chi phí AI PHẢI được đo theo **từng trung tâm và từng loại tác vụ** (usage record); mỗi trung
+  tâm có **quota riêng**, cảnh báo khi sắp hết ngân sách (mặc định 80%) và chặn mềm/cứng khi vượt;
+  khi vượt quota, chức năng cơ bản vẫn chạy (nhập thủ công).
+- Ưu tiên model chi phí thấp cho trích xuất/phân loại/tổng hợp; chỉ dùng model mạnh khi eval chứng
+  minh cần thiết. KHÔNG ĐƯỢC giảm chi phí bằng cách hy sinh chất lượng chuyên môn hoặc bảo mật.
+- Giả định chi phí (giá STT, giá model, số token) PHẢI được kiểm chứng bằng thử nghiệm thực tế trước
+  khi dùng làm căn cứ ngân sách.
+- **Không khóa nhà cung cấp (no vendor lock-in):** nghiệp vụ lõi KHÔNG ĐƯỢC phụ thuộc trực tiếp SDK
+  của nhà cung cấp AI hay hạ tầng; mọi tích hợp đi qua interface/contract có phiên bản để đổi nhà
+  cung cấp mà không sửa nghiệp vụ lõi.
 
 ### XI. Không tạo dữ liệu quan sát giả (No Fabricated Observations)
 
@@ -119,6 +150,17 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 - Release 1 PHẢI hoạt động khi chưa kết nối AI bên ngoài; mọi tính năng AI PHẢI có chế độ suy
   giảm (degraded mode) để chức năng cơ bản vẫn chạy khi AI lỗi.
 - Chỉ tạo bảng/database entity cần cho feature đang triển khai.
+
+### XIII. Khả năng xuất dữ liệu (Data Portability)
+
+- Trung tâm PHẢI xuất được dữ liệu của mình ở định dạng phổ biến (CSV/XLSX cho dữ liệu bảng,
+  JSON cho dữ liệu có cấu trúc, PDF cho tài liệu đã duyệt, tệp gốc cho tài liệu tải lên).
+- Mỗi feature sở hữu dữ liệu PHẢI bổ sung dữ liệu đó vào chức năng xuất, theo đúng phân quyền,
+  có xác thực lại, ghi nhật ký và chỉ chứa dữ liệu của tổ chức yêu cầu.
+- Dữ liệu xuất KHÔNG ĐƯỢC chứa bí mật hệ thống (mật khẩu, token, khóa).
+
+*Lý do:* khách hàng sở hữu dữ liệu của mình; xuất dữ liệu là điều kiện tin cậy thương mại và
+phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
 
 ## Ràng buộc kỹ thuật và pháp lý
 
@@ -164,4 +206,4 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
   tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
 - Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
 
-**Version**: 1.0.0 | **Status**: Draft — chờ founder phê duyệt | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-01
+**Version**: 1.1.0 | **Status**: Draft — đã gồm nguyên tắc bổ sung của founder (2026-12-01), chờ phê duyệt chính thức | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-01

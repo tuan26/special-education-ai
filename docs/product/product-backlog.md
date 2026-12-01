@@ -1,6 +1,6 @@
 # Product Backlog — Special Education AI SaaS
 
-**Phiên bản:** 0.1 (bản đề xuất, chờ founder phê duyệt)
+**Phiên bản:** 0.2 — cấu trúc Release/Feature đã duyệt (D-01, D-03); feature 014 còn Pending (D-02)
 **Ngày:** 2026-12-01
 **Nguồn:** `docs/product/master-requirements-v2.0.md` (Master Requirements v2.0)
 **Liên quan:** `mvp-scope.md`, `feature-dependencies.md`, `../decisions/decisions-for-approval.md`
@@ -174,14 +174,15 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-001-02 Chủ trung tâm cập nhật thông tin tổ chức; Quản trị viên SaaS bật/tắt module theo tổ chức, Chủ trung tâm xem (FR-001)
 - PB-001-03 Tạo/sửa/ngừng hoạt động chi nhánh; phân công quản lý chi nhánh (FR-002)
 - PB-001-04 Mời người dùng, gán vai trò theo phạm vi tổ chức/chi nhánh; một người nhiều vai trò (FR-003)
-- PB-001-05 Đăng nhập, đăng xuất, khôi phục mật khẩu, MFA cho vai trò đặc quyền (FR-003, FR-110)
-- PB-001-06 Quản lý phiên đăng nhập: xem/thu hồi phiên, hết hạn phiên (FR-003)
+- PB-001-05 Đăng nhập bằng email hoặc tên đăng nhập do quản lý cấp (D-11), đăng xuất, khôi phục mật khẩu an toàn, MFA bắt buộc cho QT SaaS/Chủ TT/người phân quyền (D-16) (FR-003, FR-110)
+- PB-001-06 Quản lý phiên: xem/thu hồi phiên, hết hạn theo vai trò (D-17), thu hồi khi đổi mật khẩu/rủi ro, cảnh báo thiết bị mới (FR-003)
 - PB-001-07 Kích hoạt/vô hiệu hóa tài khoản, thu hồi phiên tức thì (FR-003)
 - PB-001-08 Tách biệt tenant hai lớp + bộ test truy cập chéo (FR-110, Hiến chương VI)
 - PB-001-09 Nhật ký kiểm toán append-only cho sự kiện xác thực và phân quyền (FR-114)
 - PB-001-10 Bảo mật nền: TLS, mã hóa lưu trữ, log không chứa dữ liệu nhạy cảm, rate limit (FR-111)
 - PB-001-11 Hạ tầng tin cậy: backup tự động + thử restore, giám sát lỗi, job queue (FR-115)
 - PB-001-12 Khung giao diện theo vai trò (menu riêng 4 nhóm vai trò), PWA shell, tiếng Việt (mục 5)
+- PB-001-14 Xuất dữ liệu quản trị tổ chức CSV/XLSX + khung xuất dữ liệu dùng chung cho các feature sau (Hiến chương XIII)
 - PB-001-13 CI: lint, type-check, test, migration check; dữ liệu giả lập cho demo (mục 8.5, 14)
 
 ### 002-student-profile — R1
@@ -248,7 +249,9 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-006-05 Kiểm tra: không bịa số, không bịa mục tiêu, phân biệt quan sát/suy luận, đánh dấu chưa rõ (FR-053)
 - PB-006-06 Màn hình xác nhận song song transcript–dữ liệu (FR-054)
 - PB-006-07 Giảm thiểu/ẩn danh dữ liệu gửi đi, không lưu audio quá thời hạn (FR-113)
-- PB-006-08 Ghi nhận usage & chi phí AI theo tổ chức, hạn mức, rate limit (FR-101 lõi)
+- PB-006-08 Quota AI riêng cho từng trung tâm, đo chi phí theo từng tác vụ, cảnh báo 80%, chặn tác vụ không thiết yếu khi vượt, rate limit (FR-101 lõi, Hiến chương X)
+- PB-006-11 Module AI độc lập: contract có phiên bản, ports/adapters, định tuyến model theo tác vụ, đổi provider bằng cấu hình (D-04, D-08)
+- PB-006-12 Thực nghiệm E1 (STT) và E2 (trích xuất) bằng dữ liệu giả lập, cập nhật mô hình chi phí trước khi chốt provider (`docs/business/ai-cost-model.md`)
 - PB-006-09 Đo thời gian xử lý, thời gian chỉnh sửa, tỷ lệ sửa (FR-055)
 - PB-006-10 Bộ đánh giá (eval) trích xuất tiếng Việt bằng dữ liệu giả lập (mục 14.2)
 
@@ -268,6 +271,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-014-02 Yêu cầu truy cập/xuất/xóa dữ liệu, quy trình xử lý và thời hạn (FR-112)
 - PB-014-03 Chính sách lưu trữ dữ liệu cấu hình theo tổ chức (FR-001, FR-112)
 - PB-014-04 Hồ sơ các bên xử lý dữ liệu bên ngoài (FR-112)
+- PB-014-05 Xuất **toàn bộ** dữ liệu của trung tâm (CSV/XLSX/JSON + tệp gốc + PDF đã duyệt) theo một yêu cầu, chạy nền, có audit (Hiến chương XIII). Trước R3, mỗi feature tự cung cấp xuất dữ liệu của mình.
 
 ### 010-specialist-recommendations — R4
 - PB-010-01 Retrieval từ thư viện đã duyệt (FR-025 mở rộng)

@@ -1,6 +1,6 @@
 # Phạm vi MVP có thể sử dụng thực tế
 
-**Phiên bản:** 0.1 — 2026-12-01 · Trạng thái: **chờ founder phê duyệt (D-03)**
+**Phiên bản:** 0.2 — 2026-12-01 · Trạng thái: **D-03 đã duyệt** (MVP = R0–R3, phân biệt bắt buộc để pilot / có thể trì hoãn, không phát triển tất cả cùng lúc). Phân loại ở §2a đang chờ founder xác nhận.
 
 ## 1. Định nghĩa
 
@@ -13,6 +13,24 @@
 
 Lý do MVP gồm R2 và R3: Master Requirements xếp EPIC 06 (giọng nói) và EPIC 09 (phụ huynh) vào MVP,
 và giá trị cốt lõi "60 giây ghi chú → … → báo cáo hữu ích cho phụ huynh" cần cả hai.
+
+## 2a. Phân loại: bắt buộc để pilot / có thể trì hoãn (D-03)
+
+Nguyên tắc: các release triển khai **tuần tự**. Trong mỗi release, nhóm "Bắt buộc" làm trước. Nhóm "Trì hoãn
+được" chỉ làm khi nhóm bắt buộc đã đạt Definition of Done **và** pilot cho thấy cần thiết. Nếu không,
+chuyển sang release sau. Không có chức năng nào bị loại khỏi backlog.
+
+| Release | Bắt buộc để pilot | Có thể trì hoãn (không chặn pilot) |
+|---|---|---|
+| R0 (001) | Tổ chức, chi nhánh, mời/kích hoạt (email + tên đăng nhập), phân quyền 3 phạm vi, MFA cho vai trò quản trị, hết hạn/thu hồi phiên, tách biệt tenant mọi kênh, audit, backup/restore, khung UI theo vai trò | Thông báo đăng nhập từ thiết bị mới qua email (giữ thông báo trong ứng dụng); xuất XLSX (giữ CSV); logo tổ chức |
+| R1 (002) | Hồ sơ cơ bản, người giám hộ, **hồ sơ đồng ý**, phân công trẻ, hồ sơ khám + xác minh, hồ sơ phát triển, audit truy cập | Import Excel nâng cao (ánh xạ cột tự do; giữ import theo mẫu cố định); chuyển chi nhánh (làm khi có nhu cầu thật); dòng thời gian đầy đủ |
+| R1 (003) | Cấu trúc phân cấp, thư viện mục tiêu + hoạt động, quy trình kiểm định, tìm kiếm theo lĩnh vực/kỹ năng | Thư viện riêng nâng cao (chia sẻ có phân quyền chi tiết); tìm kiếm theo đủ 8 tiêu chí |
+| R1 (004) | Đánh giá đầu vào, IEP thủ công, tiêu chí đo, phê duyệt, phiên bản bất biến | So sánh phiên bản dạng trực quan (giữ danh sách thay đổi); gợi ý mục tiêu theo quy tắc; nhắc đánh giá quá hạn |
+| R1 (005) | Lịch lặp tối thiểu, "Hôm nay", nhập nhanh, lưu nháp **offline**, xác nhận, chống trùng, kiểm tra dữ liệu, "Báo sự việc" | Tỷ lệ hoàn thành nhật ký cho quản lý; trạng thái buổi chi tiết |
+| R1 (007) | Tiến bộ theo mục tiêu, nhãn nguồn dữ liệu, truy về buổi gốc | So sánh giai đoạn, chỉ báo thiếu dữ liệu nâng cao |
+| R1 (008) | Nháp đánh giá tuần theo quy tắc, chuyên gia duyệt, xuất PDF | Đánh giá tháng (làm sau khi đánh giá tuần ổn định) |
+| R2 (006) | Ghi âm, STT, trích xuất, màn hình xác nhận, giảm thiểu dữ liệu, quota + đo chi phí, eval, nhập thủ công thay thế | Đo thời gian chỉnh sửa chi tiết; ghi âm khi offline rồi xử lý sau |
+| R3 (009, 014) | Kích hoạt phụ huynh (không bắt buộc email), báo cáo đã duyệt, tiến bộ đơn giản, thông báo trong ứng dụng, rút đồng ý, yêu cầu xuất/xóa | Hoạt động tại nhà có phản hồi; phụ huynh gửi quan sát/ghi âm; Web Push; tải hồ sơ khám từ phụ huynh |
 
 ## 2. Release 1 — phạm vi tối thiểu hoàn chỉnh
 
@@ -57,9 +75,10 @@ trên sử dụng thật tại design partner, **sau khi qua cổng FR-116**.
 
 ## 4. Cổng FR-116 — trước khi dùng dữ liệu thật của trẻ
 
-Bắt buộc hoàn thành **tất cả** trước khi nhập dữ liệu thật đầu tiên:
+Bắt buộc hoàn thành **tất cả** trước khi nhập dữ liệu thật đầu tiên (D-21 đã duyệt — trước đó chỉ dùng dữ liệu giả lập hoặc dữ liệu đã ẩn danh theo cách được NB-03 chấp thuận):
 
 - [ ] Đánh giá pháp lý bảo vệ dữ liệu cá nhân (bao gồm dữ liệu trẻ em, chuyển dữ liệu ra nước ngoài nếu có) — NB-03.
+- [ ] Bảng đánh giá vị trí lưu trữ và luồng dữ liệu hoàn tất và được ký duyệt — `docs/legal/data-residency-assessment.md` (D-05).
 - [ ] Mẫu văn bản đồng ý của người giám hộ được duyệt; hệ thống ghi nhận đồng ý hoạt động.
 - [ ] Rà soát bảo mật độc lập (tenant isolation, phân quyền, file, log) — NB-04.
 - [ ] Backup + restore đã thử thành công trên môi trường production.

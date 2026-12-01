@@ -18,7 +18,10 @@ Spec-Driven Development với GitHub Spec-Kit v1.4.5.
 | Phạm vi MVP | `docs/product/mvp-scope.md` |
 | Kiến trúc & chi phí | `docs/architecture/architecture-proposal.md` |
 | Thiết kế UX/UI theo vai trò | `docs/ux/ux-design.md` |
-| Quyết định chờ phê duyệt | `docs/decisions/decisions-for-approval.md` |
+| Quyết định đã duyệt / Pending | `docs/decisions/decisions-for-approval.md` |
+| Mô hình chi phí AI (trung tâm 40 trẻ) | `docs/business/ai-cost-model.md` |
+| Phân bổ ngân sách 100 triệu | `docs/business/budget-allocation.md` |
+| Đánh giá vị trí lưu trữ & luồng dữ liệu | `docs/legal/data-residency-assessment.md` |
 | Spec feature 001 | `specs/001-foundation-auth-tenancy/spec.md` |
 | Hướng dẫn cho AI agents | `CLAUDE.md` |
 
