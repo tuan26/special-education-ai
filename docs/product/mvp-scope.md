@@ -7,7 +7,7 @@
 | Mốc | Gồm | Ai dùng | Điều kiện dữ liệu |
 |---|---|---|---|
 | **Demo nội bộ** | R0 | Founder | Chỉ dữ liệu giả lập |
-| **Release 1 tối thiểu hoàn chỉnh** | R0 + R1 | 1 chi nhánh design partner (giáo viên, chuyên gia, quản lý) | Dữ liệu giả lập; dữ liệu thật **chỉ sau** cổng FR-116 và có hồ sơ đồng ý |
+| **Release 1 tối thiểu hoàn chỉnh** | R0 + R1 | 1 chi nhánh design partner (giáo viên, chuyên gia, quản lý) | Kiểm thử UX bằng dữ liệu giả lập; dùng thật **chỉ sau** khi qua cổng FR-116 (§4) và có hồ sơ đồng ý |
 | **MVP thử nghiệm** | R0 + R1 + R2 + R3 | Pilot 2 chi nhánh (giáo viên, chuyên gia, quản lý, phụ huynh) | Dữ liệu thật sau cổng FR-116 |
 | Commercial V1 | + R4 + R5 | 7 chi nhánh + ≥ 3 trung tâm độc lập | Hợp đồng thương mại |
 
@@ -39,7 +39,11 @@ cho phụ huynh.
 | Học phí, gói SaaS, tự đăng ký | R5 (012, 013) | Thuộc Commercial V1; trung tâm đang có công cụ học phí riêng |
 | Yêu cầu xuất/xóa dữ liệu tự phục vụ | R3 (014) | R1–R2 xử lý thủ công theo runbook |
 
-### Tiêu chí chấp nhận R1 (đo tại design partner)
+### Tiêu chí chấp nhận R1
+
+Tiêu chí 1, 3, 4 đo bằng **dữ liệu giả lập** trong buổi kiểm thử UX có kịch bản; tiêu chí 2 và 5 đo
+trên sử dụng thật tại design partner, **sau khi qua cổng FR-116**.
+
 1. Giáo viên ghi nhận một buổi học thông thường (3 mục tiêu) trên điện thoại trong ≤ 2 phút, không cần hướng dẫn sau buổi đào tạo đầu tiên.
 2. ≥ 80% buổi học trong 2 tuần thử có nhật ký được xác nhận (KPI mục 12).
 3. Chuyên gia tạo và duyệt một IEP 5 mục tiêu từ thư viện trong ≤ 30 phút.
@@ -67,8 +71,8 @@ Bắt buộc hoàn thành **tất cả** trước khi nhập dữ liệu thật 
 | Giai đoạn | Thời lượng ước tính (toàn thời gian) | Song song ngoài phần mềm |
 |---|---|---|
 | R0 | 3–4 tuần | Phỏng vấn 7 chi nhánh (NB-01) |
-| R1 | 8–10 tuần | Biên soạn thư viện (NB-02), pháp lý (NB-03) |
+| R1 | 8–10 tuần | Biên soạn thư viện (NB-02), pháp lý (NB-03), rà soát bảo mật R0–R1 (NB-04) → cổng FR-116 → design partner dùng thật |
 | R2 | 4–5 tuần | Thu thập mẫu giọng nói giả lập để eval |
-| R3 | 4–5 tuần | Rà soát bảo mật (NB-04) → pilot 2 chi nhánh |
+| R3 | 4–5 tuần | Rà soát bảo mật bổ sung cho phần mới (AI, cổng phụ huynh) → pilot 2 chi nhánh |
 
 Ước tính mang tính tham khảo, sẽ hiệu chỉnh sau R0 dựa trên tốc độ thực tế.

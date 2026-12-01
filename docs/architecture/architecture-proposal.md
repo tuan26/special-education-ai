@@ -11,7 +11,7 @@ Liên quan: Hiến chương (`.specify/memory/constitution.md`), `../product/fea
 ## 1. Tiêu chí lựa chọn
 
 1. Một người (founder) + AI agents vận hành được → **ít ngôn ngữ, ít dịch vụ, ít thành phần chạy**.
-2. Chi phí hạ tầng pilot ≤ 3 triệu đồng/tháng.
+2. Chi phí hạ tầng pilot ≤ 3,5 triệu đồng/tháng (ước tính §10.1: 1,5–3,4 triệu).
 3. Bảo mật/tenant isolation là thuộc tính của kiến trúc, không phụ thuộc vào việc lập trình viên "nhớ".
 4. AI là thành phần thay thế được và có thể tắt mà hệ thống vẫn chạy.
 5. AI coding agents viết code tốt và nhất quán (hệ sinh thái phổ biến, kiểu dữ liệu chặt).
@@ -94,11 +94,11 @@ rõ trong plan).
 | Module | Bảng sở hữu (entity Master Req. mục 7) | Feature | Release |
 |---|---|---|---|
 | `identity` | User, Credential, Session, MfaFactor, PasswordResetToken | 001 | R0 |
-| `tenancy` | Organization, Branch, Membership, RoleAssignment, FeatureFlag (theo tổ chức) | 001 | R0 |
-| `authz` | (không bảng riêng; chính sách quyền + đọc assignment) | 001 | R0 |
+| `tenancy` | Organization, Branch, Membership, Invitation, RoleAssignment, ModuleSetting (= FeatureFlag theo tổ chức ở MR §7) | 001 | R0 |
+| `authz` | Không bảng riêng. Role/Permission (MR §7) được hiện thực là **danh mục vai trò cố định + chính sách quyền trong code** (có version, có test), không phải bảng cấu hình, vì 7 vai trò đã xác định và quyền tùy biến làm tăng rủi ro leo thang đặc quyền. Cung cấp cơ chế SubjectAccessGrant (quyền theo đối tượng) để `students` cấp quyền theo trẻ | 001 | R0 |
 | `audit` | AuditEvent (append-only) | 001 | R0 |
 | `platform` | BackgroundJob (của queue), FileObject | 001 | R0 |
-| `students` | Student, Guardian, GuardianRelationship, Enrollment, StudentAssignment, BranchTransfer, DiagnosticDocument, DevelopmentProfile, TimelineEvent | 002 | R1 |
+| `students` | Student, Guardian, GuardianRelationship, Enrollment, StudentAssignment (dữ liệu cho SubjectAccessGrant), BranchTransfer, DiagnosticDocument, DevelopmentProfile, TimelineEvent | 002 | R1 |
 | `consent` | ConsentRecord, ProcessingPurpose (R1); DataRequest, RetentionPolicy, DataProcessor (R3) | 002, 014 | R1/R3 |
 | `library` | SkillDomain, SkillGroup, Skill, SkillGoal, Activity, KnowledgeSource, KnowledgeReview, ContentVersion | 003 | R1 |
 | `planning` | Assessment, EducationPlan, PlanVersion, PlanGoal, Approval | 004 | R1 |
@@ -107,11 +107,11 @@ rõ trong plan).
 | `voice` | AudioRecording, Transcript, ExtractionResult | 006 | R2 |
 | `ai` | AiProviderConfig, AiInvocation, UsageRecord | 006 | R2 |
 | `parents` | HomeActivity, ParentObservation, ReportView | 009 | R3 |
-| `notifications` | Notification, NotificationPreference | 009 | R3 |
+| `notifications` | Notification (trong ứng dụng, tối thiểu — 005/R1 cho "Báo sự việc"), NotificationPreference, Web Push, email giao dịch (009/R3) | 005, 009 | R1/R3 |
 | `recommendations` | Recommendation, ReviewAlert | 010 | R4 |
 | `operations` | Class, Room, StaffProfile, StaffAssignment, Attendance (mở rộng Schedule) | 011 | R5 |
 | `billing` | TuitionPlan, Invoice, Payment | 012 | R5 |
-| `saas` | Plan, Subscription, SupportTicket | 013 | R5 |
+| `saas` | Plan, Subscription, SupportTicket, SupportAccessGrant | 013 | R5 |
 
 ## 5. Tách biệt tenant (FR-110, Hiến chương VI)
 
@@ -219,7 +219,7 @@ Audio (tải lên, mã hóa) → [job] STT → Transcript
 | LLM trích xuất | Claude Haiku 5.5 (mặc định đề xuất, chi phí thấp) · Claude Sonnet 5.5 (khi eval cho thấy Haiku chưa đạt) | Dùng structured outputs; quyết định cuối dựa trên eval |
 | LLM tóm tắt/đề xuất (R4) | Claude Sonnet 5.5 hoặc Opus 5.5 | Khối lượng thấp (1 lần/trẻ/tuần) |
 
-Giá LLM tham khảo (bảng giá Anthropic, cập nhật 2026-11-03, USD / 1 triệu token, vào/ra):
+Giá LLM tham khảo (USD / 1 triệu token, vào/ra) — nguồn: bảng giá chính thức trong tài liệu Claude API của Anthropic (https://platform.claude.com/docs/en/about-claude/pricing), bản lưu ngày 2026-11-03, tra cứu 2026-12-01; **phải tra lại trước khi chốt ngân sách**:
 Haiku 5.5: 0,10 / 0,50 · Sonnet 5.5: 2 / 10 · Opus 5.5: 4 / 20. Chính sách lưu giữ dữ liệu
 (bao gồm khả năng zero-data-retention theo thỏa thuận) **phải được xác minh với điều khoản hiện hành
 trước khi gửi dữ liệu thật** (FR-113).
@@ -274,7 +274,7 @@ Giả định: 20 buổi/tháng × 1,5 ghi chú/buổi = 30 ghi chú, mỗi ghi 
 | Trích xuất — Sonnet 5.5 (phương án) | 30 × (3k×2 + 1,5k×10)/1M | ~0,63 | ~16.400 |
 | Tóm tắt tuần R4 — Sonnet 5.5 | 4,3 × (10k×2 + 3k×10)/1M | ~0,22 | ~5.600 |
 
-- Phương án tiết kiệm (STT + Haiku, chưa có R4): **~3.000–5.500 đ/trẻ/tháng ≈ 5–9% doanh thu** ở mức
+- Phương án tiết kiệm (STT + Haiku, chưa có R4): **~3.000–5.500 đ/trẻ/tháng ≈ 4–9% doanh thu** ở mức
   giá 59.000–79.000 đ/trẻ.
 - Phương án Sonnet cho trích xuất: ~19.000–21.000 đ/trẻ ≈ 25–35% doanh thu → chỉ dùng nếu eval bắt buộc.
 - Mục tiêu đề xuất: **chi phí AI ≤ 10% giá bán/trẻ**, giám sát bằng UsageRecord.

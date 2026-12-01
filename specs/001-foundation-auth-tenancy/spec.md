@@ -1,6 +1,6 @@
 # Feature Specification: Nền tảng xác thực, tổ chức và tách biệt tenant
 
-**Feature Branch**: `001-foundation-auth-tenancy` *(trong phiên làm việc hiện tại, công việc được commit trên nhánh `claude/clever-cray-ox09a3` theo cấu hình môi trường)*
+**Feature Branch**: `001-foundation-auth-tenancy`
 
 **Created**: 2026-12-01
 
@@ -103,7 +103,7 @@ viên khác và tài khoản đó bị đăng xuất khỏi mọi thiết bị t
 
 1. **Given** người dùng có địa chỉ khôi phục, **When** yêu cầu khôi phục mật khẩu, **Then** nhận liên kết dùng một lần, hết hạn sau 30 phút; phản hồi trên màn hình giống hệt nhau dù tài khoản có tồn tại hay không.
 2. **Given** người dùng không có địa chỉ khôi phục, **When** quên mật khẩu, **Then** quản lý có thẩm quyền tạo mã đặt lại dùng một lần cho người đó; sự kiện được ghi nhật ký.
-3. **Given** quản lý vô hiệu hóa một tài khoản, **When** tài khoản đó đang đăng nhập trên điện thoại, **Then** mọi phiên bị thu hồi, thao tác tiếp theo bị từ chối và người dùng được đưa về màn hình đăng nhập với thông báo phù hợp.
+3. **Given** quản lý có thẩm quyền (FR-010a) vô hiệu hóa một tài khoản, **When** tài khoản đó đang đăng nhập trên điện thoại, **Then** mọi phiên bị thu hồi, thao tác tiếp theo bị từ chối và người dùng được đưa về màn hình đăng nhập với thông báo phù hợp.
 4. **Given** người dùng đã đăng nhập, **When** mở "Phiên đăng nhập", **Then** thấy danh sách thiết bị/phiên (loại thiết bị, thời điểm hoạt động gần nhất, vị trí ước lượng không chính xác) và có thể đăng xuất từng phiên hoặc tất cả phiên khác.
 5. **Given** vai trò bắt buộc xác thực hai lớp, **When** đăng nhập lần đầu, **Then** phải thiết lập yếu tố thứ hai và nhận mã khôi phục dự phòng trước khi vào hệ thống.
 6. **Given** đăng nhập sai liên tiếp quá ngưỡng, **When** tiếp tục thử, **Then** tài khoản bị tạm khóa theo thời gian tăng dần, người dùng thấy thông báo chung, và sự kiện được ghi nhật ký.
@@ -171,24 +171,25 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 
 - **FR-001**: Quản trị viên SaaS PHẢI tạo được tổ chức với tên, thông tin liên hệ, trạng thái (Đang hoạt động / Tạm ngừng) và mời ít nhất một Chủ trung tâm.
 - **FR-002**: Chủ trung tâm PHẢI cập nhật được thông tin tổ chức (tên hiển thị, logo, địa chỉ, liên hệ, múi giờ).
-- **FR-003**: Quản trị viên SaaS PHẢI bật/tắt được từng module cho từng tổ chức; trạng thái module PHẢI được kiểm tra ở hệ thống cho mọi thao tác thuộc module, không chỉ ẩn trên giao diện.
+- **FR-003**: Quản trị viên SaaS PHẢI bật/tắt được từng module cho từng tổ chức (vì module gắn với gói dịch vụ — feature 013); Chủ trung tâm xem được module nào đang bật; trạng thái module PHẢI được kiểm tra ở hệ thống cho mọi thao tác thuộc module, không chỉ ẩn trên giao diện.
 - **FR-004**: Chủ trung tâm PHẢI tạo, sửa, chuyển "Ngừng hoạt động" được chi nhánh; tên chi nhánh duy nhất trong tổ chức; chi nhánh ngừng hoạt động giữ nguyên dữ liệu và lịch sử.
 - **FR-005**: Chủ trung tâm PHẢI chỉ định được một hoặc nhiều Quản lý chi nhánh cho mỗi chi nhánh.
 
 **Tài khoản và phân quyền (MR FR-003, FR-110)**
 
 - **FR-006**: Hệ thống PHẢI hỗ trợ 7 vai trò: Quản trị viên SaaS, Chủ trung tâm, Quản lý chi nhánh, Chuyên gia giáo dục đặc biệt, Giáo viên, Phụ huynh/Người giám hộ, Nhân viên hành chính/Kế toán.
-- **FR-007**: Mỗi lần gán vai trò PHẢI có phạm vi: toàn tổ chức hoặc một chi nhánh cụ thể. Một người dùng PHẢI có thể giữ nhiều vai trò ở nhiều phạm vi; quyền hiệu lực là hợp của các vai trò ở vai trò đang làm việc.
+- **FR-007**: Mỗi lần gán vai trò PHẢI có phạm vi: toàn tổ chức hoặc một chi nhánh cụ thể. Một người dùng PHẢI có thể giữ nhiều vai trò ở nhiều phạm vi; Tại mỗi thời điểm người dùng làm việc với **một vai trò đang chọn**; quyền hiệu lực chỉ gồm quyền của vai trò đó, trên **hợp các phạm vi** mà vai trò đó được gán (ví dụ: Chuyên gia ở chi nhánh 1 và 2 → thấy cả hai chi nhánh). Quyền của vai trò khác không được cộng dồn.
 - **FR-008**: Hệ thống PHẢI cung cấp cơ chế quyền theo **từng trẻ** (người dùng ↔ trẻ được phân công) để feature 002 sử dụng; mặc định Giáo viên chỉ được truy cập trẻ được phân công.
 - **FR-009**: Hệ thống PHẢI thực thi ma trận quyền mặc định ở mục "Ma trận quyền R0" và PHẢI kiểm tra quyền ở hệ thống cho mọi thao tác.
 - **FR-010**: Người gán vai trò chỉ được gán vai trò và phạm vi không vượt quá quyền của chính mình (không leo thang đặc quyền).
+- **FR-010a**: Quản lý chi nhánh chỉ được vô hiệu hóa, đổi vai trò, hoặc tạo mã đặt lại mật khẩu cho một người khi **mọi** vai trò của người đó trong tổ chức nằm trọn trong chi nhánh của quản lý và người đó không giữ vai trò quản lý. Vô hiệu hóa chỉ tác động tới tư cách thành viên trong tổ chức hiện hành, không tác động tới tổ chức khác. Mã đặt lại mật khẩu do người khác tạo chỉ áp dụng cho tài khoản không có địa chỉ khôi phục và chỉ thuộc duy nhất tổ chức hiện hành; các trường hợp khác phải do Chủ trung tâm xử lý hoặc người dùng tự khôi phục.
 - **FR-011**: Người dùng PHẢI được mời bằng lời mời có hạn 7 ngày, dùng một lần; kích hoạt bằng cách đặt mật khẩu. Định danh đăng nhập: [NEEDS CLARIFICATION: Chỉ email, hay email + tên đăng nhập do quản lý cấp cho người không có email, hay số điện thoại + OTP? Đề xuất D-11: email; người không có email dùng tên đăng nhập do quản lý cấp]
 - **FR-012**: Mật khẩu PHẢI dài tối thiểu 10 ký tự, bị từ chối nếu nằm trong danh sách mật khẩu phổ biến/đã lộ; KHÔNG áp đặt quy tắc ký tự phức tạp; lưu bằng thuật toán băm mật khẩu chuyên dụng có salt.
 - **FR-013**: Hệ thống PHẢI hỗ trợ khôi phục mật khẩu tự phục vụ (liên kết một lần, hết hạn 30 phút) và khôi phục do quản lý hỗ trợ (mã đặt lại một lần) cho người không có địa chỉ khôi phục; phản hồi không tiết lộ tài khoản có tồn tại hay không.
 - **FR-014**: Hệ thống PHẢI hỗ trợ xác thực hai lớp bằng ứng dụng tạo mã (TOTP) và mã khôi phục dự phòng. Phạm vi bắt buộc: [NEEDS CLARIFICATION: Bắt buộc cho vai trò nào? Đề xuất D-16: bắt buộc cho Quản trị viên SaaS và Chủ trung tâm, tùy chọn cho vai trò khác]
 - **FR-015**: Quản lý có thẩm quyền PHẢI vô hiệu hóa/kích hoạt lại được tư cách thành viên; vô hiệu hóa PHẢI thu hồi mọi phiên của người đó trong vòng 1 phút.
 - **FR-016**: Người dùng PHẢI xem được các phiên đăng nhập của mình và đăng xuất từng phiên hoặc tất cả phiên khác; đổi mật khẩu PHẢI thu hồi mọi phiên khác.
-- **FR-017**: Phiên PHẢI hết hạn theo thời gian không hoạt động và thời hạn tối đa: [NEEDS CLARIFICATION: Thời hạn phiên? Đề xuất D-17: giáo viên/chuyên gia/phụ huynh 14 ngày không hoạt động, tối đa 30 ngày; vai trò quản trị 12 giờ không hoạt động]. Thao tác nhạy cảm (đổi mật khẩu, thay đổi vai trò, tắt xác thực hai lớp) PHẢI yêu cầu xác thực lại.
+- **FR-017**: Phiên PHẢI hết hạn theo thời gian không hoạt động và thời hạn tối đa: [NEEDS CLARIFICATION: Thời hạn phiên? Đề xuất D-17: Giáo viên, Chuyên gia, Phụ huynh 14 ngày không hoạt động, tối đa 30 ngày; Quản trị viên SaaS, Chủ trung tâm, Quản lý chi nhánh, Hành chính/Kế toán 12 giờ không hoạt động; người nhiều vai trò áp thời hạn **ngắn nhất** trong các vai trò của họ ở tổ chức đang chọn]. Thao tác nhạy cảm (đổi mật khẩu, thay đổi vai trò, tắt xác thực hai lớp) PHẢI yêu cầu xác thực lại.
 - **FR-018**: Hệ thống PHẢI giới hạn tần suất đăng nhập, khôi phục mật khẩu và gửi lời mời; khóa tạm theo thời gian tăng dần sau nhiều lần đăng nhập sai.
 - **FR-019**: Người dùng nhiều vai trò hoặc nhiều tổ chức PHẢI chọn/chuyển được tổ chức và vai trò đang làm việc; mọi thao tác chỉ áp dụng trong ngữ cảnh đang chọn.
 - **FR-020**: Mỗi tổ chức PHẢI luôn có ít nhất một Chủ trung tâm đang hoạt động.
@@ -232,8 +233,8 @@ cổng phụ huynh); module tắt sẽ ẩn khỏi menu và bị từ chối ở
 | Sửa thông tin tổ chức | — | ✔ | — | — | — | — | — |
 | Tạo/sửa/ngừng chi nhánh | — | ✔ | sửa thông tin CN mình | — | — | — | — |
 | Mời & gán vai trò | Chủ TT | mọi vai trò (trừ QT SaaS) | GV, CG, HC trong CN mình | — | — | — | — |
-| Vô hiệu hóa tài khoản | — | ✔ | trong CN mình (trừ QL khác) | — | — | — | — |
-| Tạo mã đặt lại mật khẩu cho người khác | — | ✔ | trong CN mình | — | — | — | — |
+| Vô hiệu hóa tài khoản (tư cách thành viên) | — | ✔ | chỉ khi thỏa FR-010a | — | — | — | — |
+| Tạo mã đặt lại mật khẩu cho người khác | — | ✔ (điều kiện mã đặt lại ở FR-010a) | chỉ khi thỏa FR-010a | — | — | — | — |
 | Xem danh sách nhân sự | — | toàn tổ chức | CN mình | CN được cấp | — | — | CN được cấp |
 | Xem nhật ký kiểm toán | sự kiện cấp nền tảng | toàn tổ chức | CN mình | — | — | — | — |
 | Quản lý phiên của chính mình | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -289,12 +290,22 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 | TC-08 | Integration | Khôi phục mật khẩu với email tồn tại/không tồn tại | Phản hồi giống nhau; liên kết dùng một lần, hết hạn 30 phút |
 | TC-09 | Integration | Đăng nhập sai liên tiếp | Khóa tăng dần, audit |
 | TC-10 | Integration | Vô hiệu hóa chủ trung tâm cuối cùng | Bị chặn |
-| TC-11 | Unit | Hợp quyền nhiều vai trò, phạm vi | Quyền hiệu lực đúng |
+| TC-11 | Unit | Người giữ Chuyên gia (CN1, CN2) + Giáo viên (CN3): chọn Chuyên gia → thấy CN1+CN2, không có quyền Giáo viên ở CN3; chuyển sang Giáo viên → chỉ CN3 | Quyền hiệu lực đúng theo FR-007 |
 | TC-12 | Security | Quét log và nhật ký sau toàn bộ bộ test | Không có mật khẩu/token/mã |
 | TC-13 | Reliability | Sao lưu → khôi phục vào môi trường trống | Dữ liệu đầy đủ, ứng dụng chạy |
 | TC-14 | Reliability | Tạo tác vụ nền trùng khóa; tác vụ lỗi tạm thời | Không trùng; thử lại thành công |
 | TC-15 | UX | Trạng thái tải/rỗng/lỗi của mọi màn hình; chuẩn tương phản | Đạt; không lỗi accessibility mức nghiêm trọng |
 | TC-16 | Integration | Tắt module cho tổ chức A | A bị từ chối, B không ảnh hưởng |
+| TC-17 | Security | Truy cập chéo **chi nhánh** (QL CN1, CG CN1 → nhân sự, nhật ký, thông tin CN2) cho mọi chức năng | "Không tìm thấy" + audit |
+| TC-18 | Security | QL chi nhánh vô hiệu hóa/đặt lại mật khẩu cho người có vai trò ở CN khác hoặc thuộc tổ chức khác | Từ chối theo FR-010a; tư cách ở tổ chức khác không bị ảnh hưởng |
+| TC-19 | E2E | Lời mời hết hạn/đã dùng (US1-3); mời lại người bị vô hiệu hóa | Thông báo không lộ thông tin; kích hoạt lại tư cách cũ, không tạo bản sao |
+| TC-20 | Security | QT SaaS xem danh sách tổ chức và thử mọi đường truy cập dữ liệu trong tổ chức (US1-4, FR-025) | Chỉ dữ liệu quản trị; còn lại bị từ chối + audit |
+| TC-21 | E2E | Tạo chi nhánh + chỉ định quản lý (US2-1, FR-005); ngừng hoạt động chi nhánh (US2-5) | Quyền quản lý đúng phạm vi; không gán người mới vào CN ngừng hoạt động; dữ liệu giữ nguyên |
+| TC-22 | E2E | Chuyển vai trò/tổ chức (US2-4, FR-019): menu và trang chủ đổi đúng 4 nhóm giao diện | Đúng menu mục 5.2–5.5 |
+| TC-23 | Security | Kho tệp (FR-031): tải tệp của tổ chức/đối tượng khác; dùng lại liên kết đã hết hạn | Từ chối; liên kết hết hạn không dùng được |
+| TC-24 | Security | Xuất nhật ký kiểm toán (FR-028) bởi từng vai trò | Chỉ Chủ TT (toàn tổ chức) và QL CN (CN mình) xuất được, đúng phạm vi |
+| TC-25 | Reliability | Lỗi giả lập trong ứng dụng và tác vụ nền (FR-035) | Cảnh báo tới founder, không chứa dữ liệu nhạy cảm |
+| TC-26 | Reliability | Triển khai phiên bản mới rồi rollback về phiên bản trước (mục 14.5); migration up → down → up | Ứng dụng chạy lại bình thường, không mất dữ liệu |
 
 ## Success Criteria *(mandatory)*
 
@@ -329,7 +340,7 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 
 1. Spec đã được founder duyệt (3 câu hỏi làm rõ đã trả lời).
 2. Mọi acceptance scenario US1–US6 được triển khai và có test tương ứng.
-3. TC-01 → TC-16 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
+3. TC-01 → TC-26 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
 4. Ma trận quyền R0 đã được kiểm tra đủ ô.
 5. Trường hợp lỗi và edge cases đã xử lý.
 6. Giao diện responsive (điện thoại 360 px → máy tính).

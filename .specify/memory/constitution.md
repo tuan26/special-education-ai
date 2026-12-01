@@ -126,8 +126,10 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
   tên biến, class, API, database entity, mã nguồn và commit message bằng tiếng Anh.
 - **Dữ liệu:** mã hóa khi truyền tải (TLS) bắt buộc; mã hóa khi lưu trữ cho database, backup và
   file; file tài liệu chỉ truy cập qua URL ký có thời hạn ngắn sau kiểm tra quyền.
-- **Pháp lý:** tuân thủ pháp luật Việt Nam về bảo vệ dữ liệu cá nhân (bao gồm quy định về dữ liệu
-  của trẻ em và chuyển dữ liệu ra nước ngoài). Mọi tích hợp bên ngoài xử lý dữ liệu cá nhân phải
+- **Pháp lý:** tuân thủ pháp luật Việt Nam hiện hành về bảo vệ dữ liệu cá nhân, đặc biệt các quy
+  định về dữ liệu của trẻ em và chuyển dữ liệu ra nước ngoài. Danh mục văn bản áp dụng cụ thể và
+  nghĩa vụ tương ứng PHẢI được xác định bởi đánh giá pháp lý (NB-03) và ghi vào tài liệu dự án;
+  cho tới khi đó, không xử lý dữ liệu trẻ thật. Mọi tích hợp bên ngoài xử lý dữ liệu cá nhân phải
   có hồ sơ bên xử lý dữ liệu (FR-112) và được founder phê duyệt.
 - **Bí mật:** KHÔNG ĐƯỢC commit secret, khóa API, dữ liệu thật vào repository.
 - **API:** có kiểu dữ liệu xác định, schema validation ở biên (request/response), lỗi trả về
@@ -162,4 +164,4 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
   tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
 - Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.0.0 | **Status**: Draft — chờ founder phê duyệt | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-01

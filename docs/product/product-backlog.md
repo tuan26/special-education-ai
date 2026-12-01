@@ -126,7 +126,7 @@ Ký hiệu ưu tiên (MoSCoW trong phạm vi release): **M** = Must, **S** = Sho
 | FR-081 | Báo cáo tuần | 008 (soạn, duyệt) · 009 (công bố, hiển thị) | R1 / R3 | M | R1 có thể in/xuất PDF báo cáo đã duyệt để gửi tay |
 | FR-082 | Phản hồi của phụ huynh | 009 | R3 | M | |
 | FR-083 | Hoạt động tại nhà | 009 | R3 | M | |
-| FR-084 | Thông báo | 009 (trong ứng dụng + Web Push) · 011/013 (kênh ngoài: Zalo/SMS/email) | R3 / R5 | M/S | Kênh ngoài cần đồng ý + hợp đồng xử lý dữ liệu — D-10 |
+| FR-084 | Thông báo | 005 (thông báo trong ứng dụng tối thiểu cho "Báo sự việc") · 009 (trong ứng dụng + Web Push + email giao dịch không chứa dữ liệu trẻ) · 011 (Zalo OA/ZNS, SMS) | R1 / R3 / R5 | M/S | Kênh ngoài cần đồng ý + hợp đồng xử lý dữ liệu — D-10 |
 
 ### EPIC 10 — Quản lý vận hành trung tâm (gốc: Commercial V1)
 
@@ -171,7 +171,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 
 ### 001-foundation-auth-tenancy — R0 *(spec đã soạn: `specs/001-foundation-auth-tenancy/spec.md`)*
 - PB-001-01 Quản trị viên SaaS tạo tổ chức và mời chủ trung tâm (FR-001, FR-102)
-- PB-001-02 Chủ trung tâm cập nhật thông tin tổ chức, bật/tắt module (FR-001)
+- PB-001-02 Chủ trung tâm cập nhật thông tin tổ chức; Quản trị viên SaaS bật/tắt module theo tổ chức, Chủ trung tâm xem (FR-001)
 - PB-001-03 Tạo/sửa/ngừng hoạt động chi nhánh; phân công quản lý chi nhánh (FR-002)
 - PB-001-04 Mời người dùng, gán vai trò theo phạm vi tổ chức/chi nhánh; một người nhiều vai trò (FR-003)
 - PB-001-05 Đăng nhập, đăng xuất, khôi phục mật khẩu, MFA cho vai trò đặc quyền (FR-003, FR-110)
@@ -226,7 +226,8 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-005-06 Kiểm tra chất lượng dữ liệu theo quy tắc (FR-044)
 - PB-005-07 Trạng thái buổi: đã dạy / trẻ vắng / hủy (FR-092 phần tối thiểu)
 - PB-005-08 Tỷ lệ hoàn thành nhật ký theo chi nhánh cho quản lý (FR-094 phần tối thiểu)
-- PB-005-09 Báo sự việc cần quan tâm/an toàn → thông báo người phụ trách (FR-074, D-12)
+- PB-005-09 Báo sự việc cần quan tâm/an toàn → thông báo trong ứng dụng (tối thiểu, module `notifications` bắt đầu từ đây) cho chuyên gia + quản lý chi nhánh (FR-074, FR-084, D-12)
+- PB-005-10 Giáo viên ghi nhận trao đổi với phụ huynh trong phạm vi được cấp (vai trò R5 — dạng ghi chú liên lạc; nhắn tin trực tuyến ở 009)
 
 ### 007-progress-tracking — R1
 - PB-007-01 Tính toán tiến bộ theo loại chỉ số (FR-060)
@@ -259,6 +260,8 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-009-05 Hoạt động tại nhà đã duyệt + phản hồi tùy chọn (FR-083)
 - PB-009-06 Thông báo trong ứng dụng và Web Push (FR-084)
 - PB-009-07 Biểu đồ tiến bộ phiên bản dễ hiểu cho phụ huynh (FR-061)
+- PB-009-08 Phụ huynh tải lên hồ sơ khám để trung tâm xác minh (vai trò R6, FR-011; ở Release 1 nhân viên tải lên thay)
+- PB-009-09 Trao đổi giữa phụ huynh và giáo viên/chuyên gia theo quyền được cấp (vai trò R5, R6)
 
 ### 014-privacy-data-rights — R3 *(feature mới đề xuất — D-02)*
 - PB-014-01 Phụ huynh xem/rút sự đồng ý theo mục đích (FR-112)
@@ -281,7 +284,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-011-02 Lớp, buổi cá nhân/nhóm, phòng, calendar (FR-091)
 - PB-011-03 Điểm danh đầy đủ, nghỉ phép, học bù, lịch sử (FR-092)
 - PB-011-04 Dashboard quản lý đầy đủ theo nguyên tắc FR-095 (FR-094, FR-095)
-- PB-011-05 Kênh thông báo ngoài (Zalo OA/ZNS, email) có đồng ý (FR-084)
+- PB-011-05 Kênh thông báo ngoài (Zalo OA/ZNS, SMS) có đồng ý (FR-084)
 
 ### 012-commercial-billing — R5
 - PB-012-01 Gói học phí, phí đăng ký, kỳ thanh toán (FR-093)
@@ -293,6 +296,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-013-02 Chi phí AI theo gói, cảnh báo ngân sách (FR-101)
 - PB-013-03 Tự đăng ký tổ chức, wizard thiết lập, checklist đào tạo (FR-102)
 - PB-013-04 Quản lý tài khoản khách hàng, thanh toán SaaS, hỗ trợ, retention/churn (FR-103)
+- PB-013-05 Chủ trung tâm cấp quyền hỗ trợ có thời hạn (≤ 72 giờ) cho Quản trị viên SaaS, có audit và thu hồi được (D-06, vai trò R1)
 
 ---
 
@@ -302,8 +306,8 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 |---|---|---|---|
 | NB-01 | Phỏng vấn 7 chi nhánh, thu mẫu biểu, đo baseline thời gian ghi chép | Trước R1 | Mục 11 GĐ1, 16 |
 | NB-02 | Biên soạn bộ nội dung thư viện khởi tạo (lĩnh vực, mục tiêu, hoạt động) có nguồn và người kiểm định | Song song R1 | FR-020..025 |
-| NB-03 | Đánh giá pháp lý bảo vệ dữ liệu cá nhân, mẫu đồng ý, hợp đồng xử lý dữ liệu | Trước pilot dữ liệu thật | FR-112, FR-116 |
-| NB-04 | Rà soát bảo mật độc lập | Trước pilot dữ liệu thật | FR-116 |
+| NB-03 | Đánh giá pháp lý bảo vệ dữ liệu cá nhân, mẫu đồng ý, hợp đồng xử lý dữ liệu | Trước khi design partner dùng R1 với dữ liệu thật | FR-112, FR-116 |
+| NB-04 | Rà soát bảo mật độc lập | Trước khi design partner dùng R1 với dữ liệu thật | FR-116 |
 | NB-05 | Bộ câu hỏi phỏng vấn, nhật ký phản hồi, KPI dashboard, báo cáo Go/No-Go | Suốt pilot | Mục 16 |
 | NB-06 | Pháp nhân, hợp đồng, hóa đơn trước khi thu phí | Trước R5 | Mục 13.3 |
 | NB-07 | Tiếp cận ≥ 3 trung tâm độc lập | Sau pilot | Mục 11 GĐ5 |

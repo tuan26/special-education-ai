@@ -35,7 +35,7 @@ bảo mật & quyền riêng tư, đề xuất giáo dục, tích hợp bên ngo
 | **D-06** | Quyền của Quản trị viên SaaS với dữ liệu trẻ | **Không có quyền đọc**. Hỗ trợ kỹ thuật cần xem dữ liệu → chủ trung tâm cấp quyền hỗ trợ **có thời hạn** (tối đa 72 giờ), ghi audit, chủ trung tâm thấy và thu hồi được (làm ở 013/R5; trước đó hỗ trợ qua chia sẻ màn hình) | (a) Không bao giờ có quyền; (b) quyền đọc ẩn danh |
 | **D-11** | Định danh đăng nhập | **Email + mật khẩu** cho mọi vai trò ở R0–R1; người dùng không có email được quản lý cấp **tên đăng nhập + mã kích hoạt** và quản lý đặt lại mật khẩu; đăng nhập bằng số điện thoại/OTP (Zalo/SMS) xem xét ở R3 cho phụ huynh | Số điện thoại + OTP SMS ngay từ R0 (chi phí SMS, phụ thuộc nhà cung cấp) |
 | **D-16** | MFA | **Bắt buộc** cho Quản trị viên SaaS và Chủ trung tâm; tùy chọn cho vai trò khác | Bắt buộc cho tất cả (tăng ma sát với giáo viên) |
-| **D-17** | Thời hạn phiên | Giáo viên/phụ huynh/chuyên gia: hết hạn sau 14 ngày không hoạt động, tối đa 30 ngày; vai trò quản trị: 12 giờ không hoạt động; thao tác nhạy cảm yêu cầu nhập lại mật khẩu | Phiên ngắn hơn (an toàn hơn nhưng giáo viên phải đăng nhập lại thường xuyên trên điện thoại) |
+| **D-17** | Thời hạn phiên | Giáo viên, Chuyên gia, Phụ huynh: hết hạn sau 14 ngày không hoạt động, tối đa 30 ngày; Quản trị viên SaaS, Chủ trung tâm, Quản lý chi nhánh, Hành chính/Kế toán: 12 giờ không hoạt động; người nhiều vai trò áp thời hạn ngắn nhất; thao tác nhạy cảm yêu cầu nhập lại mật khẩu | Phiên ngắn hơn (an toàn hơn nhưng giáo viên phải đăng nhập lại thường xuyên trên điện thoại) |
 
 ### Nhóm 4 · Đề xuất giáo dục & nội dung chuyên môn
 
@@ -65,7 +65,7 @@ bảo mật & quyền riêng tư, đề xuất giáo dục, tích hợp bên ngo
 
 | Mã | Quyết định | Đề xuất |
 |---|---|---|
-| **D-21** | Cổng trước dữ liệu thật | Checklist FR-116 tại `mvp-scope.md` §4 phải hoàn tất 100% và founder ký duyệt trước khi nhập dữ liệu trẻ thật đầu tiên |
+| **D-21** | Cổng trước dữ liệu thật | Checklist FR-116 tại `mvp-scope.md` §4 phải hoàn tất 100% và founder ký duyệt trước khi nhập dữ liệu trẻ thật đầu tiên — tức là **trước khi design partner dùng R1 thật** (NB-03 pháp lý và NB-04 rà soát bảo mật phải xong trong giai đoạn R1) |
 | **D-22** | Quy trình Git | Bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh; feature branch theo tên spec. (Cần founder bật branch protection trên GitHub) |
 
 ---

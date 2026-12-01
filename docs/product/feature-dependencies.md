@@ -45,14 +45,13 @@ graph TD
   F002 --> F012
   F011 --> F012
   F006 --> F013
-  F012 -.-> F013
 ```
 
 ## 2. Bảng phụ thuộc chi tiết
 
 | Feature | Phụ thuộc cứng | Contract cần ổn định trước | Có thể làm song song với |
 |---|---|---|---|
-| 001 | — | Mô hình Organization/Branch/User/Membership/RoleAssignment; API authz `can(actor, action, resource)`; AuditEvent; tenant context | — (nền tảng, làm tuần tự) |
+| 001 | — | Mô hình Organization/Branch/User/Membership/RoleAssignment/Invitation/ModuleSetting; API authz `can(actor, action, resource)`; AuditEvent; tenant context | — (nền tảng, làm tuần tự) |
 | 002 | 001 | Student, Guardian, StudentAssignment (cấp quyền theo trẻ), ConsentRecord, TimelineEvent | 003 |
 | 003 | 001 | SkillDomain/SkillGoal/Activity + trạng thái kiểm định + phiên bản | 002 |
 | 004 | 002, 003 | EducationPlan/PlanVersion/PlanGoal, **định nghĩa loại chỉ số đo** (dùng bởi 005, 007) | — |
@@ -65,7 +64,7 @@ graph TD
 | 010 | 003, 006, 007 | Recommendation, ReviewAlert; AI provider abstraction (từ 006) | 014, 011 |
 | 011 | 005 (lịch tối thiểu sẽ được mở rộng, không viết lại) | Schedule/Class/Attendance | 010 |
 | 012 | 002, 011 | TuitionPlan, Invoice, Payment | 013 |
-| 013 | 001, 006 (usage) | Subscription, UsageRecord, FeatureFlag | 012 |
+| 013 | 001 (ModuleSetting), 006 (UsageRecord) | Plan, Subscription, SupportAccessGrant (mở rộng ModuleSetting của 001 và UsageRecord của 006, không sở hữu chúng) | 012 |
 
 ## 3. Đường găng (critical path) đến MVP thử nghiệm
 
@@ -92,7 +91,7 @@ graph TD
 | AuditEvent | Tất cả | Mỗi feature đăng ký loại sự kiện riêng |
 | Background job queue (idempotent, retry) | 002 import, 006, 008, 009 thông báo, 010 | |
 | File storage + URL ký ngắn hạn | 002, 006 (audio), 008 (PDF) | |
-| Feature flags / bật tắt module | 006, 009, 010, 013 | |
+| ModuleSetting (bật tắt module — tương ứng FeatureFlag ở MR §7) | 006, 009, 010, 013 | |
 | Khung UI theo vai trò + design system | Tất cả | |
 
 ## 5. Quy tắc phối hợp AI Agents theo dependency
