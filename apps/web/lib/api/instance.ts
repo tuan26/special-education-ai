@@ -10,3 +10,11 @@ export const api = createApiClient({
     }
   },
 });
+
+/** Makes sure the readable CSRF cookie exists before a public form posts (login, activation, reset). */
+export function ensureCsrf(): Promise<void> {
+  return api.get("/auth/csrf").then(
+    () => undefined,
+    () => undefined,
+  );
+}

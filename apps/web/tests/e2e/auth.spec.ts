@@ -82,16 +82,25 @@ test("session load error shows a retry state", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
 });
 
-test("owner without MFA sees the MFA requirement, not organization data", async ({ page }) => {
+test("owner without MFA is sent to MFA setup, not organization data", async ({ page }) => {
   await page.route("**/api/v1/session", (r) =>
     r.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ ...SESSION, mfaPending: true, roles: [] }),
+      body: JSON.stringify({
+        ...SESSION,
+        mfaPending: true,
+        mfa: { enabled: false, verified: false, setupRequired: true },
+        activeOrg: null,
+        activeRole: null,
+        roles: [],
+        scopes: [],
+      }),
     }),
   );
   await page.goto("/");
-  await expect(page.getByText("Cần bật xác thực hai lớp")).toBeVisible();
+  await expect(page).toHaveURL(/\/thiet-lap-xac-thuc/);
+  await expect(page.getByText("Vai trò của bạn bắt buộc bật xác thực hai lớp")).toBeVisible();
 });
 
 test("logout asks for confirmation then returns to login", async ({ page }) => {

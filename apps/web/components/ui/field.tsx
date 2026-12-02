@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { vi } from "@/messages/vi";
 
@@ -75,29 +75,80 @@ export function TextField({
 export interface CheckboxFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "type"> {
   label: string;
   hint?: string;
+  error?: string | undefined;
 }
 
-export function CheckboxField({ label, hint, className, ...props }: CheckboxFieldProps) {
+export function CheckboxField({ label, hint, error, className, ...props }: CheckboxFieldProps) {
   const id = useId();
+  const describedBy =
+    [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cn("flex items-start gap-3", className)}>
-      <input
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <div className="flex items-start gap-3">
+        <input
+          id={id}
+          type="checkbox"
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          className="mt-0.5 size-6 shrink-0 accent-brand"
+          {...props}
+        />
+        <div className="flex flex-col gap-0.5">
+          <label htmlFor={id} className="text-base text-ink">
+            {label}
+          </label>
+          {hint ? (
+            <p id={`${id}-hint`} className="text-sm text-ink-muted">
+              {hint}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      {error ? (
+        <p id={`${id}-error`} className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> {
+  label: string;
+  hint?: string;
+  error?: string;
+}
+
+export function TextAreaField({ label, hint, error, className, rows = 3, ...props }: TextAreaFieldProps) {
+  const id = useId();
+  const describedBy =
+    [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-sm text-ink-muted">
+          {hint}
+        </p>
+      ) : null}
+      <textarea
         id={id}
-        type="checkbox"
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-0.5 size-6 shrink-0 accent-brand"
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={cn(
+          "min-h-24 w-full rounded-control border bg-surface px-4 py-3 text-base text-ink",
+          error ? "border-danger" : "border-line-strong",
+        )}
         {...props}
       />
-      <div className="flex flex-col gap-0.5">
-        <label htmlFor={id} className="text-base text-ink">
-          {label}
-        </label>
-        {hint ? (
-          <p id={`${id}-hint`} className="text-sm text-ink-muted">
-            {hint}
-          </p>
-        ) : null}
-      </div>
+      {error ? (
+        <p id={`${id}-error`} className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

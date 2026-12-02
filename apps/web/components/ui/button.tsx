@@ -57,3 +57,7 @@ export function Button({
     </Comp>
   );
 }
+
+/** Text link styled for a ≥ 48 px touch target. */
+export const textLinkClass =
+  "inline-flex min-h-12 items-center px-2 font-semibold text-brand underline-offset-4 hover:underline";

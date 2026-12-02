@@ -1,13 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { PageSkeleton, ErrorState } from "@/components/ui/feedback";
-import { displayRole, useSession, type SessionView } from "@/lib/api/session";
+import { ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { useSession, type SessionView } from "@/lib/api/session";
+import { canSwitchRole, decideGate, ROUTES, type GateArea } from "@/lib/auth/routing";
 import { vi } from "@/messages/vi";
 import { AppShell } from "./app-shell";
+import { PlatformShell } from "./platform-shell";
+import { ReauthProvider } from "./reauth";
 
-const SessionContext = createContext<{ session: SessionView; reload: () => void } | null>(null);
+interface SessionContextValue {
+  session: SessionView;
+  /** Reload with the loading state (e.g. after an error). */
+  reload: () => void;
+  /** Quiet refetch that keeps the page's local state. */
+  refresh: () => Promise<void>;
+}
+const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function useCurrentSession() {
   const value = useContext(SessionContext);
@@ -15,22 +25,22 @@ export function useCurrentSession() {
   return value;
 }
 
-/** Loads the session for authenticated pages; redirects to login when there is none (U10 states). */
-export function SessionGate({ children }: { children: ReactNode }) {
+/**
+ * Loads the session for authenticated pages and routes it (see `decideGate`): login when there is none,
+ * MFA steps while pending, role picker when no context is chosen, platform shell in platform context.
+ */
+export function SessionGate({ area = "app", children }: { area?: GateArea; children: ReactNode }) {
   const state = useSession();
   const router = useRouter();
+  const pathname = usePathname();
+  const decision = state.status === "ready" ? decideGate(state.session, area, pathname) : null;
+  const redirectTo =
+    state.status === "unauthenticated" ? ROUTES.login : decision?.kind === "redirect" ? decision.to : null;
 
   useEffect(() => {
-    if (state.status === "unauthenticated") router.replace("/dang-nhap");
-  }, [state.status, router]);
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
 
-  if (state.status === "loading" || state.status === "unauthenticated") {
-    return (
-      <main id="main" className="mx-auto max-w-4xl px-4 py-8">
-        <PageSkeleton />
-      </main>
-    );
-  }
   if (state.status === "error") {
     return (
       <main id="main" className="mx-auto max-w-xl px-4 py-12">
@@ -38,16 +48,36 @@ export function SessionGate({ children }: { children: ReactNode }) {
       </main>
     );
   }
+  if (state.status !== "ready" || !decision || decision.kind === "redirect") {
+    return (
+      <main id="main" className="mx-auto max-w-4xl px-4 py-8">
+        <PageSkeleton />
+      </main>
+    );
+  }
+
   const { session } = state;
+  const switchable = canSwitchRole(session);
   return (
-    <SessionContext.Provider value={{ session, reload: state.reload }}>
-      <AppShell
-        role={session.mfaPending ? null : displayRole(session)}
-        enabledModules={session.enabledModules}
-        userName={session.user.displayName}
-      >
-        {children}
-      </AppShell>
+    <SessionContext.Provider value={{ session, reload: state.reload, refresh: state.refresh }}>
+      <ReauthProvider mfaEnabled={session.mfa.enabled}>
+        {decision.shell === "platform" ? (
+          <PlatformShell userName={session.user.displayName} canSwitchRole={switchable}>
+            {children}
+          </PlatformShell>
+        ) : (
+          <AppShell
+            role={session.activeRole}
+            enabledModules={session.enabledModules}
+            permissions={session.permissions}
+            userName={session.user.displayName}
+            orgName={session.activeOrg?.name ?? null}
+            canSwitchRole={switchable}
+          >
+            {children}
+          </AppShell>
+        )}
+      </ReauthProvider>
     </SessionContext.Provider>
   );
 }

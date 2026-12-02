@@ -1,10 +1,12 @@
 "use client";
 
 import type { OrgRole } from "@sea/contracts";
+import { Repeat } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { ROUTES } from "@/lib/auth/routing";
 import { menuFor, splitForBottomBar, type NavItem } from "@/lib/navigation";
 import { vi } from "@/messages/vi";
 import { NavIcon } from "./nav-icon";
@@ -19,16 +21,22 @@ const isActive = (pathname: string, href: string) =>
 export function AppShell({
   role,
   enabledModules,
+  permissions,
   userName,
+  orgName,
+  canSwitchRole,
   children,
 }: {
   role: OrgRole | null;
   enabledModules: readonly string[];
+  permissions: readonly string[];
   userName: string;
+  orgName: string | null;
+  canSwitchRole: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const items: NavItem[] = role ? menuFor(role, enabledModules) : [];
+  const items: NavItem[] = role ? menuFor(role, enabledModules, permissions) : [];
   const { bar } = splitForBottomBar(items);
 
   return (
@@ -43,6 +51,7 @@ export function AppShell({
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="px-6 py-5">
           <p className="text-lg font-bold text-brand">{vi.app.name}</p>
+          {orgName ? <p className="text-sm font-medium break-words">{orgName}</p> : null}
           {role ? <p className="text-sm text-ink-muted">{vi.roles[role]}</p> : null}
         </div>
         <nav aria-label={vi.nav.mainLabel} className="flex flex-col gap-1 px-3">
@@ -65,9 +74,23 @@ export function AppShell({
 
       <div className="flex min-h-dvh flex-1 flex-col">
         <OfflineBanner />
-        <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:px-8">
-          <p className="font-bold text-brand lg:hidden">{vi.app.shortName}</p>
-          <p className="truncate text-sm text-ink-muted lg:ml-auto">{userName}</p>
+        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2 lg:px-8">
+          <p className="shrink-0 font-bold text-brand lg:hidden">{vi.app.shortName}</p>
+          <div className="flex min-w-0 items-center gap-2 lg:ml-auto">
+            <div className="flex min-w-0 flex-col text-right">
+              <p className="truncate text-sm font-medium">{userName}</p>
+              {role ? <p className="truncate text-xs text-ink-muted">{vi.roles[role]}</p> : null}
+            </div>
+            {canSwitchRole ? (
+              <Link
+                href={ROUTES.chooseRole}
+                className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong px-3 text-sm font-semibold text-ink hover:bg-canvas"
+              >
+                <Repeat className="size-5" aria-hidden />
+                <span className="sr-only sm:not-sr-only">{vi.shell.switchRole}</span>
+              </Link>
+            ) : null}
+          </div>
         </header>
         <main
           id="main"

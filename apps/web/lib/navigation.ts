@@ -3,9 +3,11 @@ import { vi } from "@/messages/vi";
 
 /**
  * Role-based menus (T037, FR-036, Master Requirements §5.2–5.5, ux-design.md §2–§5).
- * Four interface groups. An item is shown only when its module is enabled for the organization
- * (`module: null` = core, always available). Items whose module does not exist yet stay hidden,
- * so the UI never offers a feature that is not built.
+ * Four interface groups. An item is shown only when
+ * - its module is enabled for the organization (`module: null` = core),
+ * - the active role has its `permission` (any of the listed actions, from GET /session `permissions`), and
+ * - its page is built (`available !== false`).
+ * So the UI never offers a feature that is not built or not allowed.
  */
 export type NavGroup = "teacher" | "specialist" | "parent" | "management";
 
@@ -36,6 +38,10 @@ export interface NavItem {
     | "activity"
     | "messages";
   module: string | null;
+  /** Shown only when the session has at least one of these permissions. */
+  permission?: readonly string[];
+  /** `false` while the page is not built yet (core items gated only by permission). */
+  available?: boolean;
   /** Primary action rendered emphasised in the bottom bar (teacher "Ghi nhận"). */
   primary?: boolean;
 }
@@ -110,13 +116,37 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
   ],
   management: [
     { key: "overview", label: n.manager.overview, href: "/", icon: "home", module: null },
-    { key: "branches", label: n.manager.branches, href: "/chi-nhanh", icon: "branches", module: "org_admin" },
+    {
+      key: "branches",
+      label: n.manager.branches,
+      href: "/chi-nhanh",
+      icon: "branches",
+      module: null,
+      permission: ["branch.read"],
+      available: false,
+    },
     { key: "students", label: n.manager.students, href: "/hoc-sinh", icon: "students", module: "students" },
-    { key: "staff", label: n.manager.staff, href: "/nhan-su", icon: "staff", module: "org_admin" },
+    {
+      key: "staff",
+      label: n.manager.staff,
+      href: "/nhan-su",
+      icon: "staff",
+      module: null,
+      permission: ["member.read"],
+      available: false,
+    },
     { key: "schedule", label: n.manager.schedule, href: "/lich-hoc", icon: "schedule", module: "schedule" },
     { key: "quality", label: n.manager.quality, href: "/chat-luong", icon: "quality", module: "quality" },
     { key: "finance", label: n.manager.finance, href: "/tai-chinh", icon: "finance", module: "finance" },
-    { key: "settings", label: n.manager.settings, href: "/cai-dat", icon: "settings", module: "org_admin" },
+    {
+      key: "settings",
+      label: n.manager.settings,
+      href: "/cai-dat",
+      icon: "settings",
+      module: null,
+      permission: ["org.update", "audit.read"],
+      available: false,
+    },
     { key: "profile", label: n.profile, href: "/ca-nhan", icon: "user", module: null },
   ],
 };
@@ -134,10 +164,20 @@ export function groupForRole(role: OrgRole): NavGroup {
   }
 }
 
-/** Items visible for a role, given the modules enabled for the organization (FR-003, FR-036). */
-export function menuFor(role: OrgRole, enabledModules: readonly string[]): NavItem[] {
+/** Items visible for a role, given enabled modules and the role's permissions (FR-003, FR-036). */
+export function menuFor(
+  role: OrgRole,
+  enabledModules: readonly string[],
+  permissions: readonly string[] = [],
+): NavItem[] {
   const enabled = new Set(enabledModules);
-  return MENUS[groupForRole(role)].filter((item) => item.module === null || enabled.has(item.module));
+  const granted = new Set(permissions);
+  return MENUS[groupForRole(role)].filter(
+    (item) =>
+      item.available !== false &&
+      (item.module === null || enabled.has(item.module)) &&
+      (!item.permission || item.permission.some((p) => granted.has(p))),
+  );
 }
 
 /** Mobile bottom bar shows at most 5 items; the rest go under "Thêm". */
