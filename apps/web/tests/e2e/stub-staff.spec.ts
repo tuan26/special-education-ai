@@ -212,7 +212,8 @@ test("add person with a username: printable activation sheet with recovery codes
 
 test("member detail: add role with re-auth, last owner error explained, deactivate", async ({ page }) => {
   await stubStaff(page);
-  let member = { ...MEMBERS[0]! };
+  type Role = { assignmentId: string; role: string; branchId: string | null; branchName: string | null };
+  let member: Omit<(typeof MEMBERS)[number], "roles"> & { roles: Role[] } = { ...MEMBERS[0]! };
   await stubApi(page, "GET", `/members/${M1}`, (r) => r.fulfill(json(member)));
   let reauthed = false;
   await stubApi(page, "POST", "/auth/reauth", (r) => {

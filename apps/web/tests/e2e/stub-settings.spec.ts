@@ -19,7 +19,7 @@ const ORG = {
   contactPhone: "0240000000",
   address: "Số 1 Phố Mẫu, Hà Nội (giả lập)",
   timezone: "Asia/Ho_Chi_Minh",
-  logoFileId: null,
+  logoFileId: null as string | null,
   status: "active",
   version: 4,
   isSynthetic: true,

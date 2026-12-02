@@ -18,7 +18,7 @@ const JOB = {
   format: "xlsx",
   status: "queued",
   createdAt: "2026-12-02T07:05:00Z",
-  expiresAt: null,
+  expiresAt: null as string | null,
 };
 
 test.beforeEach(async ({ page }) => {
