@@ -202,7 +202,8 @@ Truy cập chỉ qua module identity (không có `organization_id`, nên không 
 | cooling_off_until | timestamptz | C3: lần xác minh cuối + 24 giờ (72 giờ với trường hợp FR-013c(e)) |
 | expires_at | timestamptz | 7 ngày từ khi tạo |
 | reset_code_half_a_hash, reset_code_half_b_hash | bytea | C3: mỗi nửa mã chỉ hiển thị một lần cho đúng một người xác minh (FR-013c(f)); C2 chỉ dùng `half_a` |
-| single_verifier_fallback | boolean | trường hợp FR-013c(e): nửa thứ hai gửi qua kênh còn đăng ký hoặc in tại buổi gặp |
+| single_verifier_fallback | boolean | trường hợp FR-013c(e): nửa thứ hai không hiển thị cho QT SaaS; gửi qua kênh còn đăng ký, hoặc thư bảo đảm tới địa chỉ đăng ký của pháp nhân |
+| half_b_delivery | enum | `verifier` \| `registered_channel` \| `postal_mail`; kèm `half_b_sent_at` |
 | cancelled_by, cancel_reason | | |
 | created_at, updated_at | timestamptz | |
 

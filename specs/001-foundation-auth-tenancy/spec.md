@@ -247,10 +247,10 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
   - (c) Với tài khoản thuộc nhiều tổ chức, hai người xác minh PHẢI thuộc hai tổ chức khác nhau.
   - (d) Với Chủ TT duy nhất của tổ chức duy nhất: người thứ nhất là người xác minh hợp lệ trong tổ chức đó; người thứ hai là Quản trị viên SaaS, kèm giấy tờ.
   - (e) Nếu tổ chức không có ai đủ điều kiện làm người thứ nhất: Quản trị viên SaaS xác minh kèm giấy tờ pháp nhân và giấy tờ cá nhân, thời gian chờ **72 giờ**. Đây là rủi ro còn lại được ghi nhận; việc chỉ định người xác minh dự phòng khi onboarding giúp tránh trường hợp này.
-  - (f) **Mã đặt lại được chia làm hai nửa.** Mỗi người xác minh chỉ nhận một nửa, hiển thị một lần, và trao trực tiếp cho người dùng. Người dùng phải nhập đủ hai nửa. **Không người xác minh nào, kể cả Quản trị viên SaaS, nắm được mã đầy đủ.** Trường hợp (e) chỉ có một người xác minh: nửa thứ hai được gửi tới mọi kênh liên lạc còn đăng ký của tài khoản; nếu không còn kênh nào thì in tại buổi gặp và chỉ có hiệu lực sau thời gian chờ.
+  - (f) **Mã đặt lại được chia làm hai nửa.** Mỗi người xác minh chỉ nhận một nửa, hiển thị một lần, và trao trực tiếp cho người dùng. Người dùng phải nhập đủ hai nửa. **Không người xác minh nào, kể cả Quản trị viên SaaS, nắm được mã đầy đủ.** Trường hợp (e) chỉ có một người xác minh (QT SaaS): nửa thứ hai **không bao giờ** được hiển thị cho QT SaaS. Nửa này được gửi tới kênh liên lạc còn đăng ký của tài khoản; nếu không còn kênh nào thì gửi bằng **thư bảo đảm tới địa chỉ đăng ký của pháp nhân tổ chức**. Thời gian chờ 72 giờ tính từ lúc gửi.
   - (g) Sau xác nhận cuối cùng là **thời gian chờ** (24 giờ; trường hợp (e) là 72 giờ). Trong thời gian chờ: gửi thông báo tới mọi kênh đã đăng ký của tài khoản và Chủ TT các tổ chức liên quan; chủ tài khoản hủy được.
   - (h) Quản trị viên SaaS không nhận quyền đọc dữ liệu tổ chức qua quy trình này.
-- **FR-013d**: Mọi lần đặt lại mật khẩu, đặt lại MFA hoặc tạo lại mã khôi phục PHẢI thu hồi mọi phiên của tài khoản (trừ phiên đang thực hiện khi người dùng tự đổi), vô hiệu mọi token khôi phục còn hạn, và ghi nhật ký.
+- **FR-013d**: Mọi lần đặt lại mật khẩu, đặt lại MFA hoặc tạo lại mã khôi phục PHẢI thu hồi mọi phiên của tài khoản (theo danh sách nguyên nhân thu hồi gốc ở FR-017) (trừ phiên đang thực hiện khi người dùng tự đổi), vô hiệu mọi token khôi phục còn hạn, và ghi nhật ký.
 - **FR-013e**: Tài khoản tên đăng nhập khi được thêm vào tổ chức thứ hai PHẢI có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục tài khoản hợp lệ. Khi onboarding, hệ thống PHẢI nhắc Chủ TT chỉ định ít nhất 1 người xác minh khôi phục dự phòng (có MFA), và khuyến nghị tổ chức có ít nhất 2 Chủ TT.
 - **FR-014**: Hệ thống PHẢI hỗ trợ xác thực hai lớp bằng ứng dụng tạo mã xác thực theo chuẩn mở (dùng được với các ứng dụng xác thực phổ biến, không phụ thuộc SMS) và mã khôi phục dự phòng (D-16):
   - **Bắt buộc** với Quản trị viên SaaS, Chủ trung tâm, và mọi vai trò có quyền phân quyền người dùng hoặc quản trị/xuất dữ liệu hàng loạt (ở R0: Quản lý chi nhánh). Người được gán một vai trò như vậy PHẢI thiết lập MFA trước khi dùng được quyền đó.
@@ -324,7 +324,7 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
 - **FR-027**: Mỗi bản ghi nhật ký PHẢI có: thời điểm, tổ chức, người thực hiện (hoặc "hệ thống"), hành động, loại và định danh đối tượng, kết quả, giá trị trước/sau với thay đổi cấu hình/quyền, lý do (nếu có), thông tin thiết bị/mạng ở mức cần thiết.
 - **FR-028**: Chủ trung tâm PHẢI xem, lọc (theo thời gian, người, loại hành động, chi nhánh) và xuất nhật ký của tổ chức; Quản lý chi nhánh xem nhật ký thuộc chi nhánh mình. Không ai sửa/xóa được nhật ký qua sản phẩm.
 - **FR-028a**: Nhật ký kiểm toán PHẢI được bảo vệ: (a) không có chức năng hay quyền nào trong sản phẩm cho phép sửa hoặc xóa; (b) có khả năng **phát hiện sửa đổi** (mỗi bản ghi liên kết với bản ghi trước bằng mã kiểm tra toàn vẹn), với kiểm tra định kỳ tự động và cảnh báo khi phát hiện bất thường; (c) quyền đọc giới hạn theo FR-028; (d) có trong bản sao lưu; (e) lưu tối thiểu 2 năm (giả định, chốt ở 014 và ý kiến pháp lý).
-- **FR-029**: Nhật ký và log kỹ thuật KHÔNG ĐƯỢC chứa mật khẩu, mã, token, mã khôi phục hoặc dữ liệu nhạy cảm của trẻ.
+- **FR-029**: Nhật ký **kiểm toán** KHÔNG ĐƯỢC chứa mật khẩu, mã, token, mã khôi phục hoặc dữ liệu nhạy cảm của trẻ (quy định cho log kỹ thuật: FR-032a).
 
 **Bảo vệ dữ liệu và độ tin cậy (MR FR-111, FR-115)**
 
@@ -344,7 +344,7 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
 **Giao diện (Master Req. mục 5)**
 
 - **FR-036**: Giao diện PHẢI bằng tiếng Việt, responsive trên điện thoại và máy tính, có thể cài như ứng dụng trên màn hình chính điện thoại; mỗi vai trò có menu và trang chủ riêng theo mục 5.2–5.5 Master Requirements.
-- **FR-036a**: Trước khi kích hoạt tài khoản, người dùng PHẢI được xem thông báo xử lý dữ liệu cá nhân của tài khoản (mục đích, dữ liệu, thời hạn, quyền của họ). Nội dung do NB-03 cung cấp. Khi nhân sự nghỉ việc, tài khoản bị vô hiệu hóa; dữ liệu cá nhân được giữ hoặc ẩn danh theo chính sách lưu trữ (014).
+- **FR-036a**: Trước khi kích hoạt tài khoản, người dùng PHẢI được xem thông báo xử lý dữ liệu cá nhân của tài khoản (mục đích, dữ liệu, thời hạn, quyền của họ). Nội dung do NB-03 cung cấp. **Chưa có nội dung đã duyệt thì không được kích hoạt tài khoản cho người dùng thật** (môi trường giả lập dùng nội dung mẫu có đánh dấu). Khi nhân sự nghỉ việc, tài khoản bị vô hiệu hóa; dữ liệu cá nhân được giữ hoặc ẩn danh theo chính sách lưu trữ (014).
 - **FR-037**: Mọi màn hình của feature PHẢI có trạng thái đang tải, rỗng, lỗi; thao tác vô hiệu hóa/thu hồi quyền PHẢI có bước xác nhận nêu rõ hậu quả.
 - **FR-038**: Hệ thống PHẢI có bộ dữ liệu giả lập (2 tổ chức, nhiều chi nhánh, đủ vai trò) được đánh dấu rõ là giả lập, dùng cho demo và kiểm thử.
 - **FR-039**: Chủ trung tâm PHẢI xuất được dữ liệu quản trị của tổ chức (thông tin tổ chức, chi nhánh, danh sách nhân sự, vai trò và phạm vi, nhật ký kiểm toán) ở định dạng phổ biến (CSV và XLSX); thao tác xuất yêu cầu xác thực lại, được ghi nhật ký và không bao gồm mật khẩu, mã hay token. Các feature sau PHẢI bổ sung dữ liệu của mình vào chức năng xuất theo nguyên tắc chung (Hiến chương — Khả năng xuất dữ liệu). Tệp CSV/XLSX PHẢI được chống chèn công thức: giá trị bắt đầu bằng ký tự có thể bị hiểu là công thức được vô hiệu hóa.
@@ -386,6 +386,8 @@ Chú thích: CN = chi nhánh; "—" = không có quyền.
 - **SubjectAccessGrant (Quyền theo đối tượng)**: khung liên kết Membership ↔ đối tượng cụ thể (trẻ) — chỉ định nghĩa cơ chế, dữ liệu do feature 002 tạo.
 - **AccountRecoveryCode (Mã khôi phục tài khoản)**: mã dùng một lần cho tài khoản tên đăng nhập (C1), chỉ lưu dạng băm.
 - **RecoveryRequest (Yêu cầu khôi phục C2/C3)**: tài khoản, cấp, người xác minh (1 hoặc 2), biên bản xác minh, thời gian chờ, trạng thái (chờ xác minh → chờ hết thời gian chờ → hoàn tất / bị hủy / hết hạn).
+- **RecoveryVerification (Lần xác minh khôi phục)**: người xác minh, tổ chức của họ, phương thức (chỉ gặp trực tiếp), loại giấy tờ đã xem (không lưu số hay ảnh), nửa mã được giao.
+- **Người xác minh khôi phục dự phòng**: thuộc tính của tư cách thành viên, do Chủ TT chỉ định, bắt buộc có MFA (FR-013c(b)).
 - **SecurityNotification (Thông báo bảo mật)**: gửi cho chủ tài khoản; loại sự kiện; kênh (trong ứng dụng, email); thời điểm đã đọc.
 
 ### Data Contracts (mức khái niệm)

@@ -47,7 +47,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `POST /auth/activate` | `{ token }` (liên kết email) hoặc `{ username, activationCode }`, kèm `newPassword` | `200` + tạo phiên | Công khai, có rate limit | `membership.activated` |
 | `POST /auth/password/change` 🔐 | `{ currentPassword, newPassword }` | `204`; thu hồi các phiên khác | Chính chủ | `auth.password.changed` |
 | `GET /session` | — | `{ user, activeOrg, activeRole, roles[], scopes[], enabledModules[], navigation }` | Phiên | — |
-| `POST /session/context` | `{ orgId, role }` | `200`; tính lại thời hạn phiên (FR-017) | Phải có membership + vai trò đó | `session.context_switched` |
+| `POST /session/context` | `{ orgId, role }` (ngữ cảnh tổ chức) **hoặc** `{ platform: true }` (ngữ cảnh nền tảng, chỉ QT SaaS) | `200`; xoay vòng token; tính lại thời hạn phiên (FR-017) | Phải có membership + vai trò đó, hoặc là `platform_admins` | `session.context_switched` |
 | `GET /me/sessions` | — | `[{ id, deviceSummary, lastSeenAt, current }]` | Chính chủ | — |
 | `DELETE /me/sessions/{id}` | — | `204` | Chính chủ | `session.revoked` |
 | `DELETE /me/sessions?others=true` | — | `204` | Chính chủ | `session.revoked_all_others` |

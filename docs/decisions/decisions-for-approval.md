@@ -163,7 +163,7 @@ Usability first.
 
 - **Áp dụng cho mọi cấp:** thu hồi mọi phiên sau khi đặt lại mật khẩu/MFA; ghi audit; thông báo bảo mật cho chủ tài khoản (trong ứng dụng + email nếu có).
 - **Sửa sau rà soát bảo mật 2026-12-02:** bản đầu tiên trao mã C3 cho người xác minh thứ hai. Với Chủ TT duy nhất, người đó là QT SaaS, nên QT SaaS có thể chiếm tài khoản và đọc dữ liệu (trái FR-025). Bản hiện tại chia đôi mã và bỏ xác minh qua video.
-- **Rủi ro còn lại:** tổ chức chỉ có duy nhất Chủ TT, không có nhân sự nào khác. Khi đó QT SaaS là người xác minh duy nhất (thời gian chờ 72 giờ, nửa mã thứ hai gửi qua kênh còn đăng ký). Giảm thiểu bằng việc bắt buộc nhắc chỉ định người xác minh dự phòng khi onboarding.
+- **Rủi ro còn lại:** tổ chức chỉ có duy nhất Chủ TT, không có nhân sự nào khác. Khi đó QT SaaS là người xác minh duy nhất. QT SaaS chỉ nhận nửa thứ nhất; nửa thứ hai **không bao giờ** hiển thị cho QT SaaS, mà gửi qua kênh còn đăng ký hoặc thư bảo đảm tới địa chỉ đăng ký của pháp nhân tổ chức; thời gian chờ 72 giờ (sửa sau `/speckit-analyze`, phát hiện S1). Giảm thiểu bằng việc bắt buộc nhắc chỉ định người xác minh dự phòng khi onboarding.
 - **Phòng ngừa:**
   - Khuyến nghị mỗi tổ chức có ≥ 2 Chủ TT, và nhắc chỉ định ≥ 1 người xác minh dự phòng có MFA.
   - Tài khoản tên đăng nhập khi tham gia tổ chức thứ hai phải có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục.

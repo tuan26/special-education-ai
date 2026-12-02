@@ -134,12 +134,15 @@ apps/
 │   │   │   ├── authz/              # policy, SubjectAccessProvider, assertCan
 │   │   │   ├── audit/              # recordAudit, redaction, truy vấn nhật ký
 │   │   │   └── platform/           # jobs, files, export, email, error reporting, health
+│   │   │   # identity/cli/: lệnh vận hành có audit (khởi tạo QT SaaS, thu hồi phiên)
 │   │   │       # mỗi module: api/ application/ domain/ infra/ index.ts (interface công khai)
 │   │   └── shared/                 # http errors (problem+json), clock, ids, logger
 │   └── tests/
 │       ├── unit/
 │       ├── integration/
-│       └── isolation/              # bộ test sinh từ registry route + permissions.md
+│       ├── isolation/              # bộ test sinh từ registry route + permissions.md
+│       ├── security/               # CSRF, quét rò rỉ, giới hạn tần suất
+│       └── perf/                   # đo SC-007
 ├── web/
 │   ├── app/
 │   │   ├── (auth)/                 # đăng nhập, kích hoạt, quên mật khẩu, MFA
@@ -155,6 +158,7 @@ packages/
 └── config/                         # tsconfig, eslint, dependency-cruiser
 infra/
 ├── compose/                        # dev.yml (postgres, minio, mailpit), prod.yml (caddy, web, api, worker, pgbackrest)
+├── scripts/                        # restore-drill.sh
 └── runbooks/                       # backup-restore.md, deploy-rollback.md, incident.md (FR-035a), secrets-rotation.md (FR-035b), account-recovery.md (C2/C3)
 .github/workflows/ci.yml            # lint, typecheck, test, isolation, e2e, migrate roundtrip, gitleaks, depcruise
 ```
