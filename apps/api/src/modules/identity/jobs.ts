@@ -132,6 +132,61 @@ export function registerIdentityJobs(deps: {
   });
 
   registerJob({
+    name: "email_verify.deliver",
+    tenantScoped: false,
+    systemActors: ["identity"],
+    payload: z.object({ userId: z.uuid(), email: z.email() }),
+    async handler(ctx, p) {
+      if (!deps.email) throw new Error("email sender not configured");
+      await setUserContext(ctx.trx, p.userId);
+      const u = await ctx.trx
+        .selectFrom("users")
+        .select(["email", "status"])
+        .where("id", "=", p.userId)
+        .executeTakeFirst();
+      if (!u || u.status !== "active") return;
+      const now = deps.now();
+      const token = newToken();
+      await ctx.trx
+        .updateTable("credential_tokens")
+        .set({ used_at: now })
+        .where("user_id", "=", p.userId)
+        .where("kind", "=", "email_verify")
+        .where("used_at", "is", null)
+        .execute();
+      await ctx.trx
+        .insertInto("credential_tokens")
+        .values({
+          id: newId(),
+          user_id: p.userId,
+          kind: "email_verify",
+          token_hash: hashToken(token),
+          target_email: p.email,
+          issued_in_organization_id: null,
+          created_by: null,
+          expires_at: new Date(now.getTime() + LINK_TTL_MS),
+          used_at: null,
+          created_at: now,
+        })
+        .execute();
+      await deps.email.send({
+        to: p.email,
+        ...templates.emailVerify({ link: `${deps.appOrigin}/xac-nhan-email?token=${token}` }),
+      });
+      // The current address is told about the request (FR-016b) without the new address or the link.
+      if (u.email)
+        await deps.email.send({
+          to: u.email,
+          ...templates.securityNotice({
+            title: "Yêu cầu đổi email",
+            body: "Có yêu cầu đổi email đăng nhập của tài khoản bạn. Email cũ vẫn dùng được cho tới khi email mới được xác nhận.",
+            link: `${deps.appOrigin}/ca-nhan`,
+          }),
+        });
+    },
+  });
+
+  registerJob({
     name: "security_notice.email",
     tenantScoped: false,
     systemActors: ["identity"],

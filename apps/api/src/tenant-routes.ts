@@ -2,7 +2,13 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { queryAuditEvents } from "./modules/audit/index.ts";
 import { requireRecentAuth } from "./modules/identity/index.ts";
-import { exportDownloadLink, getExport, listOwnExports, requestExport } from "./modules/platform/index.ts";
+import {
+  exportDownloadLink,
+  fileDownloadLink,
+  getExport,
+  listOwnExports,
+  requestExport,
+} from "./modules/platform/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -28,6 +34,16 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         })
         .parse(req.query);
       return queryAuditEvents(deps, ctx(req), q);
+    });
+
+    r.get("/api/v1/files/:id/download", async (req, reply) => {
+      const token = await fileDownloadLink(
+        deps,
+        ctx(req),
+        z.object({ id: z.uuid() }).parse(req.params).id,
+        meta(req),
+      );
+      return reply.redirect(`/api/v1/files/blob?t=${encodeURIComponent(token)}`, 302);
     });
 
     r.get("/api/v1/exports", async (req) => listOwnExports(deps, ctx(req)));

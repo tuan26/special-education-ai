@@ -119,6 +119,22 @@ Không có endpoint khôi phục C3 (cờ `recovery_c3` tắt). QT SaaS không c
 
 Không có endpoint nào cho phép sửa hoặc xóa `audit-events`.
 
+## 5a. Endpoint bổ sung trong khi triển khai (2026-12-02)
+
+| Method & Path | Mục đích |
+|---|---|
+| `GET /auth/csrf` | Cấp cookie `__Host-csrf` (double-submit) |
+| `POST /auth/activation/preview` | `{ token }` → `{ valid, organizationName, email, roles, existingAccount }`: chỉ hỏi người dùng thông tin còn thiếu |
+| `POST /auth/email/verify` | `{ token }` → `204`: xác nhận email mới (liên kết 30 phút, một lần) |
+| `POST /me/mfa-factors/confirm` | `{ factorId, code }` → `204`: bước xác nhận thiết bị thứ hai |
+| `POST /branches/{id}/activate` | Kích hoạt lại chi nhánh |
+| `GET /invitations` | Lời mời còn hiệu lực (theo phạm vi) cho tab "Chờ kích hoạt" |
+| `GET /exports` | Các lần xuất của chính người yêu cầu |
+| `GET /org/logo` | Ảnh logo cho thành viên (đã mã hóa lại) |
+| `GET /files/blob?t=` | Tải qua liên kết ký ≤ 5 phút (chỉ phát hành sau kiểm tra quyền) |
+
+Mã lỗi bổ sung: `403 recovery_setup_required` (vai trò quản trị thiếu ≥ 2 phương thức khôi phục, FR-013c(a)).
+
 ## 6. Vận hành
 
 | Method & Path | Mô tả |

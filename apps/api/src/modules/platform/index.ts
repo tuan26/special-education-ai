@@ -47,3 +47,4 @@ export { neutralize, toCsv, toXlsx, type Sheet } from "./export/format.ts";
 export { fileRoutes } from "./files/routes.ts";
 export { sanitizeImage, type UploadPurpose } from "./files/upload.ts";
 export { registerErrorAlertJob, ERROR_ALERT_THRESHOLD } from "./jobs/error-alert.ts";
+export { fileDownloadLink } from "./files/download.ts";

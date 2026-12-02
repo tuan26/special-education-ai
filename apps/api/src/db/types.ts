@@ -191,6 +191,7 @@ export interface CredentialTokensTable {
   user_id: string;
   kind: "email_reset" | "email_unlock" | "email_verify";
   token_hash: Buffer;
+  target_email: Generated<string | null>;
   issued_in_organization_id: string | null;
   created_by: string | null;
   expires_at: Timestamp;

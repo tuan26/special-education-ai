@@ -50,6 +50,10 @@ export const templates = {
     subject: "Đặt lại mật khẩu",
     text: `Xin chào,\n\nChúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.\nMở liên kết sau trong 30 phút để đặt mật khẩu mới (dùng một lần):\n\n${p.link}\n\nNếu không phải bạn yêu cầu, hãy bỏ qua email này; mật khẩu hiện tại vẫn giữ nguyên.${FOOTER}`,
   }),
+  emailVerify: (p: { link: string }) => ({
+    subject: "Xác nhận địa chỉ email",
+    text: `Xin chào,\n\nHãy mở liên kết sau trong 30 phút để xác nhận email này cho tài khoản của bạn (dùng một lần):\n\n${p.link}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.${FOOTER}`,
+  }),
   unlock: (p: { link: string }) => ({
     subject: "Mở khóa đăng nhập",
     text: `Xin chào,\n\nTài khoản của bạn tạm bị khóa đăng nhập do có nhiều lần nhập sai mật khẩu từ nhiều nơi.\nNếu đó là bạn, mở liên kết sau trong 30 phút để mở khóa:\n\n${p.link}\n\nNếu không phải bạn, hãy đổi mật khẩu sau khi đăng nhập và kiểm tra danh sách phiên đăng nhập.${FOOTER}`,
