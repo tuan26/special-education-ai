@@ -6,7 +6,7 @@ import { ZodError } from "zod";
 import type { AppConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
 import { accountRoutes, COOKIE, identityRoutes, mfaRoutes } from "./modules/identity/index.ts";
-import type { ErrorReporter, JobKeyRing, JobQueue } from "./modules/platform/index.ts";
+import { fileRoutes, type ErrorReporter, type JobKeyRing, type JobQueue } from "./modules/platform/index.ts";
 import { platformRoutes } from "./modules/tenancy/index.ts";
 import { tenantRoutes } from "./tenant-routes.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
@@ -23,6 +23,7 @@ export interface AppDeps {
   platformDb: Kysely<DB>;
   jobs: { queue: JobQueue; ring: JobKeyRing };
   mfaRing: ServiceDeps["mfaRing"];
+  files: ServiceDeps["files"];
   config: Pick<AppConfig, "APP_ORIGIN" | "APP_ENV"> & { TRUST_PROXY?: string | undefined };
   clock?: Clock;
   reporter?: ErrorReporter;
@@ -86,6 +87,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       jobs: deps.jobs,
       mfaRing: deps.mfaRing,
       appOrigin: deps.config.APP_ORIGIN,
+      files: deps.files,
       appEnv: deps.config.APP_ENV,
     };
     identityRoutes(root, services);
@@ -93,6 +95,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     accountRoutes(root, services);
     platformRoutes(root, services);
     tenantRoutes(root, services);
+    fileRoutes(root, services);
   });
   return app;
 }

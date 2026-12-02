@@ -22,7 +22,8 @@ module.exports = {
       name: "no-circular",
       severity: "error",
       from: {},
-      to: { circular: true },
+      // Runtime cycles only: `import type` edges are erased at compile time (shared/deps.ts composes module types).
+      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
   ],
   options: {

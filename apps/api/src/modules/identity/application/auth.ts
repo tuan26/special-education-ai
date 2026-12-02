@@ -20,6 +20,7 @@ import {
 } from "../infra/sessions.ts";
 import { LoginThrottle, loginKeys } from "../infra/throttle.ts";
 import { notifySecurityEvent } from "./notify.ts";
+import { sendUnlockLink } from "./unlock.ts";
 
 /** Login / refresh / logout / request authentication use cases (T036, FR-012, FR-016a, FR-017, FR-018). */
 export interface RequestMeta {
@@ -169,6 +170,7 @@ export async function login(
     await audit("auth.login.failed", "failure", user?.id ?? null);
     if (accountLockedNow && user) {
       await notifySecurityEvent(deps, user.id, "account_locked");
+      await sendUnlockLink(deps, user.id);
       await audit("auth.lockout", "denied", user.id, "distributed_failures");
     }
     throw UnauthenticatedError();

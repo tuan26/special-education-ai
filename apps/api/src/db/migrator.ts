@@ -8,6 +8,7 @@ import * as m0004 from "./migrations/0004_audit.ts";
 import * as m0005 from "./migrations/0005_platform.ts";
 import * as m0006 from "./migrations/0006_account_lifecycle.ts";
 import * as m0007 from "./migrations/0007_owner_invariant.ts";
+import * as m0008 from "./migrations/0008_audit_integrity.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -17,6 +18,7 @@ export const migrations: Record<string, Migration> = {
   "0005_platform": m0005,
   "0006_account_lifecycle": m0006,
   "0007_owner_invariant": m0007,
+  "0008_audit_integrity": m0008,
 };
 
 /**

@@ -4,10 +4,16 @@ import { connectionFor, loadConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
 import { keyRings } from "./config/keys.ts";
 import { registerIdentityJobs } from "./modules/identity/index.ts";
-import { registerTenancyJobs } from "./modules/tenancy/index.ts";
+import { registerTenancyExporter, registerTenancyJobs } from "./modules/tenancy/index.ts";
 import {
   createDbErrorReporter,
   smtpEmailSender,
+  localFileStorage,
+  registerAuditExporter,
+  registerAuditJobs,
+  registerExportJobs,
+  enqueuePlatformJob,
+  pgBossQueue,
   createPgBoss,
   ensureQueue,
   registeredJobNames,
@@ -29,6 +35,10 @@ const ring = keyRings(config).job;
 const email = smtpEmailSender({ host: config.SMTP_HOST, port: config.SMTP_PORT, from: config.SMTP_FROM });
 registerIdentityJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
 registerTenancyJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerExportJobs({ storage: localFileStorage(config.FILE_STORAGE_DIR), now: () => new Date() });
+registerAuditJobs({ now: () => new Date() });
+registerTenancyExporter();
+registerAuditExporter();
 const boss = createPgBoss(conn);
 
 boss.on("error", (err) => void reporter.capture(err, { source: "worker" }).catch(() => undefined));
@@ -43,6 +53,24 @@ for (const name of registeredJobNames()) {
   });
 }
 log.info({ queues: registeredJobNames().length }, "worker started");
+
+// Periodic platform jobs (pg-boss scheduling is disabled because runtime roles have no DDL rights).
+const queue = pgBossQueue(boss);
+const DAY = 24 * 3600 * 1000;
+const scheduleDaily = (name: string) => {
+  const run = () =>
+    void enqueuePlatformJob(
+      queue,
+      ring,
+      "scheduler",
+      name,
+      {},
+      { idempotencyKey: `${name}:${new Date().toISOString().slice(0, 10)}` },
+    ).catch((err) => log.error({ err }, "schedule failed"));
+  run();
+  setInterval(run, DAY / 24).unref();
+};
+scheduleDaily("audit.verify_chain");
 
 const shutdown = async () => {
   await boss.stop({ graceful: true });

@@ -139,10 +139,10 @@ description: "Task list — 001 foundation auth & tenancy"
 **Goal**: Bộ kiểm thử isolation toàn diện trên mọi kênh của 001.
 **Independent Test**: `pnpm test:isolation` xanh với 2 tổ chức × 2 chi nhánh × đủ vai trò.
 
-- [ ] T062 [US3] Registry route (`resource`, fixture) cho mọi endpoint tenant + bộ sinh test truy cập chéo tổ chức **và** chi nhánh, trong `apps/api/tests/isolation/route-matrix.test.ts` (TC-04, TC-17, SC-003)
-- [ ] T063 [P] [US3] Test giả mạo ngữ cảnh trên toàn bộ registry: chèn `organizationId` vào header/body/query; ID của tổ chức khác, trong `apps/api/tests/isolation/forged-context.test.ts` (TC-44)
+- [X] T062 [US3] Registry route (`resource`, fixture) cho mọi endpoint tenant + bộ sinh test truy cập chéo tổ chức **và** chi nhánh, trong `apps/api/tests/isolation/route-matrix.test.ts` (TC-04, TC-17, SC-003)
+- [X] T063 [P] [US3] Test giả mạo ngữ cảnh trên toàn bộ registry: chèn `organizationId` vào header/body/query; ID của tổ chức khác, trong `apps/api/tests/isolation/forged-context.test.ts` (TC-44)
 - [ ] T064 [P] [US3] Test kênh tệp, xuất dữ liệu, log, job (FR-021a kênh 3, 4, 8, 10), trong `apps/api/tests/isolation/channels.test.ts` (TC-23, TC-30)
-- [ ] T065 [US3] Fixture dữ liệu giả lập 2 tổ chức cho test isolation (có cờ `organizations.is_synthetic`), trong `apps/api/tests/support/fixtures/two-orgs.ts`
+- [X] T065 [US3] Fixture dữ liệu giả lập 2 tổ chức cho test isolation (có cờ `organizations.is_synthetic`), trong `apps/api/tests/support/fixtures/two-orgs.ts`
 
 **Checkpoint**: SC-003, SC-010 đạt.
 
@@ -155,21 +155,21 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [ ] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/identity/deactivation.test.ts` (TC-07, SC-004)
-- [ ] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/password-reset.test.ts` (TC-08)
+- [X] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/identity/deactivation.test.ts` (TC-07, SC-004)
+- [X] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/password-reset.test.ts` (TC-08)
 - [ ] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` và `apps/web/tests/e2e/us4-token-storage.spec.ts` (TC-29, TC-51)
 - [ ] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/us4-sessions.spec.ts` (TC-35)
-- [ ] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/security-notifications.test.ts` (TC-32, TC-49)
-- [ ] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/lockout-dos.test.ts` (TC-09, TC-50)
+- [X] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/security-notifications.test.ts` (TC-32, TC-49)
+- [X] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/lockout-dos.test.ts` (TC-09, TC-50)
 
 ### Triển khai
 
-- [ ] T072 [US4] Quên/đặt lại mật khẩu qua email (`credential_tokens.kind = email_reset`, `credential_tokens.expires_at`), FR-013d, trong `apps/api/src/modules/identity/application/password-reset.ts` (FR-013a(a))
-- [ ] T073 [US4] Vô hiệu hóa/kích hoạt lại thành viên + thu hồi phiên, trong `apps/api/src/modules/tenancy/application/deactivate.ts` (FR-015)
-- [ ] T074 [US4] Chính sách phiên: tính `sessions.idle_timeout_seconds`, `sessions.absolute_expires_at`, `sessions.remember_device` (data-model.md) theo bảng FR-017; QT SaaS 1 giờ/8 giờ; ghi đè theo tổ chức (`organizations.session_policy`, chỉ được rút ngắn); tắt "ghi nhớ" theo tổ chức, trong `apps/api/src/modules/identity/domain/session-policy.ts` (FR-017)
-- [ ] T075 [US4] Xác thực lại (`sessions.last_auth_at`; MFA với vai trò bắt buộc) cho danh sách thao tác nhạy cảm FR-017, trong `apps/api/src/modules/identity/application/reauth.ts`
-- [ ] T076 [US4] Thiết bị mới (`known_devices.device_id_hash`) + `notifySecurityEvent` (`security_notifications.event_type`) + mẫu email, trong `apps/api/src/modules/identity/application/security-notifications.ts` (FR-016a, FR-016b)
-- [ ] T077 [US4] Mở khóa qua email (`credential_tokens.kind = email_unlock`), đăng nhập từ thiết bị đã biết khi tài khoản bị khóa, trong `apps/api/src/modules/identity/application/unlock.ts` (FR-018)
+- [X] T072 [US4] Quên/đặt lại mật khẩu qua email (`credential_tokens.kind = email_reset`, `credential_tokens.expires_at`), FR-013d, trong `apps/api/src/modules/identity/application/password-reset.ts` (FR-013a(a))
+- [X] T073 [US4] Vô hiệu hóa/kích hoạt lại thành viên + thu hồi phiên, trong `apps/api/src/modules/tenancy/application/deactivate.ts` (FR-015)
+- [X] T074 [US4] Chính sách phiên: tính `sessions.idle_timeout_seconds`, `sessions.absolute_expires_at`, `sessions.remember_device` (data-model.md) theo bảng FR-017; QT SaaS 1 giờ/8 giờ; ghi đè theo tổ chức (`organizations.session_policy`, chỉ được rút ngắn); tắt "ghi nhớ" theo tổ chức, trong `apps/api/src/modules/identity/domain/session-policy.ts` (FR-017)
+- [X] T075 [US4] Xác thực lại (`sessions.last_auth_at`; MFA với vai trò bắt buộc) cho danh sách thao tác nhạy cảm FR-017, trong `apps/api/src/modules/identity/application/reauth.ts`
+- [X] T076 [US4] Thiết bị mới (`known_devices.device_id_hash`) + `notifySecurityEvent` (`security_notifications.event_type`) + mẫu email, trong `apps/api/src/modules/identity/application/security-notifications.ts` (FR-016a, FR-016b)
+- [X] T077 [US4] Mở khóa qua email (`credential_tokens.kind = email_unlock`), đăng nhập từ thiết bị đã biết khi tài khoản bị khóa, trong `apps/api/src/modules/identity/application/unlock.ts` (FR-018)
 - [ ] T078 [P] [US4] Màn hình web: quên mật khẩu, đặt lại, trang Cá nhân (phiên, MFA tự bật, email, thông báo bảo mật), ô "Đây là thiết bị cá nhân của tôi", trong `apps/web/app/(auth)/` và `apps/web/app/(app)/profile/`
 
 **Checkpoint**: TC-07, TC-08, TC-09, TC-29, TC-32, TC-35, TC-49, TC-50, TC-51 xanh .
@@ -183,16 +183,16 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [ ] T079 [P] [US5] Integration xem/lọc nhật ký, QL CN chỉ thấy CN mình, không có chức năng sửa/xóa, trong `apps/api/tests/integration/audit/audit-view.test.ts` (TC-36)
-- [ ] T080 [P] [US5] Security sửa trực tiếp bản ghi bằng role vận hành → job kiểm tra toàn vẹn phát hiện + cảnh báo, trong `apps/api/tests/integration/audit/audit-integrity.test.ts` (TC-54, FR-028a)
-- [ ] T081 [P] [US5] Integration xuất dữ liệu quản trị CSV/XLSX: chỉ Chủ TT, xác thực lại, chống chèn công thức, tệp 24 giờ chỉ người yêu cầu tải, liên kết 5 phút, trong `apps/api/tests/integration/platform/export.test.ts` (TC-24, TC-31, TC-52)
+- [X] T079 [P] [US5] Integration xem/lọc nhật ký, QL CN chỉ thấy CN mình, không có chức năng sửa/xóa, trong `apps/api/tests/integration/audit/audit-view.test.ts` (TC-36)
+- [X] T080 [P] [US5] Security sửa trực tiếp bản ghi bằng role vận hành → job kiểm tra toàn vẹn phát hiện + cảnh báo, trong `apps/api/tests/integration/audit/audit-integrity.test.ts` (TC-54, FR-028a)
+- [X] T081 [P] [US5] Integration xuất dữ liệu quản trị CSV/XLSX: chỉ Chủ TT, xác thực lại, chống chèn công thức, tệp 24 giờ chỉ người yêu cầu tải, liên kết 5 phút, trong `apps/api/tests/integration/platform/export.test.ts` (TC-24, TC-31, TC-52)
 
 ### Triển khai
 
-- [ ] T082 [US5] Truy vấn nhật ký theo bộ lọc, phân trang cursor, theo data-model.md `audit_events.branch_id` cho QL CN, trong `apps/api/src/modules/audit/application/query.ts`
-- [ ] T083 [US5] Job kiểm tra chuỗi hash hằng ngày + `audit_anchors` + ghi anchor vào log vận hành, trong `apps/api/src/modules/audit/jobs/verify-chain.ts` (R-29)
-- [ ] T084 [US5] Khung `registerExporter` + exporter `org_admin`, `audit_events` (CSV UTF-8 BOM, XLSX bằng exceljs, chống chèn công thức; `data_exports.status`, `data_exports.expires_at`), trong `apps/api/src/modules/platform/export/` (FR-039, R-15)
-- [ ] T085 [US5] Tải tệp qua URL ký ≤ 5 phút sau `assertCan`, tệp xuất chỉ người yêu cầu, trong `apps/api/src/modules/platform/files/download.ts` (FR-031)
+- [X] T082 [US5] Truy vấn nhật ký theo bộ lọc, phân trang cursor, theo data-model.md `audit_events.branch_id` cho QL CN, trong `apps/api/src/modules/audit/application/query.ts`
+- [X] T083 [US5] Job kiểm tra chuỗi hash hằng ngày + `audit_anchors` + ghi anchor vào log vận hành, trong `apps/api/src/modules/audit/jobs/verify-chain.ts` (R-29)
+- [X] T084 [US5] Khung `registerExporter` + exporter `org_admin`, `audit_events` (CSV UTF-8 BOM, XLSX bằng exceljs, chống chèn công thức; `data_exports.status`, `data_exports.expires_at`), trong `apps/api/src/modules/platform/export/` (FR-039, R-15)
+- [X] T085 [US5] Tải tệp qua URL ký ≤ 5 phút sau `assertCan`, tệp xuất chỉ người yêu cầu, trong `apps/api/src/modules/platform/files/download.ts` (FR-031)
 - [ ] T086 [P] [US5] Màn hình web: nhật ký kiểm toán (lọc), xuất dữ liệu (trạng thái job, tải về), trong `apps/web/app/(app)/manager/settings/`
 
 **Checkpoint**: TC-24, TC-31, TC-36, TC-52, TC-54 xanh.

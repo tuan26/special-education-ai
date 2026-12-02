@@ -3,8 +3,15 @@ import type { Kysely } from "kysely";
 import { buildApp } from "../../src/app.ts";
 import type { DB } from "../../src/db/types.ts";
 import { registerIdentityJobs } from "../../src/modules/identity/index.ts";
-import { memoryEmailSender, memoryJobQueue } from "../../src/modules/platform/index.ts";
-import { registerTenancyJobs } from "../../src/modules/tenancy/index.ts";
+import {
+  memoryEmailSender,
+  memoryFileStorage,
+  memoryJobQueue,
+  registerAuditExporter,
+  registerAuditJobs,
+  registerExportJobs,
+} from "../../src/modules/platform/index.ts";
+import { registerTenancyExporter, registerTenancyJobs } from "../../src/modules/tenancy/index.ts";
 import { fixedClock } from "../../src/shared/clock.ts";
 import { dbAs } from "./db.ts";
 
@@ -33,17 +40,23 @@ export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02
   const email = memoryEmailSender();
   registerIdentityJobs({ email, appOrigin: ORIGIN, now: () => clock.now() });
   registerTenancyJobs({ email, appOrigin: ORIGIN, now: () => clock.now() });
+  const storage = memoryFileStorage();
+  registerExportJobs({ storage, now: () => clock.now() });
+  registerAuditJobs({ now: () => clock.now() });
+  registerTenancyExporter();
+  registerAuditExporter();
   const app = buildApp({
     db,
     platformDb,
     jobs: { queue, ring: TEST_JOB_RING },
     mfaRing: TEST_MFA_RING,
+    files: { storage, signingKey: "test-file-signing-key-0123456789abcdef" },
     config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" },
     clock,
     logger: false,
   });
   const drain = () => queue.drain({ db: jobDb, ring: TEST_JOB_RING });
-  return { app, clock, queue, email, drain };
+  return { app, clock, queue, email, drain, storage };
 }
 
 /** Extracts the token from the last link sent to `to`. */

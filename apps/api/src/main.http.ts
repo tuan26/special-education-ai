@@ -8,10 +8,14 @@ import {
   createDbErrorReporter,
   createPgBoss,
   ensureQueue,
+  localFileStorage,
   pgBossQueue,
+  registerAuditExporter,
+  registerAuditJobs,
+  registerExportJobs,
   registeredJobNames,
 } from "./modules/platform/index.ts";
-import { registerTenancyJobs } from "./modules/tenancy/index.ts";
+import { registerTenancyExporter, registerTenancyJobs } from "./modules/tenancy/index.ts";
 import { keyRings } from "./config/keys.ts";
 
 /** HTTP entry point. Connects as app_user (tenant/user requests) and app_platform (platform admin) only. */
@@ -27,6 +31,11 @@ await boss.start();
 // The API only enqueues; definitions are registered so payloads are validated before sending.
 registerIdentityJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
 registerTenancyJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerExportJobs({ storage: null, now: () => new Date() });
+registerAuditJobs({ now: () => new Date() });
+registerTenancyExporter();
+registerAuditExporter();
+const storage = localFileStorage(config.FILE_STORAGE_DIR);
 for (const name of registeredJobNames()) await ensureQueue(boss, name);
 const rings = keyRings(config);
 const app = buildApp({
@@ -34,6 +43,7 @@ const app = buildApp({
   platformDb,
   jobs: { queue: pgBossQueue(boss), ring: rings.job },
   mfaRing: rings.mfa,
+  files: { storage, signingKey: rings.fileSigning },
   config,
   reporter: createDbErrorReporter(db),
 });

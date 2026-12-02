@@ -29,7 +29,11 @@ const Text = (max: number) => z.string().trim().max(max);
 
 export const TENANT_ROUTES: { method: "GET" | "POST" | "PATCH" | "DELETE" | "PUT"; url: string }[] = [];
 
-export function tenancyTenantRoutes(app: FastifyInstance, deps: ServiceDeps) {
+export function tenancyTenantRoutes(
+  app: FastifyInstance,
+  deps: ServiceDeps,
+  extra?: (r: FastifyInstance) => void,
+) {
   app.register(async (r) => {
     r.addHook("preHandler", requireTenantContext(deps));
     r.addHook("onRoute", (route) => {
@@ -142,6 +146,8 @@ export function tenancyTenantRoutes(app: FastifyInstance, deps: ServiceDeps) {
       await revokeInvitation(deps, ctx(req), Id.parse(req.params).id, meta(req));
       return reply.code(204).send();
     });
+    extra?.(r);
+
     r.post("/api/v1/members/username-accounts", async (req, reply) => {
       const body = z
         .object({

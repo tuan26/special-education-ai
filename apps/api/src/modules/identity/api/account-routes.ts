@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { unlockAccount } from "../application/unlock.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import {
   listNotifications,
@@ -24,6 +25,15 @@ export function accountRoutes(app: FastifyInstance, deps: ServiceDeps) {
     const { email } = z.object({ email: z.email().max(254) }).parse(req.body);
     await requestPasswordReset(deps, email, meta(req));
     return reply.code(202).send({ accepted: true });
+  });
+
+  app.post("/api/v1/auth/unlock", async (req, reply) => {
+    await unlockAccount(
+      deps,
+      z.object({ token: z.string().min(20).max(200) }).parse(req.body).token,
+      meta(req),
+    );
+    return reply.code(204).send();
   });
 
   app.post("/api/v1/auth/password/reset", async (req, reply) => {
