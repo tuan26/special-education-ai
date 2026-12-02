@@ -11,6 +11,8 @@ import type { DB } from "../../../db/types.ts";
 import { newId } from "../../../shared/ids.ts";
 
 const { values } = parseArgs({
+  // pnpm forwards a literal "--" before script arguments.
+  args: process.argv.slice(2).filter((a) => a !== "--"),
   options: { org: { type: "string" }, user: { type: "string" }, reason: { type: "string" } },
 });
 if ((!values.org && !values.user) || !values.reason || values.reason.trim().length < 3) {

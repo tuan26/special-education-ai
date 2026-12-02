@@ -12,7 +12,11 @@ import type { DB } from "../../../db/types.ts";
 import { newId } from "../../../shared/ids.ts";
 import { hashToken, newToken } from "../domain/tokens.ts";
 
-const { values } = parseArgs({ options: { email: { type: "string" }, name: { type: "string" } } });
+const { values } = parseArgs({
+  // pnpm forwards a literal "--" before script arguments.
+  args: process.argv.slice(2).filter((a) => a !== "--"),
+  options: { email: { type: "string" }, name: { type: "string" } },
+});
 if (!values.email || !values.name) {
   console.error("Usage: --email <email> --name <display name>");
   process.exit(2);

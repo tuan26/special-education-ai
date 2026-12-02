@@ -88,7 +88,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [ ] T039 [P] [US1] E2E tạo tổ chức → mời → kích hoạt → MFA → Tổng quan, trong `apps/web/tests/e2e/us1-org-bootstrap.spec.ts` (TC-01)
+- [X] T039 [P] [US1] E2E tạo tổ chức → mời → kích hoạt → MFA → Tổng quan, trong `apps/web/tests/e2e/us1-org-bootstrap.spec.ts` (TC-01)
 - [X] T040 [P] [US1] Integration lời mời hết hạn/đã dùng, phản hồi không lộ thông tin, trong `apps/api/tests/integration/tenancy/invitations.test.ts` (TC-19 phần lời mời)
 - [X] T041 [P] [US1] Security QT SaaS chỉ thấy dữ liệu quản trị, mọi đường vào dữ liệu tenant bị từ chối ở API **và** DB (role `app_platform`), trong `apps/api/tests/isolation/platform-admin.test.ts` (TC-20, FR-025)
 - [X] T042 [P] [US1] Integration MFA: thiết lập, xác minh, chặn dùng lại mã trong cùng bước, mã khôi phục MFA 10 mã một lần, bắt buộc với QT SaaS/Chủ TT, trong `apps/api/tests/integration/identity/mfa.test.ts` (TC-28 phần US1, FR-014)
@@ -157,8 +157,8 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [X] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/identity/deactivation.test.ts` (TC-07, SC-004)
 - [X] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/password-reset.test.ts` (TC-08)
-- [ ] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` và `apps/web/tests/e2e/us4-token-storage.spec.ts` (TC-29, TC-51)
-- [ ] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/us4-sessions.spec.ts` (TC-35)
+- [X] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` và `apps/web/tests/e2e/us4-token-storage.spec.ts` (TC-29, TC-51)
+- [X] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/us4-sessions.spec.ts` (TC-35)
 - [X] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/security-notifications.test.ts` (TC-32, TC-49)
 - [X] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/lockout-dos.test.ts` (TC-09, TC-50)
 
@@ -243,7 +243,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T103 [P] Compose production (`infra/compose/prod.yml`: caddy, web, api, worker, postgres, pgbackrest) + pgBackRest mã hóa, WAL `archive_timeout=60s`, giữ 35 ngày; TLS qua Caddy, mã hóa đĩa/DB/object storage (FR-030, FR-033, R-18)
 - [ ] T104 Runbook + diễn tập khôi phục đo RTO ≤ 4 giờ, RPO ≤ 15 phút, trong `infra/runbooks/backup-restore.md` và script `infra/scripts/restore-drill.sh` (TC-13, TC-55, SC-008)
 - [ ] T105 [P] Runbook triển khai/rollback + CI migration up → down → up, trong `infra/runbooks/deploy-rollback.md` (TC-26)
-- [ ] T106 [P] Runbook sự cố (thông báo founder ≤ 1 giờ; các bước cô lập) + lệnh CLI có audit để thu hồi toàn bộ phiên của một tổ chức/tài khoản, trong `infra/runbooks/incident.md` và `apps/api/src/modules/identity/cli/revoke-sessions.ts` (FR-035a)
+- [X] T106 [P] Runbook sự cố (thông báo founder ≤ 1 giờ; các bước cô lập) + lệnh CLI có audit để thu hồi toàn bộ phiên của một tổ chức/tài khoản, trong `infra/runbooks/incident.md` và `apps/api/src/modules/identity/cli/revoke-sessions.ts` (FR-035a)
 - [ ] T107 [P] Runbook xoay vòng bí mật (khóa MFA có phiên bản, mật khẩu DB), trong `infra/runbooks/secrets-rotation.md` (FR-035b)
 - [X] T108 [P] Job cảnh báo lỗi (tỷ lệ lỗi > ngưỡng → email founder) trong `apps/api/src/modules/platform/jobs/error-alert.ts` + test (FR-035, TC-25)
 - [ ] T109 Diễn tập phản ứng sự cố (tabletop) và lưu biên bản ở `docs/operations/incident-tabletop-001.md` (TC-55)

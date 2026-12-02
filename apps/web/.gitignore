@@ -3,3 +3,5 @@ next-env.d.ts
 playwright-report/
 test-results/
 *.tsbuildinfo
+tests/full/.state.json
+tests/full/.*.log
