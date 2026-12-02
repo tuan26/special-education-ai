@@ -131,7 +131,7 @@ Không có endpoint nào cho phép sửa hoặc xóa `audit-events`.
 | `GET /invitations` | Lời mời còn hiệu lực (theo phạm vi) cho tab "Chờ kích hoạt" |
 | `GET /exports` | Các lần xuất của chính người yêu cầu |
 | `GET /org/logo` | Ảnh logo cho thành viên (đã mã hóa lại) |
-| `GET /files/blob?t=` | Tải qua liên kết ký ≤ 5 phút (chỉ phát hành sau kiểm tra quyền) |
+| `GET /files/blob?t=` | Tải qua liên kết ký ≤ 5 phút; mỗi lượt tải kiểm tra lại: phiên đúng người, đúng tổ chức, quyền hiện tại (FR-031(a)) |
 
 Mã lỗi bổ sung: `403 recovery_setup_required` (vai trò quản trị thiếu ≥ 2 phương thức khôi phục, FR-013c(a)).
 

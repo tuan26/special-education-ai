@@ -5,6 +5,7 @@ import type { DB } from "../../src/db/types.ts";
 import { createPlatformAdmin, enrolMfa, PASSWORD, signIn, totp } from "./auth.ts";
 import { addMember, createOrg, createUser } from "./fixtures.ts";
 import { Browser, createTestApp, linkToken } from "./http.ts";
+import { registerModule } from "../../src/modules/tenancy/index.ts";
 
 /**
  * One end-to-end API scenario that exercises every audited action family of FR-026, with log capture.
@@ -14,6 +15,7 @@ export async function runFullScenario(admin: Kysely<DB>, appDb: Kysely<DB>) {
   const logs: string[] = [];
   const sink = new PassThrough();
   sink.on("data", (c: Buffer) => logs.push(c.toString("utf8")));
+  registerModule("demo_feature");
   const env = await createTestApp(appDb, new Date("2026-12-05T02:00:00Z"), { logDestination: sink });
   const secrets: string[] = [PASSWORD];
   const responses: string[] = [];
@@ -46,6 +48,16 @@ export async function runFullScenario(admin: Kysely<DB>, appDb: Kysely<DB>) {
     reason: "Kiểm thử",
     version: list.version + 1,
   });
+
+  // Platform admin switches a module on and off (FR-003, audited).
+  expect(
+    (await p.put(`/api/v1/platform/organizations/${orgId}/modules/demo_feature`, { enabled: true }))
+      .statusCode,
+  ).toBe(200);
+  expect(
+    (await p.put(`/api/v1/platform/organizations/${orgId}/modules/demo_feature`, { enabled: false }))
+      .statusCode,
+  ).toBe(200);
 
   // Owner activation + MFA.
   const o = new Browser(env.app);
@@ -115,6 +127,12 @@ export async function runFullScenario(admin: Kysely<DB>, appDb: Kysely<DB>) {
   const t2 = new Browser(env.app);
   await t2.login(ua.username, `${PASSWORD} khác`);
   await t2.post("/api/v1/me/account-recovery-codes", {});
+  // Optional MFA for a teacher: enable, then disable with step-up (auth.mfa.disabled).
+  const { secret: tSecret, recoveryCodes: tCodes } = await enrolMfa(t2, env.clock);
+  secrets.push(tSecret.replace(/ /g, ""), ...tCodes);
+  expect(
+    (await t2.post("/api/v1/auth/mfa/disable", { code: totp(tSecret, env.clock.now()) })).statusCode,
+  ).toBe(204);
   keep(
     await o.post("/api/v1/invitations", {
       email: `moi-scen-${Date.now()}@example.test`,

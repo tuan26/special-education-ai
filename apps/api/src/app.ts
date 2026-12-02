@@ -7,7 +7,7 @@ import { ZodError } from "zod";
 import type { AppConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
 import { accountRoutes, COOKIE, identityRoutes, mfaRoutes } from "./modules/identity/index.ts";
-import { fileRoutes, type ErrorReporter, type JobKeyRing, type JobQueue } from "./modules/platform/index.ts";
+import type { ErrorReporter, JobKeyRing, JobQueue } from "./modules/platform/index.ts";
 import { platformRoutes } from "./modules/tenancy/index.ts";
 import { tenantRoutes } from "./tenant-routes.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
@@ -103,7 +103,6 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     accountRoutes(root, services);
     platformRoutes(root, services);
     tenantRoutes(root, services);
-    fileRoutes(root, services);
   });
   return app;
 }

@@ -167,3 +167,32 @@ test("T051/FR-005: owner appoints a branch manager; the branch shows the manager
   await expect(owner.getByRole("main")).toContainText("Thầy Tâm (giả lập)");
   await expectNoA11yViolations(owner);
 });
+
+test("US5: owner exports administrative data and downloads it in the browser (FR-039, FR-031)", async ({
+  browser,
+}, info) => {
+  await owner.goto("/cai-dat/xuat-du-lieu");
+  await expect(owner.getByRole("heading", { level: 1, name: "Xuất dữ liệu" })).toBeVisible();
+  await owner.getByRole("button", { name: "Tạo tệp" }).click();
+  // Step-up may be requested (the owner authenticated a while ago in this run).
+  const reauth = owner.getByRole("dialog", { name: "Xác nhận lại để tiếp tục" });
+  if (await reauth.isVisible().catch(() => false)) throw new Error("unexpected reauth in this run");
+  await expect(owner.getByText("Sẵn sàng").first()).toBeVisible({ timeout: 30_000 });
+  const [download] = await Promise.all([
+    owner.waitForEvent("download"),
+    owner
+      .getByRole("link", { name: /Tải về/ })
+      .first()
+      .click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^xuat-du-lieu-org_admin-\d{4}-\d{2}-\d{2}\.(csv|xlsx)$/);
+  const path = await download.path();
+  expect(path).toBeTruthy();
+  // The same link opened by a different person (fresh browser, no session) does not return the file.
+  const url = download.url();
+  const ctx = await browser.newContext({ viewport: info.project.use.viewport ?? undefined });
+  const other = await ctx.newPage();
+  const res = await other.goto(url.replace(/^https?:\/\/[^/]+/, ""));
+  expect(res?.status()).toBe(401);
+  await ctx.close();
+});

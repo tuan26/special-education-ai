@@ -99,9 +99,7 @@ describe("generic file download", () => {
     const teacher = await signIn(admin, new Browser(env.app), env.clock, org.teacherAUserId);
     const res = await teacher.get(`/api/v1/files/${fileId}/download`);
     expect(res.statusCode).toBe(302);
-    expect((await env.app.inject({ method: "GET", url: res.headers.location as string })).statusCode).toBe(
-      200,
-    );
+    expect((await teacher.get(res.headers.location as string)).statusCode).toBe(200);
     const other = await createOrg(admin, "GatesOther");
     const outsider = await signIn(admin, new Browser(env.app), env.clock, other.teacherAUserId);
     expect((await outsider.get(`/api/v1/files/${fileId}/download`)).statusCode).toBe(404);

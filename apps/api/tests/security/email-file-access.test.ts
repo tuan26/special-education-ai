@@ -152,18 +152,15 @@ describe("file download", () => {
         .executeTakeFirstOrThrow()
     ).storage_key;
     const forged = `${Buffer.from(JSON.stringify({ ...grant, key: bKey })).toString("base64url")}.${sig}`;
-    expect(
-      (await env.app.inject({ method: "GET", url: `/api/v1/files/blob?t=${encodeURIComponent(forged)}` }))
-        .statusCode,
-    ).toBe(404);
+    expect((await ownerA.get(`/api/v1/files/blob?t=${encodeURIComponent(forged)}`)).statusCode).toBe(404);
     const extended = `${Buffer.from(JSON.stringify({ ...grant, exp: grant.exp + 86_400_000 })).toString("base64url")}.${sig}`;
-    expect(
-      (await env.app.inject({ method: "GET", url: `/api/v1/files/blob?t=${encodeURIComponent(extended)}` }))
-        .statusCode,
-    ).toBe(404);
-    expect((await env.app.inject({ method: "GET", url: loc })).statusCode).toBe(200);
+    expect((await ownerA.get(`/api/v1/files/blob?t=${encodeURIComponent(extended)}`)).statusCode).toBe(404);
+    expect((await ownerA.get(loc)).statusCode).toBe(200);
+    // Same link: anonymous → 401; another tenant's session → 404.
+    expect((await env.app.inject({ method: "GET", url: loc })).statusCode).toBe(401);
+    expect((await ownerB.get(loc)).statusCode).toBe(404);
     env.clock.advance(5 * 60_000 + 1000);
-    expect((await env.app.inject({ method: "GET", url: loc })).statusCode).toBe(404);
+    expect((await ownerA.get(loc)).statusCode).toBe(404);
   });
 
   it("logo: members only; ids of another tenant or unknown ids answer 404 identically", async () => {
@@ -198,5 +195,22 @@ describe("file download", () => {
     expect(foreign.statusCode).toBe(404);
     expect(foreign.body).toBe(unknown.body);
     expect((await new Browser(env.app).get(`/api/v1/files/${logoId}/download`)).statusCode).toBe(401);
+  });
+
+  it("CHK055: revoking the permission AFTER a link was issued blocks the download immediately", async () => {
+    const managerA = await signIn(admin, new Browser(env.app), env.clock, a.managerAUserId);
+    const res = await managerA.post("/api/v1/exports", { exportKey: "audit_events", format: "csv" });
+    await env.drain();
+    const loc = (await managerA.get(`/api/v1/exports/${res.json().id}/download`)).headers.location as string;
+    expect((await managerA.get(loc)).statusCode).toBe(200);
+    await admin
+      .updateTable("role_assignments")
+      .set({ revoked_at: new Date() })
+      .where("organization_id", "=", a.orgId)
+      .where("role", "=", "branch_manager")
+      .execute();
+    const after = await managerA.get(loc);
+    expect([403, 404]).toContain(after.statusCode);
+    expect(after.headers["content-disposition"]).toBeUndefined();
   });
 });

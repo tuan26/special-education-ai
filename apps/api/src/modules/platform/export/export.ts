@@ -31,6 +31,12 @@ export const EXPORT_TTL_MS = 24 * 3600 * 1000;
 type Deps = Pick<ServiceDeps, "db" | "clock" | "jobs">;
 type Meta = { ip: string; requestId: string };
 
+/** Non-throwing variant used when re-checking a download (the exporter's action for the current role). */
+export function exportAllowed(ctx: TenantContext, key: string): boolean {
+  const e = exporters.get(key);
+  return !!e && can(ctx, e.action).allowed;
+}
+
 function assertExport(ctx: TenantContext, key: string): Exporter {
   const e = exporters.get(key);
   if (!e) throw ValidationError([{ path: "exportKey", message: "Loại dữ liệu xuất không hợp lệ" }]);
@@ -106,6 +112,7 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.requested_by",
         "f.storage_key",
         "f.content_type",
+        "f.id as file_id",
       ])
       .where("d.id", "=", id)
       .executeTakeFirst();
@@ -178,6 +185,8 @@ export async function exportDownloadLink(
   });
   const date = now.toISOString().slice(0, 10);
   return signDownload(deps.files.signingKey, {
+    orgId: ctx.organizationId,
+    fileId: e.file_id!,
     key: e.storage_key,
     contentType: e.content_type!,
     fileName: `xuat-du-lieu-${e.export_key}-${date}.${e.format}`,

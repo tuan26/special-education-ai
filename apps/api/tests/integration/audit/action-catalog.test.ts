@@ -20,7 +20,7 @@ const FR026: Record<string, string[]> = {
   "thay thế tài khoản": ["member.account_replaced"],
   "thêm/xóa thiết bị xác thực": ["auth.mfa.factor_added", "auth.mfa.factor_removed"],
   "token reuse": ["auth.token_reuse_detected"],
-  "bật/đặt lại MFA": ["auth.mfa.enabled"],
+  "bật/tắt/đặt lại MFA": ["auth.mfa.enabled", "auth.mfa.disabled"],
   "tạo lại mã khôi phục": ["auth.mfa.recovery_regenerated", "auth.recovery.account_codes_regenerated"],
   "mời/kích hoạt/vô hiệu hóa": [
     "invitation.sent",
@@ -41,6 +41,7 @@ const FR026: Record<string, string[]> = {
   "truy cập bị từ chối": ["access.denied"],
   "ngữ cảnh tenant bị từ chối": ["tenant.context_rejected"],
   "xuất và tải dữ liệu": ["export.requested", "export.downloaded"],
+  "bật/tắt module": ["module.enabled", "module.disabled"],
   "thao tác của QT SaaS / phiên": ["session.context_switched", "auth.logout", "auth.reauth"],
 };
 
@@ -61,8 +62,4 @@ describe("FR-026 audit action catalog", () => {
       for (const a of list) expect(actions, a).toContain(a);
     });
   }
-  it("module switches are recorded (covered in org-settings test) and MFA disable (mfa test)", () => {
-    // These two are produced by their own suites in the same database run; the catalog lists them for completeness.
-    expect(["module.enabled", "module.disabled", "auth.mfa.disabled"].length).toBe(3);
-  });
 });

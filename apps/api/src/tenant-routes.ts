@@ -5,6 +5,7 @@ import { requireRecentAuth } from "./modules/identity/index.ts";
 import {
   exportDownloadLink,
   fileDownloadLink,
+  readSignedFile,
   getExport,
   listOwnExports,
   requestExport,
@@ -44,6 +45,17 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         meta(req),
       );
       return reply.redirect(`/api/v1/files/blob?t=${encodeURIComponent(token)}`, 302);
+    });
+
+    // Signed short-lived link (≤ 5 min) — usable only by the same person, in the same organization, while the
+    // permission still holds (FR-031(a)(b)).
+    r.get("/api/v1/files/blob", async (req, reply) => {
+      const { t } = z.object({ t: z.string().min(20).max(4000) }).parse(req.query);
+      const f = await readSignedFile(deps, ctx(req), t);
+      return reply
+        .header("Content-Type", f.contentType)
+        .header("Content-Disposition", `attachment; filename="${f.fileName.replace(/[^\w.-]/g, "_")}"`)
+        .send(f.data);
     });
 
     r.get("/api/v1/exports", async (req) => listOwnExports(deps, ctx(req)));

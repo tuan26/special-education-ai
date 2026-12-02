@@ -25,7 +25,8 @@ export interface AuthState {
   session: SessionRow;
   user: {
     id: string;
-    email: string | null; emailVerified: boolean;
+    email: string | null;
+    emailVerified: boolean;
     username: string | null;
     displayName: string;
     mfaEnabled: boolean;

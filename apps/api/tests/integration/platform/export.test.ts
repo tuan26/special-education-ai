@@ -46,7 +46,7 @@ async function exportAndFetch(b: Browser, exportKey: string, format: string) {
 describe("data export", () => {
   it("owner exports org admin data as CSV with BOM and neutralized formulas; no secrets", async () => {
     const { location } = await exportAndFetch(owner, "org_admin", "csv");
-    const file = await env.app.inject({ method: "GET", url: location });
+    const file = await owner.get(location);
     expect(file.statusCode).toBe(200);
     expect(file.headers["content-disposition"]).toMatch(
       /attachment; filename="xuat-du-lieu-org_admin-\d{4}-\d{2}-\d{2}\.csv"/,
@@ -61,7 +61,7 @@ describe("data export", () => {
 
   it("XLSX export opens and contains the expected sheets", async () => {
     const { location } = await exportAndFetch(owner, "org_admin", "xlsx");
-    const file = await env.app.inject({ method: "GET", url: location });
+    const file = await owner.get(location);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(file.rawPayload as unknown as ArrayBuffer);
     expect(wb.worksheets.map((w) => w.name)).toEqual(["To chuc", "Chi nhanh", "Nhan su", "Vai tro"]);
@@ -73,7 +73,7 @@ describe("data export", () => {
     ).toBe(404);
     await owner.patch(`/api/v1/branches/${org.branchB}`, { phone: "0933333333", version: 1 });
     const { location } = await exportAndFetch(manager, "audit_events", "csv");
-    const text = (await env.app.inject({ method: "GET", url: location })).rawPayload.toString("utf8");
+    const text = (await manager.get(location)).rawPayload.toString("utf8");
     expect(text).toContain("STT");
     const bNameRow = (
       await admin
@@ -91,8 +91,11 @@ describe("data export", () => {
     expect((await other.get(`/api/v1/exports/${id}`)).statusCode).toBe(404);
     expect((await other.get(`/api/v1/exports/${id}/download`)).statusCode).toBe(404);
     env.clock.advance(5 * 60_000 + 1000);
-    expect((await env.app.inject({ method: "GET", url: location })).statusCode).toBe(404);
-    expect((await env.app.inject({ method: "GET", url: location.replace(/.$/, "x") })).statusCode).toBe(404);
+    // The link is useless to anyone else (no session, or another person's session) and expires after 5 minutes.
+    expect((await env.app.inject({ method: "GET", url: location })).statusCode).toBe(401);
+    expect((await other.get(location)).statusCode).toBe(404);
+    expect((await owner.get(location.replace(/.$/, "x"))).statusCode).toBe(404);
+    expect((await owner.get(location)).statusCode).toBe(404);
     env.clock.advance(24 * 3600_000);
     await signIn(admin, owner, env.clock, org.ownerUserId);
     expect((await owner.get(`/api/v1/exports/${id}`)).json().status).toBe("expired");

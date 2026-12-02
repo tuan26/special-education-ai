@@ -43,6 +43,9 @@ export function memoryFileStorage(): FileStorage & { files: Map<string, Buffer> 
 export const DOWNLOAD_LINK_TTL_MS = 5 * 60 * 1000;
 
 export interface DownloadGrant {
+  /** Organization and file the link was issued for: re-checked on every download (FR-031(a)). */
+  orgId: string;
+  fileId: string;
   key: string;
   contentType: string;
   fileName: string;
