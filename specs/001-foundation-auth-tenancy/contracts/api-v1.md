@@ -7,7 +7,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 ## Quy ước chung
 
 - Base path `/api/v1`, cùng origin với web. JSON UTF-8.
-- **Xác thực (D-17c):** cookie `__Host-at` (access token 15 phút, `HttpOnly; Secure; SameSite=Lax`) và `__Host-rt` (refresh token dùng một lần, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`). JavaScript không đọc được token; không token nào nằm trong localStorage/sessionStorage/IndexedDB. Access token hết hạn → `401 access_token_expired`, client gọi `POST /auth/refresh` rồi thử lại một lần. Mọi request thay đổi dữ liệu phải có header `X-CSRF-Token` và `Origin` hợp lệ.
+- **Xác thực (D-17c):** cookie `__Host-at` (access token 15 phút, `HttpOnly; Secure; SameSite=Lax`) và `__Secure-rt` (refresh token dùng một lần, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`). JavaScript không đọc được token; không token nào nằm trong localStorage/sessionStorage/IndexedDB. Access token hết hạn → `401 access_token_expired`, client gọi `POST /auth/refresh` rồi thử lại một lần. Mọi request thay đổi dữ liệu phải có header `X-CSRF-Token` và `Origin` hợp lệ.
 - **Ngữ cảnh (FR-022b):** tổ chức và vai trò **chỉ** lấy từ phiên phía máy chủ (đổi qua `POST /session/context`). Không endpoint tenant nào nhận định danh tổ chức từ client. Nếu body/query/header có trường `organizationId`/`orgId` khác ngữ cảnh phiên → `403 tenant_context_mismatch` + audit `tenant.context_rejected`. Phiên không có ngữ cảnh hợp lệ → `403 tenant_context_required`.
 - **Lỗi:** `application/problem+json` theo RFC 9457:
 
@@ -35,7 +35,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `POST /auth/mfa/setup/confirm` | `{ code }` | `200 { recoveryCodes[10] }` (chỉ trả về một lần) | Phiên đã đăng nhập | `auth.mfa.enabled` |
 | `POST /auth/mfa/disable` 🔐 | `{ code }` | `204`; bị từ chối nếu vai trò bắt buộc MFA | Chính chủ | `auth.mfa.disabled` |
 | `POST /auth/mfa/recovery-codes` 🔐 | — | `200 { recoveryCodes[10] }` (bộ cũ bị vô hiệu) | Chính chủ | `auth.mfa.recovery_regenerated` |
-| `POST /auth/refresh` | — (cookie `__Host-rt`) | `204` + cặp cookie mới. Token đã dùng bị dùng lại (ngoài cửa sổ race 10 giây cùng thiết bị) → `401` + thu hồi session | Công khai, có rate limit | `auth.token_refreshed` (lấy mẫu) / `auth.token_reuse_detected` |
+| `POST /auth/refresh` | — (cookie `__Secure-rt`) | `204` + cặp cookie mới. Token đã dùng bị dùng lại (ngoài cửa sổ race 10 giây cùng thiết bị) → `401` + thu hồi session | Công khai, có rate limit | `auth.token_refreshed` (lấy mẫu) / `auth.token_reuse_detected` |
 | `GET /me/mfa-factors` | — | `[{ id, label, createdAt, lastUsedAt }]` | Chính chủ | — |
 | `POST /me/mfa-factors` 🔐 | `{ label }` → rồi xác nhận `{ factorId, code }` | Tối đa 2 thiết bị (FR-013a(d)) | Chính chủ | `auth.mfa.factor_added` |
 | `DELETE /me/mfa-factors/{id}` 🔐 | — | `204`; không cho xóa thiết bị cuối nếu vai trò bắt buộc MFA; thu hồi phiên đã xác minh bằng thiết bị đó | Chính chủ | `auth.mfa.factor_removed` |

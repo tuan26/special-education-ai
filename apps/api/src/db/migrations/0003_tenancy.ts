@@ -147,6 +147,19 @@ export async function up(db: Kysely<unknown>): Promise<void> {
           INSERT (id, name, display_name, contact_email, status, is_synthetic),
           UPDATE (status, version) ON organizations TO app_platform;
 
+    -- Active roles of a user across organizations, used before an organization is selected (login session policy,
+    -- organization picker). Only active memberships of active organizations with unrevoked roles (FR-017, FR-019).
+    CREATE FUNCTION auth_user_roles(p_user uuid)
+      RETURNS TABLE (organization_id uuid, role text, branch_id uuid)
+      LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+      AS $$ SELECT ra.organization_id, ra.role, ra.branch_id
+            FROM role_assignments ra
+            JOIN memberships m ON m.id = ra.membership_id AND m.status = 'active'
+            JOIN organizations o ON o.id = ra.organization_id AND o.status = 'active'
+            WHERE m.user_id = p_user AND ra.revoked_at IS NULL $$;
+    REVOKE ALL ON FUNCTION auth_user_roles(uuid) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION auth_user_roles(uuid) TO app_user;
+
     -- Users are visible to themselves and to members of the current organization (data-model §2.3).
     CREATE POLICY self_or_same_org ON users FOR SELECT TO app_user, app_job USING (
       id = app_current_user()
@@ -158,6 +171,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 export async function down(db: Kysely<unknown>): Promise<void> {
   await sql`
     DROP POLICY IF EXISTS self_or_same_org ON users;
+    DROP FUNCTION IF EXISTS auth_user_roles(uuid);
     ALTER TABLE recovery_requests DROP CONSTRAINT IF EXISTS recovery_requests_org_fk;
     ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_org_fk;
     DROP TABLE IF EXISTS account_replacements, module_settings, invitations, role_assignments, memberships, branches, organizations CASCADE;

@@ -29,15 +29,15 @@ export async function resolveTenantContext(db: Kysely<DB>, session: SessionConte
   const role = session.activeRole as OrgRole | null;
   if (!orgId || !role) throw new TenantContextError("missing");
 
-  const result = await withDbContext(db, { organizationId: orgId, userId: session.userId }, async (trx) => {
+  const result: { error: ContextFailure } | { scopes: Scope[] } = await withDbContext(db, { organizationId: orgId, userId: session.userId }, async (trx): Promise<{ error: ContextFailure } | { scopes: Scope[] }> => {
     const org = await trx.selectFrom("organizations").select("status").where("id", "=", orgId).executeTakeFirst();
-    if (!org || org.status !== "active") return { error: "org_suspended" as const };
+    if (!org || org.status !== "active") return { error: "org_suspended" };
     const membership = await trx
       .selectFrom("memberships")
       .select(["id", "status"])
       .where("user_id", "=", session.userId)
       .executeTakeFirst();
-    if (!membership || membership.status !== "active") return { error: "membership_inactive" as const };
+    if (!membership || membership.status !== "active") return { error: "membership_inactive" };
     const assignments = await trx
       .selectFrom("role_assignments")
       .select("branch_id")
@@ -45,7 +45,7 @@ export async function resolveTenantContext(db: Kysely<DB>, session: SessionConte
       .where("role", "=", role)
       .where("revoked_at", "is", null)
       .execute();
-    if (assignments.length === 0) return { error: "role_revoked" as const };
+    if (assignments.length === 0) return { error: "role_revoked" };
     const scopes: Scope[] = assignments.map((a) => (a.branch_id ? { kind: "branch", branchId: a.branch_id } : { kind: "org" }));
     return { scopes };
   });

@@ -1,0 +1,56 @@
+import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from "fastify";
+import type { Kysely } from "kysely";
+import { buildApp } from "../../src/app.ts";
+import type { DB } from "../../src/db/types.ts";
+import { fixedClock } from "../../src/shared/clock.ts";
+
+export const ORIGIN = "https://app.example.test";
+
+export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02T01:00:00Z")) {
+  const clock = fixedClock(start);
+  const app = buildApp({ db, config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" }, clock, logger: false });
+  return { app, clock };
+}
+
+/** Each simulated browser gets its own /24 so throttle state never leaks between tests sharing one DB. */
+let ipSeq = 0;
+export function randomSourceIp(): string {
+  ipSeq += 1;
+  return `10.${(process.pid + ipSeq) % 250}.${Math.floor(Math.random() * 250)}.${ipSeq % 250}`;
+}
+
+interface StoredCookie { value: string; path: string }
+
+/** Minimal browser-like cookie jar: honours Path and deletion, sends Origin + CSRF header like the web client. */
+export class Browser {
+  readonly jar = new Map<string, StoredCookie>();
+  constructor(private readonly app: FastifyInstance, public ip = randomSourceIp()) {}
+
+  cookieHeader(url: string): string {
+    return [...this.jar.entries()].filter(([, c]) => url.startsWith(c.path)).map(([n, c]) => `${n}=${c.value}`).join("; ");
+  }
+
+  async request(opts: { method: InjectOptions["method"]; url: string; payload?: unknown; headers?: Record<string, string>; csrf?: boolean }): Promise<LightMyRequestResponse> {
+    const mutating = opts.method !== "GET" && opts.method !== "HEAD";
+    const headers: Record<string, string> = { origin: ORIGIN, ...(opts.headers ?? {}) };
+    const cookie = this.cookieHeader(opts.url);
+    if (cookie) headers.cookie = cookie;
+    const csrf = this.jar.get("__Host-csrf")?.value;
+    if (mutating && opts.csrf !== false && csrf) headers["x-csrf-token"] = csrf;
+    const res = await this.app.inject({ method: opts.method, url: opts.url, headers, remoteAddress: this.ip, ...(opts.payload !== undefined ? { payload: opts.payload as object } : {}) });
+    for (const c of res.cookies as { name: string; value: string; path?: string; maxAge?: number; expires?: Date }[]) {
+      const expired = c.value === "" || c.maxAge === 0 || (c.expires && c.expires.getTime() < Date.now() - 1000 && c.maxAge === undefined);
+      if (expired) this.jar.delete(c.name);
+      else this.jar.set(c.name, { value: c.value, path: c.path ?? "/" });
+    }
+    return res;
+  }
+
+  get = (url: string) => this.request({ method: "GET", url });
+  post = (url: string, payload?: unknown) => this.request({ method: "POST", url, payload });
+
+  async login(identifier: string, password: string, rememberDevice = false) {
+    if (!this.jar.has("__Host-csrf")) await this.get("/api/v1/auth/csrf");
+    return this.post("/api/v1/auth/login", { identifier, password, rememberDevice });
+  }
+}

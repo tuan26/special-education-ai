@@ -43,10 +43,10 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 - **Quyết định:**
   - **Session** (bảng `sessions`) là nguồn sự thật: người dùng, ngữ cảnh, idle/absolute, `remember_device`, trạng thái thu hồi, `refresh_family_id`.
   - **Access token:** chuỗi ngẫu nhiên 256-bit, sống **15 phút**, nằm trong cookie `__Host-at` (`HttpOnly; Secure; SameSite=Lax; Path=/`). DB lưu SHA-256. Mỗi request tra access token → session, nên thu hồi có hiệu lực ngay. Không dùng JWT, để không có token "còn hạn nhưng đã bị thu hồi".
-  - **Refresh token:** chuỗi ngẫu nhiên 256-bit, **dùng một lần**, nằm trong cookie `__Host-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`).
+  - **Refresh token:** chuỗi ngẫu nhiên 256-bit, **dùng một lần**, nằm trong cookie `__Secure-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`). Tiền tố `__Host-` bắt buộc `Path=/` nên không dùng được cho cookie giới hạn đường dẫn; `__Secure-` vẫn bắt buộc `Secure` và HTTPS.
     - Mỗi lần gọi `/auth/refresh`: refresh token cũ bị đánh dấu đã dùng, sinh cặp access + refresh mới cùng `refresh_family_id`. Bảng `refresh_tokens` lưu hash, trạng thái và token cha.
     - Dùng lại refresh token đã dùng → thu hồi session (`token_reuse`) + thông báo bảo mật.
-    - Hai request làm mới song song: chấp nhận token vừa bị thay trong **10 giây** nếu cùng thiết bị (cookie thiết bị) và trả lại đúng cặp token đã cấp, không sinh nhánh mới. Đây là xử lý race condition, không phải ân hạn để dùng lại.
+    - Hai request làm mới song song: chấp nhận token vừa bị thay trong **10 giây** nếu cùng thiết bị (cookie thiết bị) và trả lại đúng cặp token đã cấp, không sinh nhánh mới. Đây là xử lý race condition, không phải ân hạn để dùng lại. *(Triển khai: DB chỉ lưu hash nên không trả lại được cặp token đã cấp; request thua trả `409 conflict`, không thu hồi phiên, không sinh nhánh mới; tab kia đã có cookie mới nên client chỉ cần thử lại request gốc.)*
   - **Client:** fetch wrapper tự gọi `/auth/refresh` khi nhận `401 access_token_expired`, rồi thử lại request một lần. Người dùng không nhận thấy việc làm mới.
   - **Không lưu token** trong localStorage, sessionStorage, IndexedDB hay Cache Storage của service worker. Service worker không cache response của `/api/*` có xác thực.
   - **Thời hạn** theo bảng FR-017, lấy mức chặt nhất của các vai trò ở tổ chức đang chọn. Idle tính từ `last_seen_at`. Refresh token hết hạn tại `min(now + idle, absolute_expires_at)`.

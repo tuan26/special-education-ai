@@ -182,6 +182,17 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 9. **Vận hành:** prod compose, pgBackRest, các runbook (backup/restore, deploy/rollback, sự cố, xoay vòng bí mật, khôi phục tài khoản), diễn tập khôi phục đo RTO và diễn tập sự cố (TC-13, TC-26, TC-55, TC-56).
 10. **Seed giả lập, quickstart, demo, báo cáo test thực tế** (DoD).
 
+## Ghi chú triển khai (quyết định chi tiết do agent tự quyết)
+
+- **Cookie refresh:** `__Secure-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`) thay cho `__Host-rt`, vì trình duyệt từ chối cookie `__Host-` có `Path` khác `/`. Thuộc tính bảo mật giữ nguyên.
+- **Cookie thiết bị:** `__Host-did` (HttpOnly, 400 ngày), dùng cho thiết bị đã biết (FR-016a, R-16) và cửa sổ race refresh. Thiết bị đầu tiên của tài khoản không sinh cảnh báo "thiết bị mới".
+- **Race refresh:** request thua trong 10 giây cùng thiết bị nhận `409 conflict`, không thu hồi phiên (xem R-05).
+- **CSRF:** double-submit không ký (`__Host-csrf` không thể bị subdomain ghi đè) + so khớp `Origin` chính xác; thiếu `Origin` bị từ chối. Bỏ biến `CSRF_SECRET` vì không dùng.
+- **Khóa toàn tài khoản:** khi đang khóa, phản hồi `429` giống nhau dù mật khẩu đúng hay sai (không lộ mật khẩu đúng); chỉ cookie thiết bị đã biết được đi tiếp.
+- **Chính sách phiên lúc đăng nhập:** tính theo mọi vai trò đang hoạt động của người dùng (chưa chọn tổ chức). Ghi đè của tổ chức (`session_policy`) áp dụng khi chọn ngữ cảnh (`POST /session/context`, US1).
+- **`GET /session` tối thiểu:** trả `user`, `mfaPending`, `activeOrg`, `activeRole`, `roles` (rỗng khi chưa hoàn tất MFA). Các trường còn lại của contract bổ sung ở US1.
+- **`withDbContext`** chuyển sang `apps/api/src/db/context.ts` (hạ tầng dùng chung) để module audit không phải import nội bộ module tenancy.
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |

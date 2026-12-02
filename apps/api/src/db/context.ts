@@ -1,5 +1,5 @@
 import { type Kysely, type Transaction, sql } from "kysely";
-import type { DB } from "../../../db/types.ts";
+import type { DB } from "./types.ts";
 
 /**
  * Runs `fn` in a transaction whose RLS context is set with transaction-local settings (T026, R-08).

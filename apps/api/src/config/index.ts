@@ -7,6 +7,8 @@ const Env = z.object({
   APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   APP_ORIGIN: z.url().default("http://localhost:3000"),
   HTTP_PORT: z.coerce.number().int().default(3001),
+  /** proxy-addr trust setting for X-Forwarded-For (e.g. "loopback" behind the Next.js proxy). */
+  TRUST_PROXY: z.string().optional(),
   DATABASE_HOST: z.string().default("127.0.0.1"),
   DATABASE_PORT: z.coerce.number().int().default(5432),
   DATABASE_NAME: z.string().default("sea"),
@@ -16,7 +18,6 @@ const Env = z.object({
   DB_MIGRATOR_PASSWORD: z.string().min(12).optional(),
   MFA_ENC_KEY_V1: z.string().min(32),
   JOB_SIGNING_KEY_V1: z.string().min(32),
-  CSRF_SECRET: z.string().min(32),
 });
 export type AppConfig = z.infer<typeof Env>;
 
