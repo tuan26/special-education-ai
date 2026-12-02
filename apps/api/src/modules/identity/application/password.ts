@@ -96,7 +96,11 @@ export async function completePasswordReset(
       .execute();
     await trx
       .updateTable("users")
-      .set({ password_hash: await hashPassword(input.newPassword), password_changed_at: now })
+      .set({
+        password_hash: await hashPassword(input.newPassword),
+        password_changed_at: now,
+        email_verified_at: now,
+      })
       .where("id", "=", t.user_id)
       .execute();
     await trx

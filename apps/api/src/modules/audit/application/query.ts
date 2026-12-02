@@ -20,7 +20,10 @@ export interface AuditFilter {
 
 export function assertAuditRead(ctx: TenantContext) {
   const d = can(ctx, "audit.read");
-  if (!d.allowed) throw d.reason === "mfa_required" ? ForbiddenError("mfa_required") : NotFoundError();
+  if (!d.allowed)
+    throw d.reason === "mfa_required" || d.reason === "recovery_setup_required"
+      ? ForbiddenError(d.reason)
+      : NotFoundError();
 }
 
 export async function queryAuditEvents(deps: Pick<ServiceDeps, "db">, ctx: TenantContext, f: AuditFilter) {

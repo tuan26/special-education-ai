@@ -2,7 +2,7 @@ import { type Action, grantFor, requiresMfa } from "./policy.ts";
 import type { TenantContext } from "./context.ts";
 
 export type ResourceRef = { branchId?: string | null; ownerUserId?: string };
-export type DenyReason = "no_permission" | "out_of_scope" | "mfa_required";
+export type DenyReason = "no_permission" | "out_of_scope" | "mfa_required" | "recovery_setup_required";
 export type Decision = { allowed: true } | { allowed: false; reason: DenyReason };
 
 /** Evaluates the static matrix for the actor's ACTIVE role over the union of its scopes (FR-007). */
@@ -10,6 +10,8 @@ export function can(ctx: TenantContext, action: Action, resource?: ResourceRef):
   const grant = grantFor(action, ctx.activeRole);
   if (grant === null) return { allowed: false, reason: "no_permission" };
   if (requiresMfa(action) && !ctx.mfaVerified) return { allowed: false, reason: "mfa_required" };
+  if (requiresMfa(action) && ctx.recoveryReady === false)
+    return { allowed: false, reason: "recovery_setup_required" };
   if (grant === "self") {
     return resource?.ownerUserId === ctx.userId
       ? { allowed: true }

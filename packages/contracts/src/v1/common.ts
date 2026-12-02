@@ -26,6 +26,7 @@ export const ErrorCode = z.enum([
   "rate_limited",
   "csrf_failed",
   "recovery_not_eligible",
+  "recovery_setup_required",
   "internal_error",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

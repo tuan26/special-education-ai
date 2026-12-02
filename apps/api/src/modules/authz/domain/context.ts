@@ -11,4 +11,6 @@ export interface TenantContext {
   readonly requestId: string;
   readonly mfaVerified: boolean;
   readonly lastAuthAt: Date;
+  /** False when the account lacks the two recovery methods required for administrative powers (FR-013c(a)). */
+  readonly recoveryReady?: boolean;
 }

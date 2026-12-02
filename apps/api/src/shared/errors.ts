@@ -26,6 +26,7 @@ export const ForbiddenError = (
     | "tenant_context_required"
     | "tenant_context_mismatch"
     | "csrf_failed"
+    | "recovery_setup_required"
     | "recovery_not_eligible"
   >,
 ) => new AppError(403, code, "Không thể thực hiện thao tác này");

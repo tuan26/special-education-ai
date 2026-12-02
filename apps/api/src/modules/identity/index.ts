@@ -42,3 +42,16 @@ export { identityRoutes } from "./api/routes.ts";
 export { mfaRoutes } from "./api/mfa-routes.ts";
 export { accountRoutes } from "./api/account-routes.ts";
 export { registerIdentityJobs } from "./jobs.ts";
+export {
+  issueAccountCodes,
+  regenerateAccountCodes,
+  recoverWithAccountCode,
+  ACCOUNT_CODE_COUNT,
+} from "./application/recovery/account-codes.ts";
+export { completeOrgAssistedRecovery } from "./application/recovery/org-assisted.ts";
+export {
+  recoveryMethodsMissing,
+  RECOVERY_C3_ENABLED,
+  REQUIRE_TWO_OWNERS_DEFAULT,
+  ACCOUNT_CODES_LOW,
+} from "./domain/recovery-policy.ts";

@@ -24,6 +24,7 @@ export async function createUser(admin: Kysely<DB>, label: string): Promise<stri
       email: `${label.toLowerCase()}-${id.slice(-8)}@example.test`,
       username: null,
       display_name: `Người dùng ${label}`,
+      email_verified_at: new Date(),
     })
     .execute();
   return id;

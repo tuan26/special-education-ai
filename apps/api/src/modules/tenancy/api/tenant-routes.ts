@@ -13,6 +13,7 @@ import {
 } from "../application/invitations.ts";
 import { getMember, grantRole, listMembers, revokeRole, setMemberStatus } from "../application/members.ts";
 import { getModules, getOrg } from "../application/org.ts";
+import { createRecoveryRequest, replaceAccount } from "../application/recovery.ts";
 import { requireTenantContext } from "./require-tenant.ts";
 
 /** Tenant endpoints of contracts §3–§4. Every route runs behind requireTenantContext. */
@@ -146,6 +147,35 @@ export function tenancyTenantRoutes(
       await revokeInvitation(deps, ctx(req), Id.parse(req.params).id, meta(req));
       return reply.code(204).send();
     });
+    r.post("/api/v1/recovery-requests", async (req, reply) => {
+      stepUp(req);
+      const body = z
+        .object({
+          memberId: z.uuid(),
+          scope: z.enum(["password", "mfa", "both"]),
+          method: z.literal("in_person"),
+          idDocumentType: Text(60).min(1),
+          note: Text(500).nullish(),
+        })
+        .parse(req.body);
+      return reply.code(201).send(await createRecoveryRequest(deps, ctx(req), body, meta(req)));
+    });
+    r.post("/api/v1/members/:id/replace", async (req, reply) => {
+      stepUp(req);
+      const body = z
+        .object({
+          reason: Text(500).min(3),
+          newAccount: z.union([
+            z.object({ email: z.email().max(254) }),
+            z.object({ displayName: Text(120).min(1), username: Text(32).optional() }),
+          ]),
+        })
+        .parse(req.body);
+      return reply
+        .code(201)
+        .send(await replaceAccount(deps, ctx(req), Id.parse(req.params).id, body, meta(req)));
+    });
+
     extra?.(r);
 
     r.post("/api/v1/members/username-accounts", async (req, reply) => {

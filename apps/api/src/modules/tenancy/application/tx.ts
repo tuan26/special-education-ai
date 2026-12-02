@@ -41,6 +41,6 @@ export const LastOwnerError = () =>
 export function assertCan(ctx: TenantContext, action: Action, resource?: ResourceRef): void {
   const d = can(ctx, action, resource);
   if (d.allowed) return;
-  if (d.reason === "mfa_required") throw ForbiddenError("mfa_required");
+  if (d.reason === "mfa_required" || d.reason === "recovery_setup_required") throw ForbiddenError(d.reason);
   throw NotFoundError();
 }

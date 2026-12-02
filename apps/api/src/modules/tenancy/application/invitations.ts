@@ -5,7 +5,7 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit } from "../../audit/index.ts";
 import { branchFilter, type TenantContext } from "../../authz/index.ts";
-import { newOneTimeCode, normalizeCode } from "../../identity/index.ts";
+import { issueAccountCodes, newOneTimeCode, normalizeCode } from "../../identity/index.ts";
 import { enqueueTenantJob } from "../../platform/index.ts";
 import { canAssign, type RoleRef, USERNAME_ROLES } from "../domain/role-policy.ts";
 import { hashToken, newToken } from "../tokens.ts";
@@ -293,6 +293,7 @@ export async function createUsernameAccount(
     const code = newOneTimeCode();
     const userId = newId();
     const membershipId = newId();
+    let recoveryCodes: string[] = [];
     try {
       await inTenant(deps, ctx, async (trx) => {
         await activeBranches(trx, input.roles);
@@ -357,6 +358,7 @@ export async function createUsernameAccount(
             created_at: now,
           })
           .execute();
+        recoveryCodes = await issueAccountCodes(trx, userId, now, ctx.userId);
         await recordAudit(trx, {
           organizationId: ctx.organizationId,
           branchId: firstBranch(input.roles),
@@ -375,6 +377,8 @@ export async function createUsernameAccount(
         memberId: membershipId,
         username,
         activationCode: code,
+        // Shown once for the printed activation sheet (FR-013a(b)).
+        recoveryCodes,
         expiresAt: new Date(now.getTime() + USERNAME_ACTIVATION_TTL_MS),
       };
     } catch (e) {

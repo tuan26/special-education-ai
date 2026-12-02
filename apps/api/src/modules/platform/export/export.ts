@@ -35,7 +35,10 @@ function assertExport(ctx: TenantContext, key: string): Exporter {
   const e = exporters.get(key);
   if (!e) throw ValidationError([{ path: "exportKey", message: "Loại dữ liệu xuất không hợp lệ" }]);
   const d = can(ctx, e.action);
-  if (!d.allowed) throw d.reason === "mfa_required" ? ForbiddenError("mfa_required") : NotFoundError();
+  if (!d.allowed)
+    throw d.reason === "mfa_required" || d.reason === "recovery_setup_required"
+      ? ForbiddenError(d.reason)
+      : NotFoundError();
   return e;
 }
 

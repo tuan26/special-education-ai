@@ -1,6 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { unlockAccount } from "../application/unlock.ts";
+import { recoverWithAccountCode, regenerateAccountCodes } from "../application/recovery/account-codes.ts";
+import { completeOrgAssistedRecovery } from "../application/recovery/org-assisted.ts";
+import { AppError } from "../../../shared/errors.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import {
   listNotifications,
@@ -25,6 +28,39 @@ export function accountRoutes(app: FastifyInstance, deps: ServiceDeps) {
     const { email } = z.object({ email: z.email().max(254) }).parse(req.body);
     await requestPasswordReset(deps, email, meta(req));
     return reply.code(202).send({ accepted: true });
+  });
+
+  app.post("/api/v1/auth/recovery/account-code", async (req, reply) => {
+    const body = z
+      .object({
+        username: z.string().trim().min(4).max(32),
+        recoveryCode: z.string().trim().min(8).max(20),
+        newPassword: z.string().max(1024),
+      })
+      .parse(req.body);
+    await recoverWithAccountCode(deps, body, meta(req));
+    return reply.code(204).send();
+  });
+
+  app.post("/api/v1/auth/recovery/complete", async (req, reply) => {
+    const body = z
+      .object({
+        identifier: z.string().trim().min(3).max(254),
+        resetCode: z.string().trim().min(8).max(20),
+        newPassword: z.string().max(1024).optional(),
+        resetMfa: z.boolean().optional(),
+      })
+      .parse(req.body);
+    await completeOrgAssistedRecovery(deps, body, meta(req));
+    return reply.code(204).send();
+  });
+
+  app.post("/api/v1/me/account-recovery-codes", async (req) => {
+    const auth = await requireAuth(deps, req);
+    requireRecentAuth(auth, deps.clock.now());
+    if (!auth.user.username)
+      throw new AppError(409, "conflict", "Chỉ tài khoản tên đăng nhập dùng mã khôi phục tài khoản");
+    return { codes: await regenerateAccountCodes(deps, auth, meta(req)) };
   });
 
   app.post("/api/v1/auth/unlock", async (req, reply) => {

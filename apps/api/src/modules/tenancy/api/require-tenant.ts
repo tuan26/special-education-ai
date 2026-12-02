@@ -61,7 +61,7 @@ export function requireTenantContext(deps: Pick<ServiceDeps, "db" | "clock">) {
       });
       throw ForbiddenError("tenant_context_mismatch");
     }
-    req.tenant = ctx;
+    req.tenant = { ...ctx, recoveryReady: auth.recoveryMissing.length === 0 };
   };
 }
 

@@ -374,6 +374,13 @@ export async function disableMfa(
       .where("used_at", "is", null)
       .execute();
     await trx.updateTable("users").set({ mfa_enabled: false }).where("id", "=", auth.user.id).execute();
+    await trx
+      .updateTable("sessions")
+      .set({ revoked_at: now, revoked_reason: "mfa_reset" })
+      .where("user_id", "=", auth.user.id)
+      .where("id", "!=", auth.session.id)
+      .where("revoked_at", "is", null)
+      .execute();
   });
   await recordAuditDetached(deps.db, {
     organizationId: null,
@@ -394,7 +401,18 @@ export async function regenerateRecoveryCodes(
 ) {
   if (!auth.user.mfaEnabled) throw ForbiddenError("mfa_required");
   const now = deps.clock.now();
-  const codes = await userCtx(deps, auth.user.id, (trx) => newRecoveryCodes(trx, auth.user.id, now));
+  const codes = await userCtx(deps, auth.user.id, async (trx) => {
+    const c = await newRecoveryCodes(trx, auth.user.id, now);
+    // FR-013d: new recovery codes end every other session.
+    await trx
+      .updateTable("sessions")
+      .set({ revoked_at: now, revoked_reason: "user_revoked" })
+      .where("user_id", "=", auth.user.id)
+      .where("id", "!=", auth.session.id)
+      .where("revoked_at", "is", null)
+      .execute();
+    return c;
+  });
   await recordAuditDetached(deps.db, {
     organizationId: null,
     actorType: "user",

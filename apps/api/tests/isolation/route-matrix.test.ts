@@ -28,6 +28,7 @@ const BODY: Record<string, unknown> = {
   "POST /api/v1/branches/:id/activate": {},
   "PATCH /api/v1/branches/:id": { name: "Đổi tên trái phép", version: 1 },
   "POST /api/v1/members/:id/roles": { role: "parent", branchId: null },
+  "POST /api/v1/members/:id/replace": { reason: "Thử truy cập chéo", newAccount: { displayName: "Không được tạo" } },
 };
 
 async function snapshot() {
@@ -88,6 +89,9 @@ describe("route matrix", () => {
       const res = await ownerA.request({ method: r.method, url: fill(r.url, b), payload: BODY[key] ?? {} });
       expect([404], `${key} → ${res.statusCode} ${res.body}`).toContain(res.statusCode);
     }
+    // Body-addressed resources (no :id in the path) are checked the same way.
+    const c2 = await ownerA.post("/api/v1/recovery-requests", { memberId: b.memberIds[b.teacherAUserId], scope: "password", method: "in_person", idDocumentType: "CCCD" });
+    expect(c2.statusCode).toBe(404);
     expect(await snapshot()).toBe(before);
   });
 
