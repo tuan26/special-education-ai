@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 import { uuidv7 } from "uuidv7";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { withDbContext } from "../../src/modules/tenancy/infra/tenant-tx.ts";
+import { withDbContext } from "../../src/db/context.ts";
 import { dbAs } from "../support/db.ts";
 import { createOrg, type OrgFixture } from "../support/fixtures.ts";
 
