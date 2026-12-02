@@ -61,14 +61,21 @@ test.beforeEach(async ({ page }) => {
   await stubApi(page, "GET", "/members", (r) => r.fulfill(json({ items: [], nextCursor: null })));
 });
 
-test("owner: entries with labels, outcome badges, details; filters build the query; load more", async ({ page }) => {
+test("owner: entries with labels, outcome badges, details; filters build the query; load more", async ({
+  page,
+}) => {
   await stubSession(page, () => OWNER_SESSION);
   const queries: URLSearchParams[] = [];
   await stubApi(page, "GET", "/audit-events", (r, req) => {
     const p = new URL(req.url()).searchParams;
     queries.push(p);
     if (p.get("cursor") === "11")
-      return r.fulfill(json({ items: [{ ...EVENTS[1], id: "e0", seq: 10, action: "branch.created", outcome: "success" }], nextCursor: null }));
+      return r.fulfill(
+        json({
+          items: [{ ...EVENTS[1], id: "e0", seq: 10, action: "branch.created", outcome: "success" }],
+          nextCursor: null,
+        }),
+      );
     return r.fulfill(json({ items: EVENTS, nextCursor: "11" }));
   });
   await page.goto("/cai-dat/nhat-ky");
@@ -90,13 +97,13 @@ test("owner: entries with labels, outcome badges, details; filters build the que
 
   await page.getByLabel("Từ ngày").fill("2026-12-03");
   await page.getByLabel("Đến ngày").fill("2026-12-01");
-  await page.getByRole("button", { name: "Lọc" }).click();
+  await page.getByRole("button", { name: "Lọc", exact: true }).click();
   await expect(page.getByText("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")).toBeVisible();
   await page.getByLabel("Từ ngày").fill("2026-12-01");
   await page.getByLabel("Đến ngày").fill("2026-12-02");
   await page.getByLabel("Loại hoạt động").selectOption({ label: "Vai trò" });
-  await page.getByLabel("Chi nhánh").selectOption({ label: "Chi nhánh 1 (giả lập)" });
-  await page.getByRole("button", { name: "Lọc" }).click();
+  await page.getByRole("combobox", { name: "Chi nhánh" }).selectOption({ label: "Chi nhánh 1 (giả lập)" });
+  await page.getByRole("button", { name: "Lọc", exact: true }).click();
   await expect.poll(() => queries.at(-1)?.get("action")).toBe("role.");
   const q = queries.at(-1)!;
   expect(q.get("from")).toBe("2026-11-30T17:00:00.000Z");
@@ -108,7 +115,9 @@ test("empty and error states", async ({ page }) => {
   await stubSession(page, () => MANAGER_SESSION);
   let fail = true;
   await stubApi(page, "GET", "/audit-events", (r) =>
-    fail ? r.fulfill(problem(403, "recovery_setup_required")) : r.fulfill(json({ items: [], nextCursor: null })),
+    fail
+      ? r.fulfill(problem(403, "recovery_setup_required"))
+      : r.fulfill(json({ items: [], nextCursor: null })),
   );
   await page.goto("/cai-dat/nhat-ky");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("cần thêm cách khôi phục");

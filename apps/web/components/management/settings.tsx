@@ -77,6 +77,8 @@ export function Settings() {
   const org = useLoader(() => api.get("/org", { schema: Org }));
   const modules = useLoader(() => api.get("/org/modules", { schema: ModuleList }));
   const editable = can(actor, "org.update");
+  // Kept here: the form remounts with the reloaded version after a conflict.
+  const [notice, setNotice] = useState<"saved" | "conflict" | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -87,12 +89,20 @@ export function Settings() {
       {org.state.status === "ready" ? (
         <>
           {org.state.data.singleOwnerWarning && actor.activeRole === "owner" ? <SingleOwnerAdvice /> : null}
+          {notice === "conflict" ? <Alert tone="warning">{t.conflict}</Alert> : null}
+          {notice === "saved" ? <Alert tone="success">{t.saved}</Alert> : null}
           <OrgInfo
             key={org.state.data.version}
             org={org.state.data}
             editable={editable}
-            onSaved={() => void org.reload()}
-            onConflict={() => void org.reload()}
+            onSaved={() => {
+              setNotice("saved");
+              void org.reload();
+            }}
+            onConflict={() => {
+              setNotice("conflict");
+              void org.reload();
+            }}
           />
           <LogoCard org={org.state.data} editable={editable} onUploaded={() => void org.reload()} />
         </>
@@ -211,12 +221,10 @@ function OrgInfo({
   const [address, setAddress] = useState(org.address ?? "");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(false);
     setFormError(null);
     if (!displayName.trim()) {
       setErrors({ displayName: t.nameRequired });
@@ -233,14 +241,11 @@ function OrgInfo({
           version: org.version,
         },
       });
-      setSaved(true);
       onSaved();
     } catch (e) {
       const apiError = toApiError(e);
-      if (apiError.status === 409) {
-        setFormError(t.conflict);
-        onConflict();
-      } else {
+      if (apiError.status === 409) onConflict();
+      else {
         const { fields, form } = splitApiError(apiError, [
           "displayName",
           "contactPhone",
@@ -266,7 +271,6 @@ function OrgInfo({
         </h2>
         {org.isSynthetic ? <Badge tone="info">{vi.common.syntheticData}</Badge> : null}
       </div>
-      {saved ? <Alert tone="success">{t.saved}</Alert> : null}
       {editable ? (
         <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
           <FormAlert message={formError} />

@@ -52,7 +52,7 @@ test("owner: request needs re-auth, status is polled until ready, download link"
   await expect(page.getByRole("heading", { level: 1, name: "Xuất dữ liệu" })).toBeVisible();
   await expect(page.getByText("Tệp được giữ 24 giờ và chỉ người yêu cầu tải về được.")).toBeVisible();
   await expect(page.getByText("Bạn chưa yêu cầu tệp nào.")).toBeVisible();
-  const datasets = await page.getByLabel("Dữ liệu", { exact: true }).locator("option").allTextContents();
+  const datasets = await page.getByRole("combobox", { name: "Dữ liệu" }).locator("option").allTextContents();
   expect(datasets).toEqual(["Chi nhánh, nhân sự và vai trò", "Nhật ký kiểm toán"]);
   await expectNoHorizontalScroll(page);
   await expectNoA11yViolations(page);
@@ -85,7 +85,8 @@ test("branch manager: only the audit dataset; failed and expired jobs explained"
     ),
   );
   await page.goto("/cai-dat/xuat-du-lieu");
-  const datasets = await page.getByLabel("Dữ liệu", { exact: true }).locator("option").allTextContents();
+  await expect(page.getByRole("combobox", { name: "Dữ liệu" })).toBeVisible();
+  const datasets = await page.getByRole("combobox", { name: "Dữ liệu" }).locator("option").allTextContents();
   expect(datasets).toEqual(["Nhật ký kiểm toán"]);
   await expect(page.getByText("Không tạo được")).toBeVisible();
   await expect(page.getByText("Hãy thử tạo lại tệp.")).toBeVisible();

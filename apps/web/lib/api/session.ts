@@ -21,6 +21,7 @@ export const SessionView = z.object({
     id: z.string(),
     displayName: z.string(),
     email: z.string().nullable(),
+    emailVerified: z.boolean().optional().default(false),
     username: z.string().nullable(),
   }),
   mfa: z.object({

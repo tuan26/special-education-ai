@@ -19,7 +19,9 @@ test.beforeEach(async ({ page }) => {
   await stubCsrf(page);
 });
 
-test("owner: list as cards on phones and a table on desktop, managers and status shown", async ({ page }, info) => {
+test("owner: list as cards on phones and a table on desktop, managers and status shown", async ({
+  page,
+}, info) => {
   await stubSession(page, () => OWNER_SESSION);
   await stubApi(page, "GET", "/branches", (r) => r.fulfill(json({ items: BRANCHES })));
   await page.goto("/chi-nhanh");
@@ -41,7 +43,13 @@ test("create: duplicate name is shown on the field, then success", async ({ page
   await stubSession(page, () => OWNER_SESSION);
   let created = false;
   await stubApi(page, "GET", "/branches", (r) =>
-    r.fulfill(json({ items: created ? [...BRANCHES, { ...BRANCHES[1], id: "x", name: "Chi nhánh 3 (giả lập)", status: "active" }] : BRANCHES })),
+    r.fulfill(
+      json({
+        items: created
+          ? [...BRANCHES, { ...BRANCHES[1], id: "x", name: "Chi nhánh 3 (giả lập)", status: "active" }]
+          : BRANCHES,
+      }),
+    ),
   );
   await stubApi(page, "POST", "/branches", (r, req) => {
     const body = req.postDataJSON() as { name: string };
@@ -92,7 +100,10 @@ test("edit sends the version; deactivate asks for confirmation and re-auth", asy
   await expect(page.getByText("Đã lưu Chi nhánh 1 (giả lập).")).toBeVisible();
   expect(patch).toMatchObject({ name: "Chi nhánh 1 (giả lập)", phone: "0240000009", version: 2 });
 
-  await page.getByRole("button", { name: "Ngừng hoạt động Chi nhánh 1 (giả lập)" }).filter({ visible: true }).click();
+  await page
+    .getByRole("button", { name: "Ngừng hoạt động Chi nhánh 1 (giả lập)" })
+    .filter({ visible: true })
+    .click();
   const confirm = page.getByRole("alertdialog");
   await expect(confirm).toContainText("Dữ liệu và tài khoản hiện có được giữ nguyên");
   await confirm.getByLabel("Lý do (không bắt buộc)").fill("Tạm đóng để sửa chữa");
@@ -109,7 +120,9 @@ test("branch manager: may edit but not create or change status", async ({ page }
   await stubSession(page, () => MANAGER_SESSION);
   await stubApi(page, "GET", "/branches", (r) => r.fulfill(json({ items: [BRANCHES[0]] })));
   await page.goto("/chi-nhanh");
-  await expect(page.getByRole("button", { name: "Sửa Chi nhánh 1 (giả lập)" }).filter({ visible: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sửa Chi nhánh 1 (giả lập)" }).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Thêm chi nhánh" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Ngừng hoạt động/ })).toHaveCount(0);
   await expectNoA11yViolations(page);

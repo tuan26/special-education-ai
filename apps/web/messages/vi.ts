@@ -539,7 +539,8 @@ export const vi = {
     add: "Thêm email",
     change: "Đổi email",
     newEmail: "Email mới",
-    newEmailHint: "Chúng tôi gửi liên kết xác nhận tới email này. Email chỉ được đổi sau khi bạn bấm liên kết.",
+    newEmailHint:
+      "Chúng tôi gửi liên kết xác nhận tới email này. Email chỉ được đổi sau khi bạn bấm liên kết.",
     submit: "Gửi liên kết xác nhận",
     submitting: "Đang gửi…",
     sent: "Chúng tôi đã gửi liên kết xác nhận tới {email} (hiệu lực 30 phút). Hãy mở email và bấm liên kết.",

@@ -37,7 +37,9 @@ test.beforeEach(async ({ page }) => {
   await stubApi(page, "GET", "/org/modules", (r) => r.fulfill(json([{ moduleKey: "core", enabled: true }])));
 });
 
-test("owner: edit info (with version), conflict reloads, single-owner advice, modules read-only", async ({ page }) => {
+test("owner: edit info (with version), conflict reloads, single-owner advice, modules read-only", async ({
+  page,
+}) => {
   await stubSession(page, () => OWNER_SESSION);
   let org = { ...ORG };
   await stubApi(page, "GET", "/org", (r) => r.fulfill(json(org)));
@@ -87,13 +89,19 @@ test("logo: type and size checked before upload, preview, server error shown", a
     org = { ...org, logoFileId: "00000000-0000-7000-8000-0000000000f9" };
     return r.fulfill(json({ logoFileId: org.logoFileId }));
   });
-  await stubApi(page, "GET", "/org/logo", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await stubApi(page, "GET", "/org/logo", (r) =>
+    r.fulfill({ status: 200, contentType: "image/png", body: PNG }),
+  );
   await page.goto("/cai-dat");
   await expect(page.getByText("Chưa có logo.")).toBeVisible();
   const input = page.getByLabel("Chọn ảnh logo");
   await input.setInputFiles({ name: "logo.gif", mimeType: "image/gif", buffer: PNG });
   await expect(page.getByText("Chỉ nhận ảnh PNG, JPG hoặc WebP.")).toBeVisible();
-  await input.setInputFiles({ name: "big.png", mimeType: "image/png", buffer: Buffer.alloc(1024 * 1024 + 1) });
+  await input.setInputFiles({
+    name: "big.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(1024 * 1024 + 1),
+  });
   await expect(page.getByText("Ảnh lớn hơn 1 MB.")).toBeVisible();
   await input.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("img", { name: "Ảnh xem trước logo mới" })).toBeVisible();
@@ -126,8 +134,28 @@ test("owner home shows quick counts and the single-owner advice", async ({ page 
     r.fulfill(
       json({
         items: [
-          { id: "i1", kind: "email_invite", email: "a@vi-du.invalid", username: null, displayName: null, roles: [], expiresAt: "2026-12-09T00:00:00Z", expired: false, createdAt: "2026-12-01T00:00:00Z" },
-          { id: "i2", kind: "email_invite", email: "b@vi-du.invalid", username: null, displayName: null, roles: [], expiresAt: "2026-11-09T00:00:00Z", expired: true, createdAt: "2026-11-01T00:00:00Z" },
+          {
+            id: "i1",
+            kind: "email_invite",
+            email: "a@vi-du.invalid",
+            username: null,
+            displayName: null,
+            roles: [],
+            expiresAt: "2026-12-09T00:00:00Z",
+            expired: false,
+            createdAt: "2026-12-01T00:00:00Z",
+          },
+          {
+            id: "i2",
+            kind: "email_invite",
+            email: "b@vi-du.invalid",
+            username: null,
+            displayName: null,
+            roles: [],
+            expiresAt: "2026-11-09T00:00:00Z",
+            expired: true,
+            createdAt: "2026-11-01T00:00:00Z",
+          },
         ],
       }),
     ),
@@ -135,7 +163,19 @@ test("owner home shows quick counts and the single-owner advice", async ({ page 
   await stubApi(page, "GET", "/members", (r, req) =>
     r.fulfill(
       json({
-        items: new URL(req.url()).searchParams.get("status") === "active" ? [{}, {}, {}].map((_, i) => ({ id: `m${i}`, userId: `u${i}`, displayName: "x", email: null, username: null, status: "active", activatedAt: null, roles: [] })) : [],
+        items:
+          new URL(req.url()).searchParams.get("status") === "active"
+            ? [{}, {}, {}].map((_, i) => ({
+                id: `m${i}`,
+                userId: `u${i}`,
+                displayName: "x",
+                email: null,
+                username: null,
+                status: "active",
+                activatedAt: null,
+                roles: [],
+              }))
+            : [],
         nextCursor: null,
       }),
     ),
@@ -144,7 +184,10 @@ test("owner home shows quick counts and the single-owner advice", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Tổng quan" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Lời mời chờ kích hoạt\s*1/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Người đang làm việc\s*3/ })).toHaveAttribute("href", "/nhan-su?tab=dang-lam-viec");
+  await expect(page.getByRole("link", { name: /Người đang làm việc\s*3/ })).toHaveAttribute(
+    "href",
+    "/nhan-su?tab=dang-lam-viec",
+  );
   await expect(page.getByText("Nên có thêm một chủ trung tâm")).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoA11yViolations(page);

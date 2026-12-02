@@ -24,7 +24,14 @@ const MEMBER = {
   username: "hoa.gv",
   status: "active",
   activatedAt: "2026-11-05T02:00:00Z",
-  roles: [{ assignmentId: "00000000-0000-7000-8000-0000000000c1", role: "teacher", branchId: BRANCH_1, branchName: "Chi nhánh 1 (giả lập)" }],
+  roles: [
+    {
+      assignmentId: "00000000-0000-7000-8000-0000000000c1",
+      role: "teacher",
+      branchId: BRANCH_1,
+      branchName: "Chi nhánh 1 (giả lập)",
+    },
+  ],
   pendingActivation: null,
 };
 
@@ -39,7 +46,9 @@ test.describe("manager side", () => {
     await stubApi(page, "GET", `/members/${M1}`, (r) => r.fulfill(json(MEMBER)));
   });
 
-  test("in-person recovery code: must confirm meeting in person, records only the document type", async ({ page }) => {
+  test("in-person recovery code: must confirm meeting in person, records only the document type", async ({
+    page,
+  }) => {
     let body: unknown = null;
     await stubApi(page, "POST", "/recovery-requests", (r, req) => {
       body = req.postDataJSON();
@@ -65,7 +74,9 @@ test.describe("manager side", () => {
   });
 
   test("not eligible: explains and offers account replacement", async ({ page }) => {
-    await stubApi(page, "POST", "/recovery-requests", (r) => r.fulfill(problem(403, "recovery_not_eligible")));
+    await stubApi(page, "POST", "/recovery-requests", (r) =>
+      r.fulfill(problem(403, "recovery_not_eligible")),
+    );
     await page.goto(`/nhan-su/${M1}`);
     await page.getByRole("button", { name: "Cấp mã khôi phục" }).click();
     await page.getByLabel(/Tôi đã gặp trực tiếp/).check();
@@ -75,7 +86,9 @@ test.describe("manager side", () => {
     await expect(page.getByText("Tài khoản mới chưa có vai trò nào")).toBeVisible();
   });
 
-  test("replace account with a username account prints the sheet and points to role assignment", async ({ page }) => {
+  test("replace account with a username account prints the sheet and points to role assignment", async ({
+    page,
+  }) => {
     let body: unknown = null;
     await stubApi(page, "POST", `/members/${M1}/replace`, (r, req) => {
       body = req.postDataJSON();
@@ -95,7 +108,7 @@ test.describe("manager side", () => {
     });
     await page.goto(`/nhan-su/${M1}`);
     await page.getByRole("button", { name: "Thay thế tài khoản" }).click();
-    await expect(page.getByLabel("Họ và tên")).toHaveValue("Cô Hoa (giả lập)");
+    await expect(page.getByRole("textbox", { name: "Họ và tên" })).toHaveValue("Cô Hoa (giả lập)");
     await page.getByRole("button", { name: "Thay thế tài khoản" }).click();
     await expect(page.getByText("Vui lòng nhập lý do")).toBeVisible();
     await expectNoA11yViolations(page);
@@ -133,12 +146,16 @@ test("self-service with an account recovery code", async ({ page }) => {
   await expect(page.getByLabel("Tên đăng nhập", { exact: true })).toBeFocused();
   await expectNoA11yViolations(page);
   await page.getByLabel("Tên đăng nhập", { exact: true }).fill("lan.gv");
-  await page.getByLabel("Mã khôi phục").fill("aaaa 1111");
+  await page.getByLabel("Mã khôi phục", { exact: true }).fill("aaaa 1111");
   await page.getByLabel("Mật khẩu mới").fill("Một câu dễ nhớ của cô Lan");
   await page.getByRole("button", { name: "Khôi phục" }).click();
   await expect(page).toHaveURL(/\/dang-nhap\?khoi-phuc=1/);
   await expect(page.getByText("Đã khôi phục tài khoản. Hãy đăng nhập lại.")).toBeVisible();
-  expect(body).toEqual({ username: "lan.gv", recoveryCode: "AAAA-1111", newPassword: "Một câu dễ nhớ của cô Lan" });
+  expect(body).toEqual({
+    username: "lan.gv",
+    recoveryCode: "AAAA-1111",
+    newPassword: "Một câu dễ nhớ của cô Lan",
+  });
 });
 
 test("self-service with a centre code: MFA reset only; generic error on a wrong code", async ({ page }) => {
@@ -150,16 +167,20 @@ test("self-service with a centre code: MFA reset only; generic error on a wrong 
       : r.fulfill({ status: 204 });
   });
   await page.goto("/khoi-phuc");
-  await page.getByLabel("Mã do trung tâm cấp").first().check();
+  await page.getByRole("radio", { name: /Mã do trung tâm cấp/ }).check();
   await page.getByLabel("Tên đăng nhập hoặc email").fill("lan.gv");
-  await page.getByLabel("Mã do trung tâm cấp", { exact: true }).last().fill("ZX9C-VB8N");
+  await page.getByRole("textbox", { name: "Mã do trung tâm cấp" }).fill("ZX9C-VB8N");
   await page.getByRole("button", { name: "Khôi phục" }).click();
-  await expect(page.getByText("Hãy nhập mật khẩu mới hoặc chọn thiết lập lại xác thực hai lớp.")).toBeVisible();
+  await expect(
+    page.getByText("Hãy nhập mật khẩu mới hoặc chọn thiết lập lại xác thực hai lớp."),
+  ).toBeVisible();
   await page.getByLabel(/Thiết lập lại xác thực hai lớp/).check();
   await page.getByRole("button", { name: "Khôi phục" }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Thông tin chưa đúng hoặc mã đã hết hạn");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Thông tin chưa đúng hoặc mã đã hết hạn",
+  );
   await expectNoA11yViolations(page);
-  await page.getByLabel("Mã do trung tâm cấp", { exact: true }).last().fill("ZX9C-VB8M");
+  await page.getByRole("textbox", { name: "Mã do trung tâm cấp" }).fill("ZX9C-VB8M");
   await page.getByRole("button", { name: "Khôi phục" }).click();
   await expect(page).toHaveURL(/khoi-phuc=1/);
   expect(bodies[1]).toEqual({ identifier: "lan.gv", resetCode: "ZX9C-VB8M", resetMfa: true });
@@ -169,7 +190,7 @@ test("self-service: too many tries", async ({ page }) => {
   await stubApi(page, "POST", "/auth/recovery/account-code", (r) => r.fulfill(problem(429, "rate_limited")));
   await page.goto("/khoi-phuc");
   await page.getByLabel("Tên đăng nhập", { exact: true }).fill("lan.gv");
-  await page.getByLabel("Mã khôi phục").fill("AAAA-1111");
+  await page.getByLabel("Mã khôi phục", { exact: true }).fill("AAAA-1111");
   await page.getByLabel("Mật khẩu mới").fill("Một câu dễ nhớ của cô Lan");
   await page.getByRole("button", { name: "Khôi phục" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("thử quá nhiều lần");
@@ -185,7 +206,9 @@ test("banners on home and profile; account codes regenerate signs out other devi
   let session: unknown = USERNAME_SESSION;
   await stubSession(page, () => session);
   await stubApi(page, "GET", "/me/sessions", (r) => r.fulfill(json([])));
-  await stubApi(page, "GET", "/me/security-notifications", (r) => r.fulfill(json({ items: [], nextCursor: null })));
+  await stubApi(page, "GET", "/me/security-notifications", (r) =>
+    r.fulfill(json({ items: [], nextCursor: null })),
+  );
   let reauthed = false;
   await stubApi(page, "POST", "/auth/reauth", (r) => {
     reauthed = true;
@@ -193,7 +216,10 @@ test("banners on home and profile; account codes regenerate signs out other devi
   });
   await stubApi(page, "POST", "/me/account-recovery-codes", (r) => {
     if (!reauthed) return r.fulfill(problem(403, "reauth_required"));
-    session = { ...USERNAME_SESSION, recovery: { missing: [], accountCodesRemaining: 5, accountCodesLow: false } };
+    session = {
+      ...USERNAME_SESSION,
+      recovery: { missing: [], accountCodesRemaining: 5, accountCodesLow: false },
+    };
     return r.fulfill(json({ codes: ["AAAA-1111", "BBBB-2222", "CCCC-3333", "DDDD-4444", "EEEE-5555"] }));
   });
 
@@ -207,7 +233,7 @@ test("banners on home and profile; account codes regenerate signs out other devi
 
   const section = page.getByRole("region", { name: "Mã khôi phục tài khoản" });
   await section.getByRole("button", { name: "Tạo bộ mã mới" }).click();
-  await expect(page.getByRole("alertdialog")).toContainText("các thiết bị khác đang đăng nhập");
+  await expect(page.getByRole("alertdialog")).toContainText("Các thiết bị khác đang đăng nhập");
   await page.getByRole("alertdialog").getByRole("button", { name: "Tạo mã mới" }).click();
   const reauth = page.getByRole("dialog", { name: "Xác nhận lại để tiếp tục" });
   await reauth.getByLabel("Mật khẩu", { exact: true }).fill("mật khẩu của tôi");
@@ -223,7 +249,9 @@ test("banners on home and profile; account codes regenerate signs out other devi
 test("recovery e-mail: add with re-auth, neutral confirmation", async ({ page }) => {
   await stubSession(page, () => USERNAME_SESSION);
   await stubApi(page, "GET", "/me/sessions", (r) => r.fulfill(json([])));
-  await stubApi(page, "GET", "/me/security-notifications", (r) => r.fulfill(json({ items: [], nextCursor: null })));
+  await stubApi(page, "GET", "/me/security-notifications", (r) =>
+    r.fulfill(json({ items: [], nextCursor: null })),
+  );
   let body: unknown = null;
   await stubApi(page, "POST", "/me/email", (r, req) => {
     body = req.postDataJSON();
@@ -239,7 +267,9 @@ test("recovery e-mail: add with re-auth, neutral confirmation", async ({ page })
   await expectNoA11yViolations(page);
   await section.getByLabel("Email mới").fill("co.lan@vi-du.invalid");
   await section.getByRole("button", { name: "Gửi liên kết xác nhận" }).click();
-  await expect(section.getByText("Chúng tôi đã gửi liên kết xác nhận tới co.lan@vi-du.invalid (hiệu lực 30 phút).")).toBeVisible();
+  await expect(
+    section.getByText("Chúng tôi đã gửi liên kết xác nhận tới co.lan@vi-du.invalid (hiệu lực 30 phút)."),
+  ).toBeVisible();
   expect(body).toEqual({ email: "co.lan@vi-du.invalid" });
 });
 

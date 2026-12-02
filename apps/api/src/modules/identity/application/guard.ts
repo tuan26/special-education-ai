@@ -25,7 +25,7 @@ export interface AuthState {
   session: SessionRow;
   user: {
     id: string;
-    email: string | null;
+    email: string | null; emailVerified: boolean;
     username: string | null;
     displayName: string;
     mfaEnabled: boolean;
@@ -103,6 +103,7 @@ export async function loadAuthState(deps: Pick<ServiceDeps, "db">, session: Sess
       user: {
         id: u.id,
         email: u.email,
+        emailVerified: !!u.email && !!u.email_verified_at,
         username: u.username,
         displayName: u.display_name,
         mfaEnabled: u.mfa_enabled,

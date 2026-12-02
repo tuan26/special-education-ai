@@ -105,7 +105,7 @@ export function Staff() {
         ) : null}
       </div>
 
-      <section aria-label={t.search} className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
+      <div className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
         <form onSubmit={search} role="search" className="flex items-end gap-2">
           <TextField
             label={t.search}
@@ -142,7 +142,7 @@ export function Staff() {
             ]}
           />
         </div>
-      </section>
+      </div>
 
       <Tabs
         label={t.tabsLabel}

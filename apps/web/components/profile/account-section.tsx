@@ -49,12 +49,6 @@ export function AccountSection() {
   return (
     <ProfileSection id="account" title={t.section}>
       <dl className="grid gap-3 sm:grid-cols-2">
-        {session.user.email ? (
-          <div>
-            <dt className="text-sm font-semibold">{t.email}</dt>
-            <dd className="break-all">{session.user.email}</dd>
-          </div>
-        ) : null}
         {session.user.username ? (
           <div>
             <dt className="text-sm font-semibold">{t.username}</dt>

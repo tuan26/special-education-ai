@@ -142,6 +142,7 @@ export async function sessionView(deps: Deps, auth: AuthState) {
       id: auth.user.id,
       displayName: auth.user.displayName,
       email: auth.user.email,
+      emailVerified: auth.user.emailVerified,
       username: auth.user.username,
     },
     mfa: {

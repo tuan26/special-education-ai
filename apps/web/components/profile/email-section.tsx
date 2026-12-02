@@ -31,8 +31,7 @@ export function EmailSection() {
   const [sent, setSent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const current = session.user.email;
-  // GET /session has no verified flag; an e-mail still counted as missing means it is not verified yet.
-  const unverified = Boolean(current) && session.recovery.missing.includes("email_or_second_device");
+  const unverified = Boolean(current) && !session.user.emailVerified;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -61,7 +61,7 @@ test("login page < 3 s (cold) on mid-range Android + 4G", async ({ page }) => {
   const ms = await measure(page, "/dang-nhap", () =>
     expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible(),
   );
-  console.log(`[perf] /dang-nhap: ${ms} ms`);
+  test.info().annotations.push({ type: "perf", description: `/dang-nhap: ${ms} ms` });
   expect(ms).toBeLessThan(3000);
 });
 
@@ -75,6 +75,6 @@ test("teacher home < 3 s (cold) on mid-range Android + 4G", async ({ page }) => 
   );
   await throttle(page);
   const ms = await measure(page, "/", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible());
-  console.log(`[perf] / (giáo viên): ${ms} ms`);
+  test.info().annotations.push({ type: "perf", description: `/ (giáo viên): ${ms} ms` });
   expect(ms).toBeLessThan(3000);
 });
