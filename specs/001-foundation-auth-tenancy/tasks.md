@@ -248,7 +248,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T108 [P] Job cảnh báo lỗi (tỷ lệ lỗi > ngưỡng → email founder) trong `apps/api/src/modules/platform/jobs/error-alert.ts` + test (FR-035, TC-25)
 - [ ] T109 Diễn tập phản ứng sự cố (tabletop) và lưu biên bản ở `docs/operations/incident-tabletop-001.md` (TC-55)
 - [X] T110 [P] Quét bí mật trong image Docker, quét lỗ hổng, kiểm tra header bảo mật trong CI, trong `.github/workflows/ci.yml` (TC-56)
-- [ ] T111 Cập nhật `threat-model.md`, `docs/architecture/architecture-proposal.md`, `quickstart.md` theo thực tế triển khai (FR-035d); ghi giới hạn còn tồn tại (DoD 8, 9)
+- [X] T111 Cập nhật `threat-model.md`, `docs/architecture/architecture-proposal.md`, `quickstart.md` theo thực tế triển khai (FR-035d); ghi giới hạn còn tồn tại (DoD 8, 9)
 - [X] T112 [P] Đo hiệu năng trang đăng nhập và trang chủ vai trò trên khung hình Android tầm trung, giả lập mạng 4G và CPU chậm, mục tiêu < 3 giây, trong `apps/web/tests/perf/home-load.spec.ts` (SC-007)
 - [X] T113 [P] Test danh mục hành động audit: mọi hành động trong FR-026 đều có ít nhất một test xác nhận được ghi nhật ký, trong `apps/api/tests/integration/audit/action-catalog.test.ts` (SC-005)
 - [ ] T114 Buổi kiểm thử UX có kịch bản với dữ liệu giả lập (Chủ TT kích hoạt, thiết lập 7 chi nhánh, giáo viên/phụ huynh đăng nhập lần đầu), ghi kết quả ở `docs/operations/ux-test-001.md` (SC-001, SC-002, SC-006)

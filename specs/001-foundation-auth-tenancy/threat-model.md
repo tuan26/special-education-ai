@@ -56,3 +56,23 @@ Cập nhật khi thêm feature mới hoặc khi thay đổi luồng dữ liệu.
 - Quy trình xác minh danh tính trực tiếp (C2) phụ thuộc con người: cần đào tạo và mẫu biên bản (NB-03).
 - **Rủi ro người có quyền hạ tầng (TH-21):** chỉ giảm thiểu được, không loại bỏ được, khi một người vừa là QT SaaS vừa có quyền hạ tầng. Chấp nhận trong pilot; xem lại khi có thêm người vận hành.
 - Kênh AI, RAG/vector, thông báo đa kênh: chưa có trong 001; phải bổ sung mối đe dọa khi plan 006, 009, 010.
+
+## 5. Tình trạng sau triển khai 001 (cập nhật 2026-12-02, T111)
+
+| Mã | Đã triển khai | Bằng chứng test (chạy thật) | Giới hạn còn lại |
+|---|---|---|---|
+| TH-01, TH-02 | RLS ENABLE + FORCE mọi bảng tenant/user; role không BYPASSRLS; ngữ cảnh chỉ từ phiên; 404 cho ngoài phạm vi | `isolation/catalog`, `rls-fail-closed`, `route-matrix` (sinh tự động từ route đã đăng ký), `forged-context` | Chỉ phủ các kênh của 001 (kênh 1, 2, 3, 4, 8, 10); kênh còn lại thuộc feature sau |
+| TH-03 | Job ký HMAC, bắt buộc actor, kiểm tra lại tổ chức/actor khi chạy; job xuất dữ liệu kiểm tra lại vai trò | `jobs-tenant`, `export` (thu hồi vai trò → thất bại an toàn), `channels` | Hàng đợi chung `pgboss`; app_user/app_job đọc được bảng hàng đợi (payload không chứa bí mật, đã quét) |
+| TH-04 | FR-010/010a dạng hàm thuần + kiểm tra trong giao dịch SERIALIZABLE; trigger DB giữ ≥ 1 Chủ TT | `role-policy` (unit), `role-assignment`, `route-matrix` | — |
+| TH-05 | `SubjectAccessProvider` mặc định từ chối; vai trò phụ huynh không có quyền đối tượng | `subject-access` (unit) | Xác minh giám hộ thuộc 002 |
+| TH-06, TH-17 | Khóa theo cặp, theo nguồn, chống rải mật khẩu, khóa toàn tài khoản khi ≥ 3 nguồn kèm mở khóa qua email; mã kích hoạt/khôi phục không bị phá bởi người khác | `throttle`, `account-lifecycle`, `mfa`, `branches-staff`, `recovery` | Danh sách mật khẩu phổ biến là danh sách ngắn chọn lọc (không gọi API kiểm tra mật khẩu lộ) |
+| TH-07 | C2 chỉ cho tài khoản một tổ chức, không vai trò bắt buộc MFA, gặp trực tiếp, không lưu số giấy tờ, mã 24 giờ; thay thế tài khoản không chuyển quyền; không có C3 | `recovery` | Phụ thuộc quy trình con người (runbook `infra/runbooks/account-recovery.md`); mẫu biên bản chờ NB-03 |
+| TH-08 | Access 15 phút, refresh xoay vòng + phát hiện reuse, cookie HttpOnly/Secure/SameSite, refresh giới hạn đường dẫn | `auth-flow`, E2E toàn hệ thống `full-us4-session` (JS chỉ thấy cookie CSRF; storage trống) | Cookie thiết bị không phải yếu tố xác thực |
+| TH-09 | Double-submit CSRF + kiểm tra Origin chính xác | `security/csrf` | — |
+| TH-10, TH-21 | Ghi nhật ký qua hàm definer có chuỗi hash; trigger chặn sửa/xóa; job kiểm tra hằng ngày + anchor + cảnh báo | `audit-core`, `audit-integrity` (sửa trực tiếp bằng quyền vận hành → phát hiện), `action-catalog` | **Không tuyệt đối:** người có quyền chủ sở hữu DB/hạ tầng có thể sửa bản ghi và tính lại hash; anchor đang nằm trong cùng DB. Cần neo anchor ra ngoài và tách quyền hạ tầng cho ≥ 2 người trước G3 |
+| TH-11 | Role `app_platform` không đọc được bảng tenant; `/platform/*` chỉ trong ngữ cảnh nền tảng 1 giờ/8 giờ; không có chức năng đặt lại thông tin xác thực | `platform-admin`, `platform-context` | — |
+| TH-12, TH-13 | Liên kết tải ký 5 phút, chỉ người yêu cầu, tệp 24 giờ; tải lên kiểm tra theo nội dung + mã hóa lại ảnh | `export`, `org-settings`, `channels` | Kho tệp hiện là ổ đĩa cục bộ; adapter S3 thêm khi chốt hạ tầng |
+| TH-14 | Logger danh sách trắng + redact; audit redaction danh sách trắng | `leak-scan` (quét audit, lỗi vận hành, thông báo, hàng đợi, log, phản hồi lỗi sau một kịch bản đầy đủ) | — |
+| TH-15, TH-19 | gitleaks, `pnpm audit`, quét image Trivy trong CI | gitleaks/audit chạy local đạt | Quét image chỉ chạy trên CI (local bị giới hạn tải image) |
+| TH-16, TH-18 | Cấu hình pgBackRest mã hóa + WAL 60 giây; diễn tập khôi phục | `infra/scripts/restore-drill.sh` đạt (RTO 2 giây, dữ liệu nhỏ, công cụ gốc PostgreSQL) | Diễn tập bằng pgBackRest + kho mã hóa ở nơi khác phải chạy trên staging trước G3 |
+| TH-20 | Runbook sự cố, CLI thu hồi phiên có audit, job cảnh báo lỗi | `error-alert` | Diễn tập tabletop (T109) cần người tham gia — chưa thực hiện |

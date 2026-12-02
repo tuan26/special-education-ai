@@ -287,3 +287,17 @@ R4, với giá STT trung bình. STT là khoản lớn nhất. Mục tiêu chi ph
 ### 10.3. Ngân sách
 
 Xem `docs/business/budget-allocation.md` (D-13: nguyên tắc đã duyệt, con số Pending).
+
+## 11. Thực tế triển khai Feature 001 (cập nhật 2026-12-02)
+
+- **Monorepo:** `apps/api` (Fastify 5, Kysely, pg-boss), `apps/web` (Next.js 16, Tailwind 4, Radix), `packages/contracts` (Zod → OpenAPI).
+- **Module API:** `identity`, `tenancy`, `authz`, `audit`, `platform` (jobs, email, files, export). Chỉ import qua `index.ts`;
+  dependency-cruiser kiểm tra trong CI (vòng lặp chỉ tính phụ thuộc lúc chạy).
+- **Role DB:** `app_owner` (NOLOGIN, sở hữu), `app_migrator`, `app_user` (API), `app_job` (worker), `app_platform` (QT SaaS).
+  Truy vấn trước xác thực chỉ qua hàm `SECURITY DEFINER` hẹp. Migration 0001–0009.
+- **Phiên:** session phía máy chủ, access 15 phút, refresh xoay vòng (`__Secure-rt`, giới hạn đường dẫn), CSRF double-submit + Origin.
+- **Job:** pg-boss trên Postgres, phong bì ký HMAC; liên kết một lần (lời mời, đặt lại mật khẩu, mở khóa) được sinh **trong job**
+  nên token gốc không nằm trong bảng hàng đợi. Lịch chạy định kỳ (kiểm tra chuỗi audit, cảnh báo lỗi) do worker tự đặt vào hàng đợi.
+- **Tệp:** adapter ổ đĩa cục bộ + liên kết ký 5 phút; adapter S3-compatible bổ sung khi chốt nhà cung cấp (D-05).
+- **Email:** SMTP (Mailpit ở dev/E2E); nhà cung cấp production chờ quyết định.
+- **Triển khai:** `infra/compose/prod.yml` (Caddy, web, api, worker, Postgres + pgBackRest). Chưa triển khai.
