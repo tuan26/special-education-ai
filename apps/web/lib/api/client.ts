@@ -75,7 +75,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
     return init;
   }
 
-  async function send(method: HttpMethod, url: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  async function send(
+    method: HttpMethod,
+    url: string,
+    body: unknown,
+    signal?: AbortSignal,
+  ): Promise<Response> {
     try {
       // The CSRF token is re-read on each attempt: a refresh may rotate it.
       return await doFetch(url, buildInit(method, body, signal));
@@ -103,7 +108,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
     return refreshInFlight;
   }
 
-  async function parseSuccess<S extends z.ZodType | undefined>(response: Response, schema: S): Promise<Result<S>> {
+  async function parseSuccess<S extends z.ZodType | undefined>(
+    response: Response,
+    schema: S,
+  ): Promise<Result<S>> {
     if (!schema || response.status === 204) return undefined as Result<S>;
     let json: unknown;
     try {
@@ -147,8 +155,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   return {
     request,
-    get: <S extends z.ZodType | undefined = undefined>(path: string, opts?: Omit<RequestOptions<S>, "body">) =>
-      request<S>("GET", path, opts),
+    get: <S extends z.ZodType | undefined = undefined>(
+      path: string,
+      opts?: Omit<RequestOptions<S>, "body">,
+    ) => request<S>("GET", path, opts),
     post: <S extends z.ZodType | undefined = undefined>(path: string, opts?: RequestOptions<S>) =>
       request<S>("POST", path, opts),
     put: <S extends z.ZodType | undefined = undefined>(path: string, opts?: RequestOptions<S>) =>

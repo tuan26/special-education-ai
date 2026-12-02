@@ -191,6 +191,13 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 - **Khóa toàn tài khoản:** khi đang khóa, phản hồi `429` giống nhau dù mật khẩu đúng hay sai (không lộ mật khẩu đúng); chỉ cookie thiết bị đã biết được đi tiếp.
 - **Chính sách phiên lúc đăng nhập:** tính theo mọi vai trò đang hoạt động của người dùng (chưa chọn tổ chức). Ghi đè của tổ chức (`session_policy`) áp dụng khi chọn ngữ cảnh (`POST /session/context`, US1).
 - **`GET /session` tối thiểu:** trả `user`, `mfaPending`, `activeOrg`, `activeRole`, `roles` (rỗng khi chưa hoàn tất MFA). Các trường còn lại của contract bổ sung ở US1.
+- **Không dùng `citext`:** email được ép chữ thường bằng CHECK + unique index, đủ cho tra cứu không phân biệt hoa thường.
+- **Không dùng `fastify-type-provider-zod` và `@fastify/csrf-protection`:** handler parse body bằng schema Zod (lỗi → `400 validation_failed`); OpenAPI sinh từ `packages/contracts`. CSRF tự triển khai như trên.
+- **`@fastify/rate-limit`:** lớp chắn thô 600 request/phút/IP (bộ nhớ trong tiến trình); giới hạn chính xác cho đăng nhập nằm ở DB (R-16).
+- **Component web:** viết theo phong cách shadcn/ui trên Radix + Tailwind token (`apps/web/app/globals.css`), không dùng CLI shadcn.
+- **Menu theo vai trò:** chỉ hiện mục có module đã bật (`module: null` = luôn có), để không hiện chức năng chưa xây. Trước khi có `POST /session/context` (US1), menu hiển thị theo vai trò đầu tiên; API vẫn chỉ tin ngữ cảnh phía máy chủ.
+- **Render động ở root layout** (`connection()`): bắt buộc để Next.js gắn nonce CSP theo từng request.
+- **CI** chỉ chạy khi có pull request hoặc chạy tay, để không tốn phút GitHub Actions cho mỗi lần push.
 - **`withDbContext`** chuyển sang `apps/api/src/db/context.ts` (hạ tầng dùng chung) để module audit không phải import nội bộ module tenancy.
 
 ## Rủi ro và cách giảm thiểu

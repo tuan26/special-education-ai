@@ -29,6 +29,12 @@ pnpm install
 ```
 
 ```bash
+pnpm db:bootstrap
+```
+
+Lệnh trên tạo các role DB (chạy một lần, dùng tài khoản quản trị Postgres chỉ cho bước này).
+
+```bash
 pnpm db:migrate
 ```
 
