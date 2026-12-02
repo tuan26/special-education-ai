@@ -197,7 +197,7 @@ test("2FA on (mandatory role): devices, add second device, new recovery codes; c
 }) => {
   const owner = {
     ...SESSION,
-    mfa: { enabled: true, verified: true, setupRequired: false },
+    mfa: { enabled: true, verified: true, setupRequired: false, mandatory: true },
     activeRole: "owner",
     roles: [{ ...SESSION.roles[0]!, role: "owner", branchId: null, branchName: null }],
     scopes: [{ kind: "org" }],
@@ -270,7 +270,7 @@ test("2FA on (mandatory role): devices, add second device, new recovery codes; c
 test("profile in platform context uses the platform shell", async ({ page }) => {
   await stubProfile(page, {
     ...SESSION,
-    mfa: { enabled: true, verified: true, setupRequired: false },
+    mfa: { enabled: true, verified: true, setupRequired: false, mandatory: true },
     isPlatformAdmin: true,
     platformContext: true,
     activeOrg: null,

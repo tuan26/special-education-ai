@@ -36,25 +36,33 @@ describe("navigation", () => {
     expect(menuFor("teacher", []).map((i) => i.key)).toEqual(["today", "profile"]);
     expect(menuFor("owner", ["students"]).map((i) => i.key)).toEqual(["overview", "students", "profile"]);
   });
-  it("core management items are gated by permission and stay hidden while not available", () => {
+  it("core management items are gated by permission", () => {
     const all = ["branch.read", "member.read", "org.update", "audit.read"];
-    // Pages not built yet: hidden even with every permission.
-    expect(menuFor("owner", [], all).map((i) => i.key)).toEqual(["overview", "profile"]);
-    const flipped = MENUS.management.map((i) => ({ ...i, available: true }));
-    const visible = (perms: string[]) =>
-      flipped
-        .filter((i) => i.module === null && (!i.permission || i.permission.some((p) => perms.includes(p))))
-        .map((i) => i.key);
-    expect(visible(all)).toEqual(["overview", "branches", "staff", "settings", "profile"]);
-    expect(visible(["audit.read"])).toEqual(["overview", "settings", "profile"]);
-    expect(visible([])).toEqual(["overview", "profile"]);
+    expect(menuFor("owner", [], all).map((i) => i.key)).toEqual([
+      "overview",
+      "branches",
+      "staff",
+      "settings",
+      "profile",
+    ]);
+    // Branch manager: branches, staff, audit (settings) but not org.update.
+    expect(
+      menuFor("branch_manager", [], ["branch.read", "member.read", "audit.read"]).map((i) => i.key),
+    ).toEqual(["overview", "branches", "staff", "settings", "profile"]);
+    expect(menuFor("admin_staff", [], ["branch.read", "member.read"]).map((i) => i.key)).toEqual([
+      "overview",
+      "branches",
+      "staff",
+      "profile",
+    ]);
+    expect(menuFor("owner", [], []).map((i) => i.key)).toEqual(["overview", "profile"]);
   });
-  it("branches, staff and settings declare their permissions", () => {
+  it("branches, staff and settings declare their permissions and are available", () => {
     const byKey = Object.fromEntries(MENUS.management.map((i) => [i.key, i]));
     expect(byKey.branches?.permission).toEqual(["branch.read"]);
     expect(byKey.staff?.permission).toEqual(["member.read"]);
     expect(byKey.settings?.permission).toEqual(["org.update", "audit.read"]);
-    for (const k of ["branches", "staff", "settings"]) expect(byKey[k]?.available).toBe(false);
+    for (const k of ["branches", "staff", "settings"]) expect(byKey[k]?.available).not.toBe(false);
   });
   it("bottom bar keeps at most 5 items", () => {
     const { bar, overflow } = splitForBottomBar(MENUS.management);

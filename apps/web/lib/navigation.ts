@@ -123,7 +123,6 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       icon: "branches",
       module: null,
       permission: ["branch.read"],
-      available: false,
     },
     { key: "students", label: n.manager.students, href: "/hoc-sinh", icon: "students", module: "students" },
     {
@@ -133,7 +132,6 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       icon: "staff",
       module: null,
       permission: ["member.read"],
-      available: false,
     },
     { key: "schedule", label: n.manager.schedule, href: "/lich-hoc", icon: "schedule", module: "schedule" },
     { key: "quality", label: n.manager.quality, href: "/chat-luong", icon: "quality", module: "quality" },
@@ -145,7 +143,6 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       icon: "settings",
       module: null,
       permission: ["org.update", "audit.read"],
-      available: false,
     },
     { key: "profile", label: n.profile, href: "/ca-nhan", icon: "user", module: null },
   ],

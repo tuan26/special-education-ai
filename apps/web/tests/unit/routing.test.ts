@@ -3,7 +3,6 @@ import {
   afterSignInPath,
   canSwitchRole,
   decideGate,
-  mfaMandatory,
   roleChoices,
   type GateSession,
 } from "@/lib/auth/routing";
@@ -104,13 +103,5 @@ describe("decideGate", () => {
       kind: "redirect",
       to: "/chon-vai-tro",
     });
-  });
-});
-
-describe("mfaMandatory", () => {
-  it("owners, branch managers and platform admins must keep MFA", () => {
-    expect(mfaMandatory({ isPlatformAdmin: false, roles: [teacher] })).toBe(false);
-    expect(mfaMandatory({ isPlatformAdmin: false, roles: [{ ...teacher, role: "owner" }] })).toBe(true);
-    expect(mfaMandatory({ isPlatformAdmin: true, roles: [] })).toBe(true);
   });
 });

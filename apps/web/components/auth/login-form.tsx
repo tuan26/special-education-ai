@@ -68,6 +68,7 @@ export function LoginForm() {
       {params.get("het-phien") ? <Alert tone="info">{t.sessionExpired}</Alert> : null}
       {params.get("da-dang-xuat") ? <Alert tone="success">{t.loggedOut}</Alert> : null}
       {params.get("dat-lai") ? <Alert tone="success">{t.resetDone}</Alert> : null}
+      {params.get("khoi-phuc") ? <Alert tone="success">{t.recovered}</Alert> : null}
       {formError ? (
         <div ref={errorRef} tabIndex={-1}>
           <Alert tone="danger">{formError}</Alert>

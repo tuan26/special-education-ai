@@ -32,7 +32,7 @@ const ROLES = [
 const NO_CONTEXT = { ...SESSION, activeOrg: null, activeRole: null, roles: ROLES, scopes: [] };
 const AS_MANAGER = {
   ...NO_CONTEXT,
-  mfa: { enabled: true, verified: true, setupRequired: false },
+  mfa: { enabled: true, verified: true, setupRequired: false, mandatory: true },
   activeOrg: { id: ORG_B, name: "Trung tâm Ánh Dương (giả lập)" },
   activeRole: "branch_manager",
   scopes: [{ kind: "org" }],
@@ -70,10 +70,11 @@ test("several roles: pick one from big cards, then switch back from the header",
   await expectNoHorizontalScroll(page);
   await expectNoA11yViolations(page);
 
-  // Management items whose pages are not built yet stay hidden even with permission.
+  // Management items follow the role's permissions (no org.update/audit.read here → no settings).
   const nav = page.getByRole("navigation", { name: "Điều hướng chính" }).locator("visible=true");
-  await expect(nav.getByRole("link", { name: "Chi nhánh" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Nhân sự" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Chi nhánh" })).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Nhân sự" })).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Cài đặt" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Đổi vai trò" }).click();
   await expect(page).toHaveURL(/\/chon-vai-tro/);

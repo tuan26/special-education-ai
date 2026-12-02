@@ -1,7 +1,13 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import {
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
 import { cn } from "@/lib/cn";
 import { vi } from "@/messages/vi";
 
@@ -144,6 +150,53 @@ export function TextAreaField({ label, hint, error, className, rows = 3, ...prop
         )}
         {...props}
       />
+      {error ? (
+        <p id={`${id}-error`} className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> {
+  label: string;
+  hint?: string;
+  error?: string | undefined;
+  options: readonly { value: string; label: string }[];
+}
+
+/** Native select (best on phones: the OS picker), labelled, with hint/error wired to aria-describedby. */
+export function SelectField({ label, hint, error, options, className, ...props }: SelectFieldProps) {
+  const id = useId();
+  const describedBy =
+    [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-sm text-ink-muted">
+          {hint}
+        </p>
+      ) : null}
+      <select
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={cn(
+          "min-h-12 w-full rounded-control border bg-surface px-3 text-base text-ink",
+          error ? "border-danger" : "border-line-strong",
+        )}
+        {...props}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
       {error ? (
         <p id={`${id}-error`} className="text-sm font-medium text-danger">
           {error}

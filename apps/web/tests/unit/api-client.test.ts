@@ -7,6 +7,20 @@ const json = (status: number, body: unknown) =>
 const expired = () => json(401, { type: "x", title: "x", status: 401, code: "access_token_expired" });
 
 describe("api client", () => {
+  it("sends FormData as multipart (no JSON content type, body untouched)", async () => {
+    const fetch = mock.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 204 }),
+    );
+    const api = createApiClient({ fetch, getCsrfToken: () => "csrf-123" });
+    const form = new FormData();
+    form.append("file", new Blob(["x"], { type: "image/png" }), "logo.png");
+    await api.put("/org/logo", { body: form });
+    const init = fetch.mock.calls[0]![1] as RequestInit;
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBeUndefined();
+    expect((init.headers as Record<string, string>)["X-CSRF-Token"]).toBe("csrf-123");
+    expect(init.body).toBe(form);
+  });
+
   it("sends the CSRF header on unsafe methods only, with credentials and no-store", async () => {
     const fetch = mock.fn(
       async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 204 }),

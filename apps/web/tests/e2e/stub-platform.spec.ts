@@ -14,7 +14,7 @@ import {
 const PLATFORM = {
   ...SESSION,
   user: { ...SESSION.user, displayName: "Quản trị viên (giả lập)" },
-  mfa: { enabled: true, verified: true, setupRequired: false },
+  mfa: { enabled: true, verified: true, setupRequired: false, mandatory: true },
   isPlatformAdmin: true,
   platformContext: true,
   activeOrg: null,

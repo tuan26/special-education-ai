@@ -58,7 +58,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   function buildInit(method: HttpMethod, body: unknown, signal?: AbortSignal): RequestInit {
     const headers: Record<string, string> = { Accept: "application/json, application/problem+json" };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    // Multipart: the browser sets Content-Type with the boundary.
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     if (UNSAFE_METHODS.has(method)) {
       const csrf = getCsrfToken();
       if (csrf) headers[CSRF_HEADER_NAME] = csrf;
@@ -70,7 +72,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
       cache: "no-store",
       redirect: "error",
     };
-    if (body !== undefined) init.body = JSON.stringify(body);
+    if (body !== undefined) init.body = isForm ? body : JSON.stringify(body);
     if (signal) init.signal = signal;
     return init;
   }

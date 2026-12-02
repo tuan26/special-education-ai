@@ -137,3 +137,25 @@
     }
   }
 }
+
+/* Printing a one-time sheet (activation sheet, recovery codes): only the sheet is printed, A5-friendly. */
+@media print {
+  @page {
+    size: A5;
+    margin: 12mm;
+  }
+  body:has(.print-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.print-sheet) .print-sheet,
+  body:has(.print-sheet) .print-sheet * {
+    visibility: visible;
+  }
+  body:has(.print-sheet) .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none;
+    border: 0;
+  }
+}

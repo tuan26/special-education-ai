@@ -123,8 +123,3 @@ export function decideGate(s: GateSession, area: GateArea, pathname: string): Ga
   if (!hasActiveContext(s) && roleChoices(s).length > 0) return { kind: "redirect", to: ROUTES.chooseRole };
   return { kind: "render", shell: "app" };
 }
-
-/** Roles that must use two-step verification (mirrors the API's MFA_REQUIRED_ROLES; display hint only). */
-const MFA_MANDATORY_ROLES: readonly OrgRole[] = ["owner", "branch_manager"];
-export const mfaMandatory = (s: Pick<GateSession, "roles" | "isPlatformAdmin">) =>
-  s.isPlatformAdmin || s.roles.some((r) => MFA_MANDATORY_ROLES.includes(r.role));

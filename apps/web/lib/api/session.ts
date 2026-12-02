@@ -23,7 +23,13 @@ export const SessionView = z.object({
     email: z.string().nullable(),
     username: z.string().nullable(),
   }),
-  mfa: z.object({ enabled: z.boolean(), verified: z.boolean(), setupRequired: z.boolean() }),
+  mfa: z.object({
+    enabled: z.boolean(),
+    verified: z.boolean(),
+    setupRequired: z.boolean(),
+    /** The person's roles require MFA: it cannot be turned off, the last device cannot be removed. */
+    mandatory: z.boolean(),
+  }),
   mfaPending: z.boolean(),
   isPlatformAdmin: z.boolean(),
   platformContext: z.boolean(),
@@ -39,6 +45,12 @@ export const SessionView = z.object({
   permissions: z.array(z.string()),
   enabledModules: z.array(z.string()),
   rememberDevice: z.boolean(),
+  /** FR-013c(a): recovery methods still missing; admin actions answer 403 recovery_setup_required until done. */
+  recovery: z.object({
+    missing: z.array(z.enum(["recovery_codes", "email_or_second_device"])),
+    accountCodesRemaining: z.number().nullable(),
+    accountCodesLow: z.boolean(),
+  }),
 });
 export type SessionView = z.infer<typeof SessionView>;
 

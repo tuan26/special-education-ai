@@ -16,13 +16,16 @@ const PENDING_SETUP = {
   ...SESSION,
   user: { ...SESSION.user, displayName: "Chủ trung tâm (giả lập)" },
   mfaPending: true,
-  mfa: { enabled: false, verified: false, setupRequired: true },
+  mfa: { enabled: false, verified: false, setupRequired: true, mandatory: false },
   activeOrg: null,
   activeRole: null,
   roles: [],
   scopes: [],
 };
-const PENDING_VERIFY = { ...PENDING_SETUP, mfa: { enabled: true, verified: false, setupRequired: false } };
+const PENDING_VERIFY = {
+  ...PENDING_SETUP,
+  mfa: { enabled: true, verified: false, setupRequired: false, mandatory: false },
+};
 const CODES = Array.from({ length: 10 }, (_, i) => `K7Q${i}-2XP${i}`);
 
 test.beforeEach(async ({ page }) => {

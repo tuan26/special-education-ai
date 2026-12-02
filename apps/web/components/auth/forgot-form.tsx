@@ -94,7 +94,13 @@ export function ForgotForm() {
         {t.submit}
       </Button>
       <Alert tone="info" title={t.noEmailTitle}>
-        {t.noEmailBody}
+        <p>{t.noEmailBody}</p>
+        <Link
+          href="/khoi-phuc"
+          className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand underline"
+        >
+          {vi.selfRecovery.link}
+        </Link>
       </Alert>
       <p className="text-center">
         <Link href={ROUTES.login} className={textLinkClass}>

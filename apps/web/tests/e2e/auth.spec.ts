@@ -90,7 +90,7 @@ test("owner without MFA is sent to MFA setup, not organization data", async ({ p
       body: JSON.stringify({
         ...SESSION,
         mfaPending: true,
-        mfa: { enabled: false, verified: false, setupRequired: true },
+        mfa: { enabled: false, verified: false, setupRequired: true, mandatory: true },
         activeOrg: null,
         activeRole: null,
         roles: [],

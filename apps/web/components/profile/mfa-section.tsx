@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Alert, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { api } from "@/lib/api/instance";
-import { mfaMandatory, ROUTES } from "@/lib/auth/routing";
+import { ROUTES } from "@/lib/auth/routing";
 import { formatDate, formatDateTime, isOtp } from "@/lib/format";
 import { isReauthCancelled, toApiError } from "@/lib/forms";
 import { useLoader } from "@/lib/use-loader";
@@ -52,7 +52,7 @@ export function MfaSection() {
       </div>
     );
   }
-  return <MfaEnabled mandatory={mfaMandatory(session)} onDisabled={refresh} />;
+  return <MfaEnabled mandatory={session.mfa.mandatory} onDisabled={refresh} />;
 }
 
 function MfaEnabled({ mandatory, onDisabled }: { mandatory: boolean; onDisabled: () => Promise<void> }) {

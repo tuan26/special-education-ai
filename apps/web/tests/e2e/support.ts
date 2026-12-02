@@ -30,7 +30,7 @@ export const SESSION = {
     email: "co.lan@vi-du.invalid",
     username: null,
   },
-  mfa: { enabled: false, verified: false, setupRequired: false },
+  mfa: { enabled: false, verified: false, setupRequired: false, mandatory: false },
   mfaPending: false,
   isPlatformAdmin: false,
   platformContext: false,
@@ -49,6 +49,11 @@ export const SESSION = {
   permissions: [] as string[],
   enabledModules: [] as string[],
   rememberDevice: false,
+  recovery: {
+    missing: [] as ("recovery_codes" | "email_or_second_device")[],
+    accountCodesRemaining: null as number | null,
+    accountCodesLow: false,
+  },
 };
 export type SessionFixture = typeof SESSION;
 
@@ -97,3 +102,82 @@ export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 }
+
+export const BRANCH_2 = "00000000-0000-7000-8000-0000000000bc";
+export const OWNER_PERMISSIONS = [
+  "org.read",
+  "org.update",
+  "module.read",
+  "branch.read",
+  "branch.create",
+  "branch.update",
+  "branch.set_status",
+  "member.read",
+  "member.invite",
+  "member.create_username",
+  "member.assign_role",
+  "member.deactivate",
+  "recovery.org_assist",
+  "member.replace_account",
+  "audit.read",
+  "export.org_admin",
+  "export.audit_events",
+];
+
+/** Owner of a synthetic centre, MFA on (mandatory), context chosen. */
+export const OWNER_SESSION = {
+  ...SESSION,
+  user: { ...SESSION.user, displayName: "Chủ trung tâm (giả lập)", email: "chu.tt@vi-du.invalid" },
+  mfa: { enabled: true, verified: true, setupRequired: false, mandatory: true },
+  activeRole: "owner",
+  roles: [{ ...SESSION.roles[0]!, role: "owner", branchId: null, branchName: null }],
+  scopes: [{ kind: "org" }],
+  permissions: OWNER_PERMISSIONS,
+};
+
+/** Branch manager of Chi nhánh 1 (giả lập). */
+export const MANAGER_SESSION = {
+  ...OWNER_SESSION,
+  user: { ...SESSION.user, displayName: "Quản lý CN 1 (giả lập)", email: "ql.cn1@vi-du.invalid" },
+  activeRole: "branch_manager",
+  roles: [{ ...SESSION.roles[0]!, role: "branch_manager" }],
+  scopes: [{ kind: "branch", branchId: BRANCH_1, branchName: "Chi nhánh 1 (giả lập)" }],
+  permissions: [
+    "org.read",
+    "module.read",
+    "branch.read",
+    "branch.update",
+    "member.read",
+    "member.invite",
+    "member.create_username",
+    "member.assign_role",
+    "member.deactivate",
+    "recovery.org_assist",
+    "member.replace_account",
+    "audit.read",
+    "export.audit_events",
+  ],
+};
+
+export const BRANCHES = [
+  {
+    id: BRANCH_1,
+    name: "Chi nhánh 1 (giả lập)",
+    address: "Số 1 Phố Mẫu, Hà Nội (giả lập)",
+    phone: "0240000001",
+    status: "active",
+    version: 2,
+    createdAt: "2026-11-01T01:00:00Z",
+    managers: [{ userId: "00000000-0000-7000-8000-000000000011", displayName: "Quản lý CN 1 (giả lập)" }],
+  },
+  {
+    id: BRANCH_2,
+    name: "Chi nhánh 2 (giả lập)",
+    address: null,
+    phone: null,
+    status: "inactive",
+    version: 1,
+    createdAt: "2026-11-02T01:00:00Z",
+    managers: [],
+  },
+];

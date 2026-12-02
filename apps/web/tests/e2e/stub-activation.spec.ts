@@ -117,7 +117,7 @@ test("username + activation code accepts lowercase and spaces; MFA setup comes n
   await stubSession(page, () => ({
     ...SESSION,
     mfaPending: true,
-    mfa: { enabled: false, verified: false, setupRequired: true },
+    mfa: { enabled: false, verified: false, setupRequired: true, mandatory: false },
     activeOrg: null,
     activeRole: null,
     roles: [],

@@ -14,10 +14,12 @@ export function RecoveryCodes({
   codes,
   onDone,
   doneLabel = t.finish,
+  description = t.codesBody,
 }: {
   codes: string[];
   onDone: () => void;
   doneLabel?: string;
+  description?: string;
 }) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -34,7 +36,7 @@ export function RecoveryCodes({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <p className="text-ink-muted">{t.codesBody}</p>
+      <p className="text-ink-muted">{description}</p>
       <ol
         aria-label={t.codesListLabel}
         className="grid grid-cols-2 gap-2 rounded-control border border-line bg-canvas p-4 font-mono text-base"
