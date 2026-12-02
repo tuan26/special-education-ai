@@ -95,3 +95,54 @@ export async function login(page: Page, identifier: string, password = PASSWORD)
 }
 
 export const uniq = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+
+/**
+ * Full US1 onboarding through the real UI (platform admin → organization → owner activation + MFA).
+ * Returns the owner's page (signed in, on "Tổng quan") and credentials.
+ */
+export async function onboardOrganization(
+  browser: import("@playwright/test").Browser,
+  viewport: { width: number; height: number },
+) {
+  const id = uniq();
+  const adminEmail = `qt-${id}@example.test`;
+  const ownerEmail = `chu-${id}@example.test`;
+  const orgName = `Trung tâm E2E ${id} (giả lập)`;
+  const adminCtx = await browser.newContext({ viewport });
+  const p = await adminCtx.newPage();
+  await p.goto(bootstrapPlatformAdmin(adminEmail).replace(/^https?:\/\/[^/]+/, ""));
+  await p.getByLabel("Mật khẩu mới").fill(PASSWORD);
+  await p.getByLabel("Nhập lại mật khẩu").fill(PASSWORD);
+  await p.getByRole("button", { name: "Lưu mật khẩu mới" }).click();
+  await login(p, adminEmail);
+  await completeMfaSetup(p);
+  await p.getByRole("button", { name: "Tạo tổ chức" }).first().click();
+  await p.getByLabel("Tên tổ chức").fill(orgName);
+  await p.getByLabel("Email chủ trung tâm").fill(ownerEmail);
+  await p.getByRole("button", { name: "Tạo và gửi lời mời" }).click();
+  await expect(p.getByText(`Đã gửi lời mời tới ${ownerEmail}.`)).toBeVisible();
+  await adminCtx.close();
+  const invite = await latestMail(ownerEmail);
+  const ownerCtx = await browser.newContext({ viewport });
+  const owner = await ownerCtx.newPage();
+  await owner.goto(linkFrom(invite.text).replace(/^https?:\/\/[^/]+/, ""));
+  await owner.getByLabel("Họ và tên").fill("Chủ trung tâm E2E (giả lập)");
+  await owner.getByLabel("Mật khẩu mới").fill(PASSWORD);
+  const confirm = owner.getByLabel("Nhập lại mật khẩu");
+  if (await confirm.count()) await confirm.fill(PASSWORD);
+  await owner.getByLabel("Tôi đã đọc thông báo xử lý dữ liệu cá nhân").check();
+  await owner.getByRole("button", { name: "Kích hoạt" }).click();
+  const ownerSecret = await completeMfaSetup(owner);
+  await expect(owner.getByRole("heading", { level: 1, name: "Tổng quan" })).toBeVisible({ timeout: 20_000 });
+  return { owner, ownerCtx, ownerEmail, ownerSecret, orgName };
+}
+
+/** Opens a navigation link whether it lives in the desktop sidebar or the mobile bottom bar. */
+export async function navigate(page: Page, name: string, path: string) {
+  const link = page
+    .getByRole("navigation", { name: "Điều hướng chính" })
+    .locator("visible=true")
+    .getByRole("link", { name });
+  if (await link.count()) await link.first().click();
+  else await page.goto(path);
+}

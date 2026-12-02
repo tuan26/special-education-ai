@@ -115,9 +115,9 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [ ] T051 [P] [US2] E2E tạo chi nhánh + chỉ định quản lý; ngừng hoạt động chi nhánh, trong `apps/web/tests/e2e/us2-branches.spec.ts` (TC-21)
-- [ ] T052 [P] [US2] E2E chuyển vai trò/tổ chức, menu đúng 4 nhóm, trong `apps/web/tests/e2e/us2-role-switch.spec.ts` (TC-22)
-- [ ] T053 [P] [US2] E2E tài khoản tên đăng nhập: mã kích hoạt 72 giờ, dùng một lần, bắt buộc đặt mật khẩu, trong `apps/web/tests/e2e/us2-username-account.spec.ts` (TC-27)
+- [X] T051 [P] [US2] E2E tạo chi nhánh + chỉ định quản lý; ngừng hoạt động chi nhánh, trong `apps/web/tests/e2e/us2-branches.spec.ts` (TC-21)
+- [X] T052 [P] [US2] E2E chuyển vai trò/tổ chức, menu đúng 4 nhóm, trong `apps/web/tests/e2e/us2-role-switch.spec.ts` (TC-22)
+- [X] T053 [P] [US2] E2E tài khoản tên đăng nhập: mã kích hoạt 72 giờ, dùng một lần, bắt buộc đặt mật khẩu, trong `apps/web/tests/e2e/us2-username-account.spec.ts` (TC-27)
 - [X] T054 [P] [US2] Integration leo thang quyền: QL CN gán Chủ TT/chi nhánh khác bị từ chối; FR-010a với người có vai trò ở CN khác hoặc tổ chức khác; không vô hiệu hóa Chủ TT cuối cùng, trong `apps/api/tests/integration/tenancy/role-assignment.test.ts` (TC-06, TC-10, TC-18)
 - [X] T055 [P] [US2] Unit cơ chế quyền theo đối tượng: vai trò Phụ huynh không truy cập đối tượng nào khi chưa có nguồn quyền xác minh; thu hồi có hiệu lực ngay, trong `apps/api/tests/unit/authz/subject-access.test.ts` (TC-41, TC-46, FR-008a)
 - [X] T056 [P] [US2] Integration QL CN bị bắt buộc MFA trước khi dùng quyền quản trị, trong `apps/api/tests/integration/identity/mfa-enforcement.test.ts` (TC-28 phần US2)
@@ -128,7 +128,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T058 [US2] Thành viên và vai trò (`memberships.status`, `role_assignments.role`, `role_assignments.branch_id`, `role_assignments.revoked_at`), FR-010/FR-010a/FR-020 trong transaction SERIALIZABLE, trong `apps/api/src/modules/tenancy/application/members.ts`
 - [X] T059 [US2] Tài khoản tên đăng nhập (`users.username`; mã kích hoạt `invitations.kind = username_activation`, hạn 72 giờ), phiếu kích hoạt hiển thị một lần, trong `apps/api/src/modules/tenancy/application/username-accounts.ts` (FR-011, R-07)
 - [X] T060 [US2] `POST /session/context`: chọn tổ chức/vai trò, xoay vòng token, tính lại thời hạn phiên (FR-017), trong `apps/api/src/modules/identity/application/switch-context.ts` (FR-019)
-- [ ] T061 [P] [US2] Màn hình web: chi nhánh, nhân sự, mời, tạo tài khoản tên đăng nhập + phiếu kích hoạt in được, chọn vai trò, trạng thái "đang chờ trung tâm xác nhận" cho phụ huynh, trong `apps/web/app/(app)/manager/` và `apps/web/app/(app)/parent/`
+- [X] T061 [P] [US2] Màn hình web: chi nhánh, nhân sự, mời, tạo tài khoản tên đăng nhập + phiếu kích hoạt in được, chọn vai trò, trạng thái "đang chờ trung tâm xác nhận" cho phụ huynh, trong `apps/web/app/(app)/manager/` và `apps/web/app/(app)/parent/`
 
 **Checkpoint**: TC-06, TC-10, TC-18, TC-21, TC-22, TC-27, TC-41, TC-46 xanh.
 
@@ -193,7 +193,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T083 [US5] Job kiểm tra chuỗi hash hằng ngày + `audit_anchors` + ghi anchor vào log vận hành, trong `apps/api/src/modules/audit/jobs/verify-chain.ts` (R-29)
 - [X] T084 [US5] Khung `registerExporter` + exporter `org_admin`, `audit_events` (CSV UTF-8 BOM, XLSX bằng exceljs, chống chèn công thức; `data_exports.status`, `data_exports.expires_at`), trong `apps/api/src/modules/platform/export/` (FR-039, R-15)
 - [X] T085 [US5] Tải tệp qua URL ký ≤ 5 phút sau `assertCan`, tệp xuất chỉ người yêu cầu, trong `apps/api/src/modules/platform/files/download.ts` (FR-031)
-- [ ] T086 [P] [US5] Màn hình web: nhật ký kiểm toán (lọc), xuất dữ liệu (trạng thái job, tải về), trong `apps/web/app/(app)/manager/settings/`
+- [X] T086 [P] [US5] Màn hình web: nhật ký kiểm toán (lọc), xuất dữ liệu (trạng thái job, tải về), trong `apps/web/app/(app)/manager/settings/`
 
 **Checkpoint**: TC-24, TC-31, TC-36, TC-52, TC-54 xanh.
 
@@ -216,7 +216,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T091 [US7] Khôi phục C2 (data-model.md: `recovery_requests.subject_user_id`, `recovery_requests.status`, `recovery_requests.reset_code_hash`, `recovery_requests.expires_at`; `recovery_verifications.verifier_user_id`, `recovery_verifications.method`, `recovery_verifications.id_document_type`), `POST /recovery-requests`, `POST /auth/recovery/complete` (FR-013b, FR-013d), trong `apps/api/src/modules/identity/application/recovery/org-assisted.ts`
 - [X] T092 [US7] Thay thế tài khoản (data-model.md `account_replacements.old_membership_id`, `account_replacements.new_membership_id`), `POST /members/{id}/replace`: thu hồi mọi session cũ, tài khoản mới không có vai trò (gán lại sau xác minh; owner chỉ do Chủ TT khác), không chuyển quyền khi tổ chức chỉ có 1 Chủ TT, audit liên kết cũ – mới, trong `apps/api/src/modules/tenancy/application/replace-account.ts` (FR-013c(b), FR-020)
 - [X] T093 [US7] Quy tắc phòng ngừa FR-013c(a), FR-013e (tài khoản thứ hai tổ chức cần email xác minh hoặc thiết bị + mã khôi phục; cảnh báo tổ chức chỉ có 1 Chủ TT; cấu hình bắt buộc ≥ 2 Chủ TT chờ D-24a, mặc định tắt) + cờ `recovery_c3` (tắt), trong `apps/api/src/modules/identity/domain/recovery-policy.ts`
-- [ ] T094 [P] [US7] Màn hình web: khôi phục bằng mã, quản lý thiết bị xác thực và mã khôi phục, C2 (form biên bản xác minh), thay thế tài khoản, cảnh báo thiếu phương thức dự phòng, trong `apps/web/app/(auth)/recovery/`, `apps/web/app/(app)/profile/` và `apps/web/app/(app)/manager/recovery/`
+- [X] T094 [P] [US7] Màn hình web: khôi phục bằng mã, quản lý thiết bị xác thực và mã khôi phục, C2 (form biên bản xác minh), thay thế tài khoản, cảnh báo thiếu phương thức dự phòng, trong `apps/web/app/(auth)/recovery/`, `apps/web/app/(app)/profile/` và `apps/web/app/(app)/manager/recovery/`
 - [X] T095 [US7] Runbook `infra/runbooks/account-recovery.md` (quy trình C2 gặp trực tiếp, thay thế tài khoản; mẫu biên bản chờ luật sư NB-03)
 
 **Checkpoint**: TC-33, TC-34, TC-47, TC-48 xanh; SC-009 đo trong pilot.
@@ -231,7 +231,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T096 [P] [US6] Tests trước: cập nhật tổ chức (audit trước/sau), module tắt → API từ chối và menu ẩn, tải logo giả mạo/SVG/quá cỡ/có metadata, trong `apps/api/tests/integration/tenancy/org-settings.test.ts` (TC-16, TC-37, TC-53)
 - [X] T097 [US6] `PATCH /org` (`organizations.version`) và `PUT /platform/organizations/{id}/modules/{key}` (`module_settings.module_key`) + kiểm tra module ở mọi route thuộc module, trong `apps/api/src/modules/tenancy/application/org-settings.ts` (FR-002, FR-003)
 - [X] T098 [US6] Kiểm tra tệp tải lên (magic bytes `file-type`, danh sách trắng theo `file_objects.purpose`, giới hạn kích thước, mã hóa lại bằng `sharp`) trong `apps/api/src/modules/platform/files/upload.ts` (FR-031a, R-30)
-- [ ] T099 [P] [US6] Màn hình web: thông tin tổ chức, logo, danh sách module (chỉ xem với Chủ TT; bật/tắt với QT SaaS), trong `apps/web/app/(app)/manager/settings/` và `apps/web/app/(platform)/`
+- [X] T099 [P] [US6] Màn hình web: thông tin tổ chức, logo, danh sách module (chỉ xem với Chủ TT; bật/tắt với QT SaaS), trong `apps/web/app/(app)/manager/settings/` và `apps/web/app/(platform)/`
 
 ---
 
@@ -239,7 +239,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [X] T100 [P] Seed dữ liệu giả lập 2 tổ chức (cờ `organizations.is_synthetic`), từ chối chạy khi `APP_ENV=production`, trong `apps/api/src/db/seed/synthetic.ts` + test `apps/api/tests/integration/seed.test.ts` (FR-038, TC-40)
 - [X] T101 [P] Test bảo mật tổng hợp: quét log/audit tìm bí mật và dữ liệu nhạy cảm sau bộ test; ID không tuần tự; URL/báo lỗi không chứa dữ liệu nhạy cảm, trong `apps/api/tests/security/leak-scan.test.ts` (TC-12, TC-39)
-- [ ] T102 [P] E2E accessibility + trạng thái tải/rỗng/lỗi mọi màn hình 001 (axe), trong `apps/web/tests/e2e/a11y.spec.ts` (TC-15, TC-02)
+- [X] T102 [P] E2E accessibility + trạng thái tải/rỗng/lỗi mọi màn hình 001 (axe), trong `apps/web/tests/e2e/a11y.spec.ts` (TC-15, TC-02)
 - [X] T103 [P] Compose production (`infra/compose/prod.yml`: caddy, web, api, worker, postgres, pgbackrest) + pgBackRest mã hóa, WAL `archive_timeout=60s`, giữ 35 ngày; TLS qua Caddy, mã hóa đĩa/DB/object storage (FR-030, FR-033, R-18)
 - [X] T104 Runbook + diễn tập khôi phục đo RTO ≤ 4 giờ, RPO ≤ 15 phút, trong `infra/runbooks/backup-restore.md` và script `infra/scripts/restore-drill.sh` (TC-13, TC-55, SC-008)
 - [X] T105 [P] Runbook triển khai/rollback + CI migration up → down → up, trong `infra/runbooks/deploy-rollback.md` (TC-26)
