@@ -9,6 +9,7 @@ import {
   memoryJobQueue,
   registerAuditExporter,
   registerAuditJobs,
+  registerErrorAlertJob,
   registerExportJobs,
 } from "../../src/modules/platform/index.ts";
 import { registerTenancyExporter, registerTenancyJobs } from "../../src/modules/tenancy/index.ts";
@@ -33,7 +34,11 @@ export function sharedDbs() {
  * Real HTTP app on real PostgreSQL, with an injectable clock, an in-memory job queue whose jobs run through
  * the real runJob (app_job role) when drained, and an in-memory email outbox.
  */
-export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02T01:00:00Z")) {
+export async function createTestApp(
+  db: Kysely<DB>,
+  start = new Date("2026-12-02T01:00:00Z"),
+  opts: { logDestination?: NodeJS.WritableStream } = {},
+) {
   const clock = fixedClock(start);
   const { platformDb, jobDb } = sharedDbs();
   const queue = memoryJobQueue();
@@ -43,6 +48,7 @@ export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02
   const storage = memoryFileStorage();
   registerExportJobs({ storage, now: () => clock.now() });
   registerAuditJobs({ now: () => clock.now() });
+  registerErrorAlertJob({ email, to: "vanhanh@example.test", now: () => clock.now() });
   registerTenancyExporter();
   registerAuditExporter();
   const app = buildApp({
@@ -53,7 +59,7 @@ export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02
     files: { storage, signingKey: "test-file-signing-key-0123456789abcdef" },
     config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" },
     clock,
-    logger: false,
+    ...(opts.logDestination ? { logDestination: opts.logDestination } : { logger: false as const }),
   });
   const drain = () => queue.drain({ db: jobDb, ring: TEST_JOB_RING });
   return { app, clock, queue, email, drain, storage };

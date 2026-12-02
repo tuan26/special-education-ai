@@ -101,7 +101,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T046 [US1] Lời mời email (`invitations.kind`, `invitations.token_hash`, `invitations.expires_at` 7 ngày; thu hồi lời mời cũ) + job `email.send` qua `EmailSender` SMTP, trong `apps/api/src/modules/tenancy/application/invitations.ts` và `apps/api/src/modules/platform/email/`
 - [X] T047 [US1] Kích hoạt tài khoản qua liên kết (`POST /auth/activate`), hiển thị thông báo xử lý dữ liệu cá nhân trước khi kích hoạt (nội dung chờ NB-03), trong `apps/api/src/modules/identity/application/activate.ts` (FR-011, FR-036a)
 - [X] T048 [US1] MFA TOTP với tối đa 2 thiết bị (data-model.md: `mfa_factors.secret_enc` AES-256-GCM có `mfa_factors.key_version`, `mfa_factors.last_used_step`), mã khôi phục MFA (`mfa_recovery_codes.code_hash`), tên thiết bị `mfa_factors.label` (data-model.md), endpoint `/me/mfa-factors`, cổng "bắt buộc MFA" và "≥ 2 phương thức khôi phục" cho vai trò quản trị/tài khoản nhiều tổ chức theo contracts/permissions.md §4, FR-013c(a), trong `apps/api/src/modules/identity/application/mfa/` (R-06)
-- [ ] T049 [P] [US1] Màn hình web: đăng nhập, kích hoạt, thiết lập MFA, danh sách tổ chức (QT SaaS), Tổng quan (Chủ TT), trong `apps/web/app/(auth)/`, `apps/web/app/(platform)/`, `apps/web/app/(app)/manager/`
+- [X] T049 [P] [US1] Màn hình web: đăng nhập, kích hoạt, thiết lập MFA, danh sách tổ chức (QT SaaS), Tổng quan (Chủ TT), trong `apps/web/app/(auth)/`, `apps/web/app/(platform)/`, `apps/web/app/(app)/manager/`
 - [X] T050 [US1] Đăng ký sự kiện audit `org.created`, `invitation.sent`, `membership.activated`, `auth.mfa.*` và danh sách trắng redaction trong `apps/api/src/modules/tenancy/audit.ts` và `apps/api/src/modules/identity/audit.ts`
 
 **Checkpoint**: TC-01, TC-19 (một phần), TC-20, TC-28 (một phần), TC-59 xanh.
@@ -141,7 +141,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [X] T062 [US3] Registry route (`resource`, fixture) cho mọi endpoint tenant + bộ sinh test truy cập chéo tổ chức **và** chi nhánh, trong `apps/api/tests/isolation/route-matrix.test.ts` (TC-04, TC-17, SC-003)
 - [X] T063 [P] [US3] Test giả mạo ngữ cảnh trên toàn bộ registry: chèn `organizationId` vào header/body/query; ID của tổ chức khác, trong `apps/api/tests/isolation/forged-context.test.ts` (TC-44)
-- [ ] T064 [P] [US3] Test kênh tệp, xuất dữ liệu, log, job (FR-021a kênh 3, 4, 8, 10), trong `apps/api/tests/isolation/channels.test.ts` (TC-23, TC-30)
+- [X] T064 [P] [US3] Test kênh tệp, xuất dữ liệu, log, job (FR-021a kênh 3, 4, 8, 10), trong `apps/api/tests/isolation/channels.test.ts` (TC-23, TC-30)
 - [X] T065 [US3] Fixture dữ liệu giả lập 2 tổ chức cho test isolation (có cờ `organizations.is_synthetic`), trong `apps/api/tests/support/fixtures/two-orgs.ts`
 
 **Checkpoint**: SC-003, SC-010 đạt.
@@ -170,7 +170,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T075 [US4] Xác thực lại (`sessions.last_auth_at`; MFA với vai trò bắt buộc) cho danh sách thao tác nhạy cảm FR-017, trong `apps/api/src/modules/identity/application/reauth.ts`
 - [X] T076 [US4] Thiết bị mới (`known_devices.device_id_hash`) + `notifySecurityEvent` (`security_notifications.event_type`) + mẫu email, trong `apps/api/src/modules/identity/application/security-notifications.ts` (FR-016a, FR-016b)
 - [X] T077 [US4] Mở khóa qua email (`credential_tokens.kind = email_unlock`), đăng nhập từ thiết bị đã biết khi tài khoản bị khóa, trong `apps/api/src/modules/identity/application/unlock.ts` (FR-018)
-- [ ] T078 [P] [US4] Màn hình web: quên mật khẩu, đặt lại, trang Cá nhân (phiên, MFA tự bật, email, thông báo bảo mật), ô "Đây là thiết bị cá nhân của tôi", trong `apps/web/app/(auth)/` và `apps/web/app/(app)/profile/`
+- [X] T078 [P] [US4] Màn hình web: quên mật khẩu, đặt lại, trang Cá nhân (phiên, MFA tự bật, email, thông báo bảo mật), ô "Đây là thiết bị cá nhân của tôi", trong `apps/web/app/(auth)/` và `apps/web/app/(app)/profile/`
 
 **Checkpoint**: TC-07, TC-08, TC-09, TC-29, TC-32, TC-35, TC-49, TC-50, TC-51 xanh .
 
@@ -237,20 +237,20 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ## Phase 10: Polish, vận hành và các yêu cầu xuyên suốt
 
-- [ ] T100 [P] Seed dữ liệu giả lập 2 tổ chức (cờ `organizations.is_synthetic`), từ chối chạy khi `APP_ENV=production`, trong `apps/api/src/db/seed/synthetic.ts` + test `apps/api/tests/integration/seed.test.ts` (FR-038, TC-40)
-- [ ] T101 [P] Test bảo mật tổng hợp: quét log/audit tìm bí mật và dữ liệu nhạy cảm sau bộ test; ID không tuần tự; URL/báo lỗi không chứa dữ liệu nhạy cảm, trong `apps/api/tests/security/leak-scan.test.ts` (TC-12, TC-39)
+- [X] T100 [P] Seed dữ liệu giả lập 2 tổ chức (cờ `organizations.is_synthetic`), từ chối chạy khi `APP_ENV=production`, trong `apps/api/src/db/seed/synthetic.ts` + test `apps/api/tests/integration/seed.test.ts` (FR-038, TC-40)
+- [X] T101 [P] Test bảo mật tổng hợp: quét log/audit tìm bí mật và dữ liệu nhạy cảm sau bộ test; ID không tuần tự; URL/báo lỗi không chứa dữ liệu nhạy cảm, trong `apps/api/tests/security/leak-scan.test.ts` (TC-12, TC-39)
 - [ ] T102 [P] E2E accessibility + trạng thái tải/rỗng/lỗi mọi màn hình 001 (axe), trong `apps/web/tests/e2e/a11y.spec.ts` (TC-15, TC-02)
 - [ ] T103 [P] Compose production (`infra/compose/prod.yml`: caddy, web, api, worker, postgres, pgbackrest) + pgBackRest mã hóa, WAL `archive_timeout=60s`, giữ 35 ngày; TLS qua Caddy, mã hóa đĩa/DB/object storage (FR-030, FR-033, R-18)
 - [ ] T104 Runbook + diễn tập khôi phục đo RTO ≤ 4 giờ, RPO ≤ 15 phút, trong `infra/runbooks/backup-restore.md` và script `infra/scripts/restore-drill.sh` (TC-13, TC-55, SC-008)
 - [ ] T105 [P] Runbook triển khai/rollback + CI migration up → down → up, trong `infra/runbooks/deploy-rollback.md` (TC-26)
 - [ ] T106 [P] Runbook sự cố (thông báo founder ≤ 1 giờ; các bước cô lập) + lệnh CLI có audit để thu hồi toàn bộ phiên của một tổ chức/tài khoản, trong `infra/runbooks/incident.md` và `apps/api/src/modules/identity/cli/revoke-sessions.ts` (FR-035a)
 - [ ] T107 [P] Runbook xoay vòng bí mật (khóa MFA có phiên bản, mật khẩu DB), trong `infra/runbooks/secrets-rotation.md` (FR-035b)
-- [ ] T108 [P] Job cảnh báo lỗi (tỷ lệ lỗi > ngưỡng → email founder) trong `apps/api/src/modules/platform/jobs/error-alert.ts` + test (FR-035, TC-25)
+- [X] T108 [P] Job cảnh báo lỗi (tỷ lệ lỗi > ngưỡng → email founder) trong `apps/api/src/modules/platform/jobs/error-alert.ts` + test (FR-035, TC-25)
 - [ ] T109 Diễn tập phản ứng sự cố (tabletop) và lưu biên bản ở `docs/operations/incident-tabletop-001.md` (TC-55)
 - [ ] T110 [P] Quét bí mật trong image Docker, quét lỗ hổng, kiểm tra header bảo mật trong CI, trong `.github/workflows/ci.yml` (TC-56)
 - [ ] T111 Cập nhật `threat-model.md`, `docs/architecture/architecture-proposal.md`, `quickstart.md` theo thực tế triển khai (FR-035d); ghi giới hạn còn tồn tại (DoD 8, 9)
 - [ ] T112 [P] Đo hiệu năng trang đăng nhập và trang chủ vai trò trên khung hình Android tầm trung, giả lập mạng 4G và CPU chậm, mục tiêu < 3 giây, trong `apps/web/tests/perf/home-load.spec.ts` (SC-007)
-- [ ] T113 [P] Test danh mục hành động audit: mọi hành động trong FR-026 đều có ít nhất một test xác nhận được ghi nhật ký, trong `apps/api/tests/integration/audit/action-catalog.test.ts` (SC-005)
+- [X] T113 [P] Test danh mục hành động audit: mọi hành động trong FR-026 đều có ít nhất một test xác nhận được ghi nhật ký, trong `apps/api/tests/integration/audit/action-catalog.test.ts` (SC-005)
 - [ ] T114 Buổi kiểm thử UX có kịch bản với dữ liệu giả lập (Chủ TT kích hoạt, thiết lập 7 chi nhánh, giáo viên/phụ huynh đăng nhập lần đầu), ghi kết quả ở `docs/operations/ux-test-001.md` (SC-001, SC-002, SC-006)
 - [ ] T115 Chạy toàn bộ quickstart.md, báo cáo kết quả test **thực tế** (kể cả thất bại), demo US1–US3 cho founder bằng dữ liệu giả lập (DoD 3, 10)
 

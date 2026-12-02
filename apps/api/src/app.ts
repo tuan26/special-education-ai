@@ -29,6 +29,8 @@ export interface AppDeps {
   clock?: Clock;
   reporter?: ErrorReporter;
   logger?: false;
+  /** Test hook: capture structured logs (leak scan, T101). */
+  logDestination?: NodeJS.WritableStream;
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
@@ -41,7 +43,10 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const app: FastifyInstance =
     deps.logger === false
       ? Fastify({ ...common, logger: false })
-      : (Fastify({ ...common, loggerInstance: createLogger() }) as unknown as FastifyInstance);
+      : (Fastify({
+          ...common,
+          loggerInstance: createLogger("info", deps.logDestination),
+        }) as unknown as FastifyInstance);
 
   app.register(cookie);
   // Uploads: one file, 1 MB (logo); content is validated by type and re-encoded in the service (FR-031a).

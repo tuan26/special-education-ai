@@ -4,7 +4,7 @@ import { withDbContext } from "../../../db/context.ts";
 import { ForbiddenError, NotFoundError } from "../../../shared/errors.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { ACTIONS, grantFor, type Action } from "../../authz/index.ts";
+import { ACTIONS, grantFor, MFA_REQUIRED_ROLES, type Action } from "../../authz/index.ts";
 import { computeSessionPolicy } from "../domain/session-policy.ts";
 import { reissueSessionTokens, type IssuedTokens } from "../infra/sessions.ts";
 import type { AuthState } from "./guard.ts";
@@ -148,6 +148,7 @@ export async function sessionView(deps: Deps, auth: AuthState) {
       enabled: auth.user.mfaEnabled,
       verified: !!s.mfa_verified_at,
       setupRequired: auth.mfaSetupRequired,
+      mandatory: auth.isPlatformAdmin || auth.roles.some((r) => MFA_REQUIRED_ROLES.includes(r.role)),
     },
     mfaPending: auth.mfaPending,
     isPlatformAdmin: auth.mfaPending ? false : auth.isPlatformAdmin,

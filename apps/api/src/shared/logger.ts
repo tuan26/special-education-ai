@@ -31,8 +31,11 @@ export function scrub(value: unknown, depth = 0): unknown {
   return out;
 }
 
-export function createLogger(level = process.env.LOG_LEVEL ?? "info"): Logger {
-  return pino({
+export function createLogger(
+  level = process.env.LOG_LEVEL ?? "info",
+  destination?: NodeJS.WritableStream,
+): Logger {
+  const options = {
     level,
     redact: { paths: REDACT_PATHS, censor: "[redacted]" },
     serializers: {
@@ -44,5 +47,6 @@ export function createLogger(level = process.env.LOG_LEVEL ?? "info"): Logger {
       res: (res: { statusCode?: number }) => ({ statusCode: res.statusCode }),
       err: (err: Error) => ({ type: err.name, message: String(scrub(err.message)) }),
     },
-  });
+  };
+  return destination ? pino(options, destination as pino.DestinationStream) : pino(options);
 }

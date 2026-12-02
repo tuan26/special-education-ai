@@ -11,6 +11,7 @@ import {
   localFileStorage,
   registerAuditExporter,
   registerAuditJobs,
+  registerErrorAlertJob,
   registerExportJobs,
   enqueuePlatformJob,
   pgBossQueue,
@@ -37,6 +38,7 @@ registerIdentityJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date(
 registerTenancyJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
 registerExportJobs({ storage: localFileStorage(config.FILE_STORAGE_DIR), now: () => new Date() });
 registerAuditJobs({ now: () => new Date() });
+registerErrorAlertJob({ email, to: config.OPS_ALERT_EMAIL ?? null, now: () => new Date() });
 registerTenancyExporter();
 registerAuditExporter();
 const boss = createPgBoss(conn);
@@ -56,21 +58,21 @@ log.info({ queues: registeredJobNames().length }, "worker started");
 
 // Periodic platform jobs (pg-boss scheduling is disabled because runtime roles have no DDL rights).
 const queue = pgBossQueue(boss);
-const DAY = 24 * 3600 * 1000;
-const scheduleDaily = (name: string) => {
-  const run = () =>
-    void enqueuePlatformJob(
-      queue,
-      ring,
-      "scheduler",
-      name,
-      {},
-      { idempotencyKey: `${name}:${new Date().toISOString().slice(0, 10)}` },
-    ).catch((err) => log.error({ err }, "schedule failed"));
+const HOUR = 3600 * 1000;
+/** Enqueues `name` every hour; the idempotency key makes it run once per period (day or hour) across workers. */
+const schedule = (name: string, period: "day" | "hour") => {
+  const run = () => {
+    const iso = new Date().toISOString();
+    const key = `${name}:${period === "day" ? iso.slice(0, 10) : iso.slice(0, 13)}`;
+    void enqueuePlatformJob(queue, ring, "scheduler", name, {}, { idempotencyKey: key }).catch((err) =>
+      log.error({ err }, "schedule failed"),
+    );
+  };
   run();
-  setInterval(run, DAY / 24).unref();
+  setInterval(run, HOUR).unref();
 };
-scheduleDaily("audit.verify_chain");
+schedule("audit.verify_chain", "day");
+schedule("ops.error_alert", "hour");
 
 const shutdown = async () => {
   await boss.stop({ graceful: true });

@@ -13,9 +13,10 @@
     "test:security": "vitest run --project security",
     "db:migrate": "tsx src/db/cli/migrate.ts latest",
     "db:migrate:roundtrip": "tsx src/db/cli/migrate.ts roundtrip",
-    "db:seed:synthetic": "tsx src/db/seed/synthetic.ts",
+    "db:seed:synthetic": "tsx src/db/cli/seed.ts",
     "db:bootstrap": "tsx src/db/cli/bootstrap.ts",
-    "platform:add-admin": "tsx src/modules/identity/cli/bootstrap-platform-admin.ts"
+    "platform:add-admin": "tsx src/modules/identity/cli/bootstrap-platform-admin.ts",
+    "ops:revoke-sessions": "tsx src/modules/identity/cli/revoke-sessions.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

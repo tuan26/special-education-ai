@@ -20,6 +20,8 @@ const Env = z.object({
   JOB_SIGNING_KEY_V1: z.string().min(32),
   FILE_SIGNING_KEY_V1: z.string().min(32),
   FILE_STORAGE_DIR: z.string().default("./var/files"),
+  /** Operator mailbox for error alerts (FR-035). */
+  OPS_ALERT_EMAIL: z.email().optional(),
   SMTP_HOST: z.string().default("127.0.0.1"),
   SMTP_PORT: z.coerce.number().int().default(1025),
   SMTP_FROM: z.string().default("Giáo dục Đặc biệt <no-reply@example.invalid>"),

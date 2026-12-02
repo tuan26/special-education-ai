@@ -45,12 +45,12 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `POST /auth/recovery/account-code` | `{ username, recoveryCode, newPassword }` | `204`, hoặc `400` chung (C1, FR-013a) | Công khai, có rate limit | `auth.recovery.account_code_used` |
 | `POST /auth/unlock` | `{ token }` (liên kết mở khóa qua email) | `204` | Công khai | `auth.unlock` |
 | `POST /me/account-recovery-codes` 🔐 | — | `200 { codes[5] }` (chỉ trả một lần; bộ cũ bị vô hiệu) | Chính chủ (tài khoản tên đăng nhập) | `auth.recovery.account_codes_regenerated` |
-| `GET /me/security-notifications` | `?cursor` | `[{ id, eventType, createdAt, readAt }]` | Chính chủ | — |
+| `GET /me/security-notifications` | `?cursor&limit` | `{ items: [{ id, eventType, createdAt, readAt }], nextCursor }` | Chính chủ | — |
 | `POST /me/security-notifications/{id}/read` | — | `204` | Chính chủ | — |
 | `POST /auth/password/reset` | `{ token, newPassword }` | `204`; thu hồi mọi phiên | Công khai | `auth.password.reset_completed` |
 | `POST /auth/activate` | `{ token }` (liên kết email) hoặc `{ username, activationCode }`, kèm `newPassword` | `200` + tạo phiên | Công khai, có rate limit | `membership.activated` |
 | `POST /auth/password/change` 🔐 | `{ currentPassword, newPassword }` | `204`; thu hồi các phiên khác | Chính chủ | `auth.password.changed` |
-| `GET /session` | — | `{ user, activeOrg, activeRole, roles[], scopes[], enabledModules[], navigation }` | Phiên | — |
+| `GET /session` | — | `{ user, mfa: { enabled, verified, setupRequired, mandatory }, mfaPending, isPlatformAdmin, platformContext, activeOrg, activeRole, roles[], scopes[], permissions[], enabledModules[], rememberDevice, recovery: { missing[], accountCodesRemaining, accountCodesLow } }` (menu dựng ở web từ `permissions` và `enabledModules`) | Phiên | — |
 | `POST /session/context` | `{ orgId, role }` (ngữ cảnh tổ chức) **hoặc** `{ platform: true }` (ngữ cảnh nền tảng, chỉ QT SaaS) | `200`; xoay vòng token; tính lại thời hạn phiên (FR-017) | Phải có membership + vai trò đó, hoặc là `platform_admins` | `session.context_switched` |
 | `GET /me/sessions` | — | `[{ id, deviceSummary, lastSeenAt, current }]` | Chính chủ | — |
 | `DELETE /me/sessions/{id}` | — | `204` | Chính chủ | `session.revoked` |
@@ -62,7 +62,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 
 | Method & Path | Body | Response | Audit |
 |---|---|---|---|
-| `GET /platform/organizations` | `?status&cursor` | `[{ id, name, status, branchCount, memberCount, createdAt }]` (chỉ dữ liệu quản trị) | — |
+| `GET /platform/organizations` | `?status&cursor` | `{ items: [{ id, name, status, isSynthetic, version, branchCount, memberCount, createdAt }], nextCursor }` (chỉ dữ liệu quản trị) | — |
 | `POST /platform/organizations` | `{ name, contactEmail?, ownerEmail }` | `201 { id }` + gửi lời mời Chủ TT | `org.created`, `invitation.sent` |
 | `PATCH /platform/organizations/{id}/status` 🔐 | `{ status, reason, version }` | `200`; khi `suspended` thì thu hồi phiên | `org.suspended` / `org.reactivated` |
 | `PUT /platform/organizations/{id}/modules/{moduleKey}` 🔐 | `{ enabled }` | `200` | `module.enabled` / `module.disabled` |
