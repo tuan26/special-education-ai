@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:full": "playwright test --config playwright.full.config.ts"
+    "test:e2e:full": "playwright test --config playwright.full.config.ts",
+    "test:perf": "playwright test --config playwright.perf.config.ts"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.0",
