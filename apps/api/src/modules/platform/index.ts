@@ -45,3 +45,4 @@ export {
 export { registerAuditExporter } from "./export/audit-exporter.ts";
 export { neutralize, toCsv, toXlsx, type Sheet } from "./export/format.ts";
 export { fileRoutes } from "./files/routes.ts";
+export { sanitizeImage, type UploadPurpose } from "./files/upload.ts";

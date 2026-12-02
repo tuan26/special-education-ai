@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { setModule } from "../application/org-settings.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { requireAuth, requireRecentAuth } from "../../identity/index.ts";
 import {
@@ -39,6 +40,21 @@ export function platformRoutes(app: FastifyInstance, deps: ServiceDeps) {
         })
         .parse(req.body);
       return reply.code(201).send(await createOrganization(deps, actor(req), body));
+    });
+
+    r.put("/api/v1/platform/organizations/:id/modules/:moduleKey", async (req) => {
+      const auth = await requireAuth(deps, req);
+      requireRecentAuth(auth, deps.clock.now());
+      const p = z
+        .object({ id: z.uuid(), moduleKey: z.string().regex(/^[a-z][a-z0-9_]{1,40}$/) })
+        .parse(req.params);
+      return setModule(
+        deps,
+        actor(req),
+        p.id,
+        p.moduleKey,
+        z.object({ enabled: z.boolean() }).parse(req.body).enabled,
+      );
     });
 
     r.patch("/api/v1/platform/organizations/:id/status", async (req) => {

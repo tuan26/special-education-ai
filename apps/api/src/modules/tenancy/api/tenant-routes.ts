@@ -13,6 +13,8 @@ import {
 } from "../application/invitations.ts";
 import { getMember, grantRole, listMembers, revokeRole, setMemberStatus } from "../application/members.ts";
 import { getModules, getOrg } from "../application/org.ts";
+import { readLogo, updateOrg, uploadLogo } from "../application/org-settings.ts";
+import { ValidationError } from "../../../shared/errors.ts";
 import { createRecoveryRequest, replaceAccount } from "../application/recovery.ts";
 import { requireTenantContext } from "./require-tenant.ts";
 
@@ -46,6 +48,37 @@ export function tenancyTenantRoutes(
     const stepUp = (req: FastifyRequest) => requireRecentAuth(req.auth!, deps.clock.now());
 
     r.get("/api/v1/org", async (req) => getOrg(deps, ctx(req)));
+    r.patch("/api/v1/org", async (req) => {
+      const body = z
+        .object({
+          displayName: Text(200).min(1).optional(),
+          address: Text(500).nullish(),
+          contactPhone: Text(30).nullish(),
+          timezone: Text(60).optional(),
+          version: z.number().int(),
+        })
+        .parse(req.body);
+      return updateOrg(deps, ctx(req), body, meta(req));
+    });
+    r.put("/api/v1/org/logo", async (req) => {
+      if (!req.isMultipart()) throw ValidationError([{ path: "file", message: "Hãy chọn một tệp ảnh" }]);
+      const file = await req.file();
+      if (!file) throw ValidationError([{ path: "file", message: "Hãy chọn một tệp ảnh" }]);
+      let data: Buffer;
+      try {
+        data = await file.toBuffer();
+      } catch {
+        throw ValidationError([{ path: "file", message: "Tệp quá lớn (tối đa 1 MB)" }]);
+      }
+      return uploadLogo(deps, ctx(req), data, meta(req));
+    });
+    r.get("/api/v1/org/logo", async (req, reply) => {
+      const logo = await readLogo(deps, ctx(req));
+      return reply
+        .header("Content-Type", logo.contentType)
+        .header("Content-Security-Policy", "default-src 'none'; sandbox")
+        .send(logo.data);
+    });
     r.get("/api/v1/org/modules", async (req) => getModules(deps, ctx(req)));
 
     r.get("/api/v1/branches", async (req) =>

@@ -2,8 +2,7 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import type { TenantContext } from "../../authz/index.ts";
 import { assertCan, inTenant } from "./tx.ts";
 
-/** Module catalog (data-model §2.13): `core` is always on; optional modules are declared by later features. */
-export const MODULE_CATALOG = ["core"] as const;
+import { moduleCatalog } from "./org-settings.ts";
 
 export async function getOrg(deps: Pick<ServiceDeps, "db">, ctx: TenantContext) {
   assertCan(ctx, "org.read");
@@ -24,7 +23,18 @@ export async function getOrg(deps: Pick<ServiceDeps, "db">, ctx: TenantContext) 
       ])
       .where("id", "=", ctx.organizationId)
       .executeTakeFirstOrThrow();
+    // D-24a: recommend (never force) a second owner.
+    const owners = await trx
+      .selectFrom("role_assignments as ra")
+      .innerJoin("memberships as m", "m.id", "ra.membership_id")
+      .select("ra.id")
+      .where("ra.role", "=", "owner")
+      .where("ra.revoked_at", "is", null)
+      .where("m.status", "=", "active")
+      .execute();
     return {
+      activeOwnerCount: owners.length,
+      singleOwnerWarning: owners.length < 2,
       id: o.id,
       displayName: o.display_name,
       contactEmail: o.contact_email,
@@ -44,7 +54,7 @@ export async function getModules(deps: Pick<ServiceDeps, "db">, ctx: TenantConte
   return inTenant(deps, ctx, async (trx) => {
     const rows = await trx.selectFrom("module_settings").select(["module_key", "enabled"]).execute();
     const set = new Map(rows.map((r) => [r.module_key, r.enabled]));
-    return MODULE_CATALOG.map((k) => ({
+    return moduleCatalog().map((k) => ({
       moduleKey: k,
       enabled: k === "core" ? true : (set.get(k) ?? false),
     }));

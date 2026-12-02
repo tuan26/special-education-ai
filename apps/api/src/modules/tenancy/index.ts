@@ -12,3 +12,4 @@ export { registerTenancyJobs } from "./jobs.ts";
 export { tenancyTenantRoutes, TENANT_ROUTES } from "./api/tenant-routes.ts";
 export { suggestUsername } from "./application/invitations.ts";
 export { registerTenancyExporter } from "./export.ts";
+export { registerModule, assertModuleEnabled, moduleCatalog } from "./application/org-settings.ts";

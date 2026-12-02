@@ -1,4 +1,5 @@
 import cookie from "@fastify/cookie";
+import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type Kysely, sql } from "kysely";
@@ -43,6 +44,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       : (Fastify({ ...common, loggerInstance: createLogger() }) as unknown as FastifyInstance);
 
   app.register(cookie);
+  // Uploads: one file, 1 MB (logo); content is validated by type and re-encoded in the service (FR-031a).
+  app.register(multipart, { limits: { fileSize: 1024 * 1024, files: 1, fields: 5 } });
   // Coarse per-IP shield only (R-16); precise login/secret throttling is DB-backed in the identity module.
   app.register(rateLimit, {
     max: 600,

@@ -228,9 +228,9 @@ description: "Task list — 001 foundation auth & tenancy"
 **Goal**: Chủ TT sửa thông tin và logo; QT SaaS bật/tắt module.
 **Independent Test**: TC-16, TC-37, TC-53.
 
-- [ ] T096 [P] [US6] Tests trước: cập nhật tổ chức (audit trước/sau), module tắt → API từ chối và menu ẩn, tải logo giả mạo/SVG/quá cỡ/có metadata, trong `apps/api/tests/integration/tenancy/org-settings.test.ts` (TC-16, TC-37, TC-53)
-- [ ] T097 [US6] `PATCH /org` (`organizations.version`) và `PUT /platform/organizations/{id}/modules/{key}` (`module_settings.module_key`) + kiểm tra module ở mọi route thuộc module, trong `apps/api/src/modules/tenancy/application/org-settings.ts` (FR-002, FR-003)
-- [ ] T098 [US6] Kiểm tra tệp tải lên (magic bytes `file-type`, danh sách trắng theo `file_objects.purpose`, giới hạn kích thước, mã hóa lại bằng `sharp`) trong `apps/api/src/modules/platform/files/upload.ts` (FR-031a, R-30)
+- [X] T096 [P] [US6] Tests trước: cập nhật tổ chức (audit trước/sau), module tắt → API từ chối và menu ẩn, tải logo giả mạo/SVG/quá cỡ/có metadata, trong `apps/api/tests/integration/tenancy/org-settings.test.ts` (TC-16, TC-37, TC-53)
+- [X] T097 [US6] `PATCH /org` (`organizations.version`) và `PUT /platform/organizations/{id}/modules/{key}` (`module_settings.module_key`) + kiểm tra module ở mọi route thuộc module, trong `apps/api/src/modules/tenancy/application/org-settings.ts` (FR-002, FR-003)
+- [X] T098 [US6] Kiểm tra tệp tải lên (magic bytes `file-type`, danh sách trắng theo `file_objects.purpose`, giới hạn kích thước, mã hóa lại bằng `sharp`) trong `apps/api/src/modules/platform/files/upload.ts` (FR-031a, R-30)
 - [ ] T099 [P] [US6] Màn hình web: thông tin tổ chức, logo, danh sách module (chỉ xem với Chủ TT; bật/tắt với QT SaaS), trong `apps/web/app/(app)/manager/settings/` và `apps/web/app/(platform)/`
 
 ---
