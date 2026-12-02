@@ -71,7 +71,7 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - Mã kích hoạt 10 ký tự base32 (bỏ ký tự dễ nhầm), lưu hash, hết hạn 72 giờ, dùng một lần.
   - Hiển thị cho người tạo **đúng một lần**, kèm mẫu in/chụp để trao tay.
   - Lần đăng nhập đầu: nhập tên đăng nhập + mã, rồi bắt buộc đặt mật khẩu.
-  - Mã đặt lại mật khẩu do quản lý tạo dùng cùng cơ chế.
+  - Mã đặt lại C2 do quản lý cấp dùng định dạng mã tương tự nhưng hết hạn 24 giờ và gắn với biên bản xác minh (R-28, FR-013b).
 - **Lý do:** Không bắt phụ huynh có email. Quản lý không bao giờ biết mật khẩu.
 - **Đã cân nhắc:** quản lý đặt mật khẩu hộ — bị loại vì quản lý biết mật khẩu và người dùng thường không đổi.
 

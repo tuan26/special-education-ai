@@ -153,7 +153,7 @@ Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, em
 
 ### 2.8 `credential_tokens` (identity)
 
-Token dùng một lần: `id, user_id, kind (email_reset|admin_reset_code|email_unlock|recovery_cancel|email_verify), token_hash, issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+Token dùng một lần: `id, user_id, kind (email_reset|email_unlock|email_verify), token_hash, issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút), used_at`. Mã đặt lại C2 nằm ở `recovery_requests.reset_code_hash` (24 giờ), không ở bảng này. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
 
 ### 2.9a `mfa_factors` (identity)
 

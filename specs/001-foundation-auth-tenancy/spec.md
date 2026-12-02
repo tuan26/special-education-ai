@@ -19,7 +19,7 @@
 
 - Q: Định danh đăng nhập? → A: Người có email đăng nhập bằng email. Giáo viên hoặc phụ huynh không có email được quản lý cấp **tên đăng nhập** và mật khẩu ban đầu; có cơ chế đặt lại mật khẩu an toàn; không bắt phụ huynh tạo email mới chỉ để xem báo cáo. (D-11)
 - Q: Vai trò nào bắt buộc xác thực hai lớp (MFA)? → A: Bắt buộc với Quản trị viên SaaS, Chủ trung tâm và **mọi người có quyền quản trị dữ liệu hoặc phân quyền người dùng** (ở R0 gồm Quản lý chi nhánh). Giáo viên, chuyên gia, phụ huynh không bắt buộc ở giai đoạn đầu nhưng phải có biện pháp bảo vệ tài khoản và được hỗ trợ tự bật MFA. (D-16)
-- Q: Thời hạn phiên? → A: Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày; Phụ huynh 14 ngày; Chủ trung tâm và các vai trò quản trị 12 giờ. Thời hạn tuyệt đối cấu hình được; thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro. (D-17)
+- Q: Thời hạn phiên? *(lịch sử — đã được thay bằng D-17c ở Session 2026-12-02 lần 3)* → A: Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày; Phụ huynh 14 ngày; Chủ trung tâm và các vai trò quản trị 12 giờ. Thời hạn tuyệt đối cấu hình được; thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro. (D-17)
 
 ### Session 2026-12-02 (founder)
 
@@ -471,7 +471,7 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 | TC-31 | Integration | Chủ TT xuất dữ liệu quản trị CSV/XLSX (FR-039); vai trò khác bị từ chối | Tệp đúng định dạng, chỉ dữ liệu tổ chức mình, không có bí mật, có audit |
 | TC-32 | Integration | Đăng nhập từ thiết bị mới (FR-016a) | Thông báo trong ứng dụng + email (nếu có) không chứa dữ liệu nhạy cảm |
 | TC-33 | Integration | Tài khoản đặc quyền/nhiều tổ chức: thiếu ≥ 2 phương thức khôi phục → bị nhắc, vai trò quản trị bị chặn dùng quyền quản trị; yêu cầu C2 với tài khoản nhiều tổ chức hoặc có vai trò quản trị bị từ chối; QT SaaS không có chức năng đặt lại thông tin xác thực; thay thế tài khoản (vô hiệu cũ, cấp mới, chuyển quyền Chủ TT, audit liên kết); cờ `recovery_c3` tắt nên không có endpoint C3 | Đúng FR-013c, FR-010a, FR-025 |
-| TC-34 | Integration | Quản lý tạo mã đặt lại cho tài khoản tên đăng nhập (US4-2) | Mã một lần, 72 giờ, thu hồi mọi phiên cũ sau khi đặt lại, có audit |
+| TC-34 | Integration | Quản lý tạo mã đặt lại C2 cho tài khoản tên đăng nhập (US4-2) | Mã một lần, 24 giờ, thu hồi mọi phiên cũ sau khi đặt lại, có audit |
 | TC-35 | E2E | Xem danh sách phiên, đăng xuất một phiên và tất cả phiên khác (US4-4, FR-016) | Phiên bị thu hồi mất quyền ngay ở thao tác tiếp theo |
 | TC-36 | Integration | Nhật ký kiểm toán: xem/lọc theo thời gian, người, hành động, chi nhánh; không có chức năng sửa/xóa; QL CN chỉ thấy CN mình (US5-1..3, FR-026–FR-028) | Đủ trường FR-027; mọi thử sửa/xóa thất bại |
 | TC-37 | E2E | Chủ TT cập nhật thông tin tổ chức (US6-1, FR-002) | Hiển thị ngay, audit có trước/sau |

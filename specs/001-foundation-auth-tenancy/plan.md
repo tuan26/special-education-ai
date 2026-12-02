@@ -78,7 +78,7 @@ Hướng kỹ thuật: TypeScript monorepo (Next.js + Fastify), PostgreSQL với
 | II | Privacy by Design | Đánh giá dữ liệu cá nhân ở `data-model.md` §6; giảm thiểu (không GeoIP, không gọi dịch vụ kiểm tra mật khẩu bên ngoài, email không chứa dữ liệu trẻ); mã hóa khi truyền và khi lưu; secret MFA mã hóa | Đạt |
 | III | Con người phê duyệt AI | Không có AI trong 001 | Không áp dụng |
 | IV | Bằng chứng | Không có nội dung chuyên môn | Không áp dụng |
-| V | Usability first | Mobile-first, menu theo vai trò, phụ huynh không cần email, phiếu kích hoạt in được, phiên 7–14 ngày cho người dùng nghiệp vụ, đủ trạng thái tải/rỗng/lỗi, axe | Đạt |
+| V | Usability first | Mobile-first, menu theo vai trò, phụ huynh không cần email, phiếu kích hoạt in được, "ghi nhớ thiết bị" 7 ngày (phiên thường 12 giờ) cho giáo viên, chuyên gia, phụ huynh, đủ trạng thái tải/rỗng/lỗi, axe | Đạt |
 | VI | Tenant isolation 11 kênh | Các biện pháp:<br>• Bảng tenant RLS `ENABLE` + `FORCE`; chủ sở hữu là `app_owner` (NOLOGIN).<br>• `app_user`/`app_job`/`app_platform` không BYPASSRLS, không sở hữu bảng.<br>• Kiểm tra danh mục tự động (TC-45).<br>• Ngữ cảnh chỉ từ phiên phía máy chủ; thiếu/sai/giả mạo đều bị từ chối (TC-42 → TC-44).<br>• Job: `enqueueTenantJob` lấy ngữ cảnh từ ctx; `runTenantJob` kiểm tra lại khi chạy.<br>• Khóa tệp theo tổ chức; log gắn tổ chức và đã lọc; khôi phục toàn hệ thống, không ghép giữa tổ chức.<br>• Kênh AI/RAG/cache: giao cho feature sử dụng (FR-021a) | Đạt |
 | VII | Test-first | Test ma trận quyền, isolation, phiên viết trước khi triển khai (thứ tự tasks); TC-01 → TC-59 | Đạt |
 | VIII | Đơn giản | Một DB làm cả hàng đợi; không Redis/Kafka; 3 tiến trình, 1 codebase backend; dependency-cruiser ép ranh giới | Đạt |
@@ -87,7 +87,7 @@ Hướng kỹ thuật: TypeScript monorepo (Next.js + Fastify), PostgreSQL với
 | XI | Không dữ liệu giả mạo | Seed giả lập có cờ, bị chặn chạy ở production | Đạt |
 | XII | Tăng dần | Chỉ tạo bảng của 001; khung xuất dữ liệu và quyền theo đối tượng là điểm mở rộng, không tạo bảng của 002 | Đạt |
 | XIII | Xuất dữ liệu | FR-039 + khung `registerExporter` dùng chung (CSV/XLSX), chống chèn công thức | Đạt |
-| — | Định hướng và ưu tiên sản phẩm (1.2.0, M-2) | 001 tối ưu UX cho giáo viên và phụ huynh: phụ huynh không cần email, "ghi nhớ thiết bị" 7–14 ngày, khôi phục tự phục vụ C1. An toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc (M-2); thứ tự ưu tiên chỉ dùng giữa các phương án đã đạt điều kiện | Đạt |
+| — | Định hướng và ưu tiên sản phẩm (1.2.0, M-2) | 001 tối ưu UX cho giáo viên và phụ huynh: phụ huynh không cần email, "ghi nhớ thiết bị" 7 ngày, khôi phục tự phục vụ C1. An toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc (M-2); thứ tự ưu tiên chỉ dùng giữa các phương án đã đạt điều kiện | Đạt |
 | II | (bổ sung) | Mô hình đe dọa `threat-model.md` (FR-035d); biên bản khôi phục không lưu giấy tờ tùy thân | Đạt |
 
 Ràng buộc kỹ thuật và pháp lý: tài liệu tiếng Việt, code tiếng Anh; TLS; không commit secret (gitleaks); migration up/down; job idempotent — đều được đáp ứng.
@@ -191,7 +191,7 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 | Quy trình khôi phục C2 bị lợi dụng bằng lừa đảo (social engineering) | Trung bình | C2 chỉ cho tài khoản thường một tổ chức; gặp trực tiếp; biên bản; mã 24 giờ; thông báo bảo mật; thu hồi phiên. Tài khoản đặc quyền/nhiều tổ chức không có C2/C3 (thay thế tài khoản) |
 | Người có quyền hạ tầng (founder) sửa trực tiếp dữ liệu xác thực trong DB | Trung bình | Break-glass có log cho truy cập DB production; neo chuỗi hash audit ra ngoài DB; TH-21; kích hoạt C3 chỉ khi có ≥ 2 người vận hành tách biệt |
 | Phụ huynh, giáo viên quên mật khẩu, quản lý phải hỗ trợ nhiều | Trung bình | Phiếu kích hoạt rõ ràng; cho bổ sung email; mã đặt lại do quản lý cấp |
-| Phiên 7–14 ngày trên điện thoại dùng chung | Trung bình | Thu hồi từ xa; cảnh báo thiết bị mới; thời hạn tuyệt đối có trần |
+| "Ghi nhớ thiết bị" 7 ngày trên điện thoại dùng chung | Trung bình | Thu hồi từ xa; cảnh báo thiết bị mới; thời hạn tuyệt đối có trần |
 | Rate limit nằm trong bộ nhớ, mất khi restart hoặc khi chạy nhiều instance | Thấp | Khóa theo định danh lưu DB; đổi sang lưu trữ chung khi có > 1 instance |
 
 ## Điều kiện trước `/speckit-implement`

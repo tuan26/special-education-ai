@@ -67,7 +67,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `PATCH /platform/organizations/{id}/status` 🔐 | `{ status, reason, version }` | `200`; khi `suspended` thì thu hồi phiên | `org.suspended` / `org.reactivated` |
 | `PUT /platform/organizations/{id}/modules/{moduleKey}` 🔐 | `{ enabled }` | `200` | `module.enabled` / `module.disabled` |
 
-Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang ở **ngữ cảnh nền tảng** (`POST /session/context { platform: true }`), áp thời hạn 1 giờ/12 giờ (FR-025a, TC-59). Các endpoint này **không** truy cập được endpoint của tenant.
+Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang ở **ngữ cảnh nền tảng** (`POST /session/context { platform: true }`), áp thời hạn 1 giờ/8 giờ (FR-017, FR-025a, TC-59). Các endpoint này **không** truy cập được endpoint của tenant.
 
 ## 3. Tổ chức, chi nhánh, module (module tenancy)
 
