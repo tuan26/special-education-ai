@@ -5,6 +5,8 @@
 **Nguồn:** `docs/product/master-requirements-v2.0.md` (Master Requirements v2.0)
 **Liên quan:** `mvp-scope.md`, `feature-dependencies.md`, `../decisions/decisions-for-approval.md`
 
+Định hướng (D-28, 2026-12-02): xây **sản phẩm thương mại đầy đủ chức năng** theo Master Requirements, triển khai theo từng feature/release độc lập bằng Spec-Kit; kiểm chứng liên tục với 7 chi nhánh **và** với trung tâm độc lập.
+
 Nguyên tắc: **không loại bỏ chức năng nào** của Master Requirements. Mọi FR đều có vị trí trong
 một feature và một release. FR nào bị lùi release so với giai đoạn ghi trong Master Requirements
 đều có cột "Lý do".
@@ -190,6 +192,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-002-02 Người giám hộ và quan hệ giám hộ; nhiều người giám hộ/trẻ (FR-010)
 - PB-002-03 Ghi nhận sự đồng ý của người giám hộ theo mục đích xử lý; chặn xử lý khi chưa đồng ý (FR-112 lõi)
 - PB-002-04 Phân công giáo viên/chuyên gia phụ trách → quyền theo từng trẻ (FR-003, FR-010)
+- PB-002-12 **Xác minh quan hệ giám hộ** giữa tài khoản phụ huynh và trẻ (D-27): người xác minh, bằng chứng đã đối chiếu, trạng thái chờ/đã xác minh/thu hồi; chỉ sau khi xác minh mới cấp quyền xem trẻ; quy trình thu hồi (khi thay đổi giám hộ, theo yêu cầu, khi trẻ nghỉ); audit đầy đủ; không cấp quyền ngoài trẻ và chi nhánh đã xác nhận. Quy trình xác minh và giấy tờ cần chuyên gia/luật sư xác nhận
 - PB-002-05 Tải lên hồ sơ khám, lưu cơ sở khám/ngày/kết quả/khuyến nghị, xác minh, lịch sử (FR-011)
 - PB-002-06 Hồ sơ phát triển cá nhân 13 lĩnh vực, điểm mạnh, sở thích, mong muốn gia đình (FR-012)
 - PB-002-07 Dòng thời gian phát triển (khung chung cho các feature sau) (FR-013)
@@ -252,7 +255,7 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-006-08 Quota AI riêng cho từng trung tâm, đo chi phí theo từng tác vụ, cảnh báo 80%, chặn tác vụ không thiết yếu khi vượt, rate limit (FR-101 lõi, Hiến chương X)
 - PB-006-09 Đo thời gian xử lý, thời gian chỉnh sửa, tỷ lệ sửa (FR-055)
 - PB-006-10 Bộ đánh giá (eval) trích xuất tiếng Việt bằng dữ liệu giả lập (mục 14.2)
-- PB-006-11 Module AI độc lập: contract có phiên bản, ports/adapters, định tuyến model theo tác vụ, đổi provider bằng cấu hình (D-04, D-08)
+- PB-006-11 Module AI độc lập: contract có phiên bản, ports/adapters, định tuyến model theo **5 loại tác vụ** (STT, trích xuất, tạo báo cáo, đề xuất IEP, phân tích tiến bộ), đổi provider bằng cấu hình (D-04, D-08; `docs/architecture/ai-provider-abstraction.md`)
 - PB-006-12 Thực nghiệm E1 (STT) và E2 (trích xuất) bằng dữ liệu giả lập, cập nhật mô hình chi phí trước khi chốt provider (`docs/business/ai-cost-model.md`)
 
 ### 009-parent-portal — R3

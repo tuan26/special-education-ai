@@ -1,6 +1,6 @@
 # Research — 001 Foundation: Auth, Tenancy
 
-**Ngày:** 2026-12-01 · **Plan:** [plan.md](./plan.md) · **Spec:** [spec.md](./spec.md)
+**Ngày:** 2026-12-01, cập nhật 2026-12-02 · **Plan:** [plan.md](./plan.md) · **Spec:** [spec.md](./spec.md)
 
 Mỗi mục theo định dạng: Quyết định / Lý do / Phương án đã cân nhắc. Phiên bản thư viện tra trên npm
 registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfile khi triển khai.
@@ -38,18 +38,23 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 - **Lý do:** Không gọi dịch vụ kiểm tra mật khẩu lộ ở nước ngoài (giảm luồng dữ liệu xuyên biên giới).
 - **Đã cân nhắc:** API kiểm tra k-anonymity của dịch vụ ngoài — có thể bật sau nếu pháp lý cho phép.
 
-## R-05 · Phiên đăng nhập và CSRF
+## R-05 · Phiên đăng nhập, xoay vòng token, CSRF (FR-017 — ⏳ D-17c)
 
-- **Quyết định:**
-  - Cookie `__Host-session` chứa token ngẫu nhiên 256-bit, `HttpOnly; Secure; SameSite=Lax; Path=/`. DB chỉ lưu SHA-256 của token.
-  - Mỗi request tra phiên trong DB, nên thu hồi có hiệu lực ngay (SC-004 ≤ 1 phút).
-  - `last_seen_at` cập nhật tối đa mỗi phút một lần.
-  - Thời hạn khi không hoạt động và thời hạn tuyệt đối tính theo bảng FR-017 tại thời điểm tạo phiên và khi đổi vai trò/tổ chức (lấy giá trị ngắn nhất).
-  - Web và API **cùng origin**: reverse proxy định tuyến `/api/*` tới API.
-  - CSRF: SameSite=Lax + kiểm tra header `Origin` + token CSRF (double-submit) cho mọi request thay đổi dữ liệu.
-  - Xác thực lại (step-up): `last_auth_at` ≤ 15 phút cho thao tác nhạy cảm.
-- **Lý do:** Token opaque dễ thu hồi hơn JWT. Cùng origin giúp cookie và CSRF đơn giản.
-- **Đã cân nhắc:** JWT không trạng thái — không đáp ứng yêu cầu thu hồi tức thì. Đặt API ở subdomain riêng — phức tạp CORS/cookie.
+- **Quyết định (phương án A của D-17c):**
+  - **Phiên phía máy chủ.** Cookie `__Host-session` chứa token ngẫu nhiên 256-bit, `HttpOnly; Secure; SameSite=Lax; Path=/`. DB chỉ lưu SHA-256 của token. Mọi request đều tra phiên trong DB, nên thu hồi có hiệu lực ngay.
+  - **Ánh xạ "access/refresh" theo thuật ngữ founder:**
+    - Token phiên đóng vai trò access token, **xoay vòng tối đa mỗi 15 phút** khi có hoạt động, và luôn xoay khi đăng nhập, xác minh MFA, xác thực lại, đổi ngữ cảnh.
+    - Khi xoay, token cũ (`previous_token_hash`) còn hợp lệ trong **60 giây** ân hạn (để tránh lỗi khi nhiều request song song).
+    - Token cũ dùng sau ân hạn bị coi là dấu hiệu đánh cắp: thu hồi phiên (`revoked_reason = token_reuse`), ghi audit, gửi thông báo bảo mật.
+    - Khả năng "làm mới" bị giới hạn bởi idle timeout và absolute timeout.
+  - **Thời hạn** tính theo bảng FR-017, lấy mức chặt nhất của các vai trò ở tổ chức đang chọn. Cờ `remember_device` chỉ bật khi người dùng xác nhận thiết bị cá nhân và mọi vai trò cho phép. Tổ chức có thể tắt.
+  - **Web và API cùng origin** (reverse proxy định tuyến `/api/*`).
+  - **CSRF:** SameSite=Lax + kiểm tra `Origin` + token CSRF double-submit cho request thay đổi dữ liệu.
+  - **Xác thực lại:** `last_auth_at` ≤ 15 phút; vai trò bắt buộc MFA phải nhập cả mã MFA.
+- **Lý do:** Thu hồi tức thì, phát hiện đánh cắp token tương đương refresh-token rotation mà không cần hai loại token. Giáo viên dùng "ghi nhớ thiết bị" không phải đăng nhập lại trong 7 ngày.
+- **Đã cân nhắc:**
+  - Phương án B (JWT access 10–15 phút + refresh token xoay vòng): thu hồi không tức thì, thêm độ phức tạp. Chỉ phù hợp khi có ứng dụng native.
+  - API ở subdomain riêng: phức tạp CORS và cookie.
 
 ## R-06 · MFA
 
@@ -72,19 +77,23 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 - **Lý do:** Không bắt phụ huynh có email. Quản lý không bao giờ biết mật khẩu.
 - **Đã cân nhắc:** quản lý đặt mật khẩu hộ — bị loại vì quản lý biết mật khẩu và người dùng thường không đổi.
 
-## R-08 · Tách biệt tenant ở database (D-15 Pending — phương án A được dùng làm cơ sở thiết kế)
+## R-08 · Tách biệt tenant ở database (D-15 ✅ đã duyệt 2026-12-02)
 
 - **Quyết định:**
-  - Các role PostgreSQL:
-    - `app_migrator`: chủ sở hữu schema, chỉ dùng cho migration.
-    - `app_user`: role của ứng dụng, `NOBYPASSRLS`, không sở hữu bảng.
-    - `app_platform`: role cho thao tác của QT SaaS. Chỉ được cấp quyền trên `organizations`, `module_settings`, `platform_admins` và view thống kê đếm số lượng; **không có quyền** trên bảng nghiệp vụ của tenant. FR-025 được thực thi ở tầng DB.
-  - Mọi bảng tenant: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `organization_id = current_setting('app.org_id')::uuid`.
-  - Mỗi request/tác vụ chạy trong transaction gọi `set_config('app.org_id', …, true)` và `set_config('app.user_id', …, true)`. Biến cục bộ theo transaction nên an toàn với connection pool. Thiếu ngữ cảnh → `current_setting` trả NULL → không thấy dòng nào (**fail-closed**).
-  - Bảng danh tính toàn cục `users`: policy chỉ thấy chính mình hoặc người có membership trong tổ chức hiện hành.
-  - Đăng nhập dùng hàm `SECURITY DEFINER` hẹp `auth_lookup_credentials(identifier)`, chỉ trả cột cần cho xác thực.
-- **Lý do:** Hai lớp bảo vệ. Lớp DB vẫn chặn khi code quên điều kiện lọc (US3-4, TC-05).
-- **Đã cân nhắc:** chỉ lọc ở ứng dụng — một lớp, dễ sót. Schema hoặc DB riêng cho từng tổ chức — xem D-15.
+  - **Role PostgreSQL:**
+    - `app_owner`: role `NOLOGIN`, là chủ sở hữu mọi bảng.
+    - `app_migrator`: role đăng nhập, thành viên của `app_owner`, chỉ dùng khi chạy migration.
+    - `app_user` (API) và `app_job` (worker): role đăng nhập, `NOBYPASSRLS`, `NOSUPERUSER`, **không** là thành viên của `app_owner`, chỉ có quyền DML được cấp.
+    - `app_platform`: role cho thao tác của QT SaaS, `NOBYPASSRLS`, chỉ có quyền trên bảng/view quản trị.
+  - **Mọi bảng tenant** bật `ENABLE` + `FORCE ROW LEVEL SECURITY`. FORCE khiến **cả chủ sở hữu** cũng bị RLS áp dụng. Như vậy kể cả khi lỡ chạy bằng `app_migrator`, dữ liệu vẫn được bảo vệ; chỉ superuser hoặc role có BYPASSRLS mới vượt qua được, và ứng dụng không bao giờ dùng hai loại này.
+  - **Policy RLS:** `USING` và `WITH CHECK` đều là `organization_id = current_setting('app.org_id', true)::uuid`. `WITH CHECK` chặn ghi dữ liệu sang tổ chức khác.
+  - **Ngữ cảnh** đặt bằng `select set_config('app.org_id', $1, true)` với tham số bind (chống chèn), mỗi transaction một lần. Thiếu ngữ cảnh thì `current_setting` trả NULL, kết quả là 0 dòng (**fail-closed**).
+  - **Kiểm tra danh mục tự động (TC-45, chạy trong CI):** truy vấn `pg_class`, `pg_policies`, `pg_roles` để xác nhận:
+    - mọi bảng có cột `organization_id` đều có `relrowsecurity` và `relforcerowsecurity` bằng true, và có ít nhất một policy;
+    - `app_user`/`app_job`/`app_platform` không có `rolbypassrls`, không có `rolsuper`, không sở hữu bảng nào, không là thành viên của `app_owner`.
+  - **Bảng danh tính toàn cục `users`:** policy chỉ thấy chính mình hoặc người có membership trong tổ chức hiện hành. Đăng nhập dùng hàm `SECURITY DEFINER` hẹp `auth_lookup_credentials`, chủ sở hữu là `app_owner`, có `SET search_path` cố định, chỉ trả cột cần cho xác thực.
+- **Lý do:** Hai lớp bảo vệ độc lập. Lỗi thiếu điều kiện lọc ở ứng dụng không làm lộ dữ liệu (TC-05).
+- **Đã cân nhắc:** schema hoặc DB riêng cho từng tổ chức — bị loại theo D-15.
 
 ## R-09 · Ngữ nghĩa "không tìm thấy"
 
@@ -118,12 +127,19 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 ## R-12 · Tác vụ nền
 
 - **Quyết định:**
-  - pg-boss 12 trên cùng PostgreSQL. Chống trùng bằng `singletonKey`/khóa idempotency do nghiệp vụ đặt.
-  - Retry với backoff lũy thừa, tối đa 5 lần, sau đó chuyển vào hàng chết (dead-letter) và cảnh báo.
-  - Mọi job có payload `{ organizationId?, actorUserId?, … }`. Wrapper `runTenantJob` mở transaction và đặt ngữ cảnh RLS trước khi gọi handler. Job không có `organizationId` chỉ dành cho tác vụ nền tảng có danh sách trắng.
-  - Payload không chứa dữ liệu nhạy cảm, chỉ chứa ID.
-- **Lý do:** FR-034, FR-021a. Không cần Redis.
-- **Ghi chú D-04 (AI độc lập ngôn ngữ):** contract job là JSON có schema. Service Python tương lai có thể dùng cùng contract (qua bảng hàng đợi riêng cho AI hoặc HTTP nội bộ, thiết kế ở 006).
+  - pg-boss 12 trên cùng PostgreSQL. Worker kết nối bằng role **`app_job`**, không phải role đặc quyền.
+  - Chống trùng bằng `singletonKey`/khóa idempotency.
+  - Retry với backoff lũy thừa, tối đa 5 lần, sau đó chuyển vào hàng chết và cảnh báo.
+  - **Payload chuẩn:** `{ v, organizationId?, actorUserId?, actorRole?, ...ids }`, có schema Zod theo tên job, chỉ chứa ID. Danh mục job khai báo `tenantScoped: true|false`.
+  - **Kiểm tra khi tạo job:** `organizationId` lấy từ `TenantContext` của người tạo, **không** lấy từ input của client.
+  - **Kiểm tra khi chạy** (`runTenantJob`), theo thứ tự:
+    1. Job có `tenantScoped: true` nhưng thiếu `organizationId` → thất bại, không retry, cảnh báo.
+    2. Tổ chức không tồn tại hoặc bị tạm ngừng → bỏ qua và ghi audit.
+    3. `actorUserId` (nếu có) không còn membership hoạt động trong tổ chức → từ chối, ghi audit.
+    4. Hợp lệ → mở transaction, `set_config` ngữ cảnh, rồi gọi handler.
+  - Job nền tảng (`tenantScoped: false`) chỉ nằm trong danh sách trắng và chạy bằng `app_job` với quyền tối thiểu (ví dụ dọn phiên hết hạn qua hàm `SECURITY DEFINER` hẹp).
+- **Lý do:** FR-021a(4), FR-022b; test TC-42 → TC-44.
+- **Ghi chú D-04:** contract job là JSON có schema; một service Python sau này có thể dùng cùng contract.
 
 ## R-13 · Lưu trữ tệp
 
@@ -152,14 +168,17 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - Chống CSV/Formula injection: thêm `'` trước giá trị bắt đầu bằng `= + - @ \t \r`.
 - **Lý do:** Dữ liệu dễ dùng với công cụ trung tâm đang có (Excel).
 
-## R-16 · Giới hạn tần suất và khóa tài khoản
+## R-16 · Giới hạn tần suất và chống dò mật khẩu (FR-018)
 
 - **Quyết định:**
-  - `@fastify/rate-limit` theo IP (bộ nhớ trong; đủ cho 1 instance, ghi rõ giới hạn này).
-  - Bộ đếm theo **định danh** lưu trong DB (bảng `auth_throttles`, khóa là hash của định danh) để bền qua restart.
-  - Khóa tăng dần sau 5 lần sai: 1 → 5 → 15 → 60 phút.
-  - Phản hồi giống nhau dù tài khoản có tồn tại hay không. Thời gian xử lý cũng được cân bằng (vẫn chạy argon2 với hash giả).
-- **Lý do:** FR-018, SR-3.
+  - Bộ đếm lưu trong DB (bảng `auth_throttles`), bền qua restart và dùng được khi chạy nhiều instance.
+  - Khóa đếm gồm: `account:<hash>`, `source:<hash IP/24 hoặc IPv6 /64>`, `pair:<hash account+source>`, `code:<hash định danh mã>`.
+  - Ngưỡng theo bảng FR-018. Thời gian chờ áp theo **cặp** (tài khoản, nguồn). Chỉ khóa toàn tài khoản khi ≥ 3 nguồn khác nhau cùng thất bại trong 1 giờ.
+  - Khi tài khoản bị khóa: đăng nhập từ thiết bị đã biết (cookie thiết bị hợp lệ) vẫn được thử, với giới hạn riêng. Người có email được gửi liên kết mở khóa một lần.
+  - Chống rải mật khẩu (password spraying): ngưỡng theo nguồn được tính trên **số tài khoản khác nhau** bị thử (> 10 tài khoản/10 phút → chặn nguồn 60 phút).
+  - Phản hồi giống hệt nhau giữa các trường hợp. Thời gian xử lý được cân bằng (vẫn chạy argon2 với hash giả).
+  - `@fastify/rate-limit` chỉ dùng như lớp chắn thô theo IP ở mức HTTP.
+- **Lý do:** FR-018, CHK008–CHK010, CHK053–CHK054.
 
 ## R-17 · Log, giám sát lỗi, cảnh báo (D-19 Pending)
 
@@ -252,6 +271,54 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - "Thiết bị mới" (FR-016a) được nhận diện bằng cookie định danh thiết bị ngẫu nhiên, sống lâu, lưu hash.
 - **Lý do:** Spec cho phép không hiển thị vị trí. Tránh thêm bên xử lý dữ liệu.
 
+## R-28 · Khôi phục tài khoản 3 cấp (FR-013 → FR-013e — ⏳ D-24)
+
+- **Quyết định:**
+  - **C1:** liên kết email (token 256-bit, lưu hash, 30 phút). 5 mã khôi phục tài khoản, mỗi mã 12 ký tự base32, lưu hash argon2id, tạo khi kích hoạt tài khoản tên đăng nhập và in trên phiếu. 10 mã khôi phục MFA.
+  - **C2:** bảng `recovery_requests` với `level = 'org_assisted'`. Biên bản xác minh gồm: phương thức (gặp trực tiếp/gọi video), loại giấy tờ đã xem (chỉ ghi loại, không ghi số, không lưu ảnh), ghi chú, người xác minh. Có điều kiện bắt buộc người xác minh ≠ chủ tài khoản. Kết quả là mã đặt lại một lần, hết hạn 72 giờ.
+  - **C3:** cùng bảng, `level = 'dual_verification'`. Cần 2 dòng `recovery_verifications` từ 2 người khác nhau, thuộc 2 tổ chức khác nhau mà tài khoản là thành viên (hoặc QT SaaS khi không có tổ chức thứ hai). `cooling_off_until = second_verified_at + 24h`. Một job nền gửi thông báo và chuyển trạng thái khi hết thời gian chờ. Chủ tài khoản hủy được bằng liên kết trong thông báo, hoặc trong ứng dụng nếu còn phiên.
+  - **Trạng thái:** `pending_verification → cooling_off → ready → completed | cancelled | expired` (hết hạn sau 7 ngày nếu không đủ xác minh).
+  - Hoàn tất → FR-013d: thu hồi phiên, vô hiệu token, audit, thông báo.
+- **Lý do:** Không có điểm phụ thuộc duy nhất. Không có quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức. Biên bản không lưu giấy tờ tùy thân (giảm thiểu dữ liệu). Mẫu biên bản cần luật sư xem.
+- **Đã cân nhắc:**
+  - Chỉ QT SaaS khôi phục: tạo điểm phụ thuộc duy nhất, founder đã từ chối.
+  - Câu hỏi bảo mật: kém an toàn.
+  - OTP qua SMS: tốn phí, phụ thuộc D-10.
+
+## R-29 · Bảo vệ nhật ký kiểm toán (FR-028a)
+
+- **Quyết định:**
+  - Thêm cột `seq bigint` (tăng dần theo tổ chức), `prev_hash bytea`, `row_hash bytea`, với `row_hash = SHA-256(prev_hash || nội dung chuẩn hóa)`. Chuỗi liên kết được tính trong hàm `SECURITY DEFINER` của `app_owner`, khóa theo tổ chức để không bị chèn đồng thời.
+  - Job hằng ngày kiểm tra lại chuỗi, cảnh báo nếu đứt. Hash cuối mỗi ngày được ghi vào bảng `audit_anchors` và vào log vận hành (lưu ngoài DB) để phát hiện cả trường hợp viết lại toàn bộ chuỗi.
+  - Giữ quyền INSERT/SELECT và trigger chặn UPDATE/DELETE.
+- **Lý do:** Phát hiện sửa đổi kể cả bởi người có quyền DB (TC-54), chi phí thấp.
+
+## R-30 · Kiểm tra tệp tải lên (FR-031a)
+
+- **Quyết định:**
+  - Xác định định dạng theo magic bytes (gói `file-type`). Danh sách trắng theo mục đích (logo: PNG/JPEG/WebP).
+  - Giới hạn kích thước kiểm tra ngay từ luồng stream.
+  - Ảnh được giải mã và mã hóa lại bằng `sharp` (loại metadata, EXIF, nội dung ẩn), giới hạn kích thước điểm ảnh.
+  - Từ chối SVG, PDF, tệp nén, tệp thực thi ở 001.
+  - Tài liệu nhạy cảm (002) sẽ thêm quét mã độc (ví dụ ClamAV), quyết định ở plan 002.
+- **Lý do:** CHK041, CHK056.
+
+## R-31 · Thông báo bảo mật (FR-016a, FR-016b)
+
+- **Quyết định:**
+  - Bảng `security_notifications` (module identity) phục vụ thông báo trong ứng dụng; email gửi qua job `email.send` theo mẫu cố định.
+  - Đây là thông báo **cá nhân**, không thuộc tổ chức nào, không có RLS tenant; policy là `user_id = app.user_id`.
+  - Module thông báo chung (005/009) sẽ là module riêng; thông báo bảo mật không phụ thuộc module đó.
+
+## R-32 · Phản ứng sự cố, bí mật, mô hình đe dọa (FR-035a → FR-035d)
+
+- **Quyết định:**
+  - Runbook `infra/runbooks/incident.md`: các mức độ, người chịu trách nhiệm (founder), thời hạn (thông báo founder ≤ 1 giờ), các bước cô lập (thu hồi phiên theo tổ chức/tài khoản, tạm ngừng tổ chức, xoay vòng khóa), lưu bằng chứng, rà soát sau sự cố. Có công cụ quản trị: lệnh CLI có audit để thu hồi toàn bộ phiên của một tổ chức/tài khoản.
+  - Bí mật: tệp env trên server, quyền 600, chủ sở hữu là user dịch vụ; khóa MFA và khóa ký có phiên bản (`*_V1`, `*_V2`) để xoay vòng không gián đoạn; lịch xoay vòng 12 tháng; gitleaks trong CI.
+  - Lỗ hổng phụ thuộc: `pnpm audit` + Dependabot/Renovate; thời hạn vá theo FR-035c.
+  - Header bảo mật bằng `@fastify/helmet` và cấu hình Next.js (CSP, `frame-ancestors 'none'`, HSTS).
+  - Mô hình đe dọa ở `threat-model.md` (STRIDE rút gọn) trong thư mục spec.
+
 ## Kết luận
 
 Không còn mục NEEDS CLARIFICATION. Các phụ thuộc vào quyết định còn Pending được cô lập bằng interface:
@@ -259,6 +326,7 @@ Không còn mục NEEDS CLARIFICATION. Các phụ thuộc vào quyết định c
 | Pending | Ảnh hưởng tới 001 | Cách xử lý |
 |---|---|---|
 | D-05 nhà cung cấp cloud | Chỉ môi trường production | Phát triển trên Docker local; chọn sau đánh giá pháp lý |
-| D-15 mô hình tenant | Thiết kế DB | Plan dùng phương án A (đề xuất). Nếu founder chọn khác thì plan phải sửa **trước** khi implement |
+| D-17c mô hình phiên | FR-017, R-05 | Thiết kế theo phương án A; phải được duyệt trước implement |
+| D-24 khôi phục tài khoản | FR-013 → FR-013e, R-28 | Thiết kế 3 cấp; phải được duyệt trước implement |
 | D-19 giám sát lỗi | Adapter ErrorReporter | Mặc định nội bộ (R-17) |
 | Nhà cung cấp email | Adapter EmailSender | SMTP chung; chọn khi có kết luận pháp lý |

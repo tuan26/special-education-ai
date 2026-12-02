@@ -1,6 +1,6 @@
 # Quyết định của Founder — Đã duyệt & Đang chờ (Pending)
 
-**Cập nhật:** 2026-12-01 (sau phản hồi của founder)
+**Cập nhật:** 2026-12-02 (sau phản hồi lần 2 của founder)
 Quy ước trạng thái: ✅ **Đã duyệt** · ⏳ **Pending** (chưa được duyệt, không được coi là quyết định).
 Cách trả lời nhanh: "D-02: đồng ý; D-07: phương án B; …".
 
@@ -9,7 +9,7 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 
 ---
 
-## Phần A1 — Quyết định đã duyệt (2026-12-01)
+## Phần A1 — Quyết định đã duyệt (2026-12-01 và 2026-12-02)
 
 | Mã | Quyết định đã duyệt | Điều kiện/ghi chú kèm theo | Đã phản ánh tại |
 |---|---|---|---|
@@ -17,14 +17,19 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 | ✅ **D-03** | MVP = Release 0 → Release 3 | Phải phân biệt rõ chức năng **bắt buộc để pilot** và chức năng **có thể trì hoãn**. Không phát triển tất cả cùng lúc | `mvp-scope.md` §2–3 |
 | ✅ **D-04** | TypeScript cho frontend và backend, PostgreSQL, Modular Monolith | **AI integration là module độc lập** với contract có phiên bản, để sau này có thể thay bằng service Python nếu thực sự cần | `architecture-proposal.md` §4, §7 |
 | ✅ **D-05** | **Ưu tiên** cloud tại Việt Nam | **Chưa là kết luận pháp lý.** Bắt buộc có bảng đánh giá vị trí lưu trữ, backup, nhà cung cấp, dữ liệu xuyên biên giới, nghĩa vụ pháp lý trước khi đưa dữ liệu thật vào | `docs/legal/data-residency-assessment.md` |
-| ✅ **D-08** | Chọn nhà cung cấp AI dựa trên evaluation thực nghiệm. Không khóa cứng nhà cung cấp. Model chi phí thấp cho trích xuất, phân loại, tổng hợp; model mạnh chỉ khi thực sự cần | Đổi provider không được phải sửa nghiệp vụ lõi | `ai-cost-model.md`, kiến trúc §7 |
+| ✅ **D-08** | Chọn nhà cung cấp AI dựa trên evaluation thực nghiệm. Không khóa cứng nhà cung cấp. Model chi phí thấp cho trích xuất, phân loại, tổng hợp; model mạnh chỉ khi thực sự cần | Đổi provider không được phải sửa nghiệp vụ lõi. **Bổ sung 2026-12-02:** AI Provider Abstraction cho 5 loại tác vụ (STT, trích xuất, tạo báo cáo, đề xuất IEP, phân tích tiến bộ), mỗi tác vụ chọn provider/model riêng; benchmark theo 7 tiêu chí; đánh giá thêm STT mã nguồn mở/tự host theo tổng chi phí sở hữu | `ai-cost-model.md`, kiến trúc §7 |
 | ✅ **D-11** | Có email: đăng nhập bằng email. Giáo viên/phụ huynh không có email: quản lý cấp tên đăng nhập. Đặt lại mật khẩu an toàn. Không bắt phụ huynh tạo email mới | — | Spec 001 FR-011, FR-013 |
 | ✅ **D-13** | Tách riêng chi phí: công cụ phát triển, API AI cho sản phẩm, hạ tầng, nhân sự. Có bảng phân bổ, giới hạn chi tiêu, dự phòng. Không tự động dùng hết ngân sách | **Nguyên tắc đã duyệt; con số phân bổ đang Pending (D-13b)** | `docs/business/budget-allocation.md` |
 | ✅ **D-16** | MFA bắt buộc: Quản trị viên SaaS, Chủ trung tâm, người có quyền quản trị dữ liệu/phân quyền. Vai trò khác tùy chọn, có biện pháp bảo vệ tài khoản và hỗ trợ bật MFA | Ở R0, "người có quyền phân quyền" gồm Quản lý chi nhánh | Spec 001 FR-014 |
 | ✅ **D-17** | Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày. Phụ huynh 14 ngày. Chủ trung tâm và quản trị viên 12 giờ. Thời hạn tuyệt đối cấu hình được. Thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro | Hành chính/Kế toán chưa được nêu, nên **áp tạm 7 ngày** như nhân sự nghiệp vụ (xem D-17b) | Spec 001 FR-017 |
 | ✅ **D-21** | Cổng pháp lý + bảo mật bắt buộc trước khi design partner dùng Release 1 với dữ liệu trẻ thật. Trước đó chỉ dữ liệu giả lập hoặc đã ẩn danh phù hợp | Ẩn danh phải được rà soát trong NB-03 | `mvp-scope.md` §4 |
+| ✅ **D-15** | 1 database PostgreSQL dùng chung + Row-Level Security (2026-12-02) | RLS là lớp **bắt buộc nhưng không duy nhất**. Tách biệt tenant trên 11 kênh. Role ứng dụng không có BYPASSRLS, không sở hữu bảng, bảng tenant bật FORCE RLS. Tác vụ nền có ngữ cảnh tường minh, không mặc định dùng role đặc quyền. Có test cho ngữ cảnh thiếu/sai/giả mạo | Hiến chương VI (nháp 1.2.0), spec 001 FR-021a, FR-022b, plan |
+| ✅ **D-20** | Chi phí AI dưới 10% doanh thu là **mục tiêu tối ưu dài hạn** (2026-12-02) | Không được đánh đổi độ chính xác hoặc bảo mật để đạt mục tiêu | Hiến chương X (nháp 1.2.0) |
+| ✅ **D-26** | Thực hiện thực nghiệm E1 (STT) và E2 (trích xuất) với tổng chi phí ≤ 800.000 đ, chỉ dùng dữ liệu giả lập (2026-12-02) | **Phải báo founder xác nhận trước** khi cần API key hoặc phát sinh thanh toán thực tế | `docs/business/ai-evaluation-plan.md` |
+| ✅ **D-27** | Quản lý chi nhánh được mời/gán vai trò Phụ huynh trong chi nhánh được phân quyền (2026-12-02) | Vai trò Phụ huynh **không** cấp quyền xem hồ sơ trẻ. Quyền xem trẻ chỉ có sau khi quan hệ giám hộ được xác minh (feature 002); có quy trình thu hồi; có audit; không cấp quyền ngoài phạm vi đã xác nhận | Spec 001 FR-008a; backlog 002 |
+| ✅ **D-28** | Định hướng sản phẩm: sản phẩm thương mại đầy đủ theo Master Requirements, triển khai theo feature/release; thứ tự ưu tiên 8 mục; kiểm chứng với 7 chi nhánh và trung tâm độc lập (2026-12-02) | Cách diễn giải thứ tự ưu tiên so với nguyên tắc bảo mật đang chờ founder xác nhận (M-2) | Hiến chương (nháp 1.2.0) |
 
-8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0**: Privacy by Design, Tenant
+8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0** (founder đồng ý định hướng 2026-12-02; bản nháp 1.2.0 thêm yêu cầu ngày 2026-12-02): Privacy by Design, Tenant
 isolation mọi kênh, AI human-in-the-loop, AI cost control, No vendor lock-in, Data export, Audit log,
 Usability first.
 
@@ -80,6 +85,8 @@ Usability first.
 
 ### ⏳ D-13b · Con số phân bổ ngân sách
 
+- **Founder 2026-12-02:** giữ Pending cho tới khi founder cung cấp chi phí thực tế của các gói AI coding đang dùng.
+
 - **Nội dung:** bảng tại `docs/business/budget-allocation.md`: công cụ 20 tr · API AI 8 tr · hạ tầng 30 tr · thuê ngoài (pháp lý + bảo mật) 22 tr · thiết bị 4 tr · dự phòng 16 tr. Giải ngân 3 đợt gắn cổng kết quả.
 - **Cần founder:** xác nhận gói công cụ AI coding đang dùng và chi phí thực, duyệt trần từng nhóm.
 - **Rủi ro:** nếu chi phí công cụ thực tế > 1,7 triệu/tháng thì phải giảm hạng mục khác hoặc dùng dự phòng.
@@ -88,18 +95,6 @@ Usability first.
 
 - **Phương án:** (A) Toàn thời gian: R0–R3 khoảng 5–6 tháng. (B) Bán thời gian (~20 giờ/tuần): khoảng 10–12 tháng.
 - **Ảnh hưởng:** chi phí hạ tầng và công cụ tăng theo thời gian. Ở phương án B cần kéo dài đợt giải ngân.
-
-### ⏳ D-15 · Mô hình tách biệt tenant
-
-- **Phương án:** (A) 1 database, cột `organization_id` + Row-Level Security + kiểm tra quyền ở ứng dụng — *đề xuất*. (B) Mỗi tổ chức một schema. (C) Mỗi tổ chức một database.
-- **Ưu/nhược:** A rẻ nhất, migration một lần, hai lớp bảo vệ, nhưng phải kỷ luật RLS + test. B, C cô lập mạnh hơn nhưng vận hành phức tạp, migration nhân theo số khách hàng, chi phí tăng.
-- **Chi phí:** A: không phát sinh. C: thêm chi phí DB theo khách hàng.
-- **Rủi ro:** A sai cấu hình RLS có thể làm lộ dữ liệu. Giảm thiểu bằng test chéo tenant bắt buộc trong CI và rà soát bảo mật NB-04. Có thể chuyển khách hàng Enterprise sang C sau này.
-
-### ⏳ D-17b · Thời hạn phiên của Hành chính/Kế toán
-
-- **Phương án:** (A) 7 ngày như nhân sự nghiệp vụ — đang áp tạm. (B) 12 giờ như vai trò quản trị, vì có quyền xem dữ liệu tài chính.
-- **Gợi ý:** A đến R4. Khi feature học phí (012) có thêm quyền tài chính thì chuyển sang B.
 
 ### ⏳ D-18 · Thang mức hỗ trợ dùng chung
 
@@ -113,21 +108,75 @@ Usability first.
 - **Gợi ý:** A cho dev/staging ngay. Production theo kết luận pháp lý (dòng 6 bảng đánh giá D-05).
 - **Rủi ro:** A có thể là chuyển dữ liệu kỹ thuật ra nước ngoài (đã giảm thiểu). C phát hiện lỗi chậm.
 
-### ⏳ D-20 · Mục tiêu chi phí AI
-
-- **Nội dung:** theo `ai-cost-model.md`, tổ hợp đề xuất tốn ~6.300 đ/trẻ (R2–R3) và ~8.000 đ/trẻ (R4) với giá STT trung bình. **STT là khoản lớn nhất.**
-- **Phương án:** (A) Mục tiêu ≤ 10% giá bán ngay từ pilot. (B) ≤ 15% trong pilot, ≤ 10% khi thương mại. (Quota theo trung tâm và cảnh báo 80% đã là nguyên tắc được duyệt — Hiến chương X.)
-- **Gợi ý:** B. Mục tiêu 10% chỉ đạt được nếu giá STT thực tế ở mức thấp–trung bình. Chốt sau thực nghiệm E1, E2.
-
 ### ⏳ D-22 · Quy trình Git và bảo vệ nhánh
 
 - **Nội dung:** bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh, feature branch theo tên spec.
 - **Cần founder:** bật branch protection trên GitHub (cài đặt repository). Tác vụ này không làm được từ phiên này nếu thiếu quyền admin.
 - **Chi phí:** 0. **Rủi ro nếu không làm:** code chưa test có thể vào nhánh chính.
 
-### ⏳ D-23 · Phê duyệt chính thức Hiến chương v1.1.0
+### ⏳ D-23 · Phê chuẩn Hiến chương (v1.2.0)
 
-- **Nội dung:** Hiến chương đã gồm 12 nguyên tắc gốc + 8 nguyên tắc bổ sung của founder (nguyên tắc XIII mới: Khả năng xuất dữ liệu). Khi duyệt sẽ ghi ngày phê chuẩn.
+- **Founder 2026-12-02:** đồng ý định hướng v1.1.0 (13 nguyên tắc), yêu cầu rà soát lần cuối trước khi Approved.
+- **Kết quả rà soát:** `docs/decisions/constitution-final-review.md`. Còn 3 điểm mâu thuẫn: M-1 (dữ liệu ẩn danh, chính là D-25), M-2 (thứ tự ưu tiên so với nguyên tắc bảo mật), M-3 (hành vi khi vượt quota). Có 7 điểm chưa kiểm chứng được (K-1 → K-7), không chặn việc phê chuẩn.
+- **Cần founder:** quyết định M-1 → M-3, rồi phê chuẩn v1.2.0.
+
+### ⏳ D-17c · Mô hình phiên đăng nhập (thay thế D-17b)
+
+- **Bối cảnh:** founder chưa đồng ý áp 7 ngày cho Hành chính/Kế toán khi chưa phân biệt loại phiên. Founder yêu cầu đề xuất riêng 7 tham số.
+- **Đề xuất — phương án A (khuyến nghị):** phiên phía máy chủ (server-side), token opaque, kiểm tra ở mọi request. Ánh xạ theo thuật ngữ founder:
+
+  | Tham số | Đề xuất |
+  |---|---|
+  | Access token lifetime | Token phiên **xoay vòng mỗi 15 phút** khi có hoạt động. Token cũ còn hiệu lực 60 giây để tránh lỗi mạng, sau đó vô hiệu. Dùng lại token cũ quá hạn → coi là đánh cắp, thu hồi cả phiên |
+  | Refresh token lifetime | Không tách riêng. Khả năng "làm mới" phiên kéo dài tối đa bằng **idle timeout**, và không vượt **absolute timeout** |
+  | Idle timeout / Absolute timeout | Theo bảng bên dưới |
+  | Remember me | Chỉ trên **thiết bị cá nhân**, khi người dùng chủ động chọn "Đây là thiết bị cá nhân của tôi". Chỉ cho Giáo viên, Chuyên gia, Phụ huynh. Tổ chức có thể tắt |
+  | Session revocation | Có hiệu lực ngay ở request kế tiếp. Danh sách nguyên nhân thu hồi trong spec FR-017 |
+  | Re-authentication | Thao tác nhạy cảm yêu cầu xác thực lại nếu lần xác thực gần nhất đã quá 15 phút. Vai trò bắt buộc MFA phải nhập cả mã MFA |
+
+  | Vai trò | Phiên thường (idle / absolute) | Ghi nhớ thiết bị (idle / absolute) |
+  |---|---|---|
+  | Giáo viên, Chuyên gia | 12 giờ / 24 giờ | 7 ngày / 30 ngày *(đúng mức tối đa D-17)* |
+  | Phụ huynh | 24 giờ / 7 ngày | 14 ngày / 30 ngày *(đúng mức tối đa D-17)* |
+  | Hành chính/Kế toán | 12 giờ / 24 giờ | Không cho phép |
+  | Chủ TT, Quản lý chi nhánh | 12 giờ / 24 giờ *(D-17: tối đa 12 giờ)* | Không cho phép |
+  | Quản trị viên SaaS | 1 giờ / 12 giờ | Không cho phép |
+
+  Người giữ nhiều vai trò trong tổ chức đang chọn áp mức **chặt nhất**. Chỉ được "ghi nhớ thiết bị" khi mọi vai trò của người đó trong tổ chức đều cho phép.
+- **Phương án B:** JWT access token 10–15 phút + refresh token xoay vòng lưu DB. Thu hồi không tức thì (phải chờ access token hết hạn), phức tạp hơn. Chỉ phù hợp khi có ứng dụng di động gốc (native) trong tương lai.
+- **Ưu/nhược của A:**
+  - Ưu: thu hồi tức thì, phát hiện token bị đánh cắp, giáo viên mở ứng dụng hằng ngày trên điện thoại cá nhân không phải đăng nhập lại trong 7 ngày.
+  - Nhược: mỗi request tra DB một lần (chấp nhận được ở quy mô pilot).
+- **Chi phí:** không phát sinh.
+- **Rủi ro:** điện thoại cá nhân bị mất khi đang "ghi nhớ". Giảm thiểu bằng thu hồi từ xa, cảnh báo thiết bị mới, trần 30 ngày.
+
+### ⏳ D-24 · Thiết kế khôi phục tài khoản
+
+- **Mục tiêu (founder 2026-12-02):** QT SaaS **không** là điểm phụ thuộc duy nhất. Quản trị viên tổ chức không được tự ý đặt lại thông tin xác thực toàn cục của tài khoản thuộc nhiều tổ chức.
+- **Đề xuất 3 cấp:**
+
+  | Cấp | Tình huống | Cách khôi phục | Ai tham gia |
+  |---|---|---|---|
+  | **C1 — Tự phục vụ** | Quên mật khẩu; mất thiết bị MFA | Liên kết đặt lại qua email đã xác minh. **Mã khôi phục tài khoản** (in khi kích hoạt) cho tài khoản tên đăng nhập. Mã khôi phục MFA | Chỉ người dùng |
+  | **C2 — Tổ chức hỗ trợ** | Tài khoản **chỉ thuộc 1 tổ chức**, mất mọi phương thức tự phục vụ | Người có thẩm quyền (FR-010a) xác minh danh tính trực tiếp tại trung tâm theo quy trình, rồi cấp mã đặt lại một lần | 1 quản trị viên của tổ chức |
+  | **C3 — Xác minh hai bên** | Tài khoản **thuộc nhiều tổ chức**, hoặc là Chủ TT duy nhất, mất mọi phương thức | Hai người xác minh độc lập: quản trị viên có thẩm quyền ở **2 tổ chức khác nhau** mà người dùng là thành viên. Nếu không đủ 2 tổ chức (ví dụ Chủ TT duy nhất), QT SaaS là người xác minh thứ hai, kèm giấy tờ. **Thời gian chờ 24 giờ**, thông báo qua mọi kênh đã đăng ký và tới Chủ TT các tổ chức liên quan; người dùng hủy được | 2 người xác minh + thời gian chờ |
+
+- **Áp dụng cho mọi cấp:** thu hồi mọi phiên sau khi đặt lại mật khẩu/MFA; ghi audit; thông báo bảo mật cho chủ tài khoản (trong ứng dụng + email nếu có).
+- **Phòng ngừa:**
+  - Khuyến nghị mỗi tổ chức có ≥ 2 Chủ TT, hoặc 1 Chủ TT dự phòng có MFA.
+  - Tài khoản tên đăng nhập khi tham gia tổ chức thứ hai phải có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục.
+- **Ưu/nhược:**
+  - Ưu: QT SaaS chỉ tham gia trong trường hợp hiếm. Không quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức.
+  - Nhược: C3 chậm (≥ 24 giờ) và cần phối hợp giữa các tổ chức.
+- **Chi phí:** ~1 tuần công trong 001.
+- **Rủi ro:** quy trình xác minh danh tính trực tiếp là thủ tục con người, cần trung tâm thực hiện đúng. Mẫu biên bản xác minh cần luật sư xem (dữ liệu giấy tờ tùy thân).
+
+### ⏳ D-25 · Dữ liệu thật đã ẩn danh trước cổng FR-116 (mâu thuẫn M-1)
+
+- **Phương án:**
+  - (A) Không dùng dữ liệu thật dưới bất kỳ hình thức nào trước cổng, chỉ dùng dữ liệu giả lập — *an toàn nhất*.
+  - (B) Cho phép dữ liệu ẩn danh, với điều kiện: phương pháp ẩn danh được NB-03 chấp thuận bằng văn bản; chỉ dùng ở staging có kiểm soát ngang production; không bao giờ ở local/CI — *khuyến nghị nếu cần dữ liệu thực tế cho UX*.
+- **Rủi ro của B:** dữ liệu trẻ có thể bị nhận diện lại (re-identification), đặc biệt với trung tâm nhỏ.
 
 ---
 

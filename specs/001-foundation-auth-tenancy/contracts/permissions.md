@@ -1,6 +1,6 @@
 # Contract phân quyền — 001
 
-**Ngày:** 2026-12-01 · Nguồn: spec 001 "Ma trận quyền R0", FR-007, FR-010, FR-010a, FR-025.
+**Ngày:** 2026-12-01, cập nhật 2026-12-02 · Nguồn: spec 001 "Ma trận quyền R0", FR-007, FR-010, FR-010a, FR-025.
 Khi triển khai, bảng này được hiện thực bằng `apps/api/src/modules/authz/policy.ts`. Bộ test permission
 (TC-03) được **sinh từ bảng này**, nên mọi thay đổi phải sửa cả hai.
 
@@ -29,7 +29,9 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 | `member.create_username` | O | B | — | — | — | — | như trên, chỉ cho GV, PH, HC |
 | `member.assign_role` | O | B | — | — | — | — | FR-010 + FR-010a |
 | `member.deactivate` | O | B | — | — | — | — | FR-010a; FR-020 (không vô hiệu hóa Chủ TT cuối cùng) |
-| `member.reset_credentials` | O | B | — | — | — | — | FR-010a: tài khoản chỉ thuộc tổ chức hiện hành; QL CN thêm điều kiện mọi vai trò nằm trọn trong CN mình và không phải vai trò quản lý |
+| `recovery.initiate` | O | B | — | — | — | — | Người tạo ≠ chủ tài khoản; QL CN chỉ với người thỏa điều kiện phạm vi FR-010a |
+| `recovery.verify` (C2) | O | B | — | — | — | — | Chỉ khi tài khoản **chỉ thuộc** tổ chức hiện hành (FR-013b); người xác minh ≠ chủ tài khoản |
+| `recovery.verify` (C3) | O | — | — | — | — | — | Một trong hai người xác minh; người thứ hai phải thuộc tổ chức khác (FR-013c) |
 | `audit.read` | O | B | — | — | — | — | QL CN: sự kiện có `branch_id` thuộc CN mình |
 | `export.org_admin` | O | — | — | — | — | — | MFA + xác thực lại |
 | `export.audit_events` | O | B | — | — | — | — | MFA + xác thực lại |
@@ -42,16 +44,16 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 |---|---|
 | `platform.org.list/create/set_status` | ✔ |
 | `platform.module.set` | ✔ |
-| `platform.credential_reset` | ✔ chỉ với tài khoản thuộc nhiều tổ chức hoặc Chủ TT, sau khi xác minh danh tính |
+| `platform.recovery.verify` | ✔ chỉ là người xác minh thứ hai của C3 khi **không có tổ chức thứ hai** (ví dụ Chủ TT duy nhất); vẫn áp thời gian chờ 24 giờ; không cấp quyền đọc dữ liệu |
 | Mọi action tenant ở mục 2 | **✘** — bị chặn cả ở ứng dụng lẫn ở DB (role `app_platform`) |
 
 ## 4. Bắt buộc MFA (D-16)
 
 Vai trò bắt buộc: QT SaaS, `owner`, `branch_manager`, và mọi vai trò tương lai có action thuộc nhóm
-`member.*` (trừ đọc) hoặc `export.*`. Phiên chưa xác minh MFA chỉ được gọi `/auth/mfa/*`, `/auth/logout`,
+`member.*` (trừ đọc), `recovery.*` hoặc `export.*`. Phiên chưa xác minh MFA chỉ được gọi `/auth/mfa/*`, `/auth/logout`,
 `GET /session`.
 
 ## 5. Mở rộng cho feature sau
 
 - Feature mới đăng ký action theo dạng `<module>.<verb>` vào policy, và bổ sung dòng vào bảng này qua plan của feature đó.
-- Quyền theo đối tượng (trẻ) dùng `SubjectAccessProvider` (`internal-interfaces.md`).
+- Quyền theo đối tượng (trẻ) dùng `SubjectAccessProvider` (`internal-interfaces.md`). Mặc định từ chối khi chưa có provider đăng ký. Vai trò `parent` không có quyền đối tượng nào cho tới khi feature 002 xác minh quan hệ giám hộ (FR-008a, D-27).

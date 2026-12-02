@@ -96,6 +96,8 @@ Token "ra" đã gồm phần suy luận nội bộ của model. Chưa tính gi�
 
 ## 5. Kế hoạch kiểm chứng (bắt buộc trước khi chốt kiến trúc AI ở 006)
 
+> **Cập nhật 2026-12-02:** D-26 đã duyệt E1, E2 với trần 800.000 đ, chỉ dữ liệu giả lập. Kế hoạch chi tiết, 7 tiêu chí benchmark và các điểm dừng cần founder xác nhận (API key, thanh toán): `docs/business/ai-evaluation-plan.md`. Mục tiêu dưới 10% doanh thu là mục tiêu tối ưu dài hạn (D-20), không đánh đổi độ chính xác hay bảo mật.
+
 | Mã | Thực nghiệm | Dữ liệu | Đo | Chi phí dự kiến |
 |---|---|---|---|---|
 | E1 | So sánh STT: ≥ 1 nhà cung cấp Việt Nam + ≥ 1 nhà cung cấp quốc tế | ≥ 60 đoạn ghi âm **giả lập** (kịch bản ghi chú buổi học, nhiều giọng vùng miền, có tiếng ồn lớp học), do người lớn đọc, không có dữ liệu trẻ thật | Tỷ lệ lỗi từ (WER), lỗi số liệu, độ trễ, giá thực tế/phút, điều khoản dữ liệu | < 500.000 đ |

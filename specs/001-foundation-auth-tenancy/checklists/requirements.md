@@ -43,4 +43,8 @@
   - Bổ sung TC-33 → TC-41 để mọi acceptance scenario và FR có test.
   - Diễn đạt lại "cookie", "TOTP", "salt" thành yêu cầu, không phải công nghệ.
   - Hành chính/Kế toán 7 ngày đánh dấu áp tạm, chờ D-17b.
+- Lần kiểm tra 4 (2026-12-02, yêu cầu bảo mật bổ sung của founder):
+  - Thêm US7 (khôi phục), FR-008a, FR-010a (viết lại), FR-013 → FR-013e, FR-016b, FR-017 (mô hình phiên), FR-018 (bảng ngưỡng), FR-021a (11 kênh), FR-022a/b, FR-025a, FR-028a, FR-031/031a, FR-032a, FR-033, FR-035a → FR-035d, FR-036a, TC-42 → TC-56, SC-009/SC-010.
+  - FR-013 → FR-013e và FR-017 đánh dấu ⏳ chờ D-24 và D-17c: yêu cầu đã viết đầy đủ và test được, nhưng chưa được founder duyệt.
+  - Lưu ý về chi tiết kỹ thuật trong spec: `BYPASSRLS` và `FORCE ROW LEVEL SECURITY` được giữ trong FR-022a vì founder nêu đích danh như yêu cầu bảo mật; có kèm diễn giải bằng lời.
 - Trạng thái: sẵn sàng cho `/speckit-plan` (đã chạy) → founder duyệt plan + checklist bảo mật → `/speckit-tasks`.

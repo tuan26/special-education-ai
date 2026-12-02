@@ -113,9 +113,9 @@ rõ trong plan).
 | `billing` | TuitionPlan, Invoice, Payment | 012 | R5 |
 | `saas` | Plan, Subscription, SupportTicket, SupportAccessGrant | 013 | R5 |
 
-## 5. Tách biệt tenant (FR-110, Hiến chương VI) — *đề xuất, chờ D-15*
+## 5. Tách biệt tenant (FR-110, Hiến chương VI) — *D-15 đã duyệt 2026-12-02*
 
-Mô hình: **một database, một schema, cột `organization_id` trên mọi bảng thuộc tenant**, hai lớp bảo vệ:
+Mô hình: **một database, một schema, cột `organization_id` trên mọi bảng thuộc tenant**, hai lớp bảo vệ. RLS là lớp bắt buộc nhưng không duy nhất. Tách biệt áp dụng cho 11 kênh: database, API, object storage, tác vụ nền, cache, xử lý AI, RAG/vector, nhập/xuất, thông báo, log, sao lưu/khôi phục (chi tiết: spec 001 FR-021a). Role ứng dụng không BYPASSRLS, không sở hữu bảng; mọi bảng tenant FORCE RLS; có kiểm tra danh mục tự động:
 
 1. **Lớp ứng dụng:** mọi request có `TenantContext` (người dùng, tổ chức đang hoạt động, vai trò,
    phạm vi). Repository bắt buộc nhận context; không có hàm truy vấn "không tenant". Mọi thao tác
@@ -189,6 +189,8 @@ phá vỡ theo mô hình expand → migrate → contract qua hai lần phát hà
 object storage khác vùng/khác nhà cung cấp; thử restore định kỳ hằng tháng (runbook).
 
 ## 7. Kiến trúc AI (R2, R4)
+
+> Thiết kế chi tiết AI Provider Abstraction cho 5 loại tác vụ (STT, trích xuất, tạo báo cáo, đề xuất IEP, phân tích tiến bộ): `docs/architecture/ai-provider-abstraction.md`. Benchmark: `docs/business/ai-evaluation-plan.md`.
 
 Quy trình theo mục 6.3 Master Requirements, triển khai như chuỗi job idempotent:
 

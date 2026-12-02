@@ -1,12 +1,13 @@
 # Data Model — 001 Foundation: Auth, Tenancy
 
-**Ngày:** 2026-12-01 · Nguồn: [spec.md](./spec.md) (Key Entities, FR), [research.md](./research.md)
+**Ngày:** 2026-12-01, cập nhật 2026-12-02 · Nguồn: [spec.md](./spec.md) (Key Entities, FR), [research.md](./research.md)
 
 Quy ước:
 - Tên bảng và cột dùng tiếng Anh, `snake_case`. Khóa chính `id uuid` (UUIDv7, sinh ở ứng dụng).
 - Thời gian dùng `timestamptz` (UTC). Mọi bảng có `created_at`; bảng sửa được có `updated_at`.
 - **RLS**: các bảng ghi "RLS tenant" bật `ENABLE` + `FORCE ROW LEVEL SECURITY` với policy
-  `organization_id = current_setting('app.org_id', true)::uuid`.
+  `organization_id = current_setting('app.org_id', true)::uuid` cho cả `USING` và `WITH CHECK`
+  (D-15 ✅). Chủ sở hữu bảng là role `app_owner` (NOLOGIN); role ứng dụng không sở hữu bảng (§3).
 - Module sở hữu ghi trong ngoặc. Module khác chỉ truy cập qua interface công khai.
 
 ---
@@ -28,6 +29,10 @@ erDiagram
   users ||--o{ credential_tokens : has
   users ||--o| platform_admins : "may be"
   users ||--o{ known_devices : uses
+  users ||--o{ account_recovery_codes : has
+  users ||--o{ recovery_requests : subject
+  recovery_requests ||--o{ recovery_verifications : verified_by
+  users ||--o{ security_notifications : receives
   memberships ||--o{ role_assignments : grants
   branches ||--o{ role_assignments : "scopes (nullable)"
   data_exports }o--|| file_objects : produces
@@ -147,7 +152,7 @@ Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, em
 
 ### 2.8 `credential_tokens` (identity)
 
-Mã đặt lại mật khẩu: `id, user_id, kind (email_reset|admin_reset_code), token_hash, organization_id (nullable, với admin_reset_code), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+Token dùng một lần: `id, user_id, kind (email_reset|admin_reset_code|email_unlock|recovery_cancel|email_verify), token_hash, organization_id (nullable, với admin_reset_code), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
 
 ### 2.9 `mfa_recovery_codes` (identity)
 
@@ -171,10 +176,44 @@ Mã đặt lại mật khẩu: `id, user_id, kind (email_reset|admin_reset_code)
 | user_agent_summary | text | đã rút gọn (R-27) |
 | ip_address | inet | phục vụ bảo mật; lưu 90 ngày sau khi phiên hết hạn |
 | revoked_at | timestamptz | |
-| revoked_reason | enum | `logout`, `user_revoked`, `password_changed`, `deactivated`, `role_revoked`, `mfa_reset`, `risk_lockout`, `org_suspended` |
+| previous_token_hash | bytea | token trước khi xoay vòng, hợp lệ trong 60 giây ân hạn (R-05) |
+| rotated_at | timestamptz | lần xoay vòng gần nhất |
+| remember_device | boolean | phiên "ghi nhớ thiết bị" (FR-017) |
+| revoked_reason | enum | `logout`, `user_revoked`, `password_changed`, `password_reset`, `deactivated`, `role_revoked`, `mfa_reset`, `risk_lockout`, `org_suspended`, `token_reuse`, `device_lost`, `incident` |
 
 Hợp lệ khi: `revoked_at IS NULL AND now() < absolute_expires_at AND now() < last_seen_at + idle_timeout_seconds`.
 Truy cập chỉ qua module identity (không có `organization_id`, nên không thuộc RLS tenant). Policy: `user_id = app.user_id`, cộng hàm `SECURITY DEFINER` để tra cứu bằng token hash.
+
+### 2.10a `account_recovery_codes` (identity)
+
+`id, user_id, code_hash (argon2id), used_at, batch_id, created_at`. Mỗi lần tạo bộ mới gồm 5 mã và vô hiệu bộ cũ (FR-013a).
+
+### 2.10b `recovery_requests` (identity) — yêu cầu khôi phục C2/C3 (⏳ D-24)
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid | PK |
+| subject_user_id | uuid | tài khoản cần khôi phục |
+| level | enum | `org_assisted` (C2) \| `dual_verification` (C3) |
+| scope | enum | `password` \| `mfa` \| `both` |
+| initiated_by | uuid | người mở yêu cầu (không được là chủ tài khoản ở C2) |
+| status | enum | `pending_verification`, `cooling_off`, `ready`, `completed`, `cancelled`, `expired` |
+| cooling_off_until | timestamptz | C3: lần xác minh thứ hai + 24 giờ |
+| expires_at | timestamptz | 7 ngày từ khi tạo |
+| reset_token_hash | bytea | mã đặt lại một lần, tạo khi `ready` |
+| cancelled_by, cancel_reason | | |
+| created_at, updated_at | timestamptz | |
+
+Không thuộc RLS tenant (tài khoản có thể thuộc nhiều tổ chức). Truy cập chỉ qua module identity: người xác minh thấy yêu cầu khi có membership quản trị ở một tổ chức mà chủ tài khoản là thành viên.
+
+### 2.10c `recovery_verifications` (identity)
+
+`id, request_id, verifier_user_id, verifier_org_id (nullable với QT SaaS), verifier_kind (org_admin|platform_admin), method (in_person|video_call), id_document_type (chỉ loại giấy tờ, không lưu số hay ảnh), note, verified_at`.
+Ràng buộc: `verifier_user_id ≠ subject_user_id`. Ở C3: hai dòng có hai `verifier_user_id` khác nhau và hai `verifier_org_id` khác nhau (hoặc một dòng `platform_admin` khi không có tổ chức thứ hai). Kiểm tra trong service, thêm unique `(request_id, verifier_user_id)`.
+
+### 2.10d `security_notifications` (identity)
+
+`id, user_id, event_type, created_at, read_at, email_sent_at`. Policy `user_id = app.user_id`. Nội dung được dựng từ `event_type` + mẫu cố định, không lưu bí mật.
 
 ### 2.11 `known_devices` (identity)
 
@@ -182,7 +221,7 @@ Truy cập chỉ qua module identity (không có `organization_id`, nên không 
 
 ### 2.12 `auth_throttles` (identity)
 
-`key_hash bytea PK` (hash của định danh hoặc IP), `failure_count`, `window_started_at`, `locked_until`, `lock_level`. Bảng không chứa định danh gốc.
+`key_hash bytea PK`, `key_kind` (`account|source|pair|code|spray`), `failure_count`, `distinct_targets` (cho chống rải mật khẩu), `window_started_at`, `locked_until`, `lock_level`. Bảng không chứa định danh gốc (R-16).
 
 ### 2.13 `module_settings` (tenancy) — RLS tenant (đọc) / `app_platform` (ghi)
 
@@ -206,10 +245,16 @@ Danh mục `module_key` khai báo trong code. Mặc định bật: `core`. Các 
 | ip_address | inet | |
 | user_agent_summary | text | |
 | request_id | text | |
+| seq | bigint | tăng dần theo tổ chức (hoặc theo nền tảng khi `organization_id` NULL) |
+| prev_hash, row_hash | bytea | chuỗi toàn vẹn (R-29, FR-028a) |
 | created_at | timestamptz | |
 
 Quyền: `app_user` có `INSERT, SELECT`. Trigger `BEFORE UPDATE OR DELETE` → `RAISE EXCEPTION`.
 Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_at DESC)`, `(organization_id, branch_id, created_at DESC)`.
+
+### 2.14a `audit_anchors` (audit)
+
+`organization_id (nullable), anchor_date, last_seq, last_row_hash, created_at`. Được tạo hằng ngày bởi job kiểm tra toàn vẹn.
 
 ### 2.15 `file_objects` (platform) — RLS tenant
 
@@ -223,14 +268,17 @@ Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_
 
 `id, occurred_at, source (api|worker|web), fingerprint, message_redacted, count`. Phục vụ cảnh báo (R-17).
 
-## 3. Role PostgreSQL và quyền
+## 3. Role PostgreSQL và quyền (D-15 ✅, FR-022a)
 
 | Role | Thuộc tính | Quyền |
 |---|---|---|
-| `app_migrator` | chủ sở hữu schema | DDL, chỉ dùng trong migration |
-| `app_user` | `NOBYPASSRLS`, `NOINHERIT` | DML trên bảng nghiệp vụ, chịu RLS; `audit_events`: INSERT, SELECT; không có quyền trên `platform_admins` |
-| `app_platform` | `NOBYPASSRLS` | SELECT/UPDATE `organizations`, `module_settings`; INSERT `organizations`; SELECT view `v_org_admin_stats` (chỉ số lượng); INSERT `audit_events` (sự kiện nền tảng); **không có quyền** trên bảng nghiệp vụ tenant khác |
-| `app_job` | như `app_user` | dùng cho worker; ngữ cảnh được đặt bằng `runTenantJob` |
+| `app_owner` | `NOLOGIN` | Chủ sở hữu mọi bảng, hàm `SECURITY DEFINER` (có `SET search_path`) |
+| `app_migrator` | LOGIN, thành viên `app_owner` | Chỉ dùng khi chạy migration (DDL). Không dùng cho ứng dụng |
+| `app_user` | LOGIN, `NOBYPASSRLS`, `NOSUPERUSER`, **không** thuộc `app_owner` | DML trên bảng nghiệp vụ, chịu RLS; `audit_events`: chỉ INSERT qua hàm ghi audit + SELECT; không có quyền trên `platform_admins` |
+| `app_job` | Như `app_user` | Worker; ngữ cảnh được đặt bởi `runTenantJob` (R-12); job nền tảng chỉ gọi hàm `SECURITY DEFINER` hẹp |
+| `app_platform` | LOGIN, `NOBYPASSRLS` | SELECT/UPDATE `organizations`, `module_settings`; INSERT `organizations`; SELECT `v_org_admin_stats`; thao tác C3 qua hàm hẹp; **không có quyền** trên bảng nghiệp vụ tenant |
+
+Mọi bảng có `organization_id`: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có policy. Kiểm tra danh mục tự động (TC-45) chạy trong CI.
 
 ## 4. Kiểm tra dữ liệu (validation) chính
 
@@ -246,10 +294,10 @@ Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_
 
 Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. Thứ tự dự kiến:
 
-1. `0001_roles_and_extensions`: citext; các role DB.
-2. `0002_identity`: users, platform_admins, credential_tokens, mfa_recovery_codes, sessions, known_devices, auth_throttles; hàm `SECURITY DEFINER`.
+1. `0001_roles_and_extensions`: citext; role `app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`.
+2. `0002_identity`: users, platform_admins, credential_tokens, mfa_recovery_codes, account_recovery_codes, sessions, known_devices, auth_throttles, recovery_requests, recovery_verifications, security_notifications; hàm `SECURITY DEFINER`.
 3. `0003_tenancy`: organizations, branches, memberships, role_assignments, invitations, module_settings; policy RLS.
-4. `0004_audit`: audit_events, trigger append-only.
+4. `0004_audit`: audit_events (chuỗi hash), audit_anchors, hàm ghi audit, trigger append-only.
 5. `0005_platform`: file_objects, data_exports, ops_error_events, view thống kê.
 
 CI chạy up → down → up trên DB trống (TC-26).
@@ -260,7 +308,8 @@ CI chạy up → down → up trên DB trống (TC-26).
 |---|---|---|---|---|---|
 | Họ tên hiển thị, email/tên đăng nhập | Tài khoản, liên lạc | Người cùng tổ chức theo quyền | DB | Tới khi xóa tài khoản + thời hạn lưu trữ | Email đi qua nhà cung cấp email |
 | Hash mật khẩu, secret MFA (mã hóa) | Xác thực | Chỉ hệ thống | DB | Tới khi đổi/xóa | Không |
-| IP, User-Agent rút gọn | Bảo mật phiên, điều tra sự cố | Chủ TT (qua audit), founder (vận hành) | DB | Phiên: 90 ngày sau hết hạn; audit: 2 năm | Không |
+| IP, User-Agent rút gọn | Bảo mật phiên, điều tra sự cố | Chủ TT (qua audit), founder (vận hành) | DB | Phiên: 90 ngày sau hết hạn; audit: 2 năm; log kỹ thuật: 30 ngày | Không |
+| Biên bản xác minh khôi phục (loại giấy tờ, phương thức, ghi chú — không lưu số giấy tờ hay ảnh) | Khôi phục tài khoản C2/C3 | Người xác minh, Chủ TT liên quan | DB | Theo thời hạn audit (chờ NB-03) | Không |
 | Nhật ký kiểm toán | Truy vết | Chủ TT, QL chi nhánh (phạm vi) | DB | ≥ 2 năm | Không |
 | Tệp xuất dữ liệu | Xuất dữ liệu (XIII) | Người yêu cầu | Object storage | 24 giờ | Người dùng tải về |
 

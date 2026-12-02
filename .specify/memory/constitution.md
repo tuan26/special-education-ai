@@ -1,6 +1,10 @@
 <!--
 Sync Impact Report
-- Version: 1.0.0 → 1.1.0 (MINOR: thêm nguyên tắc XIII, mở rộng II, III, V, VI, IX, X theo 8 nguyên tắc
+- Version: 1.1.0 → 1.2.0-draft (MINOR, 2026-12-02): mở rộng VI (11 kênh tách biệt tenant, cấm
+  BYPASSRLS, FORCE RLS, tác vụ nền không mặc định dùng role đặc quyền), làm rõ X (hành vi khi vượt
+  quota, mục tiêu chi phí AI dài hạn), thêm mục "Định hướng và thứ tự ưu tiên sản phẩm".
+  Báo cáo rà soát cuối: docs/decisions/constitution-final-review.md
+- Trước đó: 1.0.0 → 1.1.0 (MINOR: thêm nguyên tắc XIII, mở rộng II, III, V, VI, IX, X theo 8 nguyên tắc
   bổ sung của founder ngày 2026-12-01)
 - Principles modified: II (privacy by design từ kiến trúc), III (phạm vi duyệt của con người),
   V (ghi nhận nhanh trên điện thoại), VI (mọi kênh: API, truy vấn, tệp, log, tác vụ nền),
@@ -93,8 +97,17 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 - Mọi bản ghi thuộc tổ chức PHẢI mang định danh tổ chức (tenant) và mọi truy vấn PHẢI bị giới
   hạn theo tenant ở tầng truy cập dữ liệu, kèm một lớp phòng thủ thứ hai tại database.
-- Tách biệt áp dụng cho **mọi kênh**: API, truy vấn, tệp, log, nhật ký, dữ liệu xuất, bộ nhớ đệm và
-  tác vụ nền. Tác vụ nền PHẢI mang ngữ cảnh tổ chức và chạy dưới cùng lớp bảo vệ.
+- Tách biệt áp dụng cho **mọi kênh**: (1) database, (2) API, (3) object storage, (4) tác vụ nền,
+  (5) bộ nhớ đệm, (6) xử lý AI, (7) RAG/vector search nếu được dùng, (8) nhập/xuất dữ liệu,
+  (9) thông báo, (10) log và nhật ký, (11) sao lưu/khôi phục. Mỗi feature dùng kênh nào PHẢI nêu
+  cách tách biệt kênh đó trong plan.
+- Row-Level Security là lớp bảo vệ **bắt buộc nhưng không phải lớp duy nhất**: kiểm tra quyền ở ứng
+  dụng luôn chạy trước. Role ứng dụng KHÔNG ĐƯỢC có `BYPASSRLS` và KHÔNG ĐƯỢC là chủ sở hữu bảng; mọi
+  bảng tenant PHẢI bật `FORCE ROW LEVEL SECURITY`. Role đặc quyền chỉ dùng cho migration.
+- Tác vụ nền PHẢI mang ngữ cảnh tổ chức tường minh, đã được kiểm tra hợp lệ, và chạy bằng role ứng
+  dụng dưới cùng lớp bảo vệ; KHÔNG ĐƯỢC mặc định dùng role đặc quyền.
+- Ngữ cảnh tenant bị thiếu, sai hoặc giả mạo PHẢI bị từ chối (fail-closed) và PHẢI có test cho cả
+  ba trường hợp.
 - Phân quyền PHẢI hỗ trợ ba phạm vi: tổ chức → chi nhánh → từng trẻ.
 - Quản trị viên SaaS KHÔNG mặc định có quyền đọc hồ sơ nhạy cảm của trẻ.
 - Mỗi feature chạm vào dữ liệu tenant PHẢI có test truy cập chéo tenant và chéo chi nhánh.
@@ -129,8 +142,13 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 - Tổng vốn ban đầu dưới 100 triệu đồng. Mỗi lựa chọn hạ tầng/dịch vụ trả phí PHẢI có ước tính chi
   phí hằng tháng; mọi dịch vụ mới có phí định kỳ cần founder phê duyệt.
 - Chi phí AI PHẢI được đo theo **từng trung tâm và từng loại tác vụ** (usage record); mỗi trung
-  tâm có **quota riêng**, cảnh báo khi sắp hết ngân sách (mặc định 80%) và chặn mềm/cứng khi vượt;
-  khi vượt quota, chức năng cơ bản vẫn chạy (nhập thủ công).
+  tâm có **quota riêng**, cảnh báo khi sắp hết ngân sách (mặc định 80%); khi tới 100% PHẢI dừng
+  tác vụ AI không thiết yếu, còn chức năng cơ bản vẫn chạy (nhập thủ công). Mức chặn cụ thể cho
+  từng loại tác vụ được định nghĩa trong plan của feature AI.
+- Mục tiêu chi phí AI dưới 10% doanh thu là **mục tiêu tối ưu dài hạn**, không phải điều kiện phát
+  hành; KHÔNG ĐƯỢC đạt mục tiêu này bằng cách giảm độ chính xác hoặc bảo mật.
+- Mỗi loại tác vụ AI (nhận dạng giọng nói, trích xuất, tạo báo cáo, đề xuất IEP, phân tích tiến bộ)
+  PHẢI chọn được provider/model riêng dựa trên benchmark.
 - Ưu tiên model chi phí thấp cho trích xuất/phân loại/tổng hợp; chỉ dùng model mạnh khi eval chứng
   minh cần thiết. KHÔNG ĐƯỢC giảm chi phí bằng cách hy sinh chất lượng chuyên môn hoặc bảo mật.
 - Giả định chi phí (giá STT, giá model, số token) PHẢI được kiểm chứng bằng thử nghiệm thực tế trước
@@ -164,6 +182,21 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 
 *Lý do:* khách hàng sở hữu dữ liệu của mình; xuất dữ liệu là điều kiện tin cậy thương mại và
 phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
+
+## Định hướng và thứ tự ưu tiên sản phẩm
+
+- Mục tiêu là **sản phẩm thương mại đầy đủ chức năng** theo Master Requirements, triển khai theo từng
+  feature và release độc lập. KHÔNG ĐƯỢC loại bỏ chức năng dài hạn vì giới hạn MVP; chức năng chưa
+  triển khai PHẢI nằm trong backlog với dependency rõ ràng.
+- Khi phải chọn giữa các phương án **có cùng mức an toàn**, thứ tự ưu tiên là: (1) chức năng thực sự
+  hữu dụng; (2) UI/UX đơn giản; (3) giảm công việc cho giáo viên; (4) chương trình phù hợp từng trẻ;
+  (5) giá trị cho phụ huynh; (6) hiệu quả quản lý nhiều chi nhánh; (7) bảo mật và độ tin cậy vượt
+  mức bắt buộc; (8) chi phí vận hành thấp.
+- Các nguyên tắc I (an toàn của trẻ), II (bảo mật và quyền riêng tư), III (con người phê duyệt AI)
+  và VI (tách biệt tenant) là **điều kiện bắt buộc**, không tham gia vào việc đánh đổi theo thứ tự
+  ưu tiên trên.
+- Phản hồi từ 7 chi nhánh dùng để kiểm chứng nghiệp vụ và UX liên tục; quyết định sản phẩm quan
+  trọng PHẢI được kiểm chứng thêm với trung tâm độc lập để tránh thiết kế chỉ phù hợp một chuỗi.
 
 ## Ràng buộc kỹ thuật và pháp lý
 
@@ -209,4 +242,4 @@ phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
   tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
 - Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
 
-**Version**: 1.1.0 | **Status**: Draft — đã gồm nguyên tắc bổ sung của founder (2026-12-01), chờ phê duyệt chính thức | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-01
+**Version**: 1.2.0-draft | **Status**: Draft — founder đồng ý định hướng v1.1.0 (2026-12-02); chờ xử lý các điểm trong báo cáo rà soát cuối trước khi chuyển Approved | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-02

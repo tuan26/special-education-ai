@@ -1,6 +1,6 @@
 # Contract nội bộ dùng chung — 001
 
-**Ngày:** 2026-12-01
+**Ngày:** 2026-12-01, cập nhật 2026-12-02
 Đây là interface công khai (`index.ts`) mà feature 001 cung cấp cho các feature sau. Theo Hiến chương
 VIII, module khác **chỉ** được dùng các interface này. Mọi thay đổi phải qua plan được duyệt, vì nhiều
 feature phụ thuộc vào chúng.
@@ -21,7 +21,7 @@ interface TenantContext {
 withTenantTx<T>(ctx: TenantContext, fn: (db: TenantDb) => Promise<T>): Promise<T>;
 ```
 
-Không có API nào để truy vấn dữ liệu tenant khi không có `TenantContext`.
+Không có API nào để truy vấn dữ liệu tenant khi không có `TenantContext`. `TenantContext` chỉ được tạo từ phiên phía máy chủ (`resolveTenantContext(session)`) hoặc từ payload job đã kiểm tra (`runTenantJob`), không bao giờ từ input client (FR-022b). Hàm `resolveTenantContext` kiểm tra membership còn hoạt động, tổ chức không bị tạm ngừng, vai trò còn hiệu lực; nếu không đạt thì ném `TenantContextError` (dẫn tới 403 + audit).
 
 ## 2. Authorization (`modules/authz`)
 
@@ -49,9 +49,13 @@ registerAuditRedaction(targetType: string, allowedFields: string[]): void; // da
 ## 4. Background jobs (`modules/platform`)
 
 ```ts
-enqueueJob<P extends JobPayload>(name: JobName, payload: P, opts: {
-  idempotencyKey: string; organizationId?: string; runAt?: Date; retryLimit?: number;
+// Job thuộc tenant: organizationId và actorUserId lấy từ ctx, KHÔNG nhận từ tham số.
+enqueueTenantJob<P extends JobPayload>(ctx: TenantContext, name: TenantJobName, payload: P, opts: {
+  idempotencyKey: string; runAt?: Date; retryLimit?: number;
 }): Promise<{ jobId: string; deduplicated: boolean }>;
+enqueuePlatformJob<P>(name: PlatformJobName /* danh sách trắng */, payload: P, opts: { idempotencyKey: string }): Promise<{ jobId: string; deduplicated: boolean }>;
+// Khi chạy: runTenantJob kiểm tra organizationId có, tổ chức còn hoạt động, actor còn membership (R-12);
+// thiếu/sai → thất bại an toàn, không retry, audit + cảnh báo.
 registerJobHandler<P>(name: JobName, handler: (ctx: JobContext, payload: P) => Promise<void>): void;
 // JobContext có TenantContext dạng system khi payload có organizationId.
 // Payload chỉ chứa ID, không chứa dữ liệu nhạy cảm. Schema Zod được kiểm tra khi enqueue và khi xử lý.
@@ -89,7 +93,14 @@ interface ErrorReporter { capture(err: unknown, meta: { source: "api" | "worker"
 // Adapter mặc định: ops_error_events (đã lọc). Adapter ngoài chỉ thêm sau khi D-19 được duyệt.
 ```
 
-## 9. Clock
+## 9. Security notifications (`modules/identity`)
+
+```ts
+notifySecurityEvent(userId: string, event: SecurityEventType): Promise<void>;
+// Ghi security_notifications + enqueue email (nếu có email). Mẫu cố định, không chứa bí mật (FR-016b).
+```
+
+## 10. Clock
 
 ```ts
 interface Clock { now(): Date; } // tiêm vào identity để test hết hạn phiên (TC-29)

@@ -11,6 +11,8 @@
 | **MVP thử nghiệm** | R0 + R1 + R2 + R3 | Pilot 2 chi nhánh (giáo viên, chuyên gia, quản lý, phụ huynh) | Dữ liệu thật sau cổng FR-116 |
 | Commercial V1 | + R4 + R5 | 7 chi nhánh + ≥ 3 trung tâm độc lập | Hợp đồng thương mại |
 
+**Định hướng (D-28):** MVP là mốc pilot đầu tiên của một **sản phẩm thương mại đầy đủ**, không phải đích đến. Chức năng chưa nằm trong MVP vẫn ở backlog với dependency rõ ràng và được triển khai ở các release sau.
+
 Lý do MVP gồm R2 và R3: Master Requirements xếp EPIC 06 (giọng nói) và EPIC 09 (phụ huynh) vào MVP,
 và giá trị cốt lõi "60 giây ghi chú → … → báo cáo hữu ích cho phụ huynh" cần cả hai.
 
@@ -75,7 +77,7 @@ trên sử dụng thật tại design partner, **sau khi qua cổng FR-116**.
 
 ## 4. Cổng FR-116 — trước khi dùng dữ liệu thật của trẻ
 
-Bắt buộc hoàn thành **tất cả** trước khi nhập dữ liệu thật đầu tiên (D-21 đã duyệt — trước đó chỉ dùng dữ liệu giả lập hoặc dữ liệu đã ẩn danh theo cách được NB-03 chấp thuận):
+Bắt buộc hoàn thành **tất cả** trước khi nhập dữ liệu thật đầu tiên (D-21 đã duyệt — trước đó chỉ dùng dữ liệu giả lập; việc dùng dữ liệu đã ẩn danh còn chờ D-25):
 
 - [ ] Đánh giá pháp lý bảo vệ dữ liệu cá nhân (bao gồm dữ liệu trẻ em, chuyển dữ liệu ra nước ngoài nếu có) — NB-03.
 - [ ] Bảng đánh giá vị trí lưu trữ và luồng dữ liệu hoàn tất và được ký duyệt — `docs/legal/data-residency-assessment.md` (D-05).

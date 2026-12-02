@@ -98,6 +98,129 @@ chưa kiểm chứng.
 - [ ] CHK051 - Có yêu cầu xử lý dữ liệu cá nhân khi nhân sự nghỉ việc hoặc tài khoản bị vô hiệu hóa lâu dài (giữ, ẩn danh, xóa) không? [Gap, Dependency 014]
 - [ ] CHK052 - Các luồng dữ liệu ra ngoài của 001 (email giao dịch, giám sát lỗi) có được liệt kê trong spec và liên kết tới bảng đánh giá D-05 không? [Traceability, Spec §Dependencies, Gap]
 
+## Bổ sung 2026-12-02 — các gap thực tế (founder yêu cầu)
+
+- [ ] CHK053 - Yêu cầu giới hạn tần suất có bao phủ **mọi** điểm nhập bí mật (mật khẩu, mã MFA, mã khôi phục MFA, mã kích hoạt, mã đặt lại, mã khôi phục tài khoản, yêu cầu quên mật khẩu) với ngưỡng định lượng không? [Completeness, Spec §FR-018]
+- [ ] CHK054 - Yêu cầu chống dò mật khẩu có xác định hành vi cho tấn công phân tán (nhiều nguồn vào một tài khoản), và tấn công rải mật khẩu (một mật khẩu thử trên nhiều tài khoản) không? [Coverage, Spec §FR-018, Gap]
+- [ ] CHK055 - Thời hạn liên kết tải, phạm vi người được tải và hành vi khi quyền bị thu hồi **sau khi** liên kết đã được cấp có được định nghĩa không? [Clarity, Spec §FR-031]
+- [ ] CHK056 - Yêu cầu kiểm tra tệp tải lên có nêu định dạng cho phép theo từng mục đích, giới hạn kích thước, cách xác định định dạng và yêu cầu quét mã độc cho các feature sau không? [Completeness, Spec §FR-031a]
+- [ ] CHK057 - Danh sách sự kiện thu hồi phiên có nhất quán giữa FR-013d, FR-015, FR-017, FR-025a và contract API không? [Consistency, Spec §FR-017]
+- [ ] CHK058 - Quy trình phản ứng sự cố có đủ các bước (phát hiện, phân loại, cô lập, thông báo, lưu bằng chứng, rà soát), có thời hạn đo được, và có người chịu trách nhiệm không? [Completeness, Spec §FR-035a]
+- [ ] CHK059 - Yêu cầu quản lý bí mật có nêu chu kỳ xoay vòng, quyền truy cập, quy trình khi nghi lộ và khi người có quyền rời dự án không? [Completeness, Spec §FR-035b]
+- [ ] CHK060 - Danh sách dữ liệu **không bao giờ được ghi log** có đầy đủ không? Có yêu cầu về thời hạn giữ log và người được đọc log không? [Completeness, Spec §FR-032a]
+- [ ] CHK061 - Yêu cầu bảo vệ nhật ký kiểm toán có định nghĩa khả năng phát hiện sửa đổi, tần suất kiểm tra và hành động khi phát hiện bất thường không? [Clarity, Spec §FR-028a]
+- [ ] CHK062 - Yêu cầu chống truy cập chéo tenant có bao gồm ba trường hợp ngữ cảnh thiếu, sai, giả mạo cho cả API **và** tác vụ nền, với tiêu chí kiểm chứng đo được không? [Coverage, Spec §FR-022b, §SC-010]
+- [ ] CHK063 - Yêu cầu về role DB (không BYPASSRLS, không sở hữu bảng, FORCE RLS) có được viết thành yêu cầu kiểm chứng tự động, thay vì chỉ là hướng dẫn kỹ thuật không? [Measurability, Spec §FR-022a]
+- [ ] CHK064 - Bảng 11 kênh tách biệt có xác định rõ feature nào chịu trách nhiệm cho từng kênh chưa có trong 001 (cache, AI, RAG/vector, nhập dữ liệu) không? [Traceability, Spec §FR-021a]
+- [ ] CHK065 - Yêu cầu vai trò Phụ huynh có tách rõ "có vai trò" với "được xem trẻ", và có yêu cầu thu hồi, audit, giới hạn phạm vi không? [Clarity, Spec §FR-008a]
+- [ ] CHK066 - Ba cấp khôi phục C1/C2/C3 có bao phủ mọi tổ hợp: có/không email, có/không mã khôi phục, một/nhiều tổ chức, có/không phải Chủ TT duy nhất không? [Coverage, Spec §FR-013a–c]
+- [ ] CHK067 - Danh sách sự kiện gửi thông báo bảo mật cho chủ tài khoản có đầy đủ, và có quy định nội dung không chứa bí mật không? [Completeness, Spec §FR-016b]
+- [ ] CHK068 - Mô hình phiên có định nghĩa đầy đủ access/refresh (xoay vòng), idle, absolute, "ghi nhớ thiết bị", thu hồi, xác thực lại cho **từng vai trò**, và nằm trong giới hạn D-17 đã duyệt không? [Completeness, Spec §FR-017, Dependency D-17c]
+- [ ] CHK069 - Yêu cầu sao lưu/khôi phục có bảo đảm tách biệt tenant (không ghép dữ liệu giữa tổ chức khi khôi phục) và có RTO/RPO đo được không? [Coverage, Spec §FR-021a(11), §FR-033]
+- [ ] CHK070 - Các yêu cầu bảo mật có truy vết về mối đe dọa trong `threat-model.md` không? [Traceability, Spec §FR-035d]
+
+## Phân loại và hướng xử lý (2026-12-02)
+
+**Quan trọng:** cột "Hướng xử lý" ghi chỗ spec/plan **đã được bổ sung** để giải quyết mục đó. Đây
+**không** phải xác nhận đạt. Mọi mục vẫn để `[ ]` cho tới khi người duyệt (founder, NB-04) kiểm tra và
+có bằng chứng.
+
+Mức độ:
+- **Blocker** — phải giải quyết trước `/speckit-implement`.
+- **Critical** — phải có trong spec và test trước khi triển khai phần liên quan.
+- **High** — phải xử lý trong 001.
+- **Medium** — xử lý trong 001 hoặc ghi nhận rõ.
+- **Low** — cải thiện.
+
+Loại xử lý:
+- **Spec** — bổ sung yêu cầu.
+- **Plan** — thiết kế.
+- **Code** — triển khai.
+- **Test** — kiểm thử.
+- **Chuyên gia/Luật sư** — cần NB-03/NB-04 xác nhận.
+
+| Mục | Mức | Loại xử lý | Hướng xử lý / vị trí trong tài liệu |
+|---|---|---|---|
+| CHK001 | High | Spec, Plan | FR-035d + `threat-model.md` (tạo trong plan) |
+| CHK002 | Low | Spec | Spec §Out of Scope đã bổ sung AI/RAG/cache, xác minh giám hộ |
+| CHK003 | Medium | Plan, Chuyên gia | Plan ghi mục tiêu ASVS L2; NB-04 đối chiếu |
+| CHK004 | Medium | Spec | FR-011, FR-012, FR-013a, FR-018 áp dụng chung cho hai loại định danh |
+| CHK005 | Low | Spec | FR-012 (10–128); FR-011 (định dạng tên đăng nhập trong data-model) |
+| CHK006 | Medium | Plan, Chuyên gia | Research R-04; NB-04 xác nhận nguồn danh sách |
+| CHK007 | High | Spec, Test | FR-013 (mọi luồng khôi phục); SR-3; cần thêm kịch bản trong TC-50 |
+| CHK008 | Critical | Spec, Code, Test | FR-018 (dòng mã kích hoạt/đặt lại/khôi phục); TC-50 |
+| CHK009 | High | Spec, Test | FR-018 bảng ngưỡng; TC-50 |
+| CHK010 | High | Spec, Code, Test | FR-018 (khóa theo cặp tài khoản–nguồn, mở khóa qua email); TC-50 |
+| CHK011 | Medium | Spec, Chuyên gia | FR-011, FR-013a; quy trình trao phiếu cần trung tâm thống nhất |
+| CHK012 | High | Spec, Plan | FR-014; cần đối chiếu `contracts/permissions.md` §4 khi cập nhật contract |
+| CHK013 | Medium | Spec, Test | US2-7, FR-014; TC-28 |
+| CHK014 | Blocker | Spec, Chuyên gia/Luật sư | FR-013b, FR-013c — **chờ D-24**; mẫu biên bản xác minh cần luật sư (NB-03) |
+| CHK015 | Medium | Spec | FR-013a (10 mã MFA, 5 mã tài khoản, hiển thị một lần) |
+| CHK016 | High | Spec, Test | FR-013b, FR-013c (người xác minh ≠ chính chủ; 2 người khác nhau); TC-33, TC-48 |
+| CHK017 | Blocker | Spec (quyết định) | FR-017 — **chờ D-17c** |
+| CHK018 | High | Spec, Test | FR-017 danh sách nguyên nhân thu hồi; TC-51 |
+| CHK019 | Low | Spec (quyết định) | Chưa xử lý — đề xuất: không giới hạn số phiên, người dùng xem và thu hồi được (FR-016) |
+| CHK020 | Medium | Spec, Plan | FR-017 danh sách thao tác nhạy cảm; contract phải khớp (cập nhật contract) |
+| CHK021 | Low | Spec, Plan | FR-016a; cách nhận diện thiết bị ở research R-27 |
+| CHK022 | Medium | Spec, Test | SC-004 + FR-017 (hiệu lực ngay ở request kế tiếp); TC-07, TC-51 |
+| CHK023 | High | Spec, Plan, Test | Ma trận spec ↔ `contracts/permissions.md`; TC-03 sinh từ contract |
+| CHK024 | Critical | Spec, Test | FR-010a viết lại + FR-013b/c; TC-18, TC-33 |
+| CHK025 | Critical | Spec, Test | FR-010 (không vượt quyền chính mình); TC-06 |
+| CHK026 | High | Spec, Test | FR-017 (thu hồi vai trò quản trị → thu hồi phiên); TC-29 |
+| CHK027 | Medium | Spec, Plan | FR-023; `contracts/api-v1.md` quy ước 403/404 |
+| CHK028 | High | Spec, Test | FR-008a (mặc định từ chối); TC-41, TC-46 |
+| CHK029 | Blocker | Spec, Plan | FR-021a bảng 11 kênh |
+| CHK030 | Blocker | Spec, Code, Test | FR-022, FR-022a, FR-022b; TC-05, TC-42 → TC-45 |
+| CHK031 | High | Spec, Test | FR-019, FR-022b; TC-22, TC-44 |
+| CHK032 | Medium | Spec | FR-025 (chỉ dữ liệu quản trị: tên, trạng thái, số lượng, module) |
+| CHK033 | Medium | Spec, Test | FR-038; TC-40 |
+| CHK034 | Blocker | Spec, Plan, Test | FR-025 + role DB `app_platform` (data-model); TC-20 |
+| CHK035 | High | Spec | FR-025a |
+| CHK036 | High | Spec | FR-025a, FR-013c |
+| CHK037 | High | Spec, Plan | FR-026 mở rộng; contract phải ghi đủ hành động audit |
+| CHK038 | Medium | Spec, Chuyên gia/Luật sư | FR-028a; ngoại lệ khi xóa dữ liệu chờ 014 + NB-03 |
+| CHK039 | Medium | Chuyên gia/Luật sư | FR-028a (≥ 2 năm, giả định), FR-032a (log 30 ngày), data-model (IP 90 ngày) — chờ NB-03 |
+| CHK040 | High | Spec, Test | FR-031 (≤ 5 phút; tệp xuất 24 giờ, chỉ người yêu cầu); TC-52 |
+| CHK041 | High | Spec, Code, Test | FR-031a; TC-53 |
+| CHK042 | Medium | Spec, Test | FR-039; TC-52 |
+| CHK043 | High | Spec, Plan | FR-035b |
+| CHK044 | Medium | Spec, Test | FR-035c; TC-56 |
+| CHK045 | Medium | Spec, Test | FR-035c; TC-56 |
+| CHK046 | High | Spec, Test | FR-033 (RPO 15 phút, RTO 4 giờ, mã hóa, quyền khôi phục); TC-13, TC-55 |
+| CHK047 | Medium | Chuyên gia/Luật sư | FR-033 (giữ 35 ngày); quan hệ với yêu cầu xóa chốt ở 014 |
+| CHK048 | Critical | Spec, Plan, Chuyên gia/Luật sư | FR-035a; thời hạn thông báo cơ quan chức năng chờ NB-03; TC-55 |
+| CHK049 | Medium | Spec | FR-036a; data-model §6 |
+| CHK050 | High | Chuyên gia/Luật sư | FR-036a — nội dung do NB-03 cung cấp |
+| CHK051 | Medium | Spec, Chuyên gia/Luật sư | FR-036a; chi tiết ở 014 |
+| CHK052 | Medium | Spec | Spec §Dependencies (luồng ra ngoài) + bảng D-05 |
+| CHK053 | Critical | Spec, Code, Test | FR-018; TC-50 |
+| CHK054 | High | Spec, Test | FR-018 (khóa theo cặp, ngưỡng theo nguồn) — tấn công rải mật khẩu cần bổ sung ngưỡng theo nguồn trong plan |
+| CHK055 | High | Spec, Test | FR-031 (kiểm tra quyền tại thời điểm tải + hạn 5 phút) |
+| CHK056 | High | Spec, Code, Test | FR-031a; TC-53 |
+| CHK057 | High | Spec, Plan | FR-013d, FR-015, FR-017, FR-025a; contract cần khớp |
+| CHK058 | Critical | Spec, Plan, Chuyên gia/Luật sư | FR-035a; runbook `infra/runbooks/incident.md` (plan) |
+| CHK059 | High | Spec, Plan | FR-035b |
+| CHK060 | High | Spec, Test | FR-032a; TC-12, TC-39 |
+| CHK061 | High | Spec, Code, Test | FR-028a; TC-54 |
+| CHK062 | Blocker | Spec, Code, Test | FR-022b; TC-42 → TC-44; SC-010 |
+| CHK063 | Blocker | Spec, Code, Test | FR-022a; TC-45 |
+| CHK064 | High | Spec, Plan | FR-021a bảng 11 kênh (cột "Trong 001") |
+| CHK065 | Critical | Spec, Test | FR-008a; TC-46; backlog PB-002-12 |
+| CHK066 | Blocker | Spec, Chuyên gia | FR-013a → FR-013e — **chờ D-24** |
+| CHK067 | High | Spec, Test | FR-016b; TC-49 |
+| CHK068 | Blocker | Spec (quyết định) | FR-017 — **chờ D-17c** |
+| CHK069 | High | Spec, Test | FR-021a(11), FR-033; TC-55 |
+| CHK070 | High | Spec, Plan | FR-035d; `threat-model.md` |
+
+**Tổng hợp:**
+- 9 Blocker: CHK014, 017, 029, 030, 034, 062, 063, 066, 068. Bốn mục chờ quyết định của founder: D-24 (CHK014, CHK066) và D-17c (CHK017, CHK068). Năm mục còn lại đã có yêu cầu trong spec, chờ người duyệt xác nhận.
+- 7 Critical.
+- 30 High.
+- 20 Medium.
+- 4 Low.
+- Tổng cộng 70 mục, chưa mục nào được đánh dấu đạt.
+- Các mục cần luật sư/chuyên gia: CHK003, 006, 011, 014, 038, 039, 047, 048, 050, 051, 058, 066.
+
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
