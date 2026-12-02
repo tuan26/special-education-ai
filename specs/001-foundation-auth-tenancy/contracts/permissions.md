@@ -31,7 +31,8 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 | `member.deactivate` | O | B | — | — | — | — | FR-010a; FR-020 (không vô hiệu hóa Chủ TT cuối cùng) |
 | `recovery.initiate` | O | B | — | — | — | — | Người tạo ≠ chủ tài khoản; QL CN chỉ với người thỏa điều kiện phạm vi FR-010a |
 | `recovery.verify` (C2) | O | B | — | — | — | — | Chỉ khi tài khoản **chỉ thuộc** tổ chức hiện hành (FR-013b); người xác minh ≠ chủ tài khoản |
-| `recovery.verify` (C3) | O | — | — | — | — | — | Một trong hai người xác minh; người thứ hai phải thuộc tổ chức khác (FR-013c) |
+| `recovery.verify` (C3) | O | B | dự phòng | dự phòng | — | dự phòng | Chủ TT, QL CN, hoặc người xác minh dự phòng (`is_recovery_verifier`, có MFA). Chỉ là vai trò xác minh, không thêm quyền (ngoại lệ có giới hạn của FR-010a). Hai người khác nhau; khác tổ chức nếu tài khoản thuộc nhiều tổ chức; mỗi người chỉ nhận một nửa mã (FR-013c) |
+| `member.set_recovery_verifier` | O | — | — | — | — | — | Người được chỉ định phải có MFA |
 | `audit.read` | O | B | — | — | — | — | QL CN: sự kiện có `branch_id` thuộc CN mình |
 | `export.org_admin` | O | — | — | — | — | — | MFA + xác thực lại |
 | `export.audit_events` | O | B | — | — | — | — | MFA + xác thực lại |
@@ -44,7 +45,7 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 |---|---|
 | `platform.org.list/create/set_status` | ✔ |
 | `platform.module.set` | ✔ |
-| `platform.recovery.verify` | ✔ chỉ là người xác minh thứ hai của C3 khi **không có tổ chức thứ hai** (ví dụ Chủ TT duy nhất); vẫn áp thời gian chờ 24 giờ; không cấp quyền đọc dữ liệu |
+| `platform.recovery.verify` | ✔ chỉ trong FR-013c(d)(e) (Chủ TT duy nhất của tổ chức duy nhất; hoặc tổ chức không có ai đủ điều kiện, khi đó thời gian chờ 72 giờ). Chỉ nhận một nửa mã; không cấp quyền đọc dữ liệu. Phiên phải ở ngữ cảnh nền tảng |
 | Mọi action tenant ở mục 2 | **✘** — bị chặn cả ở ứng dụng lẫn ở DB (role `app_platform`) |
 
 ## 4. Bắt buộc MFA (D-16)

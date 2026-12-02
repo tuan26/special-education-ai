@@ -31,7 +31,7 @@ Ngưỡng đạt (đề xuất, founder duyệt khi xem kết quả):
 |---|---|---|---|---|
 | D1 — kịch bản ghi chú | Câu ghi chú buổi học kiểu giáo viên nói (số lần, thời lượng, mức hỗ trợ, nhiều mục tiêu, có câu mơ hồ, có số nói bằng chữ) | ≥ 100 | Founder/AI soạn, **chuyên gia rà soát thuật ngữ** | Mẫu 10 câu: `docs/ai-eval/e2-synthetic-transcripts.sample.jsonl` |
 | D2 — đáp án chuẩn | Kết quả trích xuất đúng cho từng kịch bản D1 | ≥ 100 | Như trên | Có trong tệp mẫu |
-| D3 — ghi âm | Người lớn (nhân viên tình nguyện, đã đồng ý) đọc kịch bản D1; ≥ 3 vùng miền; có/không tiếng ồn lớp học giả lập | ≥ 60 đoạn | Chi nhánh hỗ trợ | Chưa thu. Cần mẫu đồng ý ghi âm cho người đọc |
+| D3 — ghi âm | Người lớn tình nguyện đọc kịch bản D1; ≥ 3 vùng miền; có/không tiếng ồn lớp học giả lập | ≥ 60 đoạn | Chi nhánh hỗ trợ | Chưa thu. **Lưu ý:** giọng nói của người đọc là **dữ liệu cá nhân thật**, không phải dữ liệu giả lập theo nghĩa của D-26. Vì vậy D3 chỉ được thu và dùng khi founder duyệt **D-29** và có mẫu đồng ý được NB-03 xem. Trước khi có D-29: chỉ dùng D3 với E1-c (tự host, dữ liệu không rời hạ tầng dự án), hoặc không thu |
 
 Quy tắc dữ liệu:
 - **Không** dùng tên thật, giọng trẻ, hay tình huống của trẻ thật.
@@ -54,7 +54,7 @@ Quy tắc dữ liệu:
 
 | Hạng mục | Ước tính | Ghi chú |
 |---|---|---|
-| E1-a, E1-b: 60 đoạn × ~1 phút × 2 nhà cung cấp × 2 lần chạy | < 200.000 đ | Theo đơn giá công bố; nhiều nhà cung cấp có hạn mức dùng thử miễn phí |
+| E1-a, E1-b: 60 đoạn × ~1 phút × 2 nhà cung cấp × 2 lần chạy | < 200.000 đ | Theo đơn giá công bố. **Chỉ chạy sau khi D-29 được duyệt**, vì gửi giọng người thật tới nhà cung cấp, có thể ra nước ngoài (bảng D-05 dòng 7) |
 | E1-c | ~0 đ | Chạy trên máy có sẵn |
 | E2: 100 kịch bản × 3 model × 2 lần chạy | < 300.000 đ | Ước theo bảng giá model đang lưu |
 | Dự phòng | 300.000 đ | Chạy lại, sửa prompt |
@@ -64,7 +64,7 @@ Quy tắc dữ liệu:
 
 1. ✅ Soạn bộ D1/D2 mẫu (10 câu) — đã làm, chi phí 0.
 2. ⏸️ **Cần founder:** chỉ định chuyên gia rà soát thuật ngữ, mở rộng D1/D2 lên ≥ 100 câu.
-3. ⏸️ **Cần founder:** đồng ý cho chi nhánh hỗ trợ thu D3 (người lớn đọc, có mẫu đồng ý).
+3. ⏸️ **Cần founder (D-29):** đồng ý thu D3 (giọng người lớn tình nguyện, có mẫu đồng ý); quyết định D3 có được gửi tới nhà cung cấp STT bên ngoài (E1-a/b) hay chỉ dùng tự host (E1-c).
 4. ⏸️ **Cần founder xác nhận trước:** danh sách nhà cung cấp E1-a, E1-b, E2-c; việc tạo tài khoản/API key; phương thức thanh toán. API key được cấp vào môi trường làm việc qua kênh bảo mật (không dán vào chat, không commit).
 5. Chạy E1-c (tự host, không tốn phí) song song khi đã có D3.
 6. Chạy E1-a/b, E2-a/b/c. Theo dõi chi phí sau mỗi lần chạy.

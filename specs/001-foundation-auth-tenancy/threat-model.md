@@ -30,15 +30,15 @@ Cập nhật khi thêm feature mới hoặc khi thay đổi luồng dữ liệu.
 |---|---|---|---|---|---|
 | TH-01 | Information disclosure | Đọc dữ liệu tổ chức khác qua API bằng ID đoán được hoặc giả mạo ngữ cảnh | T2 | FR-021, FR-022b, FR-023, FR-024 | TC-04, TC-44 |
 | TH-02 | Information disclosure | Lỗi code thiếu điều kiện lọc tổ chức | T7 | FR-022, FR-022a (RLS FORCE, role không BYPASSRLS) | TC-05, TC-45 |
-| TH-03 | Information disclosure | Tác vụ nền xử lý dữ liệu sai tổ chức | T7 | FR-021a(4), FR-022b | TC-30, TC-42, TC-43 |
+| TH-03 | Information disclosure / Tampering | Tác vụ nền xử lý dữ liệu sai tổ chức; payload job bị sửa | T5, T7 | FR-021a(4), FR-022b (ký HMAC, bắt buộc actor) | TC-30, TC-42, TC-43, TC-58 |
 | TH-04 | Elevation of privilege | Quản lý chi nhánh tự nâng quyền hoặc gán quyền ngoài phạm vi | T3, T4 | FR-010, FR-010a | TC-06, TC-18 |
 | TH-05 | Elevation of privilege | Phụ huynh xem trẻ không phải con mình | T3 | FR-008a (+ xác minh giám hộ ở 002) | TC-46 |
 | TH-06 | Spoofing | Dò mật khẩu, mã MFA, mã kích hoạt, mã khôi phục | T1 | FR-012, FR-018 | TC-50 |
-| TH-07 | Spoofing | Chiếm tài khoản qua quy trình "hỗ trợ khôi phục" (lừa quản trị viên) | T1, T4 | FR-013b, FR-013c (xác minh trực tiếp, hai bên, thời gian chờ, thông báo) | TC-33, TC-48 |
+| TH-07 | Spoofing | Chiếm tài khoản qua quy trình "hỗ trợ khôi phục" (lừa quản trị viên; deepfake qua video; QT SaaS lạm quyền) | T1, T4, T5 | FR-013b, FR-013c (chỉ gặp trực tiếp, hai bên, mã chia đôi, thời gian chờ, thông báo) | TC-33, TC-48 |
 | TH-08 | Spoofing | Đánh cắp token phiên (thiết bị, mạng) | T6 | FR-017 (xoay vòng, phát hiện dùng lại, thu hồi), cookie HttpOnly/Secure | TC-51 |
-| TH-09 | Tampering | Giả mạo request từ trang khác (CSRF) | T1 | SR-3; R-05 | TC-39 |
+| TH-09 | Tampering | Giả mạo request từ trang khác (CSRF) | T1 | SR-3; R-05 | TC-57 |
 | TH-10 | Repudiation / Tampering | Sửa hoặc xóa nhật ký để che dấu vết | T4, T5 | FR-028, FR-028a | TC-36, TC-54 |
-| TH-11 | Information disclosure | QT SaaS đọc dữ liệu trẻ | T5 | FR-025, FR-025a; role `app_platform` | TC-20 |
+| TH-11 | Information disclosure | QT SaaS đọc dữ liệu trẻ (trực tiếp, hoặc gián tiếp bằng cách chiếm tài khoản Chủ TT) | T5 | FR-025, FR-025a (ngữ cảnh nền tảng), FR-013c(f) (mã chia đôi); role `app_platform` | TC-20, TC-33, TC-59 |
 | TH-12 | Information disclosure | Liên kết tải tệp bị chia sẻ; tệp xuất bị lộ | T2, T3 | FR-031 (5 phút, kiểm tra quyền, 24 giờ, chỉ người yêu cầu) | TC-23, TC-52 |
 | TH-13 | Tampering / Elevation | Tải lên tệp độc hại | T3 | FR-031a | TC-53 |
 | TH-14 | Information disclosure | Bí mật hoặc dữ liệu nhạy cảm trong log, URL, báo lỗi | T7 | FR-029, FR-032, FR-032a | TC-12, TC-39 |

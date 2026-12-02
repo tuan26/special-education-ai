@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — đã giải quyết bằng D-11, D-16, D-17 (founder duyệt 2026-12-01)
+- [x] No [NEEDS CLARIFICATION] markers remain — không còn marker; **ngoại lệ được ghi nhận:** FR-013 → FR-013e và FR-017 chờ founder duyệt D-24, D-17c
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -42,7 +42,7 @@
   - Bổ sung quy trình đặt lại cho tài khoản thuộc nhiều tổ chức, dòng ma trận "Đặt lại MFA"; Quản lý chi nhánh gán được vai trò Phụ huynh.
   - Bổ sung TC-33 → TC-41 để mọi acceptance scenario và FR có test.
   - Diễn đạt lại "cookie", "TOTP", "salt" thành yêu cầu, không phải công nghệ.
-  - Hành chính/Kế toán 7 ngày đánh dấu áp tạm, chờ D-17b.
+  - Hành chính/Kế toán: D-17b được thay bằng D-17c.
 - Lần kiểm tra 4 (2026-12-02, yêu cầu bảo mật bổ sung của founder):
   - Thêm US7 (khôi phục), FR-008a, FR-010a (viết lại), FR-013 → FR-013e, FR-016b, FR-017 (mô hình phiên), FR-018 (bảng ngưỡng), FR-021a (11 kênh), FR-022a/b, FR-025a, FR-028a, FR-031/031a, FR-032a, FR-033, FR-035a → FR-035d, FR-036a, TC-42 → TC-56, SC-009/SC-010.
   - FR-013 → FR-013e và FR-017 đánh dấu ⏳ chờ D-24 và D-17c: yêu cầu đã viết đầy đủ và test được, nhưng chưa được founder duyệt.

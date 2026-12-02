@@ -186,8 +186,8 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
 3. **Given** người dùng mất thiết bị MFA nhưng còn mã khôi phục MFA, **When** đăng nhập, **Then** dùng một mã khôi phục, được yêu cầu thiết lập lại MFA; nhận thông báo bảo mật.
 4. **Given** tài khoản chỉ thuộc tổ chức A và đã mất mọi phương thức tự phục vụ, **When** người có thẩm quyền ở A xác minh danh tính trực tiếp theo quy trình và ghi biên bản xác minh, **Then** người đó cấp được mã đặt lại một lần; phiên bị thu hồi; audit ghi người xác minh và bằng chứng đã ghi nhận.
 5. **Given** tài khoản thuộc tổ chức A và B, **When** Chủ TT của A cố đặt lại mật khẩu hoặc MFA, **Then** bị từ chối; hệ thống hướng dẫn mở **yêu cầu khôi phục hai bên**.
-6. **Given** yêu cầu khôi phục hai bên đã được người có thẩm quyền ở A và ở B xác nhận, **When** hết thời gian chờ 24 giờ mà không ai hủy, **Then** người dùng nhận mã đặt lại một lần. Trong thời gian chờ, thông báo đã được gửi tới mọi kênh đã đăng ký của tài khoản và tới Chủ TT của A và B; chủ tài khoản hủy được yêu cầu.
-7. **Given** Chủ TT duy nhất của một tổ chức mất mọi phương thức, **When** không có tổ chức thứ hai để xác minh, **Then** Quản trị viên SaaS là người xác minh thứ hai, kèm giấy tờ, và vẫn áp dụng thời gian chờ 24 giờ. QT SaaS không nhận quyền đọc dữ liệu tổ chức qua thao tác này.
+6. **Given** yêu cầu khôi phục hai bên đã được hai người xác minh ở A và ở B gặp trực tiếp và xác nhận, **When** hết thời gian chờ 24 giờ mà không ai hủy, **Then** mỗi người xác minh nhận **một nửa** mã đặt lại để trao trực tiếp cho người dùng; người dùng nhập đủ hai nửa để đặt lại. Không người xác minh nào nắm mã đầy đủ. Trong thời gian chờ, thông báo đã được gửi tới mọi kênh đã đăng ký và tới Chủ TT của A và B; chủ tài khoản hủy được yêu cầu.
+7. **Given** Chủ TT duy nhất của một tổ chức mất mọi phương thức, **When** người xác minh dự phòng (hoặc Quản lý chi nhánh) của tổ chức xác minh trực tiếp và Quản trị viên SaaS xác minh kèm giấy tờ, **Then** mỗi người nhận một nửa mã, thời gian chờ 24 giờ vẫn áp dụng. QT SaaS không nắm mã đầy đủ và không nhận quyền đọc dữ liệu tổ chức.
 
 ---
 
@@ -240,10 +240,18 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
 - **FR-012**: Mật khẩu PHẢI dài 10–128 ký tự; bị từ chối nếu nằm trong danh sách mật khẩu phổ biến/đã lộ, hoặc trùng/chứa email hay tên đăng nhập; KHÔNG áp đặt quy tắc ký tự phức tạp; chỉ lưu dưới dạng băm một chiều bằng thuật toán chuyên dụng cho mật khẩu, không thể khôi phục lại mật khẩu gốc.
 - **FR-013**: Khôi phục tài khoản PHẢI theo 3 cấp ⏳ D-24. Phản hồi của mọi luồng khôi phục không tiết lộ tài khoản có tồn tại hay không.
 - **FR-013a** (C1 — tự phục vụ): (a) người có email đã xác minh tự đặt lại mật khẩu qua liên kết một lần, hết hạn 30 phút; (b) tài khoản tên đăng nhập nhận **5 mã khôi phục tài khoản** dùng một lần khi kích hoạt (in trên phiếu kích hoạt), dùng để tự đặt lại mật khẩu; hệ thống nhắc tạo bộ mới khi còn ≤ 2 mã; (c) người bật MFA có 10 mã khôi phục MFA dùng một lần.
-- **FR-013b** (C2 — tổ chức hỗ trợ): khi tài khoản **chỉ thuộc tổ chức hiện hành** và đã mất mọi phương thức C1, người có thẩm quyền (Chủ TT; hoặc Quản lý chi nhánh khi thỏa điều kiện phạm vi của FR-010a) PHẢI xác minh danh tính trực tiếp theo quy trình của tổ chức, ghi biên bản xác minh (người xác minh, cách xác minh, thời điểm; **không lưu bản sao giấy tờ tùy thân trong hệ thống**), rồi mới cấp mã đặt lại mật khẩu hoặc đặt lại MFA (mã một lần, hết hạn 72 giờ). Người xác minh không được là chính chủ tài khoản; quản trị viên tự mất phương thức xác thực phải nhờ người có thẩm quyền khác.
-- **FR-013c** (C3 — xác minh hai bên): khi tài khoản thuộc nhiều tổ chức, hoặc là Chủ TT duy nhất, và đã mất mọi phương thức C1, khôi phục PHẢI cần **hai người xác minh độc lập**: người có thẩm quyền ở hai tổ chức khác nhau mà tài khoản là thành viên. Nếu không có tổ chức thứ hai thì Quản trị viên SaaS là người xác minh thứ hai, kèm giấy tờ. Sau khi đủ hai xác nhận, PHẢI có **thời gian chờ 24 giờ**; trong thời gian đó gửi thông báo tới mọi kênh đã đăng ký của tài khoản và Chủ TT các tổ chức liên quan, và chủ tài khoản hủy được yêu cầu. Người xác minh không được là chính chủ tài khoản. Hai người xác minh phải là hai người khác nhau.
+- **FR-013b** (C2 — tổ chức hỗ trợ): khi tài khoản **chỉ thuộc tổ chức hiện hành** và đã mất mọi phương thức C1, người có thẩm quyền (Chủ TT; hoặc Quản lý chi nhánh khi thỏa điều kiện phạm vi của FR-010a) PHẢI xác minh danh tính **gặp mặt trực tiếp** theo quy trình của tổ chức (không chấp nhận gọi video hay điện thoại vì dễ bị giả mạo; mọi ngoại lệ cần founder duyệt), ghi biên bản xác minh (người xác minh, cách xác minh, thời điểm; **không lưu bản sao giấy tờ tùy thân trong hệ thống**), rồi mới cấp mã đặt lại mật khẩu hoặc đặt lại MFA (mã một lần, hết hạn 72 giờ). Người xác minh không được là chính chủ tài khoản; quản trị viên tự mất phương thức xác thực phải nhờ người có thẩm quyền khác.
+- **FR-013c** (C3 — xác minh hai bên): áp dụng khi tài khoản thuộc nhiều tổ chức, hoặc là Chủ TT duy nhất của một tổ chức, và đã mất mọi phương thức C1.
+  - (a) Cần **hai người xác minh khác nhau**, cả hai gặp mặt trực tiếp người dùng. Không ai trong hai người được là chủ tài khoản.
+  - (b) **Người được làm xác minh:** Chủ TT, Quản lý chi nhánh, hoặc **người xác minh khôi phục dự phòng** do Chủ TT chỉ định trước (bắt buộc có MFA). Họ phải thuộc tổ chức mà tài khoản là thành viên. Vai trò xác minh không cấp thêm quyền nào; đây là ngoại lệ có giới hạn của FR-010a.
+  - (c) Với tài khoản thuộc nhiều tổ chức, hai người xác minh PHẢI thuộc hai tổ chức khác nhau.
+  - (d) Với Chủ TT duy nhất của tổ chức duy nhất: người thứ nhất là người xác minh hợp lệ trong tổ chức đó; người thứ hai là Quản trị viên SaaS, kèm giấy tờ.
+  - (e) Nếu tổ chức không có ai đủ điều kiện làm người thứ nhất: Quản trị viên SaaS xác minh kèm giấy tờ pháp nhân và giấy tờ cá nhân, thời gian chờ **72 giờ**. Đây là rủi ro còn lại được ghi nhận; việc chỉ định người xác minh dự phòng khi onboarding giúp tránh trường hợp này.
+  - (f) **Mã đặt lại được chia làm hai nửa.** Mỗi người xác minh chỉ nhận một nửa, hiển thị một lần, và trao trực tiếp cho người dùng. Người dùng phải nhập đủ hai nửa. **Không người xác minh nào, kể cả Quản trị viên SaaS, nắm được mã đầy đủ.** Trường hợp (e) chỉ có một người xác minh: nửa thứ hai được gửi tới mọi kênh liên lạc còn đăng ký của tài khoản; nếu không còn kênh nào thì in tại buổi gặp và chỉ có hiệu lực sau thời gian chờ.
+  - (g) Sau xác nhận cuối cùng là **thời gian chờ** (24 giờ; trường hợp (e) là 72 giờ). Trong thời gian chờ: gửi thông báo tới mọi kênh đã đăng ký của tài khoản và Chủ TT các tổ chức liên quan; chủ tài khoản hủy được.
+  - (h) Quản trị viên SaaS không nhận quyền đọc dữ liệu tổ chức qua quy trình này.
 - **FR-013d**: Mọi lần đặt lại mật khẩu, đặt lại MFA hoặc tạo lại mã khôi phục PHẢI thu hồi mọi phiên của tài khoản (trừ phiên đang thực hiện khi người dùng tự đổi), vô hiệu mọi token khôi phục còn hạn, và ghi nhật ký.
-- **FR-013e**: Tài khoản tên đăng nhập khi được thêm vào tổ chức thứ hai PHẢI có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục tài khoản hợp lệ. Hệ thống PHẢI khuyến nghị mỗi tổ chức có ít nhất 2 Chủ TT, hoặc 1 Chủ TT dự phòng có MFA.
+- **FR-013e**: Tài khoản tên đăng nhập khi được thêm vào tổ chức thứ hai PHẢI có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục tài khoản hợp lệ. Khi onboarding, hệ thống PHẢI nhắc Chủ TT chỉ định ít nhất 1 người xác minh khôi phục dự phòng (có MFA), và khuyến nghị tổ chức có ít nhất 2 Chủ TT.
 - **FR-014**: Hệ thống PHẢI hỗ trợ xác thực hai lớp bằng ứng dụng tạo mã xác thực theo chuẩn mở (dùng được với các ứng dụng xác thực phổ biến, không phụ thuộc SMS) và mã khôi phục dự phòng (D-16):
   - **Bắt buộc** với Quản trị viên SaaS, Chủ trung tâm, và mọi vai trò có quyền phân quyền người dùng hoặc quản trị/xuất dữ liệu hàng loạt (ở R0: Quản lý chi nhánh). Người được gán một vai trò như vậy PHẢI thiết lập MFA trước khi dùng được quyền đó.
   - **Tùy chọn** với Giáo viên, Chuyên gia, Phụ huynh, Hành chính/Kế toán; người dùng tự bật được trong trang Cá nhân.
@@ -274,9 +282,11 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
   |---|---|---|
   | Mật khẩu đăng nhập | Sau 5 lần sai: chờ tăng dần 1 → 5 → 15 → 60 phút | 30 lần/10 phút |
   | Mã MFA và mã khôi phục MFA | 5 lần sai/phiên chờ MFA thì hủy phiên chờ; 10 lần sai/giờ thì khóa xác minh MFA 60 phút | 30 lần/10 phút |
-  | Mã kích hoạt, mã đặt lại do quản lý cấp, mã khôi phục tài khoản | 5 lần sai thì mã bị vô hiệu, phải xin mã mới | 20 lần/10 phút |
+  | Mã kích hoạt, mã đặt lại (kể cả nửa mã C3), mã khôi phục tài khoản | Sau 5 lần sai: chờ tăng dần như mật khẩu. Mã **không** bị vô hiệu chỉ vì nhập sai (tránh kẻ gian phá mã của người khác); chỉ vô hiệu sau 20 lần sai | 20 lần/10 phút |
   | Yêu cầu quên mật khẩu | 3 yêu cầu/giờ/tài khoản | 10 yêu cầu/giờ |
   | Gửi lại lời mời | 5 lần/ngày/người nhận | — |
+  | Tạo yêu cầu khôi phục C2/C3 | 3 yêu cầu/ngày/tài khoản; 10 yêu cầu/ngày/người tạo | — |
+  | Liên kết hủy yêu cầu khôi phục, liên kết mở khóa | 5 lần sai/liên kết rồi vô hiệu; mỗi tài khoản tối đa 5 thông báo khôi phục/ngày | 20 lần/10 phút |
 
   Chống lợi dụng việc khóa để tấn công từ chối dịch vụ: thời gian chờ được áp theo cặp (tài khoản, nguồn truy cập). Khóa toàn tài khoản chỉ khi có nhiều nguồn cùng thất bại. Khi đó chủ tài khoản vẫn đăng nhập được từ thiết bị đã biết hoặc mở khóa qua email, và nhận thông báo bảo mật.
 - **FR-019**: Người dùng nhiều vai trò hoặc nhiều tổ chức PHẢI chọn/chuyển được tổ chức và vai trò đang làm việc; mọi thao tác chỉ áp dụng trong ngữ cảnh đang chọn.
@@ -301,12 +311,12 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
   | (10) Log và nhật ký | Gắn tổ chức; không chứa dữ liệu nhạy cảm; người dùng không xem được log/nhật ký tổ chức khác | Có |
   | (11) Sao lưu/khôi phục | Bản sao lưu mã hóa; chỉ khôi phục toàn hệ thống về một thời điểm; không ghép dữ liệu giữa tổ chức | Có |
 - **FR-022**: Hệ thống PHẢI có lớp bảo vệ thứ hai ở tầng lưu trữ dữ liệu, độc lập với logic ứng dụng, ngăn trả về dữ liệu tổ chức khác ngay cả khi truy vấn thiếu điều kiện lọc.
-- **FR-022a**: Role ứng dụng (kể cả role chạy tác vụ nền) KHÔNG ĐƯỢC có quyền bỏ qua lớp bảo vệ dữ liệu (`BYPASSRLS`) và KHÔNG ĐƯỢC là chủ sở hữu bảng. Mọi bảng chứa dữ liệu tổ chức PHẢI bật chế độ bắt buộc áp dụng lớp bảo vệ cả với chủ sở hữu (`FORCE ROW LEVEL SECURITY`). Role đặc quyền chỉ dùng cho migration. Một kiểm tra tự động PHẢI xác nhận các điều kiện này trên mọi bảng tenant, chạy trong CI.
-- **FR-022b**: Ngữ cảnh tenant PHẢI chỉ được xác định từ phiên phía máy chủ (người dùng, tổ chức đang chọn, vai trò). Định danh tổ chức do client gửi (header, body, URL) PHẢI bị bỏ qua khi xác định ngữ cảnh. Nếu client gửi giá trị khác ngữ cảnh phiên, yêu cầu bị từ chối và ghi nhật ký. Ngữ cảnh **thiếu** → từ chối. Ngữ cảnh **sai** (không còn membership đang hoạt động, tổ chức bị tạm ngừng, vai trò đã bị thu hồi) → từ chối và yêu cầu chọn lại ngữ cảnh. Với tác vụ nền: ngữ cảnh được kiểm tra khi tạo (người tạo có quyền trong tổ chức đó) **và** khi chạy (tổ chức còn hoạt động); payload thiếu hoặc mâu thuẫn ngữ cảnh → tác vụ thất bại an toàn, không xử lý dữ liệu, có cảnh báo.
+- **FR-022a**: Mọi bảng PHẢI được **phân loại** trong một danh mục thống nhất: *tenant* (dữ liệu tổ chức), *user* (dữ liệu cá nhân của danh tính, không thuộc tổ chức), *platform* (quản trị nền tảng), *global* (danh mục không chứa dữ liệu cá nhân). Bảng chưa phân loại làm CI thất bại. Mỗi loại có quy tắc bảo vệ riêng: tenant theo tổ chức; user theo chủ danh tính; platform chỉ cho role nền tảng. Mọi bảng tenant, user, platform PHẢI bật `ENABLE` + `FORCE ROW LEVEL SECURITY` và có policy cho **từng** role được truy cập. Role ứng dụng (kể cả role chạy tác vụ nền) KHÔNG ĐƯỢC có `BYPASSRLS` và KHÔNG ĐƯỢC là chủ sở hữu bảng. Role đặc quyền chỉ dùng cho migration. Kiểm tra tự động trong CI xác nhận các điều kiện này theo danh mục.
+- **FR-022b**: Ngữ cảnh tenant PHẢI chỉ được xác định từ phiên phía máy chủ (người dùng, tổ chức đang chọn, vai trò). Định danh tổ chức do client gửi (header, body, URL) PHẢI bị bỏ qua khi xác định ngữ cảnh. Nếu client gửi giá trị khác ngữ cảnh phiên, yêu cầu bị từ chối và ghi nhật ký. Ngữ cảnh **thiếu** → từ chối. Ngữ cảnh **sai** (không còn membership đang hoạt động, tổ chức bị tạm ngừng, vai trò đã bị thu hồi) → từ chối và yêu cầu chọn lại ngữ cảnh. Với tác vụ nền: ngữ cảnh được kiểm tra khi tạo (người tạo có quyền trong tổ chức đó) **và** khi chạy (tổ chức còn hoạt động); payload thiếu hoặc mâu thuẫn ngữ cảnh → tác vụ thất bại an toàn, không xử lý dữ liệu, có cảnh báo. Mọi tác vụ thuộc tổ chức PHẢI có người tạo (người dùng, hoặc tác nhân hệ thống nằm trong danh sách trắng). Ràng buộc (loại tác vụ, tổ chức, người tạo, khóa chống trùng) PHẢI được **ký** khi tạo và kiểm tra chữ ký khi chạy, để phát hiện payload bị sửa.
 - **FR-023**: Truy cập tới tài nguyên ngoài phạm vi PHẢI trả về kết quả "không tìm thấy" không phân biệt được với tài nguyên không tồn tại, và PHẢI được ghi nhật ký.
 - **FR-024**: Định danh tài nguyên hiển thị ra ngoài PHẢI không đoán được (không tuần tự).
 - **FR-025**: Quản trị viên SaaS KHÔNG ĐƯỢC có quyền đọc dữ liệu nghiệp vụ trong tổ chức (hồ sơ trẻ và mọi dữ liệu chuyên môn) theo mặc định; chỉ truy cập dữ liệu quản trị (tổ chức, trạng thái, số lượng, cấu hình module).
-- **FR-025a**: Tài khoản Quản trị viên SaaS PHẢI được tạo bằng quy trình khởi tạo có kiểm soát; bắt buộc MFA; thu hồi ngay khi người đó thôi đảm nhiệm. Danh sách QT SaaS PHẢI xem được và có audit. Mọi thao tác của QT SaaS ảnh hưởng tới một tổ chức (tạm ngừng, bật/tắt module, tham gia xác minh khôi phục C3) PHẢI được thông báo cho Chủ TT của tổ chức đó.
+- **FR-025a**: Tài khoản Quản trị viên SaaS PHẢI được tạo bằng quy trình khởi tạo có kiểm soát; bắt buộc MFA; thu hồi ngay khi người đó thôi đảm nhiệm. Danh sách QT SaaS PHẢI xem được và có audit. Chức năng nền tảng chỉ dùng được khi phiên đang ở **ngữ cảnh nền tảng** (không ở ngữ cảnh một tổ chức), áp thời hạn phiên của QT SaaS (FR-017). Mọi thao tác của QT SaaS ảnh hưởng tới một tổ chức (tạm ngừng, bật/tắt module, tham gia xác minh khôi phục C3) PHẢI được thông báo cho Chủ TT của tổ chức đó.
 
 **Nhật ký kiểm toán (MR FR-114)**
 
@@ -352,7 +362,7 @@ minh hai bên + thời gian chờ). Mỗi cấp thu hồi phiên, ghi audit và 
 | Tạo tài khoản tên đăng nhập + mã kích hoạt | — | ✔ | chỉ trong CN mình, cho GV/PH/HC | — | — | — | — |
 | Xuất dữ liệu quản trị tổ chức (FR-039) | — | ✔ | — | — | — | — | — |
 | Cấp mã đặt lại mật khẩu/đặt lại MFA cho người khác — C2 (FR-013b) | — | ✔ nếu tài khoản chỉ thuộc tổ chức mình, sau xác minh trực tiếp | chỉ khi thỏa điều kiện phạm vi FR-010a, sau xác minh trực tiếp | — | — | — | — |
-| Xác minh yêu cầu khôi phục hai bên — C3 (FR-013c) | Là người xác minh thứ hai chỉ khi không có tổ chức thứ hai | ✔ (một trong hai người xác minh) | — | — | — | — | — |
+| Xác minh yêu cầu khôi phục hai bên — C3 (FR-013c) | Người xác minh thứ hai chỉ cho Chủ TT duy nhất, hoặc người duy nhất theo FR-013c(e) | ✔ | ✔ (chỉ vai trò xác minh, không thêm quyền) | người được chỉ định dự phòng | người được chỉ định dự phòng | — | người được chỉ định dự phòng |
 | Xem danh sách nhân sự | — | toàn tổ chức | CN mình | CN được cấp | — | — | CN được cấp |
 | Xem nhật ký kiểm toán | sự kiện cấp nền tảng | toàn tổ chức | CN mình | — | — | — | — |
 | Quản lý phiên của chính mình | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -435,7 +445,7 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 | TC-30 | Security | Tác vụ nền và xuất dữ liệu chạy trong ngữ cảnh tổ chức A không đọc được dữ liệu/tệp tổ chức B; log không chứa dữ liệu nhạy cảm (FR-021a) | Đạt |
 | TC-31 | Integration | Chủ TT xuất dữ liệu quản trị CSV/XLSX (FR-039); vai trò khác bị từ chối | Tệp đúng định dạng, chỉ dữ liệu tổ chức mình, không có bí mật, có audit |
 | TC-32 | Integration | Đăng nhập từ thiết bị mới (FR-016a) | Thông báo trong ứng dụng + email (nếu có) không chứa dữ liệu nhạy cảm |
-| TC-33 | Integration | Khôi phục C3: yêu cầu với tài khoản thuộc 2 tổ chức cần 2 người xác minh ở 2 tổ chức khác nhau; thời gian chờ 24 giờ; chủ tài khoản hủy được; trường hợp Chủ TT duy nhất dùng QT SaaS làm người xác minh thứ hai; Chủ TT một tổ chức tự đặt lại tài khoản nhiều tổ chức bị từ chối | Đúng FR-013c, FR-010a; có audit và thông báo; QT SaaS không nhận quyền đọc dữ liệu |
+| TC-33 | Integration | Khôi phục C3: hai người xác minh khác nhau, gặp trực tiếp, ở hai tổ chức khác nhau (tài khoản nhiều tổ chức); Chủ TT duy nhất (người xác minh dự phòng + QT SaaS); tổ chức không có ai đủ điều kiện (QT SaaS + 72 giờ); mỗi người chỉ nhận một nửa mã; nhập thiếu nửa bị từ chối; thời gian chờ không bỏ qua được; chủ tài khoản hủy được; Chủ TT một tổ chức tự đặt lại tài khoản nhiều tổ chức bị từ chối | Đúng FR-013c, FR-010a; không ai nắm mã đầy đủ; có audit và thông báo |
 | TC-34 | Integration | Quản lý tạo mã đặt lại cho tài khoản tên đăng nhập (US4-2) | Mã một lần, 72 giờ, thu hồi mọi phiên cũ sau khi đặt lại, có audit |
 | TC-35 | E2E | Xem danh sách phiên, đăng xuất một phiên và tất cả phiên khác (US4-4, FR-016) | Phiên bị thu hồi mất quyền ngay ở thao tác tiếp theo |
 | TC-36 | Integration | Nhật ký kiểm toán: xem/lọc theo thời gian, người, hành động, chi nhánh; không có chức năng sửa/xóa; QL CN chỉ thấy CN mình (US5-1..3, FR-026–FR-028) | Đủ trường FR-027; mọi thử sửa/xóa thất bại |
@@ -459,6 +469,9 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 | TC-54 | Security | Sửa trực tiếp một bản ghi nhật ký trong DB bằng role vận hành | Kiểm tra toàn vẹn phát hiện và cảnh báo (FR-028a) |
 | TC-55 | Reliability | Diễn tập khôi phục đo RTO; diễn tập phản ứng sự cố (tabletop) theo runbook | RTO ≤ 4 giờ; biên bản diễn tập (FR-033, FR-035a) |
 | TC-56 | Security | Quét bí mật trong repository và image; quét lỗ hổng thư viện; kiểm tra header bảo mật | Không có bí mật; không có lỗ hổng quá hạn xử lý (FR-035b, FR-035c) |
+| TC-57 | Security | Request thay đổi dữ liệu thiếu token CSRF, sai `Origin`, hoặc gửi từ trang khác | Bị từ chối (SR-3, TH-09) |
+| TC-58 | Security | Payload tác vụ nền bị sửa tổ chức/người tạo (kể cả đổi sang tổ chức khác mà người tạo cũng là thành viên), thiếu người tạo, chữ ký sai | Tác vụ thất bại an toàn, không xử lý dữ liệu, cảnh báo (FR-022b) |
+| TC-59 | Security | Gọi chức năng nền tảng bằng phiên đang ở ngữ cảnh tổ chức | Bị từ chối; chỉ phiên ở ngữ cảnh nền tảng được phép (FR-025a) |
 
 ## Success Criteria *(mandatory)*
 
@@ -498,9 +511,9 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 
 ## Definition of Done
 
-1. Spec đã được founder duyệt (3 câu hỏi làm rõ đã trả lời 2026-12-01); plan và checklist bảo mật đã được founder duyệt trước khi triển khai.
-2. Mọi acceptance scenario US1–US6 được triển khai và có test tương ứng.
-3. TC-01 → TC-56 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
+1. Spec đã được founder duyệt, gồm D-17c và D-24; plan, kết quả `/speckit-analyze` và checklist bảo mật (các mục Blocker) đã được founder duyệt trước khi triển khai.
+2. Mọi acceptance scenario US1–US7 được triển khai và có test tương ứng.
+3. TC-01 → TC-59 đã **thực sự chạy** và đạt; kết quả ghi trong báo cáo hoàn thành.
 4. Ma trận quyền R0 đã được kiểm tra đủ ô.
 5. Trường hợp lỗi và edge cases đã xử lý.
 6. Giao diện responsive (điện thoại 360 px → máy tính).
@@ -511,7 +524,7 @@ Chi tiết kỹ thuật (định dạng, endpoint) sẽ được chốt trong `c
 
 ## Câu hỏi làm rõ
 
-Đã giải quyết toàn bộ — xem mục Clarifications (D-11, D-16, D-17 đã được founder duyệt ngày 2026-12-01).
+Không còn marker `[NEEDS CLARIFICATION]`. **Còn chờ founder duyệt:** D-17c (FR-017) và D-24 (FR-013 → FR-013e). Các yêu cầu này đã viết đầy đủ, test được, nhưng chưa được phép triển khai.
 
 ## Assumptions
 

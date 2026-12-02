@@ -35,12 +35,14 @@ chưa kiểm chứng.
 - [ ] CHK012 - Danh sách vai trò bắt buộc MFA có nhất quán giữa spec, `contracts/permissions.md` §4 và quyết định D-16 ("người có quyền quản trị dữ liệu hoặc phân quyền") không? [Consistency, Spec §FR-014]
 - [ ] CHK013 - Yêu cầu khi một người **được gán thêm** vai trò bắt buộc MFA lúc đang có phiên hoạt động có được định nghĩa không (phiên bị giới hạn ngay hay ở lần đăng nhập sau)? [Edge Case, Spec §FR-014, US2-7]
 - [ ] CHK014 - Quy trình "xác minh danh tính" trước khi QT SaaS hoặc người có thẩm quyền đặt lại mật khẩu/MFA đã đủ cụ thể chưa: ai đối chiếu, bằng chứng gì, lưu bằng chứng ở đâu? [Ambiguity, Spec §FR-010a, §FR-014]
+  > Ghi chú 2026-12-02: luồng "QT SaaS đặt lại mật khẩu/MFA" đã bị loại. Thay bằng C2/C3 (FR-013b, FR-013c, mã chia đôi). Đánh giá mục này theo thiết kế mới.
 - [ ] CHK015 - Có yêu cầu về số mã khôi phục, cách hiển thị một lần, và hành vi khi đã dùng hết mã không? [Completeness, Spec §FR-014, Contracts §1]
 - [ ] CHK016 - Chính sách đặt lại MFA có ngăn được việc **một quản trị viên đặt lại MFA cho chính mình** hoặc cho người ngang/cao quyền hơn không? [Coverage, Spec §FR-010, §FR-010a]
 
 ## D. Phiên đăng nhập
 
 - [ ] CHK017 - Bảng thời hạn phiên có khớp đúng giá trị D-17 founder đã duyệt, và có đánh dấu rõ giá trị tạm (Hành chính/Kế toán, D-17b) không? [Consistency, Spec §FR-017]
+  > Ghi chú 2026-12-02: D-17b đã được thay bằng D-17c (mô hình phiên đầy đủ).
 - [ ] CHK018 - Danh sách sự kiện "rủi ro" gây thu hồi phiên có đầy đủ không? (Ví dụ: tổ chức bị tạm ngừng, thu hồi vai trò quản trị, nghi ngờ phiên bị đánh cắp.) [Completeness, Spec §FR-017, Edge Cases]
 - [ ] CHK019 - Có yêu cầu giới hạn **số phiên đồng thời** của một người dùng không, hay đây là quyết định chủ động không giới hạn? [Gap]
 - [ ] CHK020 - Danh sách thao tác cần xác thực lại (15 phút) có nhất quán giữa spec FR-017 và các endpoint 🔐 trong `contracts/api-v1.md` không? [Consistency, Spec §FR-017, Contracts]
@@ -69,6 +71,7 @@ chưa kiểm chứng.
 - [ ] CHK034 - Yêu cầu "QT SaaS không đọc dữ liệu trẻ" (FR-025) có được nêu là **mặc định bắt buộc ở mọi tầng** (giao diện, API, database) và có tiêu chí kiểm chứng (TC-20) không? [Measurability, Spec §FR-025]
 - [ ] CHK035 - Yêu cầu tạo, thu hồi, giới hạn số lượng tài khoản QT SaaS, và MFA bắt buộc cho nhóm này, có được định nghĩa không? [Gap, Spec SR-2]
 - [ ] CHK036 - Thao tác QT SaaS đặt lại mật khẩu/MFA (FR-010a) có yêu cầu rõ rằng nó không cấp bất kỳ quyền đọc dữ liệu tổ chức nào, và bắt buộc thông báo cho Chủ TT không? [Completeness, Spec §FR-010a, Gap]
+  > Ghi chú 2026-12-02: QT SaaS chỉ tham gia C3 trong FR-013c(d)(e) và chỉ nhận một nửa mã; mọi thao tác được thông báo cho Chủ TT (FR-025a).
 
 ## H. Nhật ký kiểm toán
 

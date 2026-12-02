@@ -3,7 +3,7 @@
 **Ngày:** 2026-12-01
 Hướng dẫn chạy và kiểm chứng feature 001 **sau khi đã triển khai**. Tài liệu này không chứa code triển
 khai. Chi tiết xem [data-model.md](./data-model.md), [contracts/](./contracts/) và [spec.md](./spec.md)
-(TC-01 → TC-56).
+(TC-01 → TC-59).
 
 > Chỉ dùng **dữ liệu giả lập**. Không nhập dữ liệu thật ở bất kỳ môi trường nào trước cổng FR-116.
 
@@ -66,14 +66,23 @@ pnpm test:e2e -- --trace off
 pnpm db:migrate:roundtrip
 ```
 
+```bash
+pnpm test:security
+```
+
+```bash
+pnpm drill:restore
+```
+
 | Lệnh | Bao phủ |
 |---|---|
-| `test:unit` | Policy phân quyền, quy tắc mật khẩu, thời hạn phiên (TC-11, TC-38, TC-41, TC-46) |
-| `test:integration` | API + PostgreSQL thật qua Testcontainers, RLS bật (TC-07 → TC-10, TC-14, TC-16, TC-29 → TC-36, TC-40, TC-47 → TC-51) |
-| `test:isolation` | Ma trận truy cập chéo tổ chức/chi nhánh sinh từ registry route; ngữ cảnh thiếu/sai/giả mạo; kiểm tra danh mục DB (TC-04, TC-05, TC-17, TC-18, TC-20, TC-23, TC-30, TC-42 → TC-45) |
+| `test:unit` | Ma trận quyền sinh từ contract, quy tắc mật khẩu, thời hạn phiên (TC-03, TC-11, TC-38, TC-41, TC-46) |
+| `test:integration` | API + PostgreSQL thật qua Testcontainers, RLS bật (TC-06 → TC-10, TC-14, TC-16, TC-24, TC-25, TC-28 → TC-36, TC-40, TC-47 → TC-51) |
+| `test:isolation` | Ma trận truy cập chéo tổ chức/chi nhánh sinh từ registry route; ngữ cảnh thiếu/sai/giả mạo; kiểm tra danh mục DB (TC-04, TC-05, TC-17, TC-18, TC-20, TC-23, TC-30, TC-42 → TC-45, TC-58, TC-59) |
 | `test:e2e` | Playwright 360 px và 1280 px, kiểm tra accessibility bằng axe (TC-01, TC-02, TC-15, TC-19, TC-21, TC-22, TC-27, TC-35, TC-37) |
 | `db:migrate:roundtrip` | Migration up → down → up (TC-26) |
-| `test:security` | Giới hạn tần suất, tệp tải lên, liên kết tải, chuỗi hash nhật ký, quét log, quét bí mật/lỗ hổng/header (TC-12, TC-39, TC-50, TC-52 → TC-54, TC-56) |
+| `test:security` | Giới hạn tần suất, tệp tải lên, liên kết tải, chuỗi hash nhật ký, quét log, quét bí mật/lỗ hổng/header (TC-12, TC-39, TC-50, TC-52 → TC-54, TC-56, TC-57) |
+| `drill:restore` + biên bản diễn tập sự cố | Diễn tập khôi phục đo RTO/RPO, tabletop sự cố (TC-13, TC-55) |
 
 Kết quả được báo cáo đúng như thực tế. Test nào chưa chạy hoặc thất bại phải ghi rõ trong báo cáo hoàn thành.
 

@@ -29,7 +29,7 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 
 | Method & Path | Body / Query | Response | Quyền | Audit |
 |---|---|---|---|---|
-| `POST /auth/login` | `{ identifier, password, rememberDevice?: boolean }` (identifier là email hoặc tên đăng nhập; `rememberDevice` chỉ có hiệu lực khi mọi vai trò cho phép — FR-017) | `200 { mfaRequired: bool, mfaSetupRequired: bool, contexts: [{orgId, orgName, roles[]}] }`. Thất bại: `401` với thông điệp chung | Công khai, có rate limit | `auth.login.succeeded` / `auth.login.failed` / `auth.lockout` |
+| `POST /auth/login` | `{ identifier, password, rememberDevice?: boolean }` (identifier là email hoặc tên đăng nhập; `rememberDevice` chỉ có hiệu lực khi mọi vai trò cho phép — FR-017) | `200 { mfaRequired: bool, mfaSetupRequired: bool }`. Danh sách tổ chức/vai trò **chỉ** trả qua `GET /session` **sau khi** hoàn tất MFA (nếu bắt buộc). Thất bại: `401` với thông điệp chung | Công khai, có rate limit | `auth.login.succeeded` / `auth.login.failed` / `auth.lockout` |
 | `POST /auth/mfa/verify` | `{ code }` hoặc `{ recoveryCode }` | `200` | Phiên chờ MFA | `auth.mfa.verified` / `auth.mfa.failed` |
 | `POST /auth/mfa/setup` | — | `200 { otpauthUri, secretDisplay }` (chỉ trả về một lần) | Phiên đã đăng nhập | — |
 | `POST /auth/mfa/setup/confirm` | `{ code }` | `200 { recoveryCodes[10] }` (chỉ trả về một lần) | Phiên đã đăng nhập | `auth.mfa.enabled` |
@@ -63,9 +63,9 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `PATCH /platform/organizations/{id}/status` 🔐 | `{ status, reason, version }` | `200`; khi `suspended` thì thu hồi phiên | `org.suspended` / `org.reactivated` |
 | `PUT /platform/organizations/{id}/modules/{moduleKey}` 🔐 | `{ enabled }` | `200` | `module.enabled` / `module.disabled` |
 | `GET /platform/recovery-requests` | `?status` | Yêu cầu C3 cần QT SaaS xác minh (chỉ khi không có tổ chức thứ hai) | — |
-| `POST /platform/recovery-requests/{id}/verifications` 🔐 | `{ method, idDocumentType, note }` | `201`; Chủ TT liên quan nhận thông báo (FR-025a) | `recovery.verified` |
+| `POST /platform/recovery-requests/{id}/verifications` 🔐 | `{ method: in_person, idDocumentType, note }` | `201`; Chủ TT liên quan nhận thông báo (FR-025a). Khi `ready`, QT SaaS chỉ nhận **một nửa** mã | `recovery.verified` |
 
-Mọi endpoint `/platform/*` yêu cầu `platform_admins` + MFA. Các endpoint này **không** truy cập được endpoint của tenant.
+Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang ở **ngữ cảnh nền tảng** (`POST /session/context { platform: true }`), áp thời hạn 1 giờ/12 giờ (FR-025a, TC-59). Các endpoint này **không** truy cập được endpoint của tenant.
 
 ## 3. Tổ chức, chi nhánh, module (module tenancy)
 
@@ -101,9 +101,11 @@ Mọi endpoint `/platform/*` yêu cầu `platform_admins` + MFA. Các endpoint n
 |---|---|---|---|
 | `POST /recovery-requests` 🔐 | `{ memberId, scope: password\|mfa\|both }` — hệ thống tự xác định cấp: tài khoản chỉ thuộc tổ chức này → C2; nhiều tổ chức hoặc Chủ TT duy nhất → C3 | `recovery.initiate` (người tạo ≠ chủ tài khoản) | `recovery.requested`; thông báo bảo mật tới chủ tài khoản |
 | `GET /recovery-requests` | `?status` | Người có quyền xác minh, ở tổ chức mà chủ tài khoản là thành viên | — |
-| `POST /recovery-requests/{id}/verifications` 🔐 | `{ method: in_person\|video_call, idDocumentType, note }` | `recovery.verify`; người xác minh ≠ chủ tài khoản; ở C3 người thứ hai phải thuộc tổ chức khác và là người khác | `recovery.verified`. C2: trả `{ resetCode, expiresAt }` một lần. C3: bắt đầu thời gian chờ 24 giờ, rồi mã được trao cho người xác minh thứ hai khi `ready` |
+| `POST /recovery-requests/{id}/verifications` 🔐 | `{ method: in_person, idDocumentType, note }` | `recovery.verify`; người xác minh ≠ chủ tài khoản; ở C3 hai người khác nhau, thuộc hai tổ chức khác nhau nếu tài khoản thuộc nhiều tổ chức | `recovery.verified`. C2: trả `{ resetCode, expiresAt }` một lần. C3: bắt đầu thời gian chờ |
+| `POST /recovery-requests/{id}/code-half` 🔐 | — | Chỉ người xác minh của yêu cầu, khi `ready`; mỗi người chỉ nhận nửa của mình, một lần | `recovery.code_half_revealed` |
 | `POST /recovery-requests/{id}/cancel` | `{ token? }` (chủ tài khoản qua liên kết trong thông báo) hoặc phiên của người tạo/xác minh | Chủ tài khoản, người tạo, người xác minh | `recovery.cancelled` |
-| `POST /auth/recovery/complete` | `{ resetCode, newPassword?, resetMfa?: boolean }` | Công khai, có rate limit | `recovery.completed`; thu hồi phiên (FR-013d) |
+| `POST /auth/recovery/complete` | `{ identifier, resetCode }` (C2) hoặc `{ identifier, halfA, halfB }` (C3), kèm `newPassword?`, `resetMfa?` | Công khai, có rate limit theo định danh (FR-018) | `recovery.completed`; thu hồi phiên (FR-013d) |
+| `PUT /members/{id}/recovery-verifier` 🔐 | `{ enabled }` | Chủ TT; người được chỉ định phải có MFA | `member.recovery_verifier_set` |
 
 ## 5. Nhật ký kiểm toán, xuất dữ liệu, tệp (module audit, platform)
 

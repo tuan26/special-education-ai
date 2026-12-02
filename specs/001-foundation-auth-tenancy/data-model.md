@@ -111,6 +111,7 @@ Policy RLS: thấy dòng khi `id = app.user_id` **hoặc** tồn tại membershi
 | activated_at, deactivated_at | timestamptz | |
 | deactivated_by | uuid | |
 | deactivation_reason | text | tùy chọn |
+| is_recovery_verifier | boolean | người xác minh khôi phục dự phòng do Chủ TT chỉ định (FR-013c(b)); bắt buộc có MFA |
 | created_at, updated_at | timestamptz | |
 
 Chuyển trạng thái: `invited → active` (kích hoạt), `active → deactivated` (FR-015, thu hồi phiên), `deactivated → active` (kích hoạt lại, giữ lịch sử, không tạo bản sao).
@@ -152,7 +153,7 @@ Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, em
 
 ### 2.8 `credential_tokens` (identity)
 
-Token dùng một lần: `id, user_id, kind (email_reset|admin_reset_code|email_unlock|recovery_cancel|email_verify), token_hash, organization_id (nullable, với admin_reset_code), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+Token dùng một lần: `id, user_id, kind (email_reset|admin_reset_code|email_unlock|recovery_cancel|email_verify), token_hash, issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút | 72 giờ), used_at`. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
 
 ### 2.9 `mfa_recovery_codes` (identity)
 
@@ -198,9 +199,10 @@ Truy cập chỉ qua module identity (không có `organization_id`, nên không 
 | scope | enum | `password` \| `mfa` \| `both` |
 | initiated_by | uuid | người mở yêu cầu (không được là chủ tài khoản ở C2) |
 | status | enum | `pending_verification`, `cooling_off`, `ready`, `completed`, `cancelled`, `expired` |
-| cooling_off_until | timestamptz | C3: lần xác minh thứ hai + 24 giờ |
+| cooling_off_until | timestamptz | C3: lần xác minh cuối + 24 giờ (72 giờ với trường hợp FR-013c(e)) |
 | expires_at | timestamptz | 7 ngày từ khi tạo |
-| reset_token_hash | bytea | mã đặt lại một lần, tạo khi `ready` |
+| reset_code_half_a_hash, reset_code_half_b_hash | bytea | C3: mỗi nửa mã chỉ hiển thị một lần cho đúng một người xác minh (FR-013c(f)); C2 chỉ dùng `half_a` |
+| single_verifier_fallback | boolean | trường hợp FR-013c(e): nửa thứ hai gửi qua kênh còn đăng ký hoặc in tại buổi gặp |
 | cancelled_by, cancel_reason | | |
 | created_at, updated_at | timestamptz | |
 
@@ -208,7 +210,7 @@ Không thuộc RLS tenant (tài khoản có thể thuộc nhiều tổ chức). 
 
 ### 2.10c `recovery_verifications` (identity)
 
-`id, request_id, verifier_user_id, verifier_org_id (nullable với QT SaaS), verifier_kind (org_admin|platform_admin), method (in_person|video_call), id_document_type (chỉ loại giấy tờ, không lưu số hay ảnh), note, verified_at`.
+`id, request_id, verifier_user_id, verifier_org_id (nullable với QT SaaS), verifier_kind (owner|branch_manager|backup_verifier|platform_admin), method (in_person — chỉ một giá trị; ngoại lệ cần founder duyệt), id_document_type (chỉ loại giấy tờ, không lưu số hay ảnh), note, verified_at, code_half (a|b), code_half_revealed_at`.
 Ràng buộc: `verifier_user_id ≠ subject_user_id`. Ở C3: hai dòng có hai `verifier_user_id` khác nhau và hai `verifier_org_id` khác nhau (hoặc một dòng `platform_admin` khi không có tổ chức thứ hai). Kiểm tra trong service, thêm unique `(request_id, verifier_user_id)`.
 
 ### 2.10d `security_notifications` (identity)
@@ -268,6 +270,17 @@ Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_
 
 `id, occurred_at, source (api|worker|web), fingerprint, message_redacted, count`. Phục vụ cảnh báo (R-17).
 
+## 2a. Danh mục phân loại bảng (FR-022a)
+
+Danh mục ở `apps/api/src/db/table-registry.ts`; CI thất bại nếu có bảng chưa phân loại.
+
+| Loại | Bảng | Policy RLS (ENABLE + FORCE) |
+|---|---|---|
+| tenant | branches, memberships, role_assignments, invitations, module_settings, file_objects, data_exports, audit_events (dòng có tổ chức) | `organization_id = app.org_id` cho `app_user`/`app_job`; `module_settings` thêm policy ghi `TO app_platform` |
+| user | users, sessions, known_devices, mfa_recovery_codes, account_recovery_codes, credential_tokens, security_notifications, recovery_requests, recovery_verifications | `user_id = app.user_id` (hoặc quan hệ xác minh hợp lệ với recovery_*), qua hàm `SECURITY DEFINER` hẹp cho đăng nhập/khôi phục |
+| platform | organizations, platform_admins, audit_events (dòng `organization_id IS NULL`), ops_error_events, audit_anchors | `organizations`: `app_user` chỉ thấy `id = app.org_id`; `TO app_platform` đọc/ghi trường quản trị. `platform_admins`: chỉ `app_platform`. Sự kiện audit nền tảng: `TO app_platform` |
+| global | (danh mục mã không chứa dữ liệu cá nhân, nếu có) | Chỉ đọc |
+
 ## 3. Role PostgreSQL và quyền (D-15 ✅, FR-022a)
 
 | Role | Thuộc tính | Quyền |
@@ -278,7 +291,7 @@ Index: `(organization_id, created_at DESC)`, `(organization_id, action, created_
 | `app_job` | Như `app_user` | Worker; ngữ cảnh được đặt bởi `runTenantJob` (R-12); job nền tảng chỉ gọi hàm `SECURITY DEFINER` hẹp |
 | `app_platform` | LOGIN, `NOBYPASSRLS` | SELECT/UPDATE `organizations`, `module_settings`; INSERT `organizations`; SELECT `v_org_admin_stats`; thao tác C3 qua hàm hẹp; **không có quyền** trên bảng nghiệp vụ tenant |
 
-Mọi bảng có `organization_id`: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có policy. Kiểm tra danh mục tự động (TC-45) chạy trong CI.
+Mọi bảng tenant/user/platform: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có policy cho từng role truy cập. Kiểm tra danh mục tự động (TC-45) chạy theo danh mục phân loại §2a, không dựa vào việc bảng có cột `organization_id` hay không.
 
 ## 4. Kiểm tra dữ liệu (validation) chính
 

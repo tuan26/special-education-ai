@@ -21,7 +21,7 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 | ✅ **D-11** | Có email: đăng nhập bằng email. Giáo viên/phụ huynh không có email: quản lý cấp tên đăng nhập. Đặt lại mật khẩu an toàn. Không bắt phụ huynh tạo email mới | — | Spec 001 FR-011, FR-013 |
 | ✅ **D-13** | Tách riêng chi phí: công cụ phát triển, API AI cho sản phẩm, hạ tầng, nhân sự. Có bảng phân bổ, giới hạn chi tiêu, dự phòng. Không tự động dùng hết ngân sách | **Nguyên tắc đã duyệt; con số phân bổ đang Pending (D-13b)** | `docs/business/budget-allocation.md` |
 | ✅ **D-16** | MFA bắt buộc: Quản trị viên SaaS, Chủ trung tâm, người có quyền quản trị dữ liệu/phân quyền. Vai trò khác tùy chọn, có biện pháp bảo vệ tài khoản và hỗ trợ bật MFA | Ở R0, "người có quyền phân quyền" gồm Quản lý chi nhánh | Spec 001 FR-014 |
-| ✅ **D-17** | Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày. Phụ huynh 14 ngày. Chủ trung tâm và quản trị viên 12 giờ. Thời hạn tuyệt đối cấu hình được. Thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro | Hành chính/Kế toán chưa được nêu, nên **áp tạm 7 ngày** như nhân sự nghiệp vụ (xem D-17b) | Spec 001 FR-017 |
+| ✅ **D-17** | Hết hạn khi không hoạt động: Giáo viên, Chuyên gia 7 ngày. Phụ huynh 14 ngày. Chủ trung tâm và quản trị viên 12 giờ. Thời hạn tuyệt đối cấu hình được. Thu hồi phiên khi đổi mật khẩu hoặc phát hiện rủi ro | Hành chính/Kế toán: founder chưa đồng ý 7 ngày (2026-12-02); được thay bằng đề xuất D-17c | Spec 001 FR-017 |
 | ✅ **D-21** | Cổng pháp lý + bảo mật bắt buộc trước khi design partner dùng Release 1 với dữ liệu trẻ thật. Trước đó chỉ dữ liệu giả lập hoặc đã ẩn danh phù hợp | Ẩn danh phải được rà soát trong NB-03 | `mvp-scope.md` §4 |
 | ✅ **D-15** | 1 database PostgreSQL dùng chung + Row-Level Security (2026-12-02) | RLS là lớp **bắt buộc nhưng không duy nhất**. Tách biệt tenant trên 11 kênh. Role ứng dụng không có BYPASSRLS, không sở hữu bảng, bảng tenant bật FORCE RLS. Tác vụ nền có ngữ cảnh tường minh, không mặc định dùng role đặc quyền. Có test cho ngữ cảnh thiếu/sai/giả mạo | Hiến chương VI (nháp 1.2.0), spec 001 FR-021a, FR-022b, plan |
 | ✅ **D-20** | Chi phí AI dưới 10% doanh thu là **mục tiêu tối ưu dài hạn** (2026-12-02) | Không được đánh đổi độ chính xác hoặc bảo mật để đạt mục tiêu | Hiến chương X (nháp 1.2.0) |
@@ -159,11 +159,13 @@ Usability first.
   |---|---|---|---|
   | **C1 — Tự phục vụ** | Quên mật khẩu; mất thiết bị MFA | Liên kết đặt lại qua email đã xác minh. **Mã khôi phục tài khoản** (in khi kích hoạt) cho tài khoản tên đăng nhập. Mã khôi phục MFA | Chỉ người dùng |
   | **C2 — Tổ chức hỗ trợ** | Tài khoản **chỉ thuộc 1 tổ chức**, mất mọi phương thức tự phục vụ | Người có thẩm quyền (FR-010a) xác minh danh tính trực tiếp tại trung tâm theo quy trình, rồi cấp mã đặt lại một lần | 1 quản trị viên của tổ chức |
-  | **C3 — Xác minh hai bên** | Tài khoản **thuộc nhiều tổ chức**, hoặc là Chủ TT duy nhất, mất mọi phương thức | Hai người xác minh độc lập: quản trị viên có thẩm quyền ở **2 tổ chức khác nhau** mà người dùng là thành viên. Nếu không đủ 2 tổ chức (ví dụ Chủ TT duy nhất), QT SaaS là người xác minh thứ hai, kèm giấy tờ. **Thời gian chờ 24 giờ**, thông báo qua mọi kênh đã đăng ký và tới Chủ TT các tổ chức liên quan; người dùng hủy được | 2 người xác minh + thời gian chờ |
+  | **C3 — Xác minh hai bên** | Tài khoản **thuộc nhiều tổ chức**, hoặc là Chủ TT duy nhất, mất mọi phương thức | Hai người khác nhau **gặp trực tiếp** người dùng (không chấp nhận gọi video). Người xác minh: Chủ TT, QL CN, hoặc **người xác minh dự phòng** do Chủ TT chỉ định trước. Tài khoản nhiều tổ chức: hai người ở hai tổ chức khác nhau. Chủ TT duy nhất: người dự phòng/QL CN + QT SaaS. **Mã đặt lại chia đôi**, mỗi người xác minh chỉ nhận một nửa, nên không ai, kể cả QT SaaS, chiếm được tài khoản. Thời gian chờ 24 giờ (72 giờ nếu tổ chức không có ai đủ điều kiện), thông báo mọi kênh; người dùng hủy được | 2 người xác minh + mã chia đôi + thời gian chờ |
 
 - **Áp dụng cho mọi cấp:** thu hồi mọi phiên sau khi đặt lại mật khẩu/MFA; ghi audit; thông báo bảo mật cho chủ tài khoản (trong ứng dụng + email nếu có).
+- **Sửa sau rà soát bảo mật 2026-12-02:** bản đầu tiên trao mã C3 cho người xác minh thứ hai. Với Chủ TT duy nhất, người đó là QT SaaS, nên QT SaaS có thể chiếm tài khoản và đọc dữ liệu (trái FR-025). Bản hiện tại chia đôi mã và bỏ xác minh qua video.
+- **Rủi ro còn lại:** tổ chức chỉ có duy nhất Chủ TT, không có nhân sự nào khác. Khi đó QT SaaS là người xác minh duy nhất (thời gian chờ 72 giờ, nửa mã thứ hai gửi qua kênh còn đăng ký). Giảm thiểu bằng việc bắt buộc nhắc chỉ định người xác minh dự phòng khi onboarding.
 - **Phòng ngừa:**
-  - Khuyến nghị mỗi tổ chức có ≥ 2 Chủ TT, hoặc 1 Chủ TT dự phòng có MFA.
+  - Khuyến nghị mỗi tổ chức có ≥ 2 Chủ TT, và nhắc chỉ định ≥ 1 người xác minh dự phòng có MFA.
   - Tài khoản tên đăng nhập khi tham gia tổ chức thứ hai phải có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục.
 - **Ưu/nhược:**
   - Ưu: QT SaaS chỉ tham gia trong trường hợp hiếm. Không quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức.
@@ -177,6 +179,17 @@ Usability first.
   - (A) Không dùng dữ liệu thật dưới bất kỳ hình thức nào trước cổng, chỉ dùng dữ liệu giả lập — *an toàn nhất*.
   - (B) Cho phép dữ liệu ẩn danh, với điều kiện: phương pháp ẩn danh được NB-03 chấp thuận bằng văn bản; chỉ dùng ở staging có kiểm soát ngang production; không bao giờ ở local/CI — *khuyến nghị nếu cần dữ liệu thực tế cho UX*.
 - **Rủi ro của B:** dữ liệu trẻ có thể bị nhận diện lại (re-identification), đặc biệt với trung tâm nhỏ.
+
+
+### ⏳ D-29 · Dùng giọng người lớn tình nguyện cho thực nghiệm E1
+
+- **Bối cảnh:** D-26 chỉ cho phép dữ liệu giả lập. Bộ ghi âm D3 (người lớn đọc kịch bản giả lập) có nội dung giả lập, nhưng **giọng nói là dữ liệu cá nhân thật**. Gửi D3 tới nhà cung cấp STT bên ngoài có thể là chuyển dữ liệu ra nước ngoài.
+- **Phương án:**
+  - (A) Chỉ dùng D3 với STT tự host (E1-c); dữ liệu không rời hạ tầng dự án.
+  - (B) Cho phép gửi D3 tới nhà cung cấp trong nước và quốc tế, với điều kiện: người đọc ký đồng ý có nêu rõ việc gửi ra bên ngoài; NB-03 xem mẫu đồng ý; dùng chế độ không lưu dữ liệu của nhà cung cấp nếu có.
+  - (C) Chỉ dùng giọng tổng hợp (TTS): không có dữ liệu cá nhân, nhưng kết quả không đại diện cho thực tế.
+- **Khuyến nghị:** A ngay; B sau khi có mẫu đồng ý được NB-03 xem.
+- **Chi phí:** không đổi (nằm trong 800.000 đ của D-26).
 
 ---
 

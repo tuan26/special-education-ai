@@ -88,8 +88,10 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - **Mọi bảng tenant** bật `ENABLE` + `FORCE ROW LEVEL SECURITY`. FORCE khiến **cả chủ sở hữu** cũng bị RLS áp dụng. Như vậy kể cả khi lỡ chạy bằng `app_migrator`, dữ liệu vẫn được bảo vệ; chỉ superuser hoặc role có BYPASSRLS mới vượt qua được, và ứng dụng không bao giờ dùng hai loại này.
   - **Policy RLS:** `USING` và `WITH CHECK` đều là `organization_id = current_setting('app.org_id', true)::uuid`. `WITH CHECK` chặn ghi dữ liệu sang tổ chức khác.
   - **Ngữ cảnh** đặt bằng `select set_config('app.org_id', $1, true)` với tham số bind (chống chèn), mỗi transaction một lần. Thiếu ngữ cảnh thì `current_setting` trả NULL, kết quả là 0 dòng (**fail-closed**).
+  - **Danh mục phân loại bảng** (tenant/user/platform/global, data-model §2a). Bảng chưa phân loại làm CI thất bại. Có policy riêng `TO app_platform` cho `organizations`, `module_settings`, sự kiện audit nền tảng.
   - **Kiểm tra danh mục tự động (TC-45, chạy trong CI):** truy vấn `pg_class`, `pg_policies`, `pg_roles` để xác nhận:
-    - mọi bảng có cột `organization_id` đều có `relrowsecurity` và `relforcerowsecurity` bằng true, và có ít nhất một policy;
+    - mọi bảng thuộc loại tenant/user/platform đều có `relrowsecurity` và `relforcerowsecurity` bằng true, và có policy cho từng role được cấp quyền;
+    - không có bảng nào trong DB nằm ngoài danh mục;
     - `app_user`/`app_job`/`app_platform` không có `rolbypassrls`, không có `rolsuper`, không sở hữu bảng nào, không là thành viên của `app_owner`.
   - **Bảng danh tính toàn cục `users`:** policy chỉ thấy chính mình hoặc người có membership trong tổ chức hiện hành. Đăng nhập dùng hàm `SECURITY DEFINER` hẹp `auth_lookup_credentials`, chủ sở hữu là `app_owner`, có `SET search_path` cố định, chỉ trả cột cần cho xác thực.
 - **Lý do:** Hai lớp bảo vệ độc lập. Lỗi thiếu điều kiện lọc ở ứng dụng không làm lộ dữ liệu (TC-05).
@@ -130,12 +132,13 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - pg-boss 12 trên cùng PostgreSQL. Worker kết nối bằng role **`app_job`**, không phải role đặc quyền.
   - Chống trùng bằng `singletonKey`/khóa idempotency.
   - Retry với backoff lũy thừa, tối đa 5 lần, sau đó chuyển vào hàng chết và cảnh báo.
-  - **Payload chuẩn:** `{ v, organizationId?, actorUserId?, actorRole?, ...ids }`, có schema Zod theo tên job, chỉ chứa ID. Danh mục job khai báo `tenantScoped: true|false`.
-  - **Kiểm tra khi tạo job:** `organizationId` lấy từ `TenantContext` của người tạo, **không** lấy từ input của client.
+  - **Payload chuẩn:** `{ v, organizationId, actor: { kind: user|system, id }, ...ids, sig }`, có schema Zod theo tên job, chỉ chứa ID. Job tenant **bắt buộc** có `actor`. `system` chỉ dành cho tác nhân trong danh sách trắng (ví dụ `system:audit-verifier`). Danh mục job khai báo `tenantScoped: true|false`.
+  - **Chữ ký:** `sig = HMAC-SHA256(JOB_SIGNING_KEY_Vn, jobName | organizationId | actor | idempotencyKey | hash(payload))`. Khóa có phiên bản. Worker kiểm tra chữ ký trước mọi bước khác; sai chữ ký → thất bại, không retry, cảnh báo (TC-58).
+  - **Kiểm tra khi tạo job:** `organizationId` và `actor` lấy từ `TenantContext` của người tạo, **không** lấy từ input của client.
   - **Kiểm tra khi chạy** (`runTenantJob`), theo thứ tự:
     1. Job có `tenantScoped: true` nhưng thiếu `organizationId` → thất bại, không retry, cảnh báo.
     2. Tổ chức không tồn tại hoặc bị tạm ngừng → bỏ qua và ghi audit.
-    3. `actorUserId` (nếu có) không còn membership hoạt động trong tổ chức → từ chối, ghi audit.
+    3. Actor là người dùng nhưng không còn membership hoạt động trong tổ chức → từ chối, ghi audit.
     4. Hợp lệ → mở transaction, `set_config` ngữ cảnh, rồi gọi handler.
   - Job nền tảng (`tenantScoped: false`) chỉ nằm trong danh sách trắng và chạy bằng `app_job` với quyền tối thiểu (ví dụ dọn phiên hết hạn qua hàm `SECURITY DEFINER` hẹp).
 - **Lý do:** FR-021a(4), FR-022b; test TC-42 → TC-44.
@@ -275,8 +278,9 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 
 - **Quyết định:**
   - **C1:** liên kết email (token 256-bit, lưu hash, 30 phút). 5 mã khôi phục tài khoản, mỗi mã 12 ký tự base32, lưu hash argon2id, tạo khi kích hoạt tài khoản tên đăng nhập và in trên phiếu. 10 mã khôi phục MFA.
-  - **C2:** bảng `recovery_requests` với `level = 'org_assisted'`. Biên bản xác minh gồm: phương thức (gặp trực tiếp/gọi video), loại giấy tờ đã xem (chỉ ghi loại, không ghi số, không lưu ảnh), ghi chú, người xác minh. Có điều kiện bắt buộc người xác minh ≠ chủ tài khoản. Kết quả là mã đặt lại một lần, hết hạn 72 giờ.
-  - **C3:** cùng bảng, `level = 'dual_verification'`. Cần 2 dòng `recovery_verifications` từ 2 người khác nhau, thuộc 2 tổ chức khác nhau mà tài khoản là thành viên (hoặc QT SaaS khi không có tổ chức thứ hai). `cooling_off_until = second_verified_at + 24h`. Một job nền gửi thông báo và chuyển trạng thái khi hết thời gian chờ. Chủ tài khoản hủy được bằng liên kết trong thông báo, hoặc trong ứng dụng nếu còn phiên.
+  - **C2:** bảng `recovery_requests` với `level = 'org_assisted'`. Biên bản xác minh gồm: phương thức (**chỉ gặp trực tiếp**; gọi video dễ bị giả mạo, mọi ngoại lệ cần founder duyệt), loại giấy tờ đã xem (chỉ ghi loại, không ghi số, không lưu ảnh), ghi chú, người xác minh. Có điều kiện bắt buộc người xác minh ≠ chủ tài khoản. Kết quả là mã đặt lại một lần, hết hạn 72 giờ.
+  - **C3:** cùng bảng, `level = 'dual_verification'`. Cần 2 dòng `recovery_verifications` từ 2 người khác nhau, gặp trực tiếp. Người xác minh hợp lệ: Chủ TT, QL CN, người xác minh dự phòng (`memberships.is_recovery_verifier`, có MFA), hoặc QT SaaS trong các trường hợp FR-013c(d)(e). Với tài khoản nhiều tổ chức, hai người phải thuộc hai tổ chức khác nhau. `cooling_off_until = last_verified_at + 24h` (72 giờ ở trường hợp (e)).
+  - **Mã chia đôi:** khi `ready`, sinh mã 2 × 10 ký tự. Nửa A chỉ hiển thị cho người xác minh 1, nửa B chỉ hiển thị cho người xác minh 2, mỗi lần một (`code_half_revealed_at`). Người dùng nhập `{ identifier, halfA, halfB, newPassword }`. Không ai nắm mã đầy đủ. Nhờ vậy QT SaaS không thể chiếm tài khoản Chủ TT (FR-025). Một job nền gửi thông báo và chuyển trạng thái khi hết thời gian chờ. Chủ tài khoản hủy được bằng liên kết trong thông báo, hoặc trong ứng dụng nếu còn phiên.
   - **Trạng thái:** `pending_verification → cooling_off → ready → completed | cancelled | expired` (hết hạn sau 7 ngày nếu không đủ xác minh).
   - Hoàn tất → FR-013d: thu hồi phiên, vô hiệu token, audit, thông báo.
 - **Lý do:** Không có điểm phụ thuộc duy nhất. Không có quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức. Biên bản không lưu giấy tờ tùy thân (giảm thiểu dữ liệu). Mẫu biên bản cần luật sư xem.

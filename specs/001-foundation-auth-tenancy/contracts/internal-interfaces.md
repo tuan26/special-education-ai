@@ -54,7 +54,8 @@ enqueueTenantJob<P extends JobPayload>(ctx: TenantContext, name: TenantJobName, 
   idempotencyKey: string; runAt?: Date; retryLimit?: number;
 }): Promise<{ jobId: string; deduplicated: boolean }>;
 enqueuePlatformJob<P>(name: PlatformJobName /* danh sách trắng */, payload: P, opts: { idempotencyKey: string }): Promise<{ jobId: string; deduplicated: boolean }>;
-// Khi chạy: runTenantJob kiểm tra organizationId có, tổ chức còn hoạt động, actor còn membership (R-12);
+// enqueueTenantJob ghi actor từ ctx và ký HMAC (jobName|orgId|actor|idempotencyKey|hash(payload)).
+// Khi chạy: runTenantJob kiểm tra chữ ký TRƯỚC, rồi organizationId có, tổ chức còn hoạt động, actor còn membership (R-12);
 // thiếu/sai → thất bại an toàn, không retry, audit + cảnh báo.
 registerJobHandler<P>(name: JobName, handler: (ctx: JobContext, payload: P) => Promise<void>): void;
 // JobContext có TenantContext dạng system khi payload có organizationId.

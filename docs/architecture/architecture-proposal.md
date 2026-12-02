@@ -1,6 +1,6 @@
 # Đề xuất Kiến trúc — Modular Monolith tối ưu chi phí
 
-**Phiên bản:** 0.2 — 2026-12-01 · Trạng thái: **D-04, D-05 (có điều kiện), D-08 đã duyệt**; D-06, D-15, D-19 Pending
+**Phiên bản:** 0.2 — 2026-12-01 · Trạng thái: **D-04, D-05 (có điều kiện), D-08, D-15 đã duyệt**; D-06, D-19 Pending
 Liên quan: Hiến chương (`.specify/memory/constitution.md`), `../product/feature-dependencies.md`
 
 > Tài liệu này ở mức kiến trúc. Lựa chọn thư viện chi tiết sẽ được chốt trong `plan.md` của từng

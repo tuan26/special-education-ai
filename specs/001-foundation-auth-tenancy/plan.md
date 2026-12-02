@@ -80,7 +80,7 @@ Hướng kỹ thuật: TypeScript monorepo (Next.js + Fastify), PostgreSQL với
 | IV | Bằng chứng | Không có nội dung chuyên môn | Không áp dụng |
 | V | Usability first | Mobile-first, menu theo vai trò, phụ huynh không cần email, phiếu kích hoạt in được, phiên 7–14 ngày cho người dùng nghiệp vụ, đủ trạng thái tải/rỗng/lỗi, axe | Đạt |
 | VI | Tenant isolation 11 kênh | Các biện pháp:<br>• Bảng tenant RLS `ENABLE` + `FORCE`; chủ sở hữu là `app_owner` (NOLOGIN).<br>• `app_user`/`app_job`/`app_platform` không BYPASSRLS, không sở hữu bảng.<br>• Kiểm tra danh mục tự động (TC-45).<br>• Ngữ cảnh chỉ từ phiên phía máy chủ; thiếu/sai/giả mạo đều bị từ chối (TC-42 → TC-44).<br>• Job: `enqueueTenantJob` lấy ngữ cảnh từ ctx; `runTenantJob` kiểm tra lại khi chạy.<br>• Khóa tệp theo tổ chức; log gắn tổ chức và đã lọc; khôi phục toàn hệ thống, không ghép giữa tổ chức.<br>• Kênh AI/RAG/cache: giao cho feature sử dụng (FR-021a) | Đạt |
-| VII | Test-first | Test ma trận quyền, isolation, phiên viết trước khi triển khai (thứ tự tasks); TC-01 → TC-41 | Đạt |
+| VII | Test-first | Test ma trận quyền, isolation, phiên viết trước khi triển khai (thứ tự tasks); TC-01 → TC-59 | Đạt |
 | VIII | Đơn giản | Một DB làm cả hàng đợi; không Redis/Kafka; 3 tiến trình, 1 codebase backend; dependency-cruiser ép ranh giới | Đạt |
 | IX | Truy vết | `audit_events` append-only (quyền + trigger), ghi cùng transaction; danh mục action cố định | Đạt |
 | X | Chi phí và không khóa nhà cung cấp | Hạ tầng tối thiểu; email, lưu trữ, giám sát lỗi qua interface/adapter; không phụ thuộc dịch vụ trả phí mới. Chưa có chi phí AI (AI Provider Abstraction thiết kế ở `docs/architecture/ai-provider-abstraction.md`, triển khai ở 006) | Đạt |
@@ -125,7 +125,8 @@ apps/
 │   │   ├── config/                 # đọc env + kiểm tra bằng Zod, không log secret
 │   │   ├── db/
 │   │   │   ├── migrations/         # 0001…0005 (up/down)
-│   │   │   ├── roles.sql           # app_migrator, app_user, app_platform, app_job
+│   │   │   ├── table-registry.ts  # phân loại bảng tenant/user/platform/global (FR-022a)
+│   │   │   ├── roles.sql           # app_owner, app_migrator, app_user, app_job, app_platform
 │   │   │   └── seed/synthetic.ts   # chặn khi APP_ENV=production
 │   │   ├── modules/
 │   │   │   ├── identity/           # đăng nhập, mật khẩu, MFA, phiên, thiết bị, throttle
@@ -203,7 +204,7 @@ Không có vi phạm Hiến chương cần biện minh. Ghi chú về độ ph�
 
 | Thành phần | Vì sao cần | Phương án đơn giản hơn bị loại vì |
 |---|---|---|
-| 4 role PostgreSQL (`app_migrator`, `app_user`, `app_platform`, `app_job`) | Thực thi FR-025 (QT SaaS không đọc dữ liệu trẻ) và lớp bảo vệ thứ hai ở DB | Một role duy nhất không chặn được truy cập ở tầng DB |
+| 5 role PostgreSQL (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`) | Thực thi FR-025 (QT SaaS không đọc dữ liệu trẻ) và lớp bảo vệ thứ hai ở DB | Một role duy nhất không chặn được truy cập ở tầng DB |
 | Xác thực tự xây (mỏng) | Yêu cầu D-11, D-16, D-17 và RLS ngữ cảnh đặc thù | Thư viện có sẵn phải tùy biến sâu, dễ sai hơn; dịch vụ ngoài trái ưu tiên D-05 |
 | Chuỗi hash cho nhật ký kiểm toán | Phát hiện sửa đổi kể cả bởi người có quyền DB (FR-028a) | Chỉ dùng quyền + trigger thì không phát hiện được người có quyền chủ sở hữu |
 | Quy trình khôi phục C3 có thời gian chờ | Không để QT SaaS hay một quản trị viên đơn lẻ là điểm phụ thuộc/điểm tấn công (D-24) | Chỉ QT SaaS đặt lại — founder đã từ chối |
