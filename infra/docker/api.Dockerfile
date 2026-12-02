@@ -1,0 +1,25 @@
+# API + worker image (T103). Same image, different command. Non-root, no secrets baked in.
+FROM node:22.23.0-bookworm-slim AS deps
+WORKDIR /app
+RUN corepack enable
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/config/package.json packages/config/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --filter @sea/api... --prod=false
+
+FROM node:22.23.0-bookworm-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=deps /app/packages/contracts/node_modules ./packages/contracts/node_modules
+COPY packages/contracts ./packages/contracts
+COPY apps/api ./apps/api
+RUN groupadd -r app && useradd -r -g app app && mkdir -p /var/lib/sea/files && chown app:app /var/lib/sea/files
+USER app
+WORKDIR /app/apps/api
+ENV FILE_STORAGE_DIR=/var/lib/sea/files
+EXPOSE 3001
+# TypeScript runs through tsx (the code uses constructor parameter properties, not plain type stripping).
+CMD ["node", "--import", "tsx", "src/main.http.ts"]

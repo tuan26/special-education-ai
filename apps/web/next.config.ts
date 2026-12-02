@@ -8,6 +8,8 @@ import { securityOptionsFromEnv, staticSecurityHeaders } from "./lib/security/he
 const apiOrigin = (process.env.API_ORIGIN ?? "http://127.0.0.1:3001").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  // Container image build (infra/docker/web.Dockerfile) sets NEXT_OUTPUT=standalone.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@sea/contracts"],
