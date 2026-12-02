@@ -170,7 +170,7 @@ infra/
 Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII):
 
 1. **Khung dự án:** monorepo, CI (lint/typecheck/depcruise/gitleaks), compose dev, config có kiểm tra.
-2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005, RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
+2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005 (thực tế cuối cùng: 0001–0010, xem data-model §5), RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
 3. **Authz:** policy từ `permissions.md`. **Viết test ma trận trước** (TC-03, TC-11, TC-41).
 4. **Identity:**
    - Các phần: mật khẩu, đăng nhập, throttle (R-16), session + access/refresh token + "ghi nhớ thiết bị" (R-05), MFA tối đa 2 thiết bị + mã khôi phục (R-06), kích hoạt email/tên đăng nhập, khôi phục C1/C2 + thay thế tài khoản (R-28), thông báo bảo mật, thiết bị mới.

@@ -294,7 +294,7 @@ Xem `docs/business/budget-allocation.md` (D-13: nguyên tắc đã duyệt, con 
 - **Module API:** `identity`, `tenancy`, `authz`, `audit`, `platform` (jobs, email, files, export). Chỉ import qua `index.ts`;
   dependency-cruiser kiểm tra trong CI (vòng lặp chỉ tính phụ thuộc lúc chạy).
 - **Role DB:** `app_owner` (NOLOGIN, sở hữu), `app_migrator`, `app_user` (API), `app_job` (worker), `app_platform` (QT SaaS).
-  Truy vấn trước xác thực chỉ qua hàm `SECURITY DEFINER` hẹp. Migration 0001–0009.
+  Truy vấn trước xác thực chỉ qua hàm `SECURITY DEFINER` hẹp. Migration 0001–0010 (danh mục: data-model.md §5).
 - **Phiên:** session phía máy chủ, access 15 phút, refresh xoay vòng (`__Secure-rt`, giới hạn đường dẫn), CSRF double-submit + Origin.
 - **Job:** pg-boss trên Postgres, phong bì ký HMAC; liên kết một lần (lời mời, đặt lại mật khẩu, mở khóa) được sinh **trong job**
   nên token gốc không nằm trong bảng hàng đợi. Lịch chạy định kỳ (kiểm tra chuỗi audit, cảnh báo lỗi) do worker tự đặt vào hàng đợi.

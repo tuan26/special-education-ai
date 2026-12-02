@@ -5,7 +5,7 @@
 ## Trước khi triển khai
 - CI xanh trên PR, gồm lint, kiểm tra kiểu, ranh giới module, gitleaks, audit, toàn bộ test API, migration up → down → up,
   E2E và quét image.
-- Đọc danh sách migration mới. Migration phải **tương thích ngược** với phiên bản API đang chạy: chỉ thêm, chưa xóa.
+- Đọc danh sách migration mới (danh mục hiện tại: 10 migration 0001–0010, `specs/001-foundation-auth-tenancy/data-model.md` §5). Migration phải **tương thích ngược** với phiên bản API đang chạy: chỉ thêm, chưa xóa.
   Việc xóa cột/bảng để sang lần phát hành sau.
 - Sao lưu full thủ công: `pgbackrest --stanza=sea backup --type=full`.
 

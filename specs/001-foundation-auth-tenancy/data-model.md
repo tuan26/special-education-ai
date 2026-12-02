@@ -312,13 +312,20 @@ Mọi bảng tenant/user/platform: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có po
 
 ## 5. Migration
 
-Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. Thứ tự dự kiến:
+Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. **Danh mục thực tế (10 migration, 2026-12-02):**
 
-1. `0001_roles_and_extensions`: citext; role `app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`.
-2. `0002_identity`: users, platform_admins, credential_tokens, mfa_factors, mfa_recovery_codes, account_recovery_codes, sessions, refresh_tokens, known_devices, auth_throttles, recovery_requests, recovery_verifications, security_notifications; hàm `SECURITY DEFINER`.
-3. `0003_tenancy`: organizations, branches, memberships, role_assignments, invitations, module_settings, account_replacements; policy RLS.
-4. `0004_audit`: audit_events (chuỗi hash), audit_anchors, hàm ghi audit, trigger append-only.
-5. `0005_platform`: file_objects, data_exports, ops_error_events, view thống kê.
+| # | Migration | Nội dung |
+|---|---|---|
+| 1 | `0001_roles_and_extensions` | Hàm ngữ cảnh `app_current_org()`/`app_current_user()`, trigger `updated_at` (role tạo bằng `pnpm db:bootstrap`; không dùng `citext`, email ép chữ thường bằng CHECK) |
+| 2 | `0002_identity` | users, platform_admins, credential_tokens, mfa_factors, mfa_recovery_codes, account_recovery_codes, sessions, refresh_tokens, known_devices, auth_throttles, recovery_requests, recovery_verifications, security_notifications; hàm `SECURITY DEFINER` tra cứu trước xác thực |
+| 3 | `0003_tenancy` | organizations, branches, memberships, role_assignments, invitations, module_settings, account_replacements; policy RLS |
+| 4 | `0004_audit` | audit_events (chuỗi hash), audit_anchors, `audit_append`, `audit_verify_chain`, trigger append-only |
+| 5 | `0005_platform` | file_objects, data_exports, ops_error_events, view `v_org_admin_stats`, schema hàng đợi `pgboss` |
+| 6 | `0006_account_lifecycle` | `mfa_factors.confirmed_at`; policy tạo user; tra cứu lời mời/kích hoạt/token; QT SaaS chỉ được tạo lời mời Chủ TT; thu hồi phiên theo tổ chức/thành viên; thông báo cho thành viên |
+| 7 | `0007_owner_invariant` | Trigger ràng buộc trì hoãn giữ ≥ 1 Chủ TT đang hoạt động (FR-020) |
+| 8 | `0008_audit_integrity` | Liệt kê chuỗi, ghi anchor hằng ngày, đối chiếu anchor (FR-028a) |
+| 9 | `0009_recovery` | Hàm khôi phục C2: điều kiện một tổ chức, ghi biên bản, tra cứu và hoàn tất (FR-013b) |
+| 10 | `0010_email_change` | `credential_tokens.target_email`, kiểm tra email trùng không lộ tài khoản (POST /me/email) |
 
 CI chạy up → down → up trên DB trống (TC-26).
 
