@@ -26,7 +26,10 @@ try {
       "Khóa MFA (nhập vào app xác thực)": a.mfaSecret ?? "",
     })),
   );
+  // Machine-readable line for test tooling (synthetic accounts only).
+  if (process.env.SEED_JSON === "1") console.log(`SEED_RESULT ${JSON.stringify(r.accounts)}`);
   console.log("Mã khôi phục MFA demo: DEMORECOVERY00 … DEMORECOVERY09 (dùng được một lần mỗi mã).");
+  console.log("Mã khôi phục tài khoản (tài khoản tên đăng nhập) demo: DEMOACCOUNT0 … DEMOACCOUNT4.");
 } finally {
   await owner.destroy();
 }

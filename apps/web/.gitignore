@@ -5,3 +5,4 @@ test-results/
 *.tsbuildinfo
 tests/full/.state.json
 tests/full/.*.log
+tests/full/.seed.json

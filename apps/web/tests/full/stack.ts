@@ -1,4 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -26,6 +27,9 @@ export interface StackState {
   pids: number[];
 }
 
+/** Throwaway credentials generated per run (never committed, never reused). */
+const rnd = () => randomBytes(24).toString("base64url");
+
 export function stackEnv(): Record<string, string> {
   return {
     APP_ENV: "test",
@@ -36,14 +40,14 @@ export function stackEnv(): Record<string, string> {
     DATABASE_PORT: String(PG_PORT),
     DATABASE_NAME: "sea",
     POSTGRES_SUPERUSER: "postgres",
-    POSTGRES_SUPERUSER_PASSWORD: "e2e-admin-password-123",
-    DB_MIGRATOR_PASSWORD: "e2e-migrator-password",
-    DB_APP_USER_PASSWORD: "e2e-app-user-password",
-    DB_APP_JOB_PASSWORD: "e2e-app-job-password",
-    DB_APP_PLATFORM_PASSWORD: "e2e-app-platform-password",
-    MFA_ENC_KEY_V1: "e2e-mfa-key-0123456789abcdef0123456789",
-    JOB_SIGNING_KEY_V1: "e2e-job-key-0123456789abcdef0123456789",
-    FILE_SIGNING_KEY_V1: "e2e-file-key-0123456789abcdef0123456789",
+    POSTGRES_SUPERUSER_PASSWORD: rnd(),
+    DB_MIGRATOR_PASSWORD: rnd(),
+    DB_APP_USER_PASSWORD: rnd(),
+    DB_APP_JOB_PASSWORD: rnd(),
+    DB_APP_PLATFORM_PASSWORD: rnd(),
+    MFA_ENC_KEY_V1: rnd(),
+    JOB_SIGNING_KEY_V1: rnd(),
+    FILE_SIGNING_KEY_V1: rnd(),
     FILE_STORAGE_DIR: mkdtempSync(join(tmpdir(), "sea-e2e-files-")),
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: String(MAIL_SMTP),

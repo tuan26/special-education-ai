@@ -53,6 +53,21 @@ export async function seedSynthetic(
             email_verified_at: email ? new Date() : null,
           })
           .execute();
+        // Username accounts get their 5 account recovery codes, as a real activation sheet would (FR-013a(b)).
+        if (username) {
+          const batch = newId();
+          for (let i = 0; i < 5; i++)
+            await trx
+              .insertInto("account_recovery_codes")
+              .values({
+                id: newId(),
+                user_id: id,
+                batch_id: batch,
+                code_hash: await hashPassword(`DEMOACCOUNT${i}`),
+                used_at: null,
+              })
+              .execute();
+        }
       }
       let mfaSecret: string | undefined;
       if (opts2.mfa) {
