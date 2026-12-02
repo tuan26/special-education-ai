@@ -15,7 +15,11 @@ export interface BootstrapPasswords {
   appPlatform: string;
 }
 
-export async function bootstrapRoles(admin: pg.ClientConfig, database: string, passwords: BootstrapPasswords) {
+export async function bootstrapRoles(
+  admin: pg.ClientConfig,
+  database: string,
+  passwords: BootstrapPasswords,
+) {
   const client = new pg.Client(admin);
   await client.connect();
   try {

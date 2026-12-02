@@ -15,8 +15,15 @@ let emails: string[] = [];
 beforeAll(async () => {
   const org = await createOrg(admin, "Throttle");
   const h = await hashPassword(PASSWORD);
-  for (const id of [org.teacherAUserId, org.managerAUserId]) await admin.updateTable("users").set({ password_hash: h }).where("id", "=", id).execute();
-  emails = (await admin.selectFrom("users").select("email").where("id", "in", [org.teacherAUserId, org.managerAUserId]).execute()).map((r) => r.email!);
+  for (const id of [org.teacherAUserId, org.managerAUserId])
+    await admin.updateTable("users").set({ password_hash: h }).where("id", "=", id).execute();
+  emails = (
+    await admin
+      .selectFrom("users")
+      .select("email")
+      .where("id", "in", [org.teacherAUserId, org.managerAUserId])
+      .execute()
+  ).map((r) => r.email!);
 });
 afterAll(async () => {
   await admin.destroy();
@@ -50,7 +57,8 @@ describe("login throttling", () => {
     expect((await owner.login(emails[1]!, PASSWORD)).statusCode).toBe(200);
     await owner.post("/api/v1/auth/logout");
 
-    for (const ip of ["192.0.2.1", "192.0.3.1", "192.0.4.1"]) await new Browser(app, ip).login(emails[1]!, WRONG);
+    for (const ip of ["192.0.2.1", "192.0.3.1", "192.0.4.1"])
+      await new Browser(app, ip).login(emails[1]!, WRONG);
     expect((await new Browser(app, "192.0.5.1").login(emails[1]!, PASSWORD)).statusCode).toBe(429);
 
     owner.ip = "203.0.113.41";
@@ -58,7 +66,10 @@ describe("login throttling", () => {
   });
 
   it("stores only hashes of identifiers and sources", async () => {
-    const rows = await admin.selectFrom("auth_throttles" as never).selectAll().execute() as Record<string, unknown>[];
+    const rows = (await admin
+      .selectFrom("auth_throttles" as never)
+      .selectAll()
+      .execute()) as Record<string, unknown>[];
     expect(rows.length).toBeGreaterThan(0);
     const dump = JSON.stringify(rows);
     expect(dump).not.toContain("example.test");

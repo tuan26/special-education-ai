@@ -43,6 +43,9 @@ const registry = new Map<string, JobDefinition<unknown>>();
 export function registerJob<P>(def: JobDefinition<P>): void {
   registry.set(def.name, def as JobDefinition<unknown>);
 }
+export function registeredJobNames(): string[] {
+  return [...registry.keys()];
+}
 export function resetJobRegistry(): void {
   registry.clear();
 }
@@ -51,22 +54,48 @@ export interface JobQueue {
   send(name: string, data: Envelope, options: { singletonKey: string }): Promise<string | null>;
 }
 
-export async function enqueueTenantJob<P>(queue: JobQueue, ring: JobKeyRing, ctx: TenantContext, name: string, payload: P, opts: { idempotencyKey: string }) {
+export async function enqueueTenantJob<P>(
+  queue: JobQueue,
+  ring: JobKeyRing,
+  ctx: TenantContext,
+  name: string,
+  payload: P,
+  opts: { idempotencyKey: string },
+) {
   const def = registry.get(name);
   if (!def || !def.tenantScoped) throw new Error(`unknown tenant job ${name}`);
   def.payload.parse(payload);
-  const fields = { name, organizationId: ctx.organizationId, actor: { kind: "user" as const, id: ctx.userId }, idempotencyKey: opts.idempotencyKey, payload };
+  const fields = {
+    name,
+    organizationId: ctx.organizationId,
+    actor: { kind: "user" as const, id: ctx.userId },
+    idempotencyKey: opts.idempotencyKey,
+    payload,
+  };
   const envelope: Envelope = { v: 1, ...fields, ...signEnvelope(ring, fields) };
   const jobId = await queue.send(name, envelope, { singletonKey: opts.idempotencyKey });
   return { jobId, deduplicated: jobId === null };
 }
 
-export async function enqueuePlatformJob<P>(queue: JobQueue, ring: JobKeyRing, systemActor: string, name: string, payload: P, opts: { idempotencyKey: string }) {
+export async function enqueuePlatformJob<P>(
+  queue: JobQueue,
+  ring: JobKeyRing,
+  systemActor: string,
+  name: string,
+  payload: P,
+  opts: { idempotencyKey: string },
+) {
   const def = registry.get(name);
   if (!def || def.tenantScoped) throw new Error(`unknown platform job ${name}`);
   if (!def.systemActors?.includes(systemActor)) throw new Error("system actor not allowed");
   def.payload.parse(payload);
-  const fields = { name, organizationId: null, actor: { kind: "system" as const, id: systemActor }, idempotencyKey: opts.idempotencyKey, payload };
+  const fields = {
+    name,
+    organizationId: null,
+    actor: { kind: "system" as const, id: systemActor },
+    idempotencyKey: opts.idempotencyKey,
+    payload,
+  };
   const envelope: Envelope = { v: 1, ...fields, ...signEnvelope(ring, fields) };
   const jobId = await queue.send(name, envelope, { singletonKey: opts.idempotencyKey });
   return { jobId, deduplicated: jobId === null };
@@ -74,7 +103,19 @@ export async function enqueuePlatformJob<P>(queue: JobQueue, ring: JobKeyRing, s
 
 export type JobOutcome =
   | { status: "done" }
-  | { status: "rejected"; reason: "unknown_job" | "malformed" | "bad_signature" | "missing_context" | "missing_actor" | "actor_not_allowed" | "org_inactive" | "actor_inactive" | "invalid_payload" };
+  | {
+      status: "rejected";
+      reason:
+        | "unknown_job"
+        | "malformed"
+        | "bad_signature"
+        | "missing_context"
+        | "missing_actor"
+        | "actor_not_allowed"
+        | "org_inactive"
+        | "actor_inactive"
+        | "invalid_payload";
+    };
 
 /** Validates and runs one job with the app_job connection. Never throws for rejections (no retry). */
 export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: unknown): Promise<JobOutcome> {
@@ -83,7 +124,8 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
   const env = parsed.data;
   const def = registry.get(env.name);
   if (!def) return { status: "rejected", reason: "unknown_job" };
-  if (!verifyEnvelope(deps.ring, env, env.kid, env.sig)) return { status: "rejected", reason: "bad_signature" };
+  if (!verifyEnvelope(deps.ring, env, env.kid, env.sig))
+    return { status: "rejected", reason: "bad_signature" };
 
   if (def.tenantScoped) {
     if (!env.organizationId) return { status: "rejected", reason: "missing_context" };
@@ -91,7 +133,8 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
   } else if (env.organizationId !== null) {
     return { status: "rejected", reason: "missing_context" };
   }
-  if (env.actor?.kind === "system" && !def.systemActors?.includes(env.actor.id)) return { status: "rejected", reason: "actor_not_allowed" };
+  if (env.actor?.kind === "system" && !def.systemActors?.includes(env.actor.id))
+    return { status: "rejected", reason: "actor_not_allowed" };
   const payload = def.payload.safeParse(env.payload);
   if (!payload.success) return { status: "rejected", reason: "invalid_payload" };
 
@@ -99,17 +142,32 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
   const actorUserId = env.actor?.kind === "user" ? env.actor.id : null;
   if (orgId) {
     const check = await withDbContext(deps.db, { organizationId: orgId, userId: null }, async (trx) => {
-      const org = await trx.selectFrom("organizations").select("status").where("id", "=", orgId).executeTakeFirst();
+      const org = await trx
+        .selectFrom("organizations")
+        .select("status")
+        .where("id", "=", orgId)
+        .executeTakeFirst();
       if (!org || org.status !== "active") return "org_inactive" as const;
       if (actorUserId) {
-        const m = await trx.selectFrom("memberships").select("status").where("user_id", "=", actorUserId).executeTakeFirst();
+        const m = await trx
+          .selectFrom("memberships")
+          .select("status")
+          .where("user_id", "=", actorUserId)
+          .executeTakeFirst();
         if (!m || m.status !== "active") return "actor_inactive" as const;
       }
       return null;
     });
     if (check) {
       if (check === "actor_inactive") {
-        await recordAuditDetached(deps.db, { organizationId: orgId, actorType: "system", action: "job.rejected", targetType: "job", outcome: "denied", reason: `${env.name}:${check}` });
+        await recordAuditDetached(deps.db, {
+          organizationId: orgId,
+          actorType: "system",
+          action: "job.rejected",
+          targetType: "job",
+          outcome: "denied",
+          reason: `${env.name}:${check}`,
+        });
       }
       return { status: "rejected", reason: check };
     }

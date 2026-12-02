@@ -14,7 +14,10 @@ function equal(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-export function registerCsrf(app: FastifyInstance, opts: { allowedOrigin: string; cookieName: string }): void {
+export function registerCsrf(
+  app: FastifyInstance,
+  opts: { allowedOrigin: string; cookieName: string },
+): void {
   const allowed = new URL(opts.allowedOrigin).origin;
   app.addHook("onRequest", async (req) => {
     if (SAFE.has(req.method)) return;
@@ -22,6 +25,7 @@ export function registerCsrf(app: FastifyInstance, opts: { allowedOrigin: string
     if (!origin || origin !== allowed) throw ForbiddenError("csrf_failed");
     const cookie = req.cookies[opts.cookieName];
     const header = req.headers["x-csrf-token"];
-    if (!cookie || typeof header !== "string" || cookie.length < 32 || !equal(cookie, header)) throw ForbiddenError("csrf_failed");
+    if (!cookie || typeof header !== "string" || cookie.length < 32 || !equal(cookie, header))
+      throw ForbiddenError("csrf_failed");
   });
 }

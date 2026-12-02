@@ -9,7 +9,10 @@ export function registerAuditRedaction(targetType: string, allowedFields: readon
   allowLists.set(targetType, new Set(allowedFields.filter((f) => !NEVER.test(f))));
 }
 
-export function redactSnapshot(targetType: string | null, value: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
+export function redactSnapshot(
+  targetType: string | null,
+  value: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
   if (!value) return null;
   const allowed = targetType ? allowLists.get(targetType) : undefined;
   if (!allowed) return null;

@@ -8,3 +8,7 @@ docs/
 .specify/
 .claude/
 *.md
+playwright-report/
+test-results/
+apps/web/next-env.d.ts
+apps/web/public/

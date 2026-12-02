@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { type Kysely, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
-import { isLocked, LIMITS, onDistinctTarget, onPairFailure, onWindowedAttempt, type ThrottleRecord } from "../domain/throttle.ts";
+import {
+  isLocked,
+  LIMITS,
+  onDistinctTarget,
+  onPairFailure,
+  onWindowedAttempt,
+  type ThrottleRecord,
+} from "../domain/throttle.ts";
 
 /**
  * DB-backed login throttling (T035, FR-018, R-16). State lives in auth_throttles, reached only through
@@ -24,7 +31,14 @@ export function sourceBlock(ip: string): string {
   return "unknown";
 }
 
-export interface LoginKeys { account: Buffer; source: Buffer; pair: Buffer; spray: Buffer; accountId: string; sourceId: string }
+export interface LoginKeys {
+  account: Buffer;
+  source: Buffer;
+  pair: Buffer;
+  spray: Buffer;
+  accountId: string;
+  sourceId: string;
+}
 
 export function loginKeys(identifier: string, ip: string): LoginKeys {
   const accountId = h(`id:${identifier.trim().toLowerCase()}`).toString("hex");
@@ -39,7 +53,14 @@ export function loginKeys(identifier: string, ip: string): LoginKeys {
   };
 }
 
-interface Row { key_hash: Buffer; failure_count: number; target_hashes: Buffer[]; window_started_at: Date; locked_until: Date | null; lock_level: number }
+interface Row {
+  key_hash: Buffer;
+  failure_count: number;
+  target_hashes: Buffer[];
+  window_started_at: Date;
+  locked_until: Date | null;
+  lock_level: number;
+}
 
 const toRecord = (r: Row): ThrottleRecord => ({
   failureCount: r.failure_count,
@@ -59,7 +80,9 @@ export class LoginThrottle {
 
   private async put(key: Buffer, kind: Kind, rec: ThrottleRecord): Promise<void> {
     const targets = rec.targetHashes.map((t) => Buffer.from(t, "hex"));
-    await sql`select throttle_put(${key}, ${kind}, ${rec.failureCount}, ${targets}::bytea[], ${rec.windowStartedAt}, ${rec.lockedUntil}, ${rec.lockLevel}::smallint)`.execute(this.db);
+    await sql`select throttle_put(${key}, ${kind}, ${rec.failureCount}, ${targets}::bytea[], ${rec.windowStartedAt}, ${rec.lockedUntil}, ${rec.lockLevel}::smallint)`.execute(
+      this.db,
+    );
   }
 
   /**
@@ -72,7 +95,17 @@ export class LoginThrottle {
     const source = get(k.source);
     const blocked = isLocked(source, now) || isLocked(get(k.pair), now) || isLocked(get(k.spray), now);
     if (!isLocked(source, now)) {
-      await this.put(k.source, "source", onWindowedAttempt(source, now, LIMITS.sourceWindowMinutes, LIMITS.sourceMaxAttempts, LIMITS.sourceWindowMinutes));
+      await this.put(
+        k.source,
+        "source",
+        onWindowedAttempt(
+          source,
+          now,
+          LIMITS.sourceWindowMinutes,
+          LIMITS.sourceMaxAttempts,
+          LIMITS.sourceWindowMinutes,
+        ),
+      );
     }
     return { blocked, accountLocked: isLocked(get(k.account), now) };
   }
@@ -82,9 +115,28 @@ export class LoginThrottle {
     const state = await this.load([k.pair, k.spray, k.account]);
     const get = (b: Buffer) => state.get(b.toString("hex"));
     await this.put(k.pair, "pair", onPairFailure(get(k.pair), now));
-    await this.put(k.spray, "spray", onDistinctTarget(get(k.spray), now, k.accountId, LIMITS.sprayWindowMinutes, LIMITS.sprayMaxAccounts, LIMITS.sprayLockMinutes));
+    await this.put(
+      k.spray,
+      "spray",
+      onDistinctTarget(
+        get(k.spray),
+        now,
+        k.accountId,
+        LIMITS.sprayWindowMinutes,
+        LIMITS.sprayMaxAccounts,
+        LIMITS.sprayLockMinutes,
+      ),
+    );
     const before = get(k.account);
-    const account = onDistinctTarget(before, now, k.sourceId, LIMITS.accountWindowMinutes, LIMITS.accountDistinctSources, LIMITS.accountLockMinutes, true);
+    const account = onDistinctTarget(
+      before,
+      now,
+      k.sourceId,
+      LIMITS.accountWindowMinutes,
+      LIMITS.accountDistinctSources,
+      LIMITS.accountLockMinutes,
+      true,
+    );
     await this.put(k.account, "account", account);
     return { accountLockedNow: !isLocked(before, now) && isLocked(account, now) };
   }

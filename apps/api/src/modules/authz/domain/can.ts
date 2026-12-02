@@ -11,7 +11,9 @@ export function can(ctx: TenantContext, action: Action, resource?: ResourceRef):
   if (grant === null) return { allowed: false, reason: "no_permission" };
   if (requiresMfa(action) && !ctx.mfaVerified) return { allowed: false, reason: "mfa_required" };
   if (grant === "self") {
-    return resource?.ownerUserId === ctx.userId ? { allowed: true } : { allowed: false, reason: "out_of_scope" };
+    return resource?.ownerUserId === ctx.userId
+      ? { allowed: true }
+      : { allowed: false, reason: "out_of_scope" };
   }
   if (grant === "O") return { allowed: true };
   // grant === "B": an org-wide assignment covers every branch; otherwise the resource branch must be in scope.

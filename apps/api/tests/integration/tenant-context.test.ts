@@ -29,33 +29,88 @@ describe("resolveTenantContext", () => {
       { role: "specialist", branchId: a.branchB },
       { role: "teacher", branchId: a.branchA },
     ]);
-    const ctx = await resolveTenantContext(appUser, { ...base, userId: user, activeOrganizationId: a.orgId, activeRole: "specialist" }, "r1");
+    const ctx = await resolveTenantContext(
+      appUser,
+      { ...base, userId: user, activeOrganizationId: a.orgId, activeRole: "specialist" },
+      "r1",
+    );
     expect(ctx.scopes).toHaveLength(2);
     expect(ctx.activeRole).toBe("specialist");
     expect(ctx.mfaVerified).toBe(false);
   });
 
   it("missing context is rejected (TC-42)", async () => {
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: a.ownerUserId, activeOrganizationId: null, activeRole: null }, "r"), "missing");
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: a.ownerUserId, activeOrganizationId: null, activeRole: null },
+        "r",
+      ),
+      "missing",
+    );
   });
 
   it("an organization the user is not a member of is rejected (TC-43)", async () => {
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: a.ownerUserId, activeOrganizationId: b.orgId, activeRole: "owner" }, "r"), "membership_inactive");
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: a.ownerUserId, activeOrganizationId: b.orgId, activeRole: "owner" },
+        "r",
+      ),
+      "membership_inactive",
+    );
   });
 
   it("a role the user does not (or no longer) hold is rejected (TC-43)", async () => {
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: a.teacherAUserId, activeOrganizationId: a.orgId, activeRole: "owner" }, "r"), "role_revoked");
-    await admin.updateTable("role_assignments").set({ revoked_at: new Date() }).where("role", "=", "branch_manager").where("organization_id", "=", a.orgId).execute();
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: a.managerAUserId, activeOrganizationId: a.orgId, activeRole: "branch_manager" }, "r"), "role_revoked");
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: a.teacherAUserId, activeOrganizationId: a.orgId, activeRole: "owner" },
+        "r",
+      ),
+      "role_revoked",
+    );
+    await admin
+      .updateTable("role_assignments")
+      .set({ revoked_at: new Date() })
+      .where("role", "=", "branch_manager")
+      .where("organization_id", "=", a.orgId)
+      .execute();
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: a.managerAUserId, activeOrganizationId: a.orgId, activeRole: "branch_manager" },
+        "r",
+      ),
+      "role_revoked",
+    );
   });
 
   it("a deactivated membership is rejected (TC-43)", async () => {
-    await admin.updateTable("memberships").set({ status: "deactivated" }).where("user_id", "=", a.teacherAUserId).execute();
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: a.teacherAUserId, activeOrganizationId: a.orgId, activeRole: "teacher" }, "r"), "membership_inactive");
+    await admin
+      .updateTable("memberships")
+      .set({ status: "deactivated" })
+      .where("user_id", "=", a.teacherAUserId)
+      .execute();
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: a.teacherAUserId, activeOrganizationId: a.orgId, activeRole: "teacher" },
+        "r",
+      ),
+      "membership_inactive",
+    );
   });
 
   it("a suspended organization is rejected (TC-43)", async () => {
     await admin.updateTable("organizations").set({ status: "suspended" }).where("id", "=", b.orgId).execute();
-    await expectReject(resolveTenantContext(appUser, { ...base, userId: b.ownerUserId, activeOrganizationId: b.orgId, activeRole: "owner" }, "r"), "org_suspended");
+    await expectReject(
+      resolveTenantContext(
+        appUser,
+        { ...base, userId: b.ownerUserId, activeOrganizationId: b.orgId, activeRole: "owner" },
+        "r",
+      ),
+      "org_suspended",
+    );
   });
 });

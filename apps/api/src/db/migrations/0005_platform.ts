@@ -46,14 +46,18 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   `.execute(db);
 
   for (const t of ["file_objects", "data_exports"]) {
-    await sql.raw(`
+    await sql
+      .raw(
+        `
       ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;
       ALTER TABLE ${t} FORCE ROW LEVEL SECURITY;
       CREATE POLICY owner_access ON ${t} FOR ALL TO app_owner USING (true) WITH CHECK (true);
       CREATE POLICY tenant_isolation ON ${t} FOR ALL TO app_user, app_job
         USING (organization_id = app_current_org()) WITH CHECK (organization_id = app_current_org());
       GRANT SELECT, INSERT, UPDATE ON ${t} TO app_user, app_job;
-    `).execute(db);
+    `,
+      )
+      .execute(db);
   }
   await sql`
     ALTER TABLE ops_error_events ENABLE ROW LEVEL SECURITY;
@@ -75,12 +79,16 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   `.execute(db);
 
   await sql.raw(getConstructionPlans(QUEUE_SCHEMA)).execute(db);
-  await sql.raw(`
+  await sql
+    .raw(
+      `
     GRANT USAGE ON SCHEMA ${QUEUE_SCHEMA} TO app_user, app_job;
     GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${QUEUE_SCHEMA} TO app_user, app_job;
     GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA ${QUEUE_SCHEMA} TO app_user, app_job;
     GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA ${QUEUE_SCHEMA} TO app_user, app_job;
-  `).execute(db);
+  `,
+    )
+    .execute(db);
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {

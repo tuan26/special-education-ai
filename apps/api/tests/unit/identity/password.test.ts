@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { checkPasswordPolicy, hashPassword, verifyPassword } from "../../../src/modules/identity/domain/password.ts";
+import {
+  checkPasswordPolicy,
+  hashPassword,
+  verifyPassword,
+} from "../../../src/modules/identity/domain/password.ts";
 
 // TC-38 / FR-012.
 describe("password policy", () => {
@@ -15,8 +19,12 @@ describe("password policy", () => {
     expect(checkPasswordPolicy("MatKhau123", {})).toContain("too_common");
   });
   it("rejects passwords containing the username or email local part", () => {
-    expect(checkPasswordPolicy("lan.nguyen-2026!", { username: "lan.nguyen" })).toContain("contains_identifier");
-    expect(checkPasswordPolicy("giaovien.hoa999x", { email: "giaovien.hoa@example.test" })).toContain("contains_identifier");
+    expect(checkPasswordPolicy("lan.nguyen-2026!", { username: "lan.nguyen" })).toContain(
+      "contains_identifier",
+    );
+    expect(checkPasswordPolicy("giaovien.hoa999x", { email: "giaovien.hoa@example.test" })).toContain(
+      "contains_identifier",
+    );
   });
   it("hashes with argon2id and verifies", async () => {
     const h = await hashPassword("một mật khẩu đủ dài");

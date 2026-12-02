@@ -47,17 +47,34 @@ describe("RLS fail-closed (TC-05, TC-42)", () => {
   it("WITH CHECK blocks writing a row into another organization", async () => {
     await expect(
       withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId }, (trx) =>
-        trx.insertInto("branches").values({ id: uuidv7(), organization_id: b.orgId, name: "Chi nhánh lạ", address: null, phone: null }).execute(),
+        trx
+          .insertInto("branches")
+          .values({
+            id: uuidv7(),
+            organization_id: b.orgId,
+            name: "Chi nhánh lạ",
+            address: null,
+            phone: null,
+          })
+          .execute(),
       ),
     ).rejects.toThrow(/row-level security/);
   });
 
   it("an update targeting another organization's row affects nothing", async () => {
     const result = await withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId }, (trx) =>
-      trx.updateTable("branches").set({ name: "Đã bị sửa" }).where("organization_id", "=", b.orgId).executeTakeFirst(),
+      trx
+        .updateTable("branches")
+        .set({ name: "Đã bị sửa" })
+        .where("organization_id", "=", b.orgId)
+        .executeTakeFirst(),
     );
     expect(Number(result.numUpdatedRows)).toBe(0);
-    const still = await admin.selectFrom("branches").select("name").where("organization_id", "=", b.orgId).execute();
+    const still = await admin
+      .selectFrom("branches")
+      .select("name")
+      .where("organization_id", "=", b.orgId)
+      .execute();
     expect(still.every((r) => r.name !== "Đã bị sửa")).toBe(true);
   });
 
@@ -74,9 +91,16 @@ describe("RLS fail-closed (TC-05, TC-42)", () => {
   it("platform role cannot read tenant business tables", async () => {
     const platform = dbAs("app_platform");
     try {
-      await expect(platform.selectFrom("memberships").selectAll().execute()).rejects.toThrow(/permission denied/);
-      await expect(platform.selectFrom("branches").selectAll().execute()).rejects.toThrow(/permission denied/);
-      const stats = await sql<{ organization_id: string; member_count: string }>`select * from v_org_admin_stats where organization_id = ${a.orgId}`.execute(platform);
+      await expect(platform.selectFrom("memberships").selectAll().execute()).rejects.toThrow(
+        /permission denied/,
+      );
+      await expect(platform.selectFrom("branches").selectAll().execute()).rejects.toThrow(
+        /permission denied/,
+      );
+      const stats = await sql<{
+        organization_id: string;
+        member_count: string;
+      }>`select * from v_org_admin_stats where organization_id = ${a.orgId}`.execute(platform);
       expect(Number(stats.rows[0]?.member_count)).toBe(3);
     } finally {
       await platform.destroy();

@@ -7,14 +7,31 @@ export const QUEUE_SCHEMA = "pgboss";
  * pg-boss adapter. The schema is created by migrations (owner role); runtime roles never run DDL,
  * so automatic migration/schema creation is disabled.
  */
-export function createPgBoss(connection: { host: string; port: number; database: string; user: string; password: string }) {
-  return new PgBoss({ ...connection, schema: QUEUE_SCHEMA, migrate: false, createSchema: false, schedule: false, supervise: false });
+export function createPgBoss(connection: {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+}) {
+  return new PgBoss({
+    ...connection,
+    schema: QUEUE_SCHEMA,
+    migrate: false,
+    createSchema: false,
+    schedule: false,
+    supervise: false,
+  });
 }
 
 export function pgBossQueue(boss: PgBoss): JobQueue {
   return {
     send: (name: string, data: Envelope, options: { singletonKey: string }) =>
-      boss.send(name, data as unknown as object, { singletonKey: options.singletonKey, retryLimit: 5, retryBackoff: true }),
+      boss.send(name, data as unknown as object, {
+        singletonKey: options.singletonKey,
+        retryLimit: 5,
+        retryBackoff: true,
+      }),
   };
 }
 

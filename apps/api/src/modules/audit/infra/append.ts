@@ -37,5 +37,7 @@ export async function recordAudit(trx: Transaction<DB>, e: AuditEventInput): Pro
 
 /** Records an event in its own transaction: used for denied/failed actions whose main transaction rolls back. */
 export async function recordAuditDetached(db: Kysely<DB>, e: AuditEventInput): Promise<void> {
-  await withDbContext(db, { organizationId: e.organizationId, userId: e.actorUserId ?? null }, (trx) => append(trx, e));
+  await withDbContext(db, { organizationId: e.organizationId, userId: e.actorUserId ?? null }, (trx) =>
+    append(trx, e),
+  );
 }

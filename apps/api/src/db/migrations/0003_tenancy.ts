@@ -117,16 +117,27 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     ALTER TABLE recovery_requests ADD CONSTRAINT recovery_requests_org_fk FOREIGN KEY (organization_id) REFERENCES organizations (id);
   `.execute(db);
 
-  const tenantTables = ["branches", "memberships", "role_assignments", "invitations", "module_settings", "account_replacements"];
+  const tenantTables = [
+    "branches",
+    "memberships",
+    "role_assignments",
+    "invitations",
+    "module_settings",
+    "account_replacements",
+  ];
   for (const t of tenantTables) {
-    await sql.raw(`
+    await sql
+      .raw(
+        `
       ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;
       ALTER TABLE ${t} FORCE ROW LEVEL SECURITY;
       CREATE POLICY owner_access ON ${t} FOR ALL TO app_owner USING (true) WITH CHECK (true);
       CREATE POLICY tenant_isolation ON ${t} FOR ALL TO app_user, app_job
         USING (organization_id = app_current_org()) WITH CHECK (organization_id = app_current_org());
       GRANT SELECT, INSERT, UPDATE ON ${t} TO app_user, app_job;
-    `).execute(db);
+    `,
+      )
+      .execute(db);
   }
 
   await sql`

@@ -7,7 +7,9 @@ import { createDbErrorReporter } from "./modules/platform/index.ts";
 
 /** HTTP entry point. Connects as app_user only (never owner/superuser). */
 const config = loadConfig();
-const db = new Kysely<DB>({ dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, "app_user"), max: 10 }) }) });
+const db = new Kysely<DB>({
+  dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, "app_user"), max: 10 }) }),
+});
 const app = buildApp({ db, config, reporter: createDbErrorReporter(db) });
 
 const shutdown = async () => {

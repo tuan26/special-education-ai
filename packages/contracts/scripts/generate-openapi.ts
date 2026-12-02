@@ -14,7 +14,14 @@ const doc = {
   components: { schemas: { ProblemDetail: json(ProblemDetail), HealthResponse: json(HealthResponse) } },
   paths: {
     "/api/v1/health/live": {
-      get: { responses: { "200": { description: "Liveness", content: { "application/json": { schema: { $ref: "#/components/schemas/HealthResponse" } } } } } },
+      get: {
+        responses: {
+          "200": {
+            description: "Liveness",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/HealthResponse" } } },
+          },
+        },
+      },
     },
   },
 };

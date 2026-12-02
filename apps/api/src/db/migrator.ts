@@ -34,6 +34,8 @@ export function createMigrator(db: Kysely<unknown>): Migrator {
 export function assertMigrationResult(result: MigrationResultSet): void {
   if (result.error) {
     const failed = result.results?.find((r) => r.status === "Error");
-    throw new Error(`Migration failed${failed ? ` at ${failed.migrationName}` : ""}: ${String(result.error)}`);
+    throw new Error(
+      `Migration failed${failed ? ` at ${failed.migrationName}` : ""}: ${String(result.error)}`,
+    );
   }
 }

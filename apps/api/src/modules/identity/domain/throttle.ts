@@ -33,21 +33,54 @@ export function isLocked(rec: ThrottleRecord | undefined, now: Date): boolean {
 export function onPairFailure(rec: ThrottleRecord | undefined, now: Date): ThrottleRecord {
   const count = (rec?.failureCount ?? 0) + 1;
   const level = rec?.lockLevel ?? 0;
-  if (count < LIMITS.pairFreeFailures) return { failureCount: count, targetHashes: [], windowStartedAt: rec?.windowStartedAt ?? now, lockedUntil: null, lockLevel: level };
+  if (count < LIMITS.pairFreeFailures)
+    return {
+      failureCount: count,
+      targetHashes: [],
+      windowStartedAt: rec?.windowStartedAt ?? now,
+      lockedUntil: null,
+      lockLevel: level,
+    };
   const lockMinutes = LIMITS.pairLockMinutes[Math.min(level, LIMITS.pairLockMinutes.length - 1)]!;
-  return { failureCount: 0, targetHashes: [], windowStartedAt: now, lockedUntil: new Date(now.getTime() + minutes(lockMinutes)), lockLevel: level + 1 };
+  return {
+    failureCount: 0,
+    targetHashes: [],
+    windowStartedAt: now,
+    lockedUntil: new Date(now.getTime() + minutes(lockMinutes)),
+    lockLevel: level + 1,
+  };
 }
 
 /** Sliding counter within a window; locks when the window maximum is exceeded. */
-export function onWindowedAttempt(rec: ThrottleRecord | undefined, now: Date, windowMin: number, max: number, lockMin: number): ThrottleRecord {
+export function onWindowedAttempt(
+  rec: ThrottleRecord | undefined,
+  now: Date,
+  windowMin: number,
+  max: number,
+  lockMin: number,
+): ThrottleRecord {
   const fresh = !rec || now.getTime() - rec.windowStartedAt.getTime() > minutes(windowMin);
   const count = (fresh ? 0 : rec!.failureCount) + 1;
   const windowStartedAt = fresh ? now : rec!.windowStartedAt;
-  return { failureCount: count, targetHashes: fresh ? [] : rec!.targetHashes, windowStartedAt, lockedUntil: count > max ? new Date(now.getTime() + minutes(lockMin)) : rec?.lockedUntil ?? null, lockLevel: 0 };
+  return {
+    failureCount: count,
+    targetHashes: fresh ? [] : rec!.targetHashes,
+    windowStartedAt,
+    lockedUntil: count > max ? new Date(now.getTime() + minutes(lockMin)) : (rec?.lockedUntil ?? null),
+    lockLevel: 0,
+  };
 }
 
 /** Distinct-target counter: spraying (one source → many accounts) or distributed attack (many sources → one account). */
-export function onDistinctTarget(rec: ThrottleRecord | undefined, now: Date, target: string, windowMin: number, maxDistinct: number, lockMin: number, inclusive = false): ThrottleRecord {
+export function onDistinctTarget(
+  rec: ThrottleRecord | undefined,
+  now: Date,
+  target: string,
+  windowMin: number,
+  maxDistinct: number,
+  lockMin: number,
+  inclusive = false,
+): ThrottleRecord {
   const fresh = !rec || now.getTime() - rec.windowStartedAt.getTime() > minutes(windowMin);
   const targets = new Set(fresh ? [] : rec!.targetHashes);
   targets.add(target);
@@ -56,7 +89,7 @@ export function onDistinctTarget(rec: ThrottleRecord | undefined, now: Date, tar
     failureCount: (fresh ? 0 : rec!.failureCount) + 1,
     targetHashes: [...targets],
     windowStartedAt: fresh ? now : rec!.windowStartedAt,
-    lockedUntil: exceeded ? new Date(now.getTime() + minutes(lockMin)) : rec?.lockedUntil ?? null,
+    lockedUntil: exceeded ? new Date(now.getTime() + minutes(lockMin)) : (rec?.lockedUntil ?? null),
     lockLevel: 0,
   };
 }

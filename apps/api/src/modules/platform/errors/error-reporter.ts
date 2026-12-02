@@ -23,7 +23,10 @@ export function createDbErrorReporter(db: Kysely<DB>): ErrorReporter {
     async capture(err, meta) {
       const name = err instanceof Error ? err.name : "UnknownError";
       const message = redactMessage(err instanceof Error ? err.message : String(err));
-      const fingerprint = createHash("sha256").update(`${meta.source}:${name}:${message}`).digest("hex").slice(0, 32);
+      const fingerprint = createHash("sha256")
+        .update(`${meta.source}:${name}:${message}`)
+        .digest("hex")
+        .slice(0, 32);
       await db
         .insertInto("ops_error_events")
         .values({ id: newId(), source: meta.source, fingerprint, message_redacted: `${name}: ${message}` })

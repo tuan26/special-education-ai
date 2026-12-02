@@ -18,7 +18,12 @@ export function registerSubjectAccessProvider(p: SubjectAccessProvider): void {
   providers.set(p.subjectType, p);
 }
 
-export async function canAccessSubject(ctx: TenantContext, subjectType: string, subjectId: string, action: Action | string): Promise<boolean> {
+export async function canAccessSubject(
+  ctx: TenantContext,
+  subjectType: string,
+  subjectId: string,
+  action: Action | string,
+): Promise<boolean> {
   const p = providers.get(subjectType);
   if (!p) return false;
   return p.canAccess(ctx, subjectId, action);

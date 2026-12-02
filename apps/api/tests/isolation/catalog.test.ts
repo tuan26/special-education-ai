@@ -30,11 +30,23 @@ describe("database catalog (TC-45)", () => {
   });
 
   it("tenant tables restrict app roles by organization_id in USING and WITH CHECK", async () => {
-    const tenant = Object.entries(TABLE_REGISTRY).filter(([, c]) => c === "tenant").map(([t]) => t);
-    const { rows } = await sql<{ tablename: string; qual: string | null; with_check: string | null; roles: string[]; cmd: string }>`
-      select tablename, qual, with_check, roles::text[] as roles, cmd from pg_policies where schemaname = 'public'`.execute(admin);
+    const tenant = Object.entries(TABLE_REGISTRY)
+      .filter(([, c]) => c === "tenant")
+      .map(([t]) => t);
+    const { rows } = await sql<{
+      tablename: string;
+      qual: string | null;
+      with_check: string | null;
+      roles: string[];
+      cmd: string;
+    }>`
+      select tablename, qual, with_check, roles::text[] as roles, cmd from pg_policies where schemaname = 'public'`.execute(
+      admin,
+    );
     for (const t of tenant) {
-      const appPolicies = rows.filter((r) => r.tablename === t && r.roles.some((x) => x === "app_user" || x === "app_job"));
+      const appPolicies = rows.filter(
+        (r) => r.tablename === t && r.roles.some((x) => x === "app_user" || x === "app_job"),
+      );
       expect(appPolicies.length, `${t} has a policy for app roles`).toBeGreaterThan(0);
       for (const p of appPolicies) {
         expect(p.qual ?? "", `${t} USING`).toContain("app_current_org()");
@@ -44,7 +56,13 @@ describe("database catalog (TC-45)", () => {
   });
 
   it("application login roles cannot bypass RLS, are not superusers, and own no objects", async () => {
-    const { rows } = await sql<{ rolname: string; rolbypassrls: boolean; rolsuper: boolean; owned: number; in_owner: boolean }>`
+    const { rows } = await sql<{
+      rolname: string;
+      rolbypassrls: boolean;
+      rolsuper: boolean;
+      owned: number;
+      in_owner: boolean;
+    }>`
       select r.rolname, r.rolbypassrls, r.rolsuper,
              (select count(*)::int from pg_class c where c.relowner = r.oid) as owned,
              pg_has_role(r.rolname, 'app_owner', 'MEMBER') as in_owner
@@ -61,7 +79,9 @@ describe("database catalog (TC-45)", () => {
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = any(${["public", ...INFRA_SCHEMAS]}) and c.relkind in ('r', 'v', 'p')`.execute(admin);
     expect(rows.filter((r) => r.owner !== "app_owner").map((r) => r.relname)).toEqual([]);
-    const { rows: owner } = await sql<{ rolcanlogin: boolean }>`select rolcanlogin from pg_roles where rolname = 'app_owner'`.execute(admin);
+    const { rows: owner } = await sql<{
+      rolcanlogin: boolean;
+    }>`select rolcanlogin from pg_roles where rolname = 'app_owner'`.execute(admin);
     expect(owner[0]?.rolcanlogin).toBe(false);
   });
 });

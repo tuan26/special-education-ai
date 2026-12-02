@@ -176,25 +176,50 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 
   // RLS: owner access is only reachable through SECURITY DEFINER functions (app_owner is NOLOGIN).
   const userTables = [
-    "users", "platform_admins", "credential_tokens", "mfa_factors", "mfa_recovery_codes",
-    "account_recovery_codes", "sessions", "refresh_tokens", "known_devices", "auth_throttles",
-    "recovery_requests", "recovery_verifications", "security_notifications",
+    "users",
+    "platform_admins",
+    "credential_tokens",
+    "mfa_factors",
+    "mfa_recovery_codes",
+    "account_recovery_codes",
+    "sessions",
+    "refresh_tokens",
+    "known_devices",
+    "auth_throttles",
+    "recovery_requests",
+    "recovery_verifications",
+    "security_notifications",
   ];
   for (const t of userTables) {
-    await sql.raw(`
+    await sql
+      .raw(
+        `
       ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;
       ALTER TABLE ${t} FORCE ROW LEVEL SECURITY;
       CREATE POLICY owner_access ON ${t} FOR ALL TO app_owner USING (true) WITH CHECK (true);
-    `).execute(db);
+    `,
+      )
+      .execute(db);
   }
-  const ownRows = ["credential_tokens", "mfa_factors", "mfa_recovery_codes", "account_recovery_codes",
-    "sessions", "known_devices", "security_notifications"];
+  const ownRows = [
+    "credential_tokens",
+    "mfa_factors",
+    "mfa_recovery_codes",
+    "account_recovery_codes",
+    "sessions",
+    "known_devices",
+    "security_notifications",
+  ];
   for (const t of ownRows) {
-    await sql.raw(`
+    await sql
+      .raw(
+        `
       CREATE POLICY own_rows ON ${t} FOR ALL TO app_user, app_job
         USING (user_id = app_current_user()) WITH CHECK (user_id = app_current_user());
       GRANT SELECT, INSERT, UPDATE ON ${t} TO app_user, app_job;
-    `).execute(db);
+    `,
+      )
+      .execute(db);
   }
   await sql`
     CREATE POLICY own_session_tokens ON refresh_tokens FOR ALL TO app_user, app_job

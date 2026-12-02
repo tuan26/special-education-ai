@@ -27,7 +27,9 @@ export default tseslint.config(
   },
   {
     files: ["**/*.cjs", "**/scripts/**", "**/cli/**", "apps/api/src/db/seed/**"],
-    languageOptions: { globals: { module: "writable", require: "readonly", process: "readonly", __dirname: "readonly" } },
+    languageOptions: {
+      globals: { module: "writable", require: "readonly", process: "readonly", __dirname: "readonly" },
+    },
     rules: { "no-console": "off", "@typescript-eslint/no-require-imports": "off" },
   },
 );

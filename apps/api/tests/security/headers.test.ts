@@ -18,6 +18,7 @@ describe("API security headers", () => {
     expect(res.headers["cache-control"]).toBe("no-store");
     expect(res.headers["x-powered-by"]).toBeUndefined();
     expect(res.headers["referrer-policy"]).toBe("no-referrer");
+    expect(res.headers["x-ratelimit-limit"]).toBe("600");
   });
 
   it("errors are problem+json without stack traces", async () => {

@@ -2,7 +2,9 @@
   "name": "special-education-ai",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel --filter @sea/api --filter @sea/web dev",
     "build": "pnpm -r build",
@@ -11,11 +13,12 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "depcruise": "depcruise --config packages/config/dependency-cruiser.cjs apps/api/src",
-    "test:unit": "pnpm --filter @sea/api test:unit",
+    "test:unit": "pnpm -r test:unit",
     "test:integration": "pnpm --filter @sea/api test:integration",
     "test:isolation": "pnpm --filter @sea/api test:isolation",
     "test:security": "pnpm --filter @sea/api test:security",
     "test:e2e": "pnpm --filter @sea/web test:e2e",
+    "db:bootstrap": "pnpm --filter @sea/api db:bootstrap",
     "db:migrate": "pnpm --filter @sea/api db:migrate",
     "db:migrate:roundtrip": "pnpm --filter @sea/api db:migrate:roundtrip",
     "db:seed:synthetic": "pnpm --filter @sea/api db:seed:synthetic"

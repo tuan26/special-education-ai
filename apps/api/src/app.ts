@@ -1,4 +1,5 @@
 import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type Kysely, sql } from "kysely";
 import { ZodError } from "zod";
@@ -24,12 +25,24 @@ export interface AppDeps {
 
 export function buildApp(deps: AppDeps): FastifyInstance {
   const clock = deps.clock ?? systemClock;
-  const common = { genReqId: () => newId(), trustProxy: deps.config.TRUST_PROXY ?? false, bodyLimit: 64 * 1024 };
-  const app: FastifyInstance = deps.logger === false
-    ? Fastify({ ...common, logger: false })
-    : (Fastify({ ...common, loggerInstance: createLogger() }) as unknown as FastifyInstance);
+  const common = {
+    genReqId: () => newId(),
+    trustProxy: deps.config.TRUST_PROXY ?? false,
+    bodyLimit: 64 * 1024,
+  };
+  const app: FastifyInstance =
+    deps.logger === false
+      ? Fastify({ ...common, logger: false })
+      : (Fastify({ ...common, loggerInstance: createLogger() }) as unknown as FastifyInstance);
 
   app.register(cookie);
+  // Coarse per-IP shield only (R-16); precise login/secret throttling is DB-backed in the identity module.
+  app.register(rateLimit, {
+    max: 600,
+    timeWindow: "1 minute",
+    errorResponseBuilder: () =>
+      new AppError(429, "rate_limited", "Bạn thao tác quá nhanh, vui lòng thử lại sau"),
+  });
   app.register(async (root) => {
     await registerSecurityHeaders(root);
     registerCsrf(root, { allowedOrigin: deps.config.APP_ORIGIN, cookieName: COOKIE.csrf });
@@ -37,8 +50,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     root.setErrorHandler(async (err, req, reply) => {
       let appErr: AppError;
       if (err instanceof AppError) appErr = err;
-      else if (err instanceof ZodError) appErr = ValidationError(err.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
-      else if ((err as { statusCode?: number }).statusCode && (err as { statusCode: number }).statusCode < 500) {
+      else if (err instanceof ZodError)
+        appErr = ValidationError(err.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
+      else if (
+        (err as { statusCode?: number }).statusCode &&
+        (err as { statusCode: number }).statusCode < 500
+      ) {
         appErr = ValidationError([{ path: "", message: "Yêu cầu không hợp lệ" }]);
       } else {
         req.log?.error({ err }, "unhandled error");
@@ -47,7 +64,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       }
       return reply.code(appErr.status).type("application/problem+json").send(toProblem(appErr));
     });
-    root.setNotFoundHandler(async (_req, reply) => reply.code(404).type("application/problem+json").send(toProblem(NotFoundError())));
+    root.setNotFoundHandler(async (_req, reply) =>
+      reply.code(404).type("application/problem+json").send(toProblem(NotFoundError())),
+    );
 
     root.get("/api/v1/health/live", async () => ({ status: "ok" }));
     root.get("/api/v1/health/ready", async () => {

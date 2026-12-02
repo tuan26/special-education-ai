@@ -6,9 +6,23 @@ import type { OrgRole } from "@sea/contracts";
  * O = whole organization, B = branches in the actor's scope, self = own resources only, null = denied.
  */
 export type Grant = "O" | "B" | "self" | null;
-export const ROLES: readonly OrgRole[] = ["owner", "branch_manager", "specialist", "teacher", "parent", "admin_staff"];
+export const ROLES: readonly OrgRole[] = [
+  "owner",
+  "branch_manager",
+  "specialist",
+  "teacher",
+  "parent",
+  "admin_staff",
+];
 
-type Row = readonly [owner: Grant, branchManager: Grant, specialist: Grant, teacher: Grant, parent: Grant, adminStaff: Grant];
+type Row = readonly [
+  owner: Grant,
+  branchManager: Grant,
+  specialist: Grant,
+  teacher: Grant,
+  parent: Grant,
+  adminStaff: Grant,
+];
 
 const MATRIX = {
   "org.read": ["O", "O", "O", "O", "O", "O"],
@@ -41,7 +55,11 @@ export function grantFor(action: Action, role: OrgRole): Grant {
 
 /** Actions that require a verified second factor in the session (D-16, permissions.md §4). */
 export function requiresMfa(action: Action): boolean {
-  return (action.startsWith("member.") && action !== "member.read") || action.startsWith("recovery.") || action.startsWith("export.");
+  return (
+    (action.startsWith("member.") && action !== "member.read") ||
+    action.startsWith("recovery.") ||
+    action.startsWith("export.")
+  );
 }
 
 /** Roles whose holders must use MFA (D-16, FR-014). */

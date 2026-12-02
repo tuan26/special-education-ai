@@ -16,11 +16,23 @@ export default async function setup(project: TestProject) {
     adminPassword: container.getPassword(),
   };
   await bootstrapRoles(
-    { host: info.host, port: info.port, database: info.database, user: info.adminUser, password: info.adminPassword },
+    {
+      host: info.host,
+      port: info.port,
+      database: info.database,
+      user: info.adminUser,
+      password: info.adminPassword,
+    },
     info.database,
     TEST_PASSWORDS,
   );
-  const db = createMigratorDb({ host: info.host, port: info.port, database: info.database, user: "app_migrator", password: TEST_PASSWORDS.migrator });
+  const db = createMigratorDb({
+    host: info.host,
+    port: info.port,
+    database: info.database,
+    user: "app_migrator",
+    password: TEST_PASSWORDS.migrator,
+  });
   try {
     assertMigrationResult(await createMigrator(db).migrateToLatest());
   } finally {

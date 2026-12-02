@@ -27,13 +27,30 @@ const LoginBody = z.object({
 });
 
 export function requestMeta(req: FastifyRequest): RequestMeta {
-  return { ip: req.ip, userAgent: req.headers["user-agent"] ?? null, requestId: req.id, deviceId: req.cookies[COOKIE.device] ?? null };
+  return {
+    ip: req.ip,
+    userAgent: req.headers["user-agent"] ?? null,
+    requestId: req.id,
+    deviceId: req.cookies[COOKIE.device] ?? null,
+  };
 }
 
 function setTokenCookies(reply: FastifyReply, t: IssuedTokens, now: Date, persistent: boolean) {
   const refreshMaxAge = Math.max(0, Math.floor((t.refreshExpiresAt.getTime() - now.getTime()) / 1000));
-  reply.setCookie(COOKIE.access, t.accessToken, { httpOnly: true, secure: true, sameSite: "lax", path: "/", ...(persistent ? { maxAge: refreshMaxAge } : {}) });
-  reply.setCookie(COOKIE.refresh, t.refreshToken, { httpOnly: true, secure: true, sameSite: "strict", path: REFRESH_PATH, ...(persistent ? { maxAge: refreshMaxAge } : {}) });
+  reply.setCookie(COOKIE.access, t.accessToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    ...(persistent ? { maxAge: refreshMaxAge } : {}),
+  });
+  reply.setCookie(COOKIE.refresh, t.refreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: REFRESH_PATH,
+    ...(persistent ? { maxAge: refreshMaxAge } : {}),
+  });
 }
 
 function clearTokenCookies(reply: FastifyReply) {
@@ -57,7 +74,13 @@ export function identityRoutes(app: FastifyInstance, deps: { db: Kysely<DB>; clo
     let meta = requestMeta(req);
     if (!meta.deviceId) {
       const deviceId = newToken();
-      reply.setCookie(COOKIE.device, deviceId, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: DEVICE_MAX_AGE });
+      reply.setCookie(COOKIE.device, deviceId, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: DEVICE_MAX_AGE,
+      });
       meta = { ...meta, deviceId };
     }
     const result = await login(db, body, meta, now);
@@ -70,7 +93,12 @@ export function identityRoutes(app: FastifyInstance, deps: { db: Kysely<DB>; clo
     try {
       const tokens = await refresh(db, req.cookies[COOKIE.refresh], requestMeta(req), now);
       // A refreshed session keeps its persistence: persistent cookies only when the refresh outlives a browser session.
-      setTokenCookies(reply, tokens, now, tokens.refreshExpiresAt.getTime() - now.getTime() > 24 * 3600 * 1000);
+      setTokenCookies(
+        reply,
+        tokens,
+        now,
+        tokens.refreshExpiresAt.getTime() - now.getTime() > 24 * 3600 * 1000,
+      );
       return reply.code(204).send();
     } catch (err) {
       if ((err as { status?: number }).status === 401) clearTokenCookies(reply);

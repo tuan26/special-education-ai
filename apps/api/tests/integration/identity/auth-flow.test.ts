@@ -13,11 +13,18 @@ let ownerEmail = "";
 let teacherId = "";
 let ownerId = "";
 
-const SECOND = 1000, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE;
+const SECOND = 1000,
+  MINUTE = 60 * SECOND,
+  HOUR = 60 * MINUTE;
 
 async function setPassword(userId: string) {
-  await admin.updateTable("users").set({ password_hash: await hashPassword(PASSWORD) }).where("id", "=", userId).execute();
-  return (await admin.selectFrom("users").select("email").where("id", "=", userId).executeTakeFirstOrThrow()).email!;
+  await admin
+    .updateTable("users")
+    .set({ password_hash: await hashPassword(PASSWORD) })
+    .where("id", "=", userId)
+    .execute();
+  return (await admin.selectFrom("users").select("email").where("id", "=", userId).executeTakeFirstOrThrow())
+    .email!;
 }
 
 beforeAll(async () => {
@@ -39,18 +46,34 @@ describe("login", () => {
     const res = await b.login(teacherEmail, PASSWORD);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ mfaRequired: false, mfaSetupRequired: false });
-    const cookies = Object.fromEntries((res.cookies as { name: string }[]).map((c) => [c.name, c])) as Record<string, Record<string, unknown>>;
+    const cookies = Object.fromEntries((res.cookies as { name: string }[]).map((c) => [c.name, c])) as Record<
+      string,
+      Record<string, unknown>
+    >;
     expect(cookies["__Host-at"]).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
-    expect(cookies["__Secure-rt"]).toMatchObject({ httpOnly: true, secure: true, sameSite: "Strict", path: "/api/v1/auth/refresh" });
+    expect(cookies["__Secure-rt"]).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: "Strict",
+      path: "/api/v1/auth/refresh",
+    });
     expect(cookies["__Host-did"]).toMatchObject({ httpOnly: true, secure: true, path: "/" });
-    const audit = await admin.selectFrom("audit_events").select(["action", "outcome"]).where("actor_user_id", "=", teacherId).where("action", "=", "auth.login.succeeded").execute();
+    const audit = await admin
+      .selectFrom("audit_events")
+      .select(["action", "outcome"])
+      .where("actor_user_id", "=", teacherId)
+      .where("action", "=", "auth.login.succeeded")
+      .execute();
     expect(audit.length).toBeGreaterThan(0);
   });
 
   it("owner without MFA must set it up; session does not expose roles yet", async () => {
     const { app } = await createTestApp(appDb);
     const b = new Browser(app);
-    expect((await b.login(ownerEmail, PASSWORD)).json()).toEqual({ mfaRequired: false, mfaSetupRequired: true });
+    expect((await b.login(ownerEmail, PASSWORD)).json()).toEqual({
+      mfaRequired: false,
+      mfaSetupRequired: true,
+    });
     const session = await b.get("/api/v1/session");
     expect(session.statusCode).toBe(200);
     expect(session.json()).toMatchObject({ mfaPending: true, roles: [] });
@@ -72,7 +95,10 @@ describe("access and refresh tokens", () => {
     const { app, clock } = await createTestApp(appDb);
     const b = new Browser(app);
     await b.login(teacherEmail, PASSWORD);
-    expect((await b.get("/api/v1/session")).json()).toMatchObject({ user: { id: teacherId }, mfaPending: false });
+    expect((await b.get("/api/v1/session")).json()).toMatchObject({
+      user: { id: teacherId },
+      mfaPending: false,
+    });
     const at1 = b.jar.get("__Host-at")!.value;
     const rt1 = b.jar.get("__Secure-rt")!.value;
 
@@ -104,9 +130,19 @@ describe("access and refresh tokens", () => {
 
     expect((await victim.get("/api/v1/session")).statusCode).toBe(401);
     expect((await victim.post("/api/v1/auth/refresh")).statusCode).toBe(401);
-    const notes = await admin.selectFrom("security_notifications").select("event_type").where("user_id", "=", teacherId).where("event_type", "=", "token_reuse").execute();
+    const notes = await admin
+      .selectFrom("security_notifications")
+      .select("event_type")
+      .where("user_id", "=", teacherId)
+      .where("event_type", "=", "token_reuse")
+      .execute();
     expect(notes.length).toBeGreaterThan(0);
-    const audit = await admin.selectFrom("audit_events").select("action").where("actor_user_id", "=", teacherId).where("action", "=", "auth.token_reuse_detected").execute();
+    const audit = await admin
+      .selectFrom("audit_events")
+      .select("action")
+      .where("actor_user_id", "=", teacherId)
+      .where("action", "=", "auth.token_reuse_detected")
+      .execute();
     expect(audit.length).toBeGreaterThan(0);
   });
 
@@ -148,8 +184,18 @@ describe("access and refresh tokens", () => {
     const o = new Browser(app);
     await o.login(ownerEmail, PASSWORD, true);
     const start = new Date("2026-12-02T01:00:00Z").getTime();
-    const view = async (userId: string) => (await admin.selectFrom("sessions").select(["remember_device", "idle_timeout_seconds", "absolute_expires_at"]).where("user_id", "=", userId).execute())
-      .map((r) => ({ remember: r.remember_device, idle: r.idle_timeout_seconds, absDays: Math.round((r.absolute_expires_at.getTime() - start) / 86_400_000 * 2) / 2 }));
+    const view = async (userId: string) =>
+      (
+        await admin
+          .selectFrom("sessions")
+          .select(["remember_device", "idle_timeout_seconds", "absolute_expires_at"])
+          .where("user_id", "=", userId)
+          .execute()
+      ).map((r) => ({
+        remember: r.remember_device,
+        idle: r.idle_timeout_seconds,
+        absDays: Math.round(((r.absolute_expires_at.getTime() - start) / 86_400_000) * 2) / 2,
+      }));
     expect(await view(teacherId)).toContainEqual({ remember: true, idle: 7 * 86400, absDays: 30 });
     const owner = await view(ownerId);
     expect(owner.length).toBeGreaterThan(0);
@@ -169,7 +215,12 @@ describe("logout", () => {
     expect(b.jar.has("__Secure-rt")).toBe(false);
     b.jar.set("__Host-at", { value: at, path: "/" });
     expect((await b.get("/api/v1/session")).statusCode).toBe(401);
-    const revoked = await admin.selectFrom("sessions").select("revoked_reason").where("user_id", "=", teacherId).where("revoked_reason", "=", "logout").execute();
+    const revoked = await admin
+      .selectFrom("sessions")
+      .select("revoked_reason")
+      .where("user_id", "=", teacherId)
+      .where("revoked_reason", "=", "logout")
+      .execute();
     expect(revoked.length).toBeGreaterThan(0);
   });
 });
@@ -177,7 +228,11 @@ describe("logout", () => {
 describe("parent account (username login)", () => {
   it("logs in with a username", async () => {
     const parentId = await createUser(admin, "PhuHuynh");
-    await admin.updateTable("users").set({ email: null, username: `ph.${parentId.slice(-6)}`, password_hash: await hashPassword(PASSWORD) }).where("id", "=", parentId).execute();
+    await admin
+      .updateTable("users")
+      .set({ email: null, username: `ph.${parentId.slice(-6)}`, password_hash: await hashPassword(PASSWORD) })
+      .where("id", "=", parentId)
+      .execute();
     const org = await createOrg(admin, "AuthParent");
     await addMember(admin, org.orgId, parentId, [{ role: "parent" }]);
     const { app } = await createTestApp(appDb);
