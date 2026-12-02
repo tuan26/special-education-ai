@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — không còn marker; **ngoại lệ được ghi nhận:** FR-013 → FR-013e và FR-017 chờ founder duyệt D-24, D-17c
+- [x] No [NEEDS CLARIFICATION] markers remain — không còn marker; D-24, D-17c đã duyệt 2026-12-02
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -47,4 +47,5 @@
   - Thêm US7 (khôi phục), FR-008a, FR-010a (viết lại), FR-013 → FR-013e, FR-016b, FR-017 (mô hình phiên), FR-018 (bảng ngưỡng), FR-021a (11 kênh), FR-022a/b, FR-025a, FR-028a, FR-031/031a, FR-032a, FR-033, FR-035a → FR-035d, FR-036a, TC-42 → TC-56, SC-009/SC-010.
   - FR-013 → FR-013e và FR-017 đánh dấu ⏳ chờ D-24 và D-17c: yêu cầu đã viết đầy đủ và test được, nhưng chưa được founder duyệt.
   - Lưu ý về chi tiết kỹ thuật trong spec: `BYPASSRLS` và `FORCE ROW LEVEL SECURITY` được giữ trong FR-022a vì founder nêu đích danh như yêu cầu bảo mật; có kèm diễn giải bằng lời.
+- Lần kiểm tra 5 (2026-12-02, lần 3): D-17c, D-24 đã duyệt; FR-013 → FR-013e viết lại (C2 hẹp, C3 chưa kích hoạt, phòng ngừa + thay thế tài khoản); FR-017 tách session/access/refresh. Không còn yêu cầu chờ quyết định trong 001 (trừ cấu hình D-24a, không chặn).
 - Trạng thái: sẵn sàng cho `/speckit-plan` (đã chạy) → founder duyệt plan + checklist bảo mật → `/speckit-tasks`.

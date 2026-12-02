@@ -97,7 +97,7 @@ Kết quả được báo cáo đúng như thực tế. Test nào chưa chạy h
 | 5 | QL CN1 thử xem nhân sự CN2 bằng cách sửa ID trong request | 404 + sự kiện bị từ chối trong nhật ký |
 | 6 | Chủ TT vô hiệu hóa giáo viên đang đăng nhập | Phiên giáo viên mất quyền ở thao tác kế tiếp (≤ 1 phút) |
 | 7 | Tua đồng hồ (môi trường test) theo bảng FR-017, cả phiên thường lẫn "ghi nhớ thiết bị" | Phải đăng nhập lại đúng ngưỡng |
-| 7b | Khôi phục: C1 bằng mã khôi phục tài khoản; C2 tại tổ chức A; C3 cho tài khoản thuộc 2 tổ chức (xác minh hai bên, thời gian chờ được rút ngắn bằng đồng hồ test) | Thu hồi phiên, thông báo bảo mật, audit đầy đủ |
+| 7b | Khôi phục: C1 bằng mã khôi phục tài khoản và bằng thiết bị xác thực thứ hai; C2 cho giáo viên một tổ chức; thay thế tài khoản Chủ TT mất toàn bộ phương thức (Chủ TT còn lại chuyển quyền) | Thu hồi phiên, thông báo bảo mật, audit đầy đủ; QT SaaS không có chức năng đặt lại |
 | 8 | Chủ TT xuất dữ liệu quản trị dạng XLSX | Yêu cầu xác thực lại; tệp có tiếng Việt đúng; chỉ dữ liệu tổ chức mình; có audit |
 | 9 | Chạy diễn tập backup → restore vào DB trống | Đăng nhập lại được; dữ liệu đầy đủ |
 | 10 | Triển khai image mới rồi rollback về image trước | Ứng dụng chạy bình thường |

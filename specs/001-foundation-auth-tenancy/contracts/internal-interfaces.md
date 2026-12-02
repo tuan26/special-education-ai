@@ -99,6 +99,9 @@ interface ErrorReporter { capture(err: unknown, meta: { source: "api" | "worker"
 ```ts
 notifySecurityEvent(userId: string, event: SecurityEventType): Promise<void>;
 // Ghi security_notifications + enqueue email (nếu có email). Mẫu cố định, không chứa bí mật (FR-016b).
+// SecurityEventType gồm: password_changed, password_reset, mfa_enabled, mfa_disabled, mfa_factor_added,
+// mfa_factor_removed, recovery_codes_regenerated, email_changed, new_device_login, account_locked,
+// recovery_c2_requested, session_revoked_by_other, token_reuse_detected, account_replaced.
 ```
 
 ## 10. Clock

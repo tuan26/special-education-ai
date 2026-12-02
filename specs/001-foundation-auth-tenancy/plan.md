@@ -12,8 +12,8 @@ Feature 001 xây nền móng cho mọi feature sau, gồm:
 - Tổ chức và chi nhánh.
 - Tài khoản bằng email hoặc tên đăng nhập do quản lý cấp (D-11).
 - MFA bắt buộc theo quyền (D-16).
-- Phiên có thời hạn theo vai trò, xoay vòng token, "ghi nhớ thiết bị" (D-17 ✅, D-17c ⏳).
-- Khôi phục tài khoản 3 cấp C1/C2/C3, không phụ thuộc duy nhất vào QT SaaS (D-24 ⏳).
+- Phiên tách rõ session / access token (15 phút) / refresh token (dùng một lần, xoay vòng); "ghi nhớ thiết bị" cho giáo viên, chuyên gia, phụ huynh (D-17c ✅).
+- Khôi phục tài khoản: C1 tự phục vụ (mã khôi phục, tối đa 2 thiết bị xác thực), C2 tổ chức hỗ trợ cho tài khoản thường một tổ chức; C3 chưa kích hoạt trong pilot, thay bằng phòng ngừa + thay thế tài khoản (D-24 ✅).
 - Thông báo bảo mật cho chủ tài khoản; giới hạn tần suất và chống dò cho mọi điểm nhập bí mật.
 - Phân quyền 3 phạm vi, chạy theo vai trò đang chọn.
 - Tách biệt tenant hai lớp (ứng dụng + Row-Level Security, D-15 ✅) trên 11 kênh; kiểm tra danh mục DB tự động; test ngữ cảnh thiếu/sai/giả mạo.
@@ -70,7 +70,7 @@ Hướng kỹ thuật: TypeScript monorepo (Next.js + Fastify), PostgreSQL với
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Đối chiếu Hiến chương **bản nháp 1.2.0** (2026-12-02). Kết quả kiểm tra lại sau khi cập nhật thiết kế: **ĐẠT**, với 2 điều kiện: D-17c và D-24 phải được duyệt. Điều kiện về D-15 của lần trước đã được gỡ vì D-15 đã được duyệt.
+Đối chiếu Hiến chương **v1.2.0** (chờ founder phê chuẩn chính thức, đã đồng ý về nguyên tắc 2026-12-02, gồm M-1/M-2/M-3). Kết quả kiểm tra lại: **ĐẠT**. Các điều kiện cũ về D-15, D-17c, D-24 đã được gỡ vì các quyết định này đã được duyệt.
 
 | # | Nguyên tắc | Cách plan đáp ứng | Kết quả |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Hướng kỹ thuật: TypeScript monorepo (Next.js + Fastify), PostgreSQL với
 | XI | Không dữ liệu giả mạo | Seed giả lập có cờ, bị chặn chạy ở production | Đạt |
 | XII | Tăng dần | Chỉ tạo bảng của 001; khung xuất dữ liệu và quyền theo đối tượng là điểm mở rộng, không tạo bảng của 002 | Đạt |
 | XIII | Xuất dữ liệu | FR-039 + khung `registerExporter` dùng chung (CSV/XLSX), chống chèn công thức | Đạt |
-| — | Định hướng và ưu tiên sản phẩm (nháp 1.2.0) | 001 tối ưu UX cho giáo viên và phụ huynh: phụ huynh không cần email, "ghi nhớ thiết bị" 7–14 ngày, khôi phục tự phục vụ C1. Các yêu cầu bảo mật là điều kiện bắt buộc, không bị đánh đổi | Đạt |
+| — | Định hướng và ưu tiên sản phẩm (1.2.0, M-2) | 001 tối ưu UX cho giáo viên và phụ huynh: phụ huynh không cần email, "ghi nhớ thiết bị" 7–14 ngày, khôi phục tự phục vụ C1. An toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc (M-2); thứ tự ưu tiên chỉ dùng giữa các phương án đã đạt điều kiện | Đạt |
 | II | (bổ sung) | Mô hình đe dọa `threat-model.md` (FR-035d); biên bản khôi phục không lưu giấy tờ tùy thân | Đạt |
 
 Ràng buộc kỹ thuật và pháp lý: tài liệu tiếng Việt, code tiếng Anh; TLS; không commit secret (gitleaks); migration up/down; job idempotent — đều được đáp ứng.
@@ -173,7 +173,7 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005, RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
 3. **Authz:** policy từ `permissions.md`. **Viết test ma trận trước** (TC-03, TC-11, TC-41).
 4. **Identity:**
-   - Các phần: mật khẩu, đăng nhập, throttle (R-16), phiên + xoay vòng + "ghi nhớ thiết bị" (R-05, ⏳ D-17c), MFA, kích hoạt email/tên đăng nhập, khôi phục C1/C2/C3 (R-28, ⏳ D-24), thông báo bảo mật, thiết bị mới.
+   - Các phần: mật khẩu, đăng nhập, throttle (R-16), session + access/refresh token + "ghi nhớ thiết bị" (R-05), MFA tối đa 2 thiết bị + mã khôi phục (R-06), kích hoạt email/tên đăng nhập, khôi phục C1/C2 + thay thế tài khoản (R-28), thông báo bảo mật, thiết bị mới.
    - **Viết trước** các test: TC-28, TC-29, TC-33, TC-47 → TC-51.
 5. **Tenancy:** tổ chức, chi nhánh, nhân sự, vai trò, FR-010a, FR-020, module.
 6. **Audit:** ghi, redaction, chuỗi hash + anchor (R-29), xem, lọc (TC-36, TC-12, TC-54).
@@ -188,8 +188,8 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 |---|---|---|
 | Sai cấu hình RLS làm lộ dữ liệu giữa tổ chức | Cao | FORCE RLS, fail-closed, role không BYPASSRLS, test isolation tự động trong CI, rà soát NB-04 |
 | Tự xây xác thực có lỗ hổng | Cao | Chỉ ghép primitive chuẩn; checklist bảo mật (ASVS L2); rà soát độc lập; không tự viết thuật toán mật mã |
-| D-17c hoặc D-24 bị thay đổi khi founder duyệt | Trung bình | Chặn implement các phần liên quan; thiết kế tách module để thay đổi tham số/luồng không ảnh hưởng phần khác |
-| Quy trình khôi phục C2/C3 bị lợi dụng bằng lừa đảo (social engineering) | Cao | Xác minh trực tiếp, hai bên ở C3, thời gian chờ 24 giờ, thông báo mọi kênh, chủ tài khoản hủy được; đào tạo trung tâm; runbook |
+| Quy trình khôi phục C2 bị lợi dụng bằng lừa đảo (social engineering) | Trung bình | C2 chỉ cho tài khoản thường một tổ chức; gặp trực tiếp; biên bản; mã 24 giờ; thông báo bảo mật; thu hồi phiên. Tài khoản đặc quyền/nhiều tổ chức không có C2/C3 (thay thế tài khoản) |
+| Người có quyền hạ tầng (founder) sửa trực tiếp dữ liệu xác thực trong DB | Trung bình | Break-glass có log cho truy cập DB production; neo chuỗi hash audit ra ngoài DB; TH-21; kích hoạt C3 chỉ khi có ≥ 2 người vận hành tách biệt |
 | Phụ huynh, giáo viên quên mật khẩu, quản lý phải hỗ trợ nhiều | Trung bình | Phiếu kích hoạt rõ ràng; cho bổ sung email; mã đặt lại do quản lý cấp |
 | Phiên 7–14 ngày trên điện thoại dùng chung | Trung bình | Thu hồi từ xa; cảnh báo thiết bị mới; thời hạn tuyệt đối có trần |
 | Rate limit nằm trong bộ nhớ, mất khi restart hoặc khi chạy nhiều instance | Thấp | Khóa theo định danh lưu DB; đổi sang lưu trữ chung khi có > 1 instance |
@@ -197,9 +197,9 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 ## Điều kiện trước `/speckit-implement`
 
 1. Founder duyệt plan này và kết quả `/speckit-analyze`.
-2. Founder duyệt **D-17c** (mô hình phiên) và **D-24** (khôi phục tài khoản).
-3. Founder phê chuẩn Hiến chương (D-23), sau khi quyết định M-1 → M-3.
-4. `checklists/security.md`: các mục **Blocker** được người duyệt xác nhận. Các mục cần luật sư/chuyên gia được ghi nhận rõ là chưa xong, kèm thời hạn (không chặn code của 001 nhưng chặn cổng FR-116).
+2. D-17c, D-24 đã duyệt (2026-12-02); triển khai theo spec FR-013 → FR-013e, FR-017.
+3. Founder phê chuẩn Hiến chương v1.2.0 (D-23).
+4. `checklists/security.md`: founder duyệt **cổng G1** (gồm 9 mục Blocker). Cổng G2 cần bằng chứng trước khi merge/release; G3 trước pilot dữ liệu thật, không chặn phát triển với dữ liệu giả lập.
 5. `/speckit-analyze` không còn vấn đề CRITICAL/HIGH chưa xử lý.
 
 ## Complexity Tracking
@@ -211,4 +211,4 @@ Không có vi phạm Hiến chương cần biện minh. Ghi chú về độ ph�
 | 5 role PostgreSQL (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`) | Thực thi FR-025 (QT SaaS không đọc dữ liệu trẻ) và lớp bảo vệ thứ hai ở DB | Một role duy nhất không chặn được truy cập ở tầng DB |
 | Xác thực tự xây (mỏng) | Yêu cầu D-11, D-16, D-17 và RLS ngữ cảnh đặc thù | Thư viện có sẵn phải tùy biến sâu, dễ sai hơn; dịch vụ ngoài trái ưu tiên D-05 |
 | Chuỗi hash cho nhật ký kiểm toán | Phát hiện sửa đổi kể cả bởi người có quyền DB (FR-028a) | Chỉ dùng quyền + trigger thì không phát hiện được người có quyền chủ sở hữu |
-| Quy trình khôi phục C3 có thời gian chờ | Không để QT SaaS hay một quản trị viên đơn lẻ là điểm phụ thuộc/điểm tấn công (D-24) | Chỉ QT SaaS đặt lại — founder đã từ chối |
+| Bảng `refresh_tokens` riêng (refresh token dùng một lần) | Founder yêu cầu tách access/refresh/session; phát hiện token reuse (D-17c) | Một token phiên duy nhất không tách được access/refresh |

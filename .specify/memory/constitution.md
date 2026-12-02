@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version: 1.1.0 → 1.2.0-draft (MINOR, 2026-12-02): mở rộng VI (11 kênh tách biệt tenant, cấm
+- Version: 1.1.0 → 1.2.0 (MINOR, 2026-12-02; bổ sung M-1/M-2/M-3 theo phản hồi founder lần 3): mở rộng VI (11 kênh tách biệt tenant, cấm
   BYPASSRLS, FORCE RLS, tác vụ nền không mặc định dùng role đặc quyền), làm rõ X (hành vi khi vượt
   quota, mục tiêu chi phí AI dài hạn), thêm mục "Định hướng và thứ tự ưu tiên sản phẩm".
   Báo cáo rà soát cuối: docs/decisions/constitution-final-review.md
@@ -52,6 +52,12 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
   giám hộ PHẢI được ghi nhận trước khi xử lý dữ liệu trẻ thật.
 - KHÔNG ĐƯỢC đưa dữ liệu nhạy cảm vào URL, log không được bảo vệ, thông báo lỗi, analytics, hoặc
   môi trường phát triển/test. KHÔNG ĐƯỢC dùng dữ liệu trẻ thật trong phát triển và test.
+- **Phân loại dữ liệu (D-25):**
+  - **Giả lập (synthetic):** tạo ra, không bắt nguồn từ người thật.
+  - **Ẩn danh (anonymized):** không thể nhận diện lại người thật bằng bất kỳ cách hợp lý nào, kể cả khi kết hợp dữ liệu khác.
+  - **Bí danh hóa (pseudonymized):** đã thay định danh (ví dụ thay tên bằng ID) nhưng vẫn có thể nhận diện lại. **Vẫn là dữ liệu cá nhân.**
+  - **Dữ liệu cá nhân:** mọi dữ liệu gắn với người xác định hoặc xác định được.
+  - Thay tên bằng ID **không** phải ẩn danh. Trước cổng pháp lý (FR-116), chỉ được dùng dữ liệu giả lập, hoặc dữ liệu đã được đánh giá pháp lý (NB-03) xác nhận đủ điều kiện ẩn danh. Không dùng giọng nói hay hình ảnh thật của trẻ cho phát triển, thử nghiệm hay benchmark.
 - KHÔNG ĐƯỢC gửi dữ liệu nhạy cảm tới nhà cung cấp bên ngoài (AI, SMS, email, analytics…) khi
   chưa đáp ứng điều kiện pháp lý, hợp đồng xử lý dữ liệu và cấu hình giảm thiểu dữ liệu.
 - Trước khi sử dụng dữ liệu thật của trẻ, PHẢI có đánh giá độc lập về bảo mật, quyền riêng tư,
@@ -142,9 +148,10 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
 - Tổng vốn ban đầu dưới 100 triệu đồng. Mỗi lựa chọn hạ tầng/dịch vụ trả phí PHẢI có ước tính chi
   phí hằng tháng; mọi dịch vụ mới có phí định kỳ cần founder phê duyệt.
 - Chi phí AI PHẢI được đo theo **từng trung tâm và từng loại tác vụ** (usage record); mỗi trung
-  tâm có **quota riêng**, cảnh báo khi sắp hết ngân sách (mặc định 80%); khi tới 100% PHẢI dừng
-  tác vụ AI không thiết yếu, còn chức năng cơ bản vẫn chạy (nhập thủ công). Mức chặn cụ thể cho
-  từng loại tác vụ được định nghĩa trong plan của feature AI.
+  tâm có **quota riêng**, cảnh báo khi sắp hết ngân sách (mặc định 80%). Khi hết quota, **chỉ** các
+  tác vụ AI phát sinh chi phí bị giới hạn. Các chức năng nghiệp vụ không phụ thuộc AI PHẢI tiếp tục
+  hoạt động bình thường, tối thiểu gồm: quản lý hồ sơ, nhập nhật ký thủ công, quản lý IEP, theo dõi
+  tiến bộ, xem báo cáo đã công bố, xuất dữ liệu theo quyền (M-3).
 - Mục tiêu chi phí AI dưới 10% doanh thu là **mục tiêu tối ưu dài hạn**, không phải điều kiện phát
   hành; KHÔNG ĐƯỢC đạt mục tiêu này bằng cách giảm độ chính xác hoặc bảo mật.
 - Mỗi loại tác vụ AI (nhận dạng giọng nói, trích xuất, tạo báo cáo, đề xuất IEP, phân tích tiến bộ)
@@ -188,13 +195,12 @@ phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
 - Mục tiêu là **sản phẩm thương mại đầy đủ chức năng** theo Master Requirements, triển khai theo từng
   feature và release độc lập. KHÔNG ĐƯỢC loại bỏ chức năng dài hạn vì giới hạn MVP; chức năng chưa
   triển khai PHẢI nằm trong backlog với dependency rõ ràng.
-- Khi phải chọn giữa các phương án **có cùng mức an toàn**, thứ tự ưu tiên là: (1) chức năng thực sự
-  hữu dụng; (2) UI/UX đơn giản; (3) giảm công việc cho giáo viên; (4) chương trình phù hợp từng trẻ;
-  (5) giá trị cho phụ huynh; (6) hiệu quả quản lý nhiều chi nhánh; (7) bảo mật và độ tin cậy vượt
-  mức bắt buộc; (8) chi phí vận hành thấp.
-- Các nguyên tắc I (an toàn của trẻ), II (bảo mật và quyền riêng tư), III (con người phê duyệt AI)
-  và VI (tách biệt tenant) là **điều kiện bắt buộc**, không tham gia vào việc đánh đổi theo thứ tự
-  ưu tiên trên.
+- **An toàn của trẻ, bảo mật và quyền riêng tư là điều kiện bắt buộc** (nguyên tắc I, II, III, VI),
+  không phải tiêu chí có thể đánh đổi để tăng số lượng chức năng hoặc cải thiện UX (M-2).
+- Thứ tự ưu tiên sản phẩm **chỉ** được áp dụng khi so sánh các phương án **đã đáp ứng** các điều kiện
+  bắt buộc: (1) chức năng thực sự hữu dụng; (2) UI/UX đơn giản; (3) giảm công việc cho giáo viên;
+  (4) chương trình phù hợp từng trẻ; (5) giá trị cho phụ huynh; (6) hiệu quả quản lý nhiều chi nhánh;
+  (7) độ tin cậy và bảo mật vượt mức bắt buộc; (8) chi phí vận hành thấp.
 - Phản hồi từ 7 chi nhánh dùng để kiểm chứng nghiệp vụ và UX liên tục; quyết định sản phẩm quan
   trọng PHẢI được kiểm chứng thêm với trung tâm độc lập để tránh thiết kế chỉ phù hợp một chuỗi.
 
@@ -242,4 +248,4 @@ phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
   tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
 - Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
 
-**Version**: 1.2.0-draft | **Status**: Draft — founder đồng ý định hướng v1.1.0 (2026-12-02); chờ xử lý các điểm trong báo cáo rà soát cuối trước khi chuyển Approved | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Status**: Chờ founder phê chuẩn chính thức (đã đồng ý về nguyên tắc 2026-12-02; M-1, M-2, M-3 đã được đưa vào) | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-02

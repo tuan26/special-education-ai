@@ -34,11 +34,11 @@ Cập nhật khi thêm feature mới hoặc khi thay đổi luồng dữ liệu.
 | TH-04 | Elevation of privilege | Quản lý chi nhánh tự nâng quyền hoặc gán quyền ngoài phạm vi | T3, T4 | FR-010, FR-010a | TC-06, TC-18 |
 | TH-05 | Elevation of privilege | Phụ huynh xem trẻ không phải con mình | T3 | FR-008a (+ xác minh giám hộ ở 002) | TC-46 |
 | TH-06 | Spoofing | Dò mật khẩu, mã MFA, mã kích hoạt, mã khôi phục | T1 | FR-012, FR-018 | TC-50 |
-| TH-07 | Spoofing | Chiếm tài khoản qua quy trình "hỗ trợ khôi phục" (lừa quản trị viên; deepfake qua video; QT SaaS lạm quyền) | T1, T4, T5 | FR-013b, FR-013c (chỉ gặp trực tiếp, hai bên, mã chia đôi, thời gian chờ, thông báo) | TC-33, TC-48 |
-| TH-08 | Spoofing | Đánh cắp token phiên (thiết bị, mạng) | T6 | FR-017 (xoay vòng, phát hiện dùng lại, thu hồi), cookie HttpOnly/Secure | TC-51 |
+| TH-07 | Spoofing | Chiếm tài khoản qua quy trình "hỗ trợ khôi phục" (lừa quản trị viên, deepfake) | T1, T4 | C2 chỉ cho tài khoản thường một tổ chức, gặp trực tiếp, biên bản, thông báo (FR-013b); tài khoản đặc quyền/nhiều tổ chức không có luồng khôi phục danh tính cũ (FR-013c) | TC-33, TC-48 |
+| TH-08 | Spoofing | Đánh cắp token (XSS, thiết bị, mạng) | T6 | FR-017: access token 15 phút, refresh token dùng một lần + phát hiện reuse, cookie HttpOnly/Secure/SameSite, không lưu token ở nơi JS đọc được; thu hồi từ xa | TC-51 |
 | TH-09 | Tampering | Giả mạo request từ trang khác (CSRF) | T1 | SR-3; R-05 | TC-57 |
 | TH-10 | Repudiation / Tampering | Sửa hoặc xóa nhật ký để che dấu vết | T4, T5 | FR-028, FR-028a | TC-36, TC-54 |
-| TH-11 | Information disclosure | QT SaaS đọc dữ liệu trẻ (trực tiếp, hoặc gián tiếp bằng cách chiếm tài khoản Chủ TT) | T5 | FR-025, FR-025a (ngữ cảnh nền tảng), FR-013c(f) (mã chia đôi); role `app_platform` | TC-20, TC-33, TC-59 |
+| TH-11 | Information disclosure | QT SaaS đọc dữ liệu trẻ (trực tiếp, hoặc gián tiếp bằng cách chiếm tài khoản Chủ TT) | T5 | FR-025, FR-025a (ngữ cảnh nền tảng); QT SaaS không có chức năng đặt lại thông tin xác thực (FR-013c(c)); role `app_platform` | TC-20, TC-33, TC-59 |
 | TH-12 | Information disclosure | Liên kết tải tệp bị chia sẻ; tệp xuất bị lộ | T2, T3 | FR-031 (5 phút, kiểm tra quyền, 24 giờ, chỉ người yêu cầu) | TC-23, TC-52 |
 | TH-13 | Tampering / Elevation | Tải lên tệp độc hại | T3 | FR-031a | TC-53 |
 | TH-14 | Information disclosure | Bí mật hoặc dữ liệu nhạy cảm trong log, URL, báo lỗi | T7 | FR-029, FR-032, FR-032a | TC-12, TC-39 |
@@ -48,9 +48,11 @@ Cập nhật khi thêm feature mới hoặc khi thay đổi luồng dữ liệu.
 | TH-18 | Denial of service | Mất dữ liệu do sự cố | — | FR-033 (RPO 15 phút, RTO 4 giờ) | TC-13, TC-55 |
 | TH-19 | Elevation of privilege | Lỗ hổng thư viện phụ thuộc | T1 | FR-035c | TC-56 |
 | TH-20 | Mọi loại | Phản ứng chậm khi có sự cố | — | FR-035a | TC-55 (tabletop) |
+| TH-21 | Elevation of privilege | Người có quyền hạ tầng (hiện là founder) sửa trực tiếp dữ liệu xác thực hoặc dữ liệu trong DB | T5 | Truy cập DB production qua break-glass có log; neo chuỗi hash audit ra ngoài DB (FR-028a); C3 chỉ kích hoạt khi có ≥ 2 người vận hành tách biệt (FR-013c(d)) | TC-54 (phát hiện sửa audit) |
 
 ## 4. Rủi ro còn lại (chấp nhận hoặc chuyển feature sau)
 
 - Thiết bị cá nhân bị mất khi đang "ghi nhớ thiết bị": giảm thiểu bằng thu hồi từ xa và trần 30 ngày; không loại bỏ hoàn toàn được.
-- Quy trình xác minh danh tính trực tiếp phụ thuộc con người: cần đào tạo và mẫu biên bản (NB-03).
+- Quy trình xác minh danh tính trực tiếp (C2) phụ thuộc con người: cần đào tạo và mẫu biên bản (NB-03).
+- **Rủi ro người có quyền hạ tầng (TH-21):** chỉ giảm thiểu được, không loại bỏ được, khi một người vừa là QT SaaS vừa có quyền hạ tầng. Chấp nhận trong pilot; xem lại khi có thêm người vận hành.
 - Kênh AI, RAG/vector, thông báo đa kênh: chưa có trong 001; phải bổ sung mối đe dọa khi plan 006, 009, 010.

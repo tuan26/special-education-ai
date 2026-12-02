@@ -176,8 +176,8 @@ cases, data contracts, test cases sẽ nằm trong `specs/<feature>/spec.md` khi
 - PB-001-02 Chủ trung tâm cập nhật thông tin tổ chức; Quản trị viên SaaS bật/tắt module theo tổ chức, Chủ trung tâm xem (FR-001)
 - PB-001-03 Tạo/sửa/ngừng hoạt động chi nhánh; phân công quản lý chi nhánh (FR-002)
 - PB-001-04 Mời người dùng, gán vai trò theo phạm vi tổ chức/chi nhánh; một người nhiều vai trò (FR-003)
-- PB-001-05 Đăng nhập bằng email hoặc tên đăng nhập do quản lý cấp (D-11), đăng xuất, khôi phục tài khoản 3 cấp C1/C2/C3 (⏳ D-24), MFA bắt buộc cho QT SaaS/Chủ TT/người phân quyền (D-16), thông báo bảo mật (FR-003, FR-110)
-- PB-001-06 Quản lý phiên: xem/thu hồi phiên, hết hạn theo vai trò, xoay vòng token, "ghi nhớ thiết bị" (D-17, ⏳ D-17c), thu hồi khi đổi mật khẩu/rủi ro, cảnh báo thiết bị mới (FR-003)
+- PB-001-05 Đăng nhập bằng email hoặc tên đăng nhập do quản lý cấp (D-11), đăng xuất, khôi phục tài khoản C1/C2 + thay thế tài khoản, C3 chưa kích hoạt (D-24 ✅), MFA bắt buộc cho QT SaaS/Chủ TT/người phân quyền (D-16), thông báo bảo mật (FR-003, FR-110)
+- PB-001-06 Quản lý phiên: xem/thu hồi phiên, hết hạn theo vai trò, xoay vòng token, session/access/refresh token, "ghi nhớ thiết bị" (D-17c ✅), thu hồi khi đổi mật khẩu/rủi ro, cảnh báo thiết bị mới (FR-003)
 - PB-001-07 Kích hoạt/vô hiệu hóa tài khoản, thu hồi phiên tức thì (FR-003)
 - PB-001-08 Tách biệt tenant hai lớp trên 11 kênh (D-15), danh mục phân loại bảng + kiểm tra role/FORCE RLS, test ngữ cảnh thiếu/sai/giả mạo, ký payload job (FR-110, Hiến chương VI)
 - PB-001-15 Vai trò Phụ huynh mặc định không có quyền xem trẻ (D-27); cơ chế quyền theo đối tượng mặc định từ chối

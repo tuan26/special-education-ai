@@ -10,9 +10,9 @@ description: "Task list — 001 foundation auth & tenancy"
 
 **Tests**: **BẮT BUỘC** theo Hiến chương VII (test-first cho luồng quan trọng) và spec (TC-01 → TC-59). Trong mỗi phase, task test đứng **trước** task triển khai và phải **thất bại trước** khi triển khai.
 
-**Organization**: Theo user story. Ký hiệu ⏳ = phụ thuộc quyết định chưa duyệt (D-17c, D-24), **không triển khai trước khi founder duyệt**.
+**Organization**: Theo user story. D-15, D-17c, D-24 đã được founder duyệt (2026-12-02). C3 chưa kích hoạt trong pilot (FR-013c) nên không có task luồng C3.
 
-**Trạng thái**: Chưa được phép chạy `/speckit-implement`. Điều kiện xem plan.md mục "Điều kiện trước `/speckit-implement`".
+**Trạng thái**: Chờ founder duyệt cổng G1 (checklist bảo mật) và phê chuẩn Hiến chương v1.2.0 trước khi chạy `/speckit-implement`.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -58,7 +58,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [ ] T019 Danh mục phân loại bảng `apps/api/src/db/table-registry.ts` (tenant/user/platform/global theo data-model.md §2a) + policy riêng `TO app_platform` (FR-022a)
 - [ ] T020 Migration `0001_roles_and_extensions`: citext; role `app_owner` (NOLOGIN), `app_migrator`, `app_user`, `app_job`, `app_platform` theo data-model.md §3, trong `apps/api/src/db/migrations/0001_roles_and_extensions.ts` (+ `down`)
-- [ ] T021 Migration `0002_identity` tạo `users`, `platform_admins`, `credential_tokens`, `mfa_recovery_codes`, `account_recovery_codes`, `sessions`, `known_devices`, `auth_throttles`, `recovery_requests`, `recovery_verifications`, `security_notifications` với ràng buộc theo data-model.md (`users.email`, `users.username`, CHECK email/username, `credential_tokens.kind`, `sessions.revoked_reason`, `recovery_requests.status`, `recovery_verifications.verifier_user_id`; khóa và khóa ngoại `users.id`, `users.display_name`, `sessions.id`, `sessions.user_id`, `sessions.active_organization_id`, `sessions.active_role`, `sessions.mfa_verified_at`, `sessions.ip_address`, `recovery_requests.id` — tất cả theo data-model.md §2.3–§2.12), hàm `SECURITY DEFINER` `auth_lookup_credentials` (SET search_path), trong `apps/api/src/db/migrations/0002_identity.ts`
+- [ ] T021 Migration `0002_identity` tạo `users`, `platform_admins`, `credential_tokens`, `mfa_factors`, `mfa_recovery_codes`, `account_recovery_codes`, `sessions`, `refresh_tokens`, `known_devices`, `auth_throttles`, `recovery_requests`, `recovery_verifications`, `security_notifications` với ràng buộc theo data-model.md (`users.email`, `users.username`, CHECK email/username, `credential_tokens.kind`, `sessions.revoked_reason`, `recovery_requests.status`, `recovery_verifications.verifier_user_id`, `mfa_factors.secret_enc`, `refresh_tokens.token_hash`; khóa và khóa ngoại `users.id`, `users.display_name`, `sessions.id`, `sessions.user_id`, `sessions.active_organization_id`, `sessions.active_role`, `sessions.mfa_verified_at`, `sessions.ip_address`, `recovery_requests.id` — tất cả theo data-model.md §2.3–§2.12), hàm `SECURITY DEFINER` `auth_lookup_credentials` (SET search_path), trong `apps/api/src/db/migrations/0002_identity.ts`
 - [ ] T022 Migration `0003_tenancy` tạo `organizations`, `branches`, `memberships`, `role_assignments`, `invitations`, `module_settings` với RLS ENABLE + FORCE, policy `USING`/`WITH CHECK`, chủ sở hữu `app_owner`; ràng buộc `branches.name` (unique theo tổ chức, không phân biệt hoa thường), CHECK phạm vi `role_assignments.role`/`role_assignments.branch_id`, `invitations.expires_at`; khóa và khóa ngoại `organizations.id`, `organizations.logo_file_id`, `branches.id`, `branches.organization_id`, `memberships.id`, `memberships.organization_id`, `memberships.user_id`, `memberships.invited_by`, `role_assignments.id`, `role_assignments.organization_id`, `role_assignments.membership_id`, `invitations.id` — theo data-model.md §2.1, §2.2, §2.5–§2.7, §2.13), trong `apps/api/src/db/migrations/0003_tenancy.ts`
 - [ ] T023 Migration `0004_audit` tạo `audit_events` theo data-model.md §2.14 (cột `audit_events.id`, `audit_events.organization_id`, `audit_events.actor_user_id`, `audit_events.branch_id`, `audit_events.seq`, `audit_events.prev_hash`, `audit_events.row_hash`), `audit_anchors`, hàm ghi audit `SECURITY DEFINER` tính chuỗi hash, trigger chặn UPDATE/DELETE, quyền INSERT/SELECT, trong `apps/api/src/db/migrations/0004_audit.ts` (R-29)
 - [ ] T024 Migration `0005_platform` tạo theo data-model.md §2.15–§2.17: `file_objects` (`file_objects.purpose`, `file_objects.storage_key`), `data_exports` (`data_exports.status`, `data_exports.expires_at`), `ops_error_events`, view `v_org_admin_stats` (chỉ số lượng), trong `apps/api/src/db/migrations/0005_platform.ts`
@@ -73,7 +73,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T033 [P] Header bảo mật (`@fastify/helmet`, CSP, `frame-ancestors 'none'`, HSTS) và cấu hình tương ứng cho Next.js trong `apps/api/src/shared/http/security-headers.ts` và `apps/web/next.config.ts` (FR-035c)
 - [ ] T034 Test (viết trước) + triển khai mật khẩu: kiểm tra data-model.md `users.password_hash` argon2id (R-04), độ dài 10–128, danh sách phổ biến cục bộ, không trùng định danh, trong `apps/api/tests/unit/identity/password.test.ts` và `apps/api/src/modules/identity/domain/password.ts` (FR-012, TC-38)
 - [ ] T035 Test (viết trước) + triển khai giới hạn tần suất DB-based theo bảng FR-018 (khóa theo cặp, chống rải mật khẩu; `auth_throttles.key_kind`), trong `apps/api/tests/integration/identity/throttle.test.ts` và `apps/api/src/modules/identity/infra/throttle.ts` (R-16, TC-50 phần lõi)
-- [ ] T036 Triển khai phiên cơ bản: tạo/tra cứu/thu hồi phiên theo data-model.md `sessions.token_hash`, cookie `__Host-session`, CSRF + kiểm tra Origin, đăng nhập/đăng xuất (đăng nhập **không** trả danh sách tổ chức/vai trò trước khi hoàn tất MFA), trong `apps/api/src/modules/identity/` (R-05; tham số thời hạn để ở cấu hình chờ D-17c)
+- [ ] T036 Triển khai session + access token + refresh token theo data-model.md (`sessions.access_token_hash`, `sessions.access_expires_at`, `sessions.refresh_family_id`, `refresh_tokens.token_hash`, `refresh_tokens.used_at`): cookie `__Host-at` (15 phút) và `__Host-rt` (dùng một lần, Path chỉ endpoint làm mới), `POST /auth/refresh`, phát hiện reuse, CSRF + kiểm tra Origin, đăng nhập/đăng xuất (đăng nhập **không** trả danh sách tổ chức/vai trò trước khi hoàn tất MFA); fetch wrapper web tự làm mới token; không lưu token ở storage JS, trong `apps/api/src/modules/identity/` và `apps/web/lib/api/` (R-05, FR-017)
 - [ ] T037 [P] Khung web: layout theo vai trò, `apps/web/lib/navigation.ts` (menu 4 nhóm theo mục 5.2–5.5), `apps/web/messages/vi.ts`, trạng thái tải/rỗng/lỗi dùng chung, manifest PWA tối thiểu (FR-036, FR-037)
 - [ ] T038 [P] API client sinh từ `packages/contracts` trong `apps/web/lib/api/`
 
@@ -100,7 +100,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T045 [US1] Use case tạo tổ chức (data-model.md: `organizations.name`, `organizations.status`, `organizations.is_synthetic`) + mời Chủ TT, endpoint `/platform/organizations` theo contracts/api-v1.md §2 (FR-001), trong `apps/api/src/modules/tenancy/application/create-organization.ts`
 - [ ] T046 [US1] Lời mời email (`invitations.kind`, `invitations.token_hash`, `invitations.expires_at` 7 ngày; thu hồi lời mời cũ) + job `email.send` qua `EmailSender` SMTP, trong `apps/api/src/modules/tenancy/application/invitations.ts` và `apps/api/src/modules/platform/email/`
 - [ ] T047 [US1] Kích hoạt tài khoản qua liên kết (`POST /auth/activate`), hiển thị thông báo xử lý dữ liệu cá nhân trước khi kích hoạt (nội dung chờ NB-03), trong `apps/api/src/modules/identity/application/activate.ts` (FR-011, FR-036a)
-- [ ] T048 [US1] MFA TOTP (data-model.md: `users.mfa_secret_enc` AES-256-GCM có `users.mfa_key_version`, `users.mfa_last_used_step`), mã khôi phục MFA (`mfa_recovery_codes.code_hash`), cổng "bắt buộc MFA" theo contracts/permissions.md §4, trong `apps/api/src/modules/identity/application/mfa/` (R-06)
+- [ ] T048 [US1] MFA TOTP với tối đa 2 thiết bị (data-model.md: `mfa_factors.secret_enc` AES-256-GCM có `mfa_factors.key_version`, `mfa_factors.last_used_step`), mã khôi phục MFA (`mfa_recovery_codes.code_hash`), endpoint `/me/mfa-factors`, cổng "bắt buộc MFA" và "≥ 2 phương thức khôi phục" cho vai trò quản trị/tài khoản nhiều tổ chức theo contracts/permissions.md §4, FR-013c(a), trong `apps/api/src/modules/identity/application/mfa/` (R-06)
 - [ ] T049 [P] [US1] Màn hình web: đăng nhập, kích hoạt, thiết lập MFA, danh sách tổ chức (QT SaaS), Tổng quan (Chủ TT), trong `apps/web/app/(auth)/`, `apps/web/app/(platform)/`, `apps/web/app/(app)/manager/`
 - [ ] T050 [US1] Đăng ký sự kiện audit `org.created`, `invitation.sent`, `membership.activated`, `auth.mfa.*` và danh sách trắng redaction trong `apps/api/src/modules/tenancy/audit.ts` và `apps/api/src/modules/identity/audit.ts`
 
@@ -127,7 +127,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T057 [US2] CRUD chi nhánh (`branches.name`, `branches.status`, `branches.version` khóa lạc quan) theo contracts/api-v1.md §3, trong `apps/api/src/modules/tenancy/application/branches.ts` (FR-004, FR-005)
 - [ ] T058 [US2] Thành viên và vai trò (`memberships.status`, `role_assignments.role`, `role_assignments.branch_id`, `role_assignments.revoked_at`), FR-010/FR-010a/FR-020 trong transaction SERIALIZABLE, trong `apps/api/src/modules/tenancy/application/members.ts`
 - [ ] T059 [US2] Tài khoản tên đăng nhập (`users.username`; mã kích hoạt `invitations.kind = username_activation`, hạn 72 giờ), phiếu kích hoạt hiển thị một lần, trong `apps/api/src/modules/tenancy/application/username-accounts.ts` (FR-011, R-07)
-- [ ] T060 [US2] `POST /session/context`: chọn tổ chức/vai trò, xoay vòng token, tính lại thời hạn phiên (cấu hình ⏳ D-17c), trong `apps/api/src/modules/identity/application/switch-context.ts` (FR-019)
+- [ ] T060 [US2] `POST /session/context`: chọn tổ chức/vai trò, xoay vòng token, tính lại thời hạn phiên (FR-017), trong `apps/api/src/modules/identity/application/switch-context.ts` (FR-019)
 - [ ] T061 [P] [US2] Màn hình web: chi nhánh, nhân sự, mời, tạo tài khoản tên đăng nhập + phiếu kích hoạt in được, chọn vai trò, trạng thái "đang chờ trung tâm xác nhận" cho phụ huynh, trong `apps/web/app/(app)/manager/` và `apps/web/app/(app)/parent/`
 
 **Checkpoint**: TC-06, TC-10, TC-18, TC-21, TC-22, TC-27, TC-41, TC-46 xanh.
@@ -157,7 +157,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [ ] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/identity/deactivation.test.ts` (TC-07, SC-004)
 - [ ] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/password-reset.test.ts` (TC-08)
-- [ ] T068 [P] [US4] ⏳ D-17c Integration mô hình phiên: bảng FR-017 theo vai trò, "ghi nhớ thiết bị", mức chặt nhất khi nhiều vai trò, xoay vòng 15 phút, ân hạn 60 giây, dùng lại token cũ → thu hồi, danh sách nguyên nhân thu hồi, xác thực lại 15 phút (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` (TC-29, TC-51)
+- [ ] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` và `apps/web/tests/e2e/us4-token-storage.spec.ts` (TC-29, TC-51)
 - [ ] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/us4-sessions.spec.ts` (TC-35)
 - [ ] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/security-notifications.test.ts` (TC-32, TC-49)
 - [ ] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/lockout-dos.test.ts` (TC-09, TC-50)
@@ -166,13 +166,13 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [ ] T072 [US4] Quên/đặt lại mật khẩu qua email (`credential_tokens.kind = email_reset`, `credential_tokens.expires_at`), FR-013d, trong `apps/api/src/modules/identity/application/password-reset.ts` (FR-013a(a))
 - [ ] T073 [US4] Vô hiệu hóa/kích hoạt lại thành viên + thu hồi phiên, trong `apps/api/src/modules/tenancy/application/deactivate.ts` (FR-015)
-- [ ] T074 [US4] ⏳ D-17c Chính sách phiên: tính `sessions.idle_timeout_seconds`, `sessions.absolute_expires_at`, `sessions.remember_device`; xoay vòng (`sessions.previous_token_hash`, `sessions.rotated_at`); phát hiện dùng lại; ghi đè theo tổ chức (`organizations.session_policy`, chỉ được rút ngắn), trong `apps/api/src/modules/identity/domain/session-policy.ts` (FR-017)
+- [ ] T074 [US4] Chính sách phiên: tính `sessions.idle_timeout_seconds`, `sessions.absolute_expires_at`, `sessions.remember_device` (data-model.md) theo bảng FR-017; QT SaaS 1 giờ/8 giờ; ghi đè theo tổ chức (`organizations.session_policy`, chỉ được rút ngắn); tắt "ghi nhớ" theo tổ chức, trong `apps/api/src/modules/identity/domain/session-policy.ts` (FR-017)
 - [ ] T075 [US4] Xác thực lại (`sessions.last_auth_at`; MFA với vai trò bắt buộc) cho danh sách thao tác nhạy cảm FR-017, trong `apps/api/src/modules/identity/application/reauth.ts`
 - [ ] T076 [US4] Thiết bị mới (`known_devices.device_id_hash`) + `notifySecurityEvent` (`security_notifications.event_type`) + mẫu email, trong `apps/api/src/modules/identity/application/security-notifications.ts` (FR-016a, FR-016b)
 - [ ] T077 [US4] Mở khóa qua email (`credential_tokens.kind = email_unlock`), đăng nhập từ thiết bị đã biết khi tài khoản bị khóa, trong `apps/api/src/modules/identity/application/unlock.ts` (FR-018)
 - [ ] T078 [P] [US4] Màn hình web: quên mật khẩu, đặt lại, trang Cá nhân (phiên, MFA tự bật, email, thông báo bảo mật), ô "Đây là thiết bị cá nhân của tôi", trong `apps/web/app/(auth)/` và `apps/web/app/(app)/profile/`
 
-**Checkpoint**: TC-07, TC-08, TC-09, TC-29, TC-32, TC-35, TC-49, TC-50, TC-51 xanh (TC-29/TC-51 chỉ sau khi D-17c được duyệt).
+**Checkpoint**: TC-07, TC-08, TC-09, TC-29, TC-32, TC-35, TC-49, TC-50, TC-51 xanh .
 
 ---
 
@@ -199,25 +199,25 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ---
 
-## Phase 8: User Story 7 — Khôi phục tài khoản an toàn (P2) ⏳ D-24
+## Phase 8: User Story 7 — Khôi phục tài khoản an toàn (P2)
 
-**Goal**: C1 tự phục vụ, C2 tổ chức hỗ trợ, C3 xác minh hai bên + thời gian chờ. QT SaaS không là điểm phụ thuộc duy nhất.
+**Goal**: C1 tự phục vụ (mã khôi phục, thiết bị thứ hai); C2 tổ chức hỗ trợ cho tài khoản thường một tổ chức; phòng ngừa + thay thế tài khoản thay cho C3 (chưa kích hoạt).
 **Independent Test**: TC-33, TC-34, TC-47, TC-48.
 
 ### Tests trước
 
-- [ ] T087 [P] [US7] ⏳ D-24 Integration C1: mã khôi phục tài khoản (5 mã, một lần, nhắc khi ≤ 2), mã khôi phục MFA, giới hạn thử sai, trong `apps/api/tests/integration/identity/recovery-c1.test.ts` (TC-47)
-- [ ] T088 [P] [US7] ⏳ D-24 Integration C2: chỉ tài khoản một tổ chức; người xác minh ≠ chủ tài khoản; biên bản không lưu giấy tờ; mã 72 giờ; thu hồi phiên, trong `apps/api/tests/integration/identity/recovery-c2.test.ts` (TC-34, TC-48)
-- [ ] T089 [P] [US7] ⏳ D-24 Integration C3: 2 người xác minh khác nhau, chỉ gặp trực tiếp; khác tổ chức với tài khoản nhiều tổ chức; Chủ TT duy nhất (người dự phòng/QL CN + QT SaaS); không ai đủ điều kiện (QT SaaS + 72 giờ); mỗi người chỉ nhận một nửa mã, thiếu nửa bị từ chối; thời gian chờ không bỏ qua được; hủy bằng liên kết (giới hạn thử); Chủ TT một tổ chức tự đặt lại tài khoản nhiều tổ chức bị từ chối, trong `apps/api/tests/integration/identity/recovery-c3.test.ts` (TC-33)
+- [ ] T087 [P] [US7] Integration C1: mã khôi phục tài khoản (5 mã, một lần, nhắc khi ≤ 2), mã khôi phục MFA, thiết bị xác thực thứ hai, giới hạn thử sai không phá mã, trong `apps/api/tests/integration/identity/recovery-c1.test.ts` (TC-47)
+- [ ] T088 [P] [US7] Integration C2: chỉ tài khoản một tổ chức và không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản; chỉ `in_person`; biên bản không lưu số/ảnh giấy tờ; mã 24 giờ; thu hồi phiên, trong `apps/api/tests/integration/identity/recovery-c2.test.ts` (TC-34, TC-48)
+- [ ] T089 [P] [US7] Integration phòng ngừa + thay thế tài khoản: tài khoản đặc quyền/nhiều tổ chức thiếu ≥ 2 phương thức bị chặn quyền quản trị; C2 với tài khoản nhiều tổ chức/quản trị bị từ chối; thay thế tài khoản (vô hiệu cũ, cấp mới, chuyển quyền Chủ TT, audit liên kết); không có endpoint C3; QT SaaS không có chức năng đặt lại, trong `apps/api/tests/integration/identity/recovery-prevention.test.ts` (TC-33)
 
 ### Triển khai
 
-- [ ] T090 [US7] ⏳ D-24 Mã khôi phục tài khoản (`account_recovery_codes.code_hash`, bộ 5 mã), in trên phiếu kích hoạt, `POST /auth/recovery/account-code`, `POST /me/account-recovery-codes`, trong `apps/api/src/modules/identity/application/recovery/account-codes.ts` (FR-013a)
-- [ ] T091 [US7] ⏳ D-24 Yêu cầu khôi phục (`recovery_requests.level`, `recovery_requests.status`, `recovery_requests.cooling_off_until`, `recovery_requests.expires_at`) và xác minh (data-model.md: `recovery_verifications.verifier_user_id`, `recovery_verifications.verifier_org_id`, `recovery_verifications.method` chỉ `in_person`, `recovery_verifications.code_half`; `recovery_requests.reset_code_half_a_hash`, `recovery_requests.reset_code_half_b_hash`); mã chia đôi, mỗi người xác minh nhận một nửa một lần; người xác minh dự phòng (`memberships.is_recovery_verifier`, `PUT /members/{id}/recovery-verifier`); endpoint theo contracts/api-v1.md §4a và `/platform/recovery-requests`, trong `apps/api/src/modules/identity/application/recovery/requests.ts` (FR-013b, FR-013c)
-- [ ] T092 [US7] ⏳ D-24 Job thời gian chờ C3 (thông báo mọi kênh + Chủ TT liên quan, chuyển `ready`, hết hạn 7 ngày) và hoàn tất `POST /auth/recovery/complete` (FR-013d), trong `apps/api/src/modules/identity/jobs/recovery-cooling-off.ts`
-- [ ] T093 [US7] ⏳ D-24 Quy tắc FR-013e (tài khoản tên đăng nhập tham gia tổ chức thứ hai phải có email xác minh hoặc xác nhận mã khôi phục) + nhắc chỉ định người xác minh dự phòng khi onboarding + cảnh báo tổ chức chỉ có 1 Chủ TT, trong `apps/api/src/modules/tenancy/application/members.ts`
-- [ ] T094 [P] [US7] ⏳ D-24 Màn hình web: khôi phục bằng mã, tạo/xác minh yêu cầu khôi phục (C2/C3), hủy yêu cầu, trong `apps/web/app/(auth)/recovery/` và `apps/web/app/(app)/manager/recovery/`
-- [ ] T095 [US7] ⏳ D-24 Runbook `infra/runbooks/account-recovery.md` (quy trình xác minh trực tiếp; mẫu biên bản chờ luật sư)
+- [ ] T090 [US7] Mã khôi phục tài khoản (data-model.md `account_recovery_codes.code_hash`, bộ 5 mã), in trên phiếu kích hoạt, `POST /auth/recovery/account-code`, `POST /me/account-recovery-codes`, trong `apps/api/src/modules/identity/application/recovery/account-codes.ts` (FR-013a)
+- [ ] T091 [US7] Khôi phục C2 (data-model.md: `recovery_requests.subject_user_id`, `recovery_requests.status`, `recovery_requests.reset_code_hash`, `recovery_requests.expires_at`; `recovery_verifications.verifier_user_id`, `recovery_verifications.method`), `POST /recovery-requests`, `POST /auth/recovery/complete` (FR-013b, FR-013d), trong `apps/api/src/modules/identity/application/recovery/org-assisted.ts`
+- [ ] T092 [US7] Thay thế tài khoản (data-model.md `account_replacements.old_membership_id`, `account_replacements.new_membership_id`), `POST /members/{id}/replace`, chuyển quyền Chủ TT, trong `apps/api/src/modules/tenancy/application/replace-account.ts` (FR-013c(b), FR-020)
+- [ ] T093 [US7] Quy tắc phòng ngừa FR-013c(a), FR-013e (tài khoản thứ hai tổ chức cần email xác minh hoặc thiết bị + mã khôi phục; cảnh báo tổ chức chỉ có 1 Chủ TT; cấu hình bắt buộc ≥ 2 Chủ TT chờ D-24a, mặc định tắt) + cờ `recovery_c3` (tắt), trong `apps/api/src/modules/identity/domain/recovery-policy.ts`
+- [ ] T094 [P] [US7] Màn hình web: khôi phục bằng mã, quản lý thiết bị xác thực và mã khôi phục, C2 (form biên bản xác minh), thay thế tài khoản, cảnh báo thiếu phương thức dự phòng, trong `apps/web/app/(auth)/recovery/`, `apps/web/app/(app)/profile/` và `apps/web/app/(app)/manager/recovery/`
+- [ ] T095 [US7] Runbook `infra/runbooks/account-recovery.md` (quy trình C2 gặp trực tiếp, thay thế tài khoản; mẫu biên bản chờ luật sư NB-03)
 
 **Checkpoint**: TC-33, TC-34, TC-47, TC-48 xanh; SC-009 đo trong pilot.
 
@@ -268,9 +268,9 @@ description: "Task list — 001 foundation auth & tenancy"
 - **US1** (P1): chỉ cần Phase 2.
 - **US2** (P1): cần US1 (đã có tổ chức + Chủ TT).
 - **US3** (P1): cần US1 + US2 (đủ endpoint để sinh ma trận); chạy lại mỗi khi thêm endpoint.
-- **US4** (P2): cần US1. T068/T074 chờ **D-17c**.
+- **US4** (P2): cần US1.
 - **US5** (P2): cần US1, US2 (có sự kiện để xem/xuất).
-- **US7** (P2): cần US2 (tài khoản tên đăng nhập, nhiều tổ chức) + US4 (thông báo bảo mật, thu hồi phiên). Toàn bộ chờ **D-24**.
+- **US7** (P2): cần US2 (tài khoản tên đăng nhập, nhiều tổ chức) + US4 (thông báo bảo mật, thu hồi phiên).
 - **US6** (P3): cần US1.
 
 ### Within Each User Story
@@ -281,7 +281,7 @@ Test trước (đỏ) → domain/model → application/service → endpoint → 
 
 - Phase 1: T002–T010 song song.
 - Phase 2: T012–T018 song song; sau migration, T028–T033 song song.
-- Sau Phase 2: US1 trước. Sau US1: US2, US4 (phần không chờ D-17c), US6 có thể giao cho các agent khác nhau. Mỗi agent chỉ sửa module của mình (`tenancy`, `identity`, `platform`) và **không** đổi contract chung khi chưa có plan duyệt (CLAUDE.md).
+- Sau Phase 2: US1 trước. Sau US1: US2, US4, US6 có thể giao cho các agent khác nhau. Mỗi agent chỉ sửa module của mình (`tenancy`, `identity`, `platform`) và **không** đổi contract chung khi chưa có plan duyệt (CLAUDE.md).
 
 ## Parallel Example: Phase 2 tests
 
@@ -301,13 +301,13 @@ Test trước (đỏ) → domain/model → application/service → endpoint → 
 
 ### Tăng dần
 
-3. US4 (phần không chờ D-17c), US5, US6.
-4. Khi D-17c được duyệt: T068, T074.
-5. Khi D-24 được duyệt: Phase 8 (US7).
+3. US4, US5.
+4. US7.
+5. US6.
 6. Phase 10 → DoD → báo cáo test thực tế.
 
 ## Notes
 
 - Mỗi task xong → commit nhỏ, có mã task/FR/TC trong commit message (tiếng Anh).
 - Không đánh dấu task hoàn thành nếu test liên quan chưa thực sự chạy xanh.
-- Task ⏳ không được làm trước khi quyết định tương ứng được duyệt.
+- Cấu hình chờ quyết định (D-24a: bắt buộc ≥ 2 Chủ TT) được triển khai dạng cờ, mặc định theo đề xuất.

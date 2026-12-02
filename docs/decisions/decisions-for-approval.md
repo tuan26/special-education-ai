@@ -1,6 +1,6 @@
 # Quyết định của Founder — Đã duyệt & Đang chờ (Pending)
 
-**Cập nhật:** 2026-12-02 (sau phản hồi lần 2 của founder)
+**Cập nhật:** 2026-12-02 (sau phản hồi lần 3 của founder)
 Quy ước trạng thái: ✅ **Đã duyệt** · ⏳ **Pending** (chưa được duyệt, không được coi là quyết định).
 Cách trả lời nhanh: "D-02: đồng ý; D-07: phương án B; …".
 
@@ -9,7 +9,7 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 
 ---
 
-## Phần A1 — Quyết định đã duyệt (2026-12-01 và 2026-12-02)
+## Phần A1 — Quyết định đã duyệt
 
 | Mã | Quyết định đã duyệt | Điều kiện/ghi chú kèm theo | Đã phản ánh tại |
 |---|---|---|---|
@@ -28,14 +28,50 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 | ✅ **D-26** | Thực hiện thực nghiệm E1 (STT) và E2 (trích xuất) với tổng chi phí ≤ 800.000 đ, chỉ dùng dữ liệu giả lập (2026-12-02) | **Phải báo founder xác nhận trước** khi cần API key hoặc phát sinh thanh toán thực tế | `docs/business/ai-evaluation-plan.md` |
 | ✅ **D-27** | Quản lý chi nhánh được mời/gán vai trò Phụ huynh trong chi nhánh được phân quyền (2026-12-02) | Vai trò Phụ huynh **không** cấp quyền xem hồ sơ trẻ. Quyền xem trẻ chỉ có sau khi quan hệ giám hộ được xác minh (feature 002); có quy trình thu hồi; có audit; không cấp quyền ngoài phạm vi đã xác nhận | Spec 001 FR-008a; backlog 002 |
 | ✅ **D-28** | Định hướng sản phẩm: sản phẩm thương mại đầy đủ theo Master Requirements, triển khai theo feature/release; thứ tự ưu tiên 8 mục; kiểm chứng với 7 chi nhánh và trung tâm độc lập (2026-12-02) | Cách diễn giải thứ tự ưu tiên so với nguyên tắc bảo mật đang chờ founder xác nhận (M-2) | Hiến chương (nháp 1.2.0) |
+| ✅ **D-17c** | Mô hình phiên — **duyệt có điều kiện** (2026-12-02): tách rõ **session** (bản ghi phía máy chủ), **access token** (15 phút) và **refresh token** (xoay vòng, dùng một lần). Phiên thường 12 giờ. "Ghi nhớ thiết bị" chỉ cho Giáo viên, Chuyên gia, Phụ huynh: idle 7 ngày, absolute tối đa 30 ngày. Hành chính/Kế toán và vai trò quản trị không được dùng "ghi nhớ". QT SaaS chặt hơn | Bắt buộc thu hồi khi phát hiện token reuse, đổi mật khẩu, đặt lại MFA, thu hồi quyền truy cập. Xác thực lại cho thao tác nhạy cảm. **Không lưu token dài hạn ở nơi JavaScript đọc được** (localStorage, sessionStorage, IndexedDB). Tránh bắt giáo viên đăng nhập/MFA nhiều lần không cần thiết | Spec FR-017; research R-05; contracts |
+| ✅ **D-24** | Khôi phục tài khoản 3 cấp — **duyệt về nguyên tắc** (2026-12-02), tối ưu cho startup nhỏ: C1 tự phục vụ (ưu tiên mã khôi phục + phương thức xác thực dự phòng); C2 tổ chức hỗ trợ trong phạm vi được phép; C3 cho tài khoản mất toàn bộ phương thức hoặc tài khoản đặc quyền | C3: không cho một QT SaaS đơn phương chiếm tài khoản; kiểm soát hai người phải thật sự độc lập; không dùng mã chia đôi nếu một người vẫn truy cập được cả hai phần qua DB/log/hệ thống thông báo/hạ tầng. **Kết quả đánh giá: C3 chưa kích hoạt trong pilot** (xem dưới) | Spec FR-013 → FR-013e |
+| ✅ **D-25** | Dùng dữ liệu giả lập và dữ liệu **thực sự** ẩn danh (2026-12-02). Phân biệt 4 loại: giả lập (synthetic), ẩn danh (anonymized), bí danh hóa (pseudonymized), dữ liệu cá nhân. Thay tên bằng ID **không** phải ẩn danh | Trước cổng pháp lý: chỉ dữ liệu giả lập, hoặc dữ liệu được NB-03 xác nhận đủ điều kiện | Hiến chương II (1.2.0) |
+| ✅ **D-29** | Nghiên cứu cả STT tự host và STT thương mại; **ưu tiên giọng tổng hợp + kịch bản giả lập** (2026-12-02) | Giọng người lớn tình nguyện chỉ khi có đồng ý phù hợp, mục đích rõ ràng và đã kiểm tra chính sách dữ liệu của provider. **Không dùng giọng trẻ.** Không gọi API trả phí/dùng API key khi founder chưa xác nhận. Trần 800.000 đ | `docs/business/ai-evaluation-plan.md` |
+| ✅ **D-23** | Hiến chương v1.2.0 — **đồng ý về nguyên tắc** (2026-12-02), kèm M-1 (áp dụng D-25), M-2 (an toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc; thứ tự ưu tiên chỉ áp dụng giữa các phương án đã đạt), M-3 (hết quota AI không làm gián đoạn chức năng không phụ thuộc AI) | **Chờ phê chuẩn chính thức** phần thay đổi (`docs/decisions/constitution-final-review.md` §5) | `.specify/memory/constitution.md` |
 
 8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0** (founder đồng ý định hướng 2026-12-02; bản nháp 1.2.0 thêm yêu cầu ngày 2026-12-02): Privacy by Design, Tenant
 isolation mọi kênh, AI human-in-the-loop, AI cost control, No vendor lock-in, Data export, Audit log,
 Usability first.
 
+
+### Kết quả đánh giá C3 theo điều kiện của founder (D-24)
+
+- **Vấn đề không tránh được:** ở giai đoạn này founder vừa là QT SaaS vừa có quyền hạ tầng (DB, log, hệ thống gửi email). Mọi cơ chế chia mã hay "hai người" đều có thể bị người có quyền hạ tầng vượt qua. Kiểm soát hai người **không thật sự độc lập** khi chưa có ít nhất 2 người vận hành tách biệt quyền hạ tầng.
+- **Chi phí vận hành:** gặp trực tiếp giữa nhiều tổ chức và gửi thư bảo đảm đều tốn thời gian, khó làm đúng quy trình ở quy mô startup.
+- **Quyết định thực hiện:** C3 **chưa kích hoạt** trong pilot (cờ `recovery_c3` tắt, không có code luồng C3 trong 001). Thay vào đó là **phòng ngừa**:
+  - Tài khoản đặc quyền và tài khoản thuộc nhiều tổ chức phải duy trì ≥ 2 phương thức khôi phục: mã khôi phục, cộng email đã xác minh hoặc thiết bị xác thực thứ hai.
+  - Tổ chức phải có ≥ 2 Chủ TT (xem D-24a).
+  - Nếu tài khoản thuộc loại C3 vẫn mất toàn bộ phương thức: **không khôi phục danh tính cũ**. Người có thẩm quyền trong tổ chức vô hiệu hóa tư cách thành viên cũ và cấp tài khoản mới (Chủ TT còn lại chuyển quyền sở hữu). Lịch sử và audit của tài khoản cũ được giữ.
+- **Điều kiện để kích hoạt C3 sau này:** ≥ 2 người vận hành có quyền hạ tầng tách biệt; nhật ký kiểm toán được neo ra ngoài tầm kiểm soát của một người; quy trình có chi phí chấp nhận được; rà soát bảo mật độc lập.
+
 ---
 
 ## Phần A2 — Quyết định đang chờ duyệt (Pending)
+
+### Bảng tổng hợp
+
+| Mã | Nội dung | Phương án đề xuất | Feature bị ảnh hưởng | Phải duyệt trước khi | Chặn implementation 001? |
+|---|---|---|---|---|---|
+| D-24a | Bắt buộc mỗi tổ chức có ≥ 2 Chủ TT (phòng ngừa thay cho C3) | (A) Bắt buộc với tổ chức pilot. Khi chỉ có 1 Chủ TT: cảnh báo trên Tổng quan và nhắc trong checklist onboarding. Không chặn sử dụng | 001 | Trước pilot dữ liệu thật | **Không**: triển khai dạng cảnh báo có cấu hình; việc bắt buộc bật/tắt bằng cấu hình |
+| D-30 | Nhà cung cấp email giao dịch (lời mời, khôi phục, thông báo bảo mật) | Chọn theo bảng đánh giá D-05 (dòng 5); dev/test dùng Mailpit | 001 | Trước khi triển khai staging công khai | Không |
+| D-19 | Giám sát lỗi | Adapter nội bộ (`ops_error_events`) trước; dịch vụ ngoài khi pháp lý cho phép | 001 | Trước pilot | Không |
+| D-22 | Bảo vệ nhánh `main` trên GitHub | Founder bật branch protection, mọi thay đổi qua PR có CI xanh | 001 | Trước lần merge đầu tiên vào `main` | Không chặn code; chặn merge |
+| D-13b | Con số phân bổ ngân sách | Theo `docs/business/budget-allocation.md`; chờ chi phí AI coding thực tế | Toàn dự án | Khi founder cung cấp chi phí | Không |
+| D-14 | Thời gian founder | Toàn thời gian / bán thời gian | Lộ trình | Khi lập kế hoạch release | Không |
+| D-02 | Feature 014 quyền dữ liệu (R3) | Feature riêng ở R3 | 002, 009, 014 | Trước `/speckit-specify` 002 | Không |
+| D-06 | QT SaaS đọc dữ liệu để hỗ trợ (có thời hạn) | Chủ TT cấp quyền ≤ 72 giờ, có audit (013) | 013 | Trước spec 013 | Không (001 khóa mặc định) |
+| D-07 | Lịch học tối thiểu trong R1 | Lịch lặp tối thiểu ở 005 | 005, 011 | Trước spec 005 | Không |
+| D-09 | Người biên soạn/kiểm định thư viện | Chuyên gia chi nhánh + 1 người kiểm định | 003 | Trước spec 003 (nên bắt đầu sớm) | Không |
+| D-10 | Kênh thông báo ngoài (Zalo/SMS) | Trong ứng dụng + email ở R3; Zalo/SMS ở R5 | 009, 011 | Trước spec 009 | Không |
+| D-12 | Quy trình sự việc an toàn khẩn cấp | Ghi nhận + thông báo trong ứng dụng; con người xử lý | 005 | Trước spec 005 | Không |
+| D-18 | Thang mức hỗ trợ dùng chung | Thang 5 mức, cấu hình được | 004, 005 | Trước spec 004 | Không |
+
+Chi tiết phương án, chi phí, rủi ro của các mục cũ giữ nguyên ở các mục dưới đây.
 
 ### ⏳ D-02 · Thêm feature 014-privacy-data-rights (Release 3)
 
@@ -113,85 +149,6 @@ Usability first.
 - **Nội dung:** bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh, feature branch theo tên spec.
 - **Cần founder:** bật branch protection trên GitHub (cài đặt repository). Tác vụ này không làm được từ phiên này nếu thiếu quyền admin.
 - **Chi phí:** 0. **Rủi ro nếu không làm:** code chưa test có thể vào nhánh chính.
-
-### ⏳ D-23 · Phê chuẩn Hiến chương (v1.2.0)
-
-- **Founder 2026-12-02:** đồng ý định hướng v1.1.0 (13 nguyên tắc), yêu cầu rà soát lần cuối trước khi Approved.
-- **Kết quả rà soát:** `docs/decisions/constitution-final-review.md`. Còn 3 điểm mâu thuẫn: M-1 (dữ liệu ẩn danh, chính là D-25), M-2 (thứ tự ưu tiên so với nguyên tắc bảo mật), M-3 (hành vi khi vượt quota). Có 7 điểm chưa kiểm chứng được (K-1 → K-7), không chặn việc phê chuẩn.
-- **Cần founder:** quyết định M-1 → M-3, rồi phê chuẩn v1.2.0.
-
-### ⏳ D-17c · Mô hình phiên đăng nhập (thay thế D-17b)
-
-- **Bối cảnh:** founder chưa đồng ý áp 7 ngày cho Hành chính/Kế toán khi chưa phân biệt loại phiên. Founder yêu cầu đề xuất riêng 7 tham số.
-- **Đề xuất — phương án A (khuyến nghị):** phiên phía máy chủ (server-side), token opaque, kiểm tra ở mọi request. Ánh xạ theo thuật ngữ founder:
-
-  | Tham số | Đề xuất |
-  |---|---|
-  | Access token lifetime | Token phiên **xoay vòng mỗi 15 phút** khi có hoạt động. Token cũ còn hiệu lực 60 giây để tránh lỗi mạng, sau đó vô hiệu. Dùng lại token cũ quá hạn → coi là đánh cắp, thu hồi cả phiên |
-  | Refresh token lifetime | Không tách riêng. Khả năng "làm mới" phiên kéo dài tối đa bằng **idle timeout**, và không vượt **absolute timeout** |
-  | Idle timeout / Absolute timeout | Theo bảng bên dưới |
-  | Remember me | Chỉ trên **thiết bị cá nhân**, khi người dùng chủ động chọn "Đây là thiết bị cá nhân của tôi". Chỉ cho Giáo viên, Chuyên gia, Phụ huynh. Tổ chức có thể tắt |
-  | Session revocation | Có hiệu lực ngay ở request kế tiếp. Danh sách nguyên nhân thu hồi trong spec FR-017 |
-  | Re-authentication | Thao tác nhạy cảm yêu cầu xác thực lại nếu lần xác thực gần nhất đã quá 15 phút. Vai trò bắt buộc MFA phải nhập cả mã MFA |
-
-  | Vai trò | Phiên thường (idle / absolute) | Ghi nhớ thiết bị (idle / absolute) |
-  |---|---|---|
-  | Giáo viên, Chuyên gia | 12 giờ / 24 giờ | 7 ngày / 30 ngày *(đúng mức tối đa D-17)* |
-  | Phụ huynh | 24 giờ / 7 ngày | 14 ngày / 30 ngày *(đúng mức tối đa D-17)* |
-  | Hành chính/Kế toán | 12 giờ / 24 giờ | Không cho phép |
-  | Chủ TT, Quản lý chi nhánh | 12 giờ / 24 giờ *(D-17: tối đa 12 giờ)* | Không cho phép |
-  | Quản trị viên SaaS | 1 giờ / 12 giờ | Không cho phép |
-
-  Người giữ nhiều vai trò trong tổ chức đang chọn áp mức **chặt nhất**. Chỉ được "ghi nhớ thiết bị" khi mọi vai trò của người đó trong tổ chức đều cho phép.
-- **Phương án B:** JWT access token 10–15 phút + refresh token xoay vòng lưu DB. Thu hồi không tức thì (phải chờ access token hết hạn), phức tạp hơn. Chỉ phù hợp khi có ứng dụng di động gốc (native) trong tương lai.
-- **Ưu/nhược của A:**
-  - Ưu: thu hồi tức thì, phát hiện token bị đánh cắp, giáo viên mở ứng dụng hằng ngày trên điện thoại cá nhân không phải đăng nhập lại trong 7 ngày.
-  - Nhược: mỗi request tra DB một lần (chấp nhận được ở quy mô pilot).
-- **Chi phí:** không phát sinh.
-- **Rủi ro:** điện thoại cá nhân bị mất khi đang "ghi nhớ". Giảm thiểu bằng thu hồi từ xa, cảnh báo thiết bị mới, trần 30 ngày.
-
-### ⏳ D-24 · Thiết kế khôi phục tài khoản
-
-- **Mục tiêu (founder 2026-12-02):** QT SaaS **không** là điểm phụ thuộc duy nhất. Quản trị viên tổ chức không được tự ý đặt lại thông tin xác thực toàn cục của tài khoản thuộc nhiều tổ chức.
-- **Đề xuất 3 cấp:**
-
-  | Cấp | Tình huống | Cách khôi phục | Ai tham gia |
-  |---|---|---|---|
-  | **C1 — Tự phục vụ** | Quên mật khẩu; mất thiết bị MFA | Liên kết đặt lại qua email đã xác minh. **Mã khôi phục tài khoản** (in khi kích hoạt) cho tài khoản tên đăng nhập. Mã khôi phục MFA | Chỉ người dùng |
-  | **C2 — Tổ chức hỗ trợ** | Tài khoản **chỉ thuộc 1 tổ chức**, mất mọi phương thức tự phục vụ | Người có thẩm quyền (FR-010a) xác minh danh tính trực tiếp tại trung tâm theo quy trình, rồi cấp mã đặt lại một lần | 1 quản trị viên của tổ chức |
-  | **C3 — Xác minh hai bên** | Tài khoản **thuộc nhiều tổ chức**, hoặc là Chủ TT duy nhất, mất mọi phương thức | Hai người khác nhau **gặp trực tiếp** người dùng (không chấp nhận gọi video). Người xác minh: Chủ TT, QL CN, hoặc **người xác minh dự phòng** do Chủ TT chỉ định trước. Tài khoản nhiều tổ chức: hai người ở hai tổ chức khác nhau. Chủ TT duy nhất: người dự phòng/QL CN + QT SaaS. **Mã đặt lại chia đôi**, mỗi người xác minh chỉ nhận một nửa, nên không ai, kể cả QT SaaS, chiếm được tài khoản. Thời gian chờ 24 giờ (72 giờ nếu tổ chức không có ai đủ điều kiện), thông báo mọi kênh; người dùng hủy được | 2 người xác minh + mã chia đôi + thời gian chờ |
-
-- **Áp dụng cho mọi cấp:** thu hồi mọi phiên sau khi đặt lại mật khẩu/MFA; ghi audit; thông báo bảo mật cho chủ tài khoản (trong ứng dụng + email nếu có).
-- **Sửa sau rà soát bảo mật 2026-12-02:** bản đầu tiên trao mã C3 cho người xác minh thứ hai. Với Chủ TT duy nhất, người đó là QT SaaS, nên QT SaaS có thể chiếm tài khoản và đọc dữ liệu (trái FR-025). Bản hiện tại chia đôi mã và bỏ xác minh qua video.
-- **Rủi ro còn lại:** tổ chức chỉ có duy nhất Chủ TT, không có nhân sự nào khác. Khi đó QT SaaS là người xác minh duy nhất. QT SaaS chỉ nhận nửa thứ nhất; nửa thứ hai **không bao giờ** hiển thị cho QT SaaS, mà gửi qua kênh còn đăng ký hoặc thư bảo đảm tới địa chỉ đăng ký của pháp nhân tổ chức; thời gian chờ 72 giờ (sửa sau `/speckit-analyze`, phát hiện S1). Giảm thiểu bằng việc bắt buộc nhắc chỉ định người xác minh dự phòng khi onboarding.
-- **Phòng ngừa:**
-  - Khuyến nghị mỗi tổ chức có ≥ 2 Chủ TT, và nhắc chỉ định ≥ 1 người xác minh dự phòng có MFA.
-  - Tài khoản tên đăng nhập khi tham gia tổ chức thứ hai phải có email đã xác minh **hoặc** xác nhận còn giữ mã khôi phục.
-- **Ưu/nhược:**
-  - Ưu: QT SaaS chỉ tham gia trong trường hợp hiếm. Không quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức.
-  - Nhược: C3 chậm (≥ 24 giờ) và cần phối hợp giữa các tổ chức.
-- **Chi phí:** ~1 tuần công trong 001.
-- **Rủi ro:** quy trình xác minh danh tính trực tiếp là thủ tục con người, cần trung tâm thực hiện đúng. Mẫu biên bản xác minh cần luật sư xem (dữ liệu giấy tờ tùy thân).
-
-### ⏳ D-25 · Dữ liệu thật đã ẩn danh trước cổng FR-116 (mâu thuẫn M-1)
-
-- **Phương án:**
-  - (A) Không dùng dữ liệu thật dưới bất kỳ hình thức nào trước cổng, chỉ dùng dữ liệu giả lập — *an toàn nhất*.
-  - (B) Cho phép dữ liệu ẩn danh, với điều kiện: phương pháp ẩn danh được NB-03 chấp thuận bằng văn bản; chỉ dùng ở staging có kiểm soát ngang production; không bao giờ ở local/CI — *khuyến nghị nếu cần dữ liệu thực tế cho UX*.
-- **Rủi ro của B:** dữ liệu trẻ có thể bị nhận diện lại (re-identification), đặc biệt với trung tâm nhỏ.
-
-
-### ⏳ D-29 · Dùng giọng người lớn tình nguyện cho thực nghiệm E1
-
-- **Bối cảnh:** D-26 chỉ cho phép dữ liệu giả lập. Bộ ghi âm D3 (người lớn đọc kịch bản giả lập) có nội dung giả lập, nhưng **giọng nói là dữ liệu cá nhân thật**. Gửi D3 tới nhà cung cấp STT bên ngoài có thể là chuyển dữ liệu ra nước ngoài.
-- **Phương án:**
-  - (A) Chỉ dùng D3 với STT tự host (E1-c); dữ liệu không rời hạ tầng dự án.
-  - (B) Cho phép gửi D3 tới nhà cung cấp trong nước và quốc tế, với điều kiện: người đọc ký đồng ý có nêu rõ việc gửi ra bên ngoài; NB-03 xem mẫu đồng ý; dùng chế độ không lưu dữ liệu của nhà cung cấp nếu có.
-  - (C) Chỉ dùng giọng tổng hợp (TTS): không có dữ liệu cá nhân, nhưng kết quả không đại diện cho thực tế.
-- **Khuyến nghị:** A ngay; B sau khi có mẫu đồng ý được NB-03 xem.
-- **Chi phí:** không đổi (nằm trong 800.000 đ của D-26).
-
----
 
 ## Phần B — Câu hỏi nghiệp vụ & chuyên môn còn mở
 

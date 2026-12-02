@@ -71,7 +71,7 @@ chưa kiểm chứng.
 - [ ] CHK034 - Yêu cầu "QT SaaS không đọc dữ liệu trẻ" (FR-025) có được nêu là **mặc định bắt buộc ở mọi tầng** (giao diện, API, database) và có tiêu chí kiểm chứng (TC-20) không? [Measurability, Spec §FR-025]
 - [ ] CHK035 - Yêu cầu tạo, thu hồi, giới hạn số lượng tài khoản QT SaaS, và MFA bắt buộc cho nhóm này, có được định nghĩa không? [Gap, Spec SR-2]
 - [ ] CHK036 - Thao tác QT SaaS đặt lại mật khẩu/MFA (FR-010a) có yêu cầu rõ rằng nó không cấp bất kỳ quyền đọc dữ liệu tổ chức nào, và bắt buộc thông báo cho Chủ TT không? [Completeness, Spec §FR-010a, Gap]
-  > Ghi chú 2026-12-02: QT SaaS chỉ tham gia C3 trong FR-013c(d)(e) và chỉ nhận một nửa mã; mọi thao tác được thông báo cho Chủ TT (FR-025a).
+  > Ghi chú 2026-12-02 (lần 3): C3 chưa kích hoạt; QT SaaS **không** có chức năng đặt lại thông tin xác thực (FR-013c(c)); mọi thao tác của QT SaaS ảnh hưởng tổ chức được thông báo cho Chủ TT (FR-025a).
 
 ## H. Nhật ký kiểm toán
 
@@ -157,10 +157,10 @@ Loại xử lý:
 | CHK011 | Medium | Spec, Chuyên gia | FR-011, FR-013a; quy trình trao phiếu cần trung tâm thống nhất |
 | CHK012 | High | Spec, Plan | FR-014; cần đối chiếu `contracts/permissions.md` §4 khi cập nhật contract |
 | CHK013 | Medium | Spec, Test | US2-7, FR-014; TC-28 |
-| CHK014 | Blocker | Spec, Chuyên gia/Luật sư | FR-013b, FR-013c — **chờ D-24**; mẫu biên bản xác minh cần luật sư (NB-03) |
+| CHK014 | Blocker | Spec, Chuyên gia/Luật sư | FR-013b, FR-013c — D-24 ✅ (2026-12-02); mẫu biên bản xác minh cần luật sư (NB-03) |
 | CHK015 | Medium | Spec | FR-013a (10 mã MFA, 5 mã tài khoản, hiển thị một lần) |
 | CHK016 | High | Spec, Test | FR-013b, FR-013c (người xác minh ≠ chính chủ; 2 người khác nhau); TC-33, TC-48 |
-| CHK017 | Blocker | Spec (quyết định) | FR-017 — **chờ D-17c** |
+| CHK017 | Blocker | Spec (quyết định) | FR-017 — D-17c ✅ (2026-12-02) |
 | CHK018 | High | Spec, Test | FR-017 danh sách nguyên nhân thu hồi; TC-51 |
 | CHK019 | Low | Spec (quyết định) | Chưa xử lý — đề xuất: không giới hạn số phiên, người dùng xem và thu hồi được (FR-016) |
 | CHK020 | Medium | Spec, Plan | FR-017 danh sách thao tác nhạy cảm; contract phải khớp (cập nhật contract) |
@@ -209,20 +209,53 @@ Loại xử lý:
 | CHK063 | Blocker | Spec, Code, Test | FR-022a; TC-45 |
 | CHK064 | High | Spec, Plan | FR-021a bảng 11 kênh (cột "Trong 001") |
 | CHK065 | Critical | Spec, Test | FR-008a; TC-46; backlog PB-002-12 |
-| CHK066 | Blocker | Spec, Chuyên gia | FR-013a → FR-013e — **chờ D-24** |
+| CHK066 | Blocker | Spec, Chuyên gia | FR-013a → FR-013e — D-24 ✅ (2026-12-02) |
 | CHK067 | High | Spec, Test | FR-016b; TC-49 |
-| CHK068 | Blocker | Spec (quyết định) | FR-017 — **chờ D-17c** |
+| CHK068 | Blocker | Spec (quyết định) | FR-017 — D-17c ✅ (2026-12-02) |
 | CHK069 | High | Spec, Test | FR-021a(11), FR-033; TC-55 |
 | CHK070 | High | Spec, Plan | FR-035d; `threat-model.md` |
 
 **Tổng hợp:**
-- 9 Blocker: CHK014, 017, 029, 030, 034, 062, 063, 066, 068. Bốn mục chờ quyết định của founder: D-24 (CHK014, CHK066) và D-17c (CHK017, CHK068). Năm mục còn lại đã có yêu cầu trong spec, chờ người duyệt xác nhận.
+- 9 Blocker: CHK014, 017, 029, 030, 034, 062, 063, 066, 068. Bốn mục trước đây chờ D-24 (CHK014, CHK066) và D-17c (CHK017, CHK068): các quyết định đã được duyệt ngày 2026-12-02. Năm mục còn lại đã có yêu cầu trong spec, chờ người duyệt xác nhận.
 - 7 Critical.
 - 30 High.
 - 20 Medium.
 - 4 Low.
 - Tổng cộng 70 mục, chưa mục nào được đánh dấu đạt.
 - Các mục cần luật sư/chuyên gia: CHK003, 006, 011, 014, 038, 039, 047, 048, 050, 051, 058, 066.
+
+## Phân loại theo cổng G1/G2/G3 (2026-12-02, theo phản hồi founder lần 3)
+
+**Cổng:**
+- **G1 — trước implementation:** quyết định kiến trúc, yêu cầu, thiết kế cần founder xác nhận trước khi viết code.
+- **G2 — trước merge/release kỹ thuật:** cần bằng chứng từ code review, test tự động, integration test, security test, kiểm tra thủ công.
+- **G3 — trước pilot dùng dữ liệu thật:** cần luật sư, chuyên gia bảo mật, chuyên gia giáo dục, phê duyệt xử lý dữ liệu, kiểm tra môi trường production. **Không chặn** phát triển và kiểm thử bằng dữ liệu giả lập.
+
+Mục nào có cả phần thiết kế và phần bằng chứng thì xếp theo cổng **sớm nhất** cần xác nhận; phần bằng chứng được kiểm lại ở G2. Chưa mục nào được đánh dấu đạt.
+
+| Cổng | Số mục | Mục | Điều kiện để đánh dấu đạt |
+|---|---|---|---|
+| G1 | 31 | CHK001, CHK002, CHK003, CHK004, CHK012, CHK014, CHK016, CHK017, CHK019, CHK020, CHK023, CHK024, CHK025, CHK028, CHK029, CHK030, CHK031, CHK034, CHK035, CHK036, CHK049, CHK053, CHK054, CHK057, CHK062, CHK063, CHK064, CHK065, CHK066, CHK068, CHK070 | Founder (và NB-04 nếu cần) xác nhận yêu cầu/thiết kế trong spec, plan, contracts đủ và đúng |
+| G2 | 27 | CHK005, CHK007, CHK008, CHK009, CHK010, CHK013, CHK015, CHK018, CHK021, CHK022, CHK026, CHK027, CHK032, CHK033, CHK037, CHK040, CHK041, CHK042, CHK043, CHK044, CHK045, CHK055, CHK056, CHK060, CHK061, CHK067, CHK069 | Bằng chứng: code review + test tự động/integration/security đã chạy xanh + kiểm tra thủ công khi cần |
+| G3 | 12 | CHK006, CHK011, CHK038, CHK039, CHK046, CHK047, CHK048, CHK050, CHK051, CHK052, CHK058, CHK059 | Luật sư / chuyên gia bảo mật / chuyên gia giáo dục / phê duyệt xử lý dữ liệu / kiểm tra môi trường production |
+
+### 9 mục Blocker
+
+| Mục | Nội dung | Bằng chứng hiện có (trong tài liệu) | Điều kiện cần đáp ứng | Cổng |
+|---|---|---|---|---|
+| CHK014 | Quy trình xác minh danh tính khi khôi phục | FR-013b (C2: gặp trực tiếp, biên bản không lưu giấy tờ, chỉ tài khoản thường một tổ chức); FR-013c (C3 chưa kích hoạt; phòng ngừa + thay thế tài khoản); D-24 ✅ | Founder xác nhận thiết kế C2 + C3 chưa kích hoạt. Mẫu biên bản C2 do luật sư xem (G3) | G1 (thiết kế) · G3 (mẫu biên bản) |
+| CHK017 | Giá trị thời hạn phiên khớp quyết định | FR-017 bảng theo vai trò, khớp D-17c ✅ (12 giờ; ghi nhớ 7 ngày/30 ngày cho GV/CG/PH; QT SaaS 1 giờ/8 giờ) | Founder xác nhận bảng FR-017 | G1 |
+| CHK029 | Tách biệt tenant trên đủ 11 kênh | FR-021a bảng 11 kênh (cột "Trong 001" chỉ rõ kênh nào feature sau chịu trách nhiệm); Hiến chương VI | Founder xác nhận; feature 002/006/009/010 phải có mục tách biệt kênh trong plan | G1 |
+| CHK030 | Lớp bảo vệ DB và fail-closed khi thiếu ngữ cảnh | FR-022, FR-022a, FR-022b; research R-08 (`set_config` theo transaction, `current_setting` NULL → 0 dòng); TC-05, TC-42 | Thiết kế: founder xác nhận (G1). Bằng chứng: TC-05, TC-42 chạy xanh trong CI (G2) | G1 · G2 |
+| CHK034 | QT SaaS không đọc dữ liệu trẻ ở mọi tầng | FR-025, FR-025a (ngữ cảnh nền tảng); role DB `app_platform` không có quyền trên bảng tenant; QT SaaS không có chức năng đặt lại thông tin xác thực (FR-013c(c)); TC-20, TC-59 | Thiết kế: founder xác nhận. Bằng chứng: TC-20, TC-59, TC-45 xanh | G1 · G2 |
+| CHK062 | Ngữ cảnh tenant thiếu/sai/giả mạo bị từ chối cho API và tác vụ nền | FR-022b (ngữ cảnh chỉ từ phiên phía máy chủ; job ký HMAC, bắt buộc actor); TC-42, TC-43, TC-44, TC-58; SC-010 | Thiết kế: founder xác nhận. Bằng chứng: các TC trên xanh | G1 · G2 |
+| CHK063 | Kiểm tra tự động role DB (không BYPASSRLS, không sở hữu bảng, FORCE RLS) | FR-022a + danh mục phân loại bảng (data-model §2a); TC-45; task T012, T019 | Thiết kế: founder xác nhận. Bằng chứng: TC-45 xanh trên 100% bảng | G1 · G2 |
+| CHK066 | Khôi phục bao phủ mọi tổ hợp tài khoản | FR-013a–e: có/không email → C1 email hoặc mã khôi phục; một tổ chức thường → C2; đặc quyền/nhiều tổ chức → phòng ngừa ≥ 2 phương thức + thay thế tài khoản; C3 chưa kích hoạt | Founder xác nhận (đặc biệt: chấp nhận "thay thế tài khoản" thay cho khôi phục danh tính cũ trong pilot) | G1 |
+| CHK068 | Mô hình phiên đủ 7 tham số cho từng vai trò | FR-017: session/access/refresh tách rõ; idle/absolute; ghi nhớ thiết bị; thu hồi; xác thực lại; lưu trữ an toàn trên trình duyệt; R-05 | Founder xác nhận (G1). Bằng chứng TC-29, TC-51 ở G2 | G1 · G2 |
+
+**Đề nghị founder:** xác nhận cổng G1 (31 mục, gồm phần thiết kế của 9 Blocker). Sau khi xác nhận, người duyệt đánh dấu các mục G1 và ghi "Founder duyệt G1 — <ngày>" dưới mục. Mục G2, G3 chỉ đánh dấu khi có bằng chứng.
+
+> Ghi chú cập nhật 2026-12-02 (lần 3): CHK014, CHK036, CHK066 đánh giá theo thiết kế mới: C2 hẹp, C3 chưa kích hoạt, không có mã chia đôi, QT SaaS không có chức năng đặt lại. CHK017, CHK068 đánh giá theo D-17c đã duyệt.
 
 ## Notes
 

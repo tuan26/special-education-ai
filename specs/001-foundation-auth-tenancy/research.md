@@ -38,33 +38,31 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
 - **Lý do:** Không gọi dịch vụ kiểm tra mật khẩu lộ ở nước ngoài (giảm luồng dữ liệu xuyên biên giới).
 - **Đã cân nhắc:** API kiểm tra k-anonymity của dịch vụ ngoài — có thể bật sau nếu pháp lý cho phép.
 
-## R-05 · Phiên đăng nhập, xoay vòng token, CSRF (FR-017 — ⏳ D-17c)
-
-- **Quyết định (phương án A của D-17c):**
-  - **Phiên phía máy chủ.** Cookie `__Host-session` chứa token ngẫu nhiên 256-bit, `HttpOnly; Secure; SameSite=Lax; Path=/`. DB chỉ lưu SHA-256 của token. Mọi request đều tra phiên trong DB, nên thu hồi có hiệu lực ngay.
-  - **Ánh xạ "access/refresh" theo thuật ngữ founder:**
-    - Token phiên đóng vai trò access token, **xoay vòng tối đa mỗi 15 phút** khi có hoạt động, và luôn xoay khi đăng nhập, xác minh MFA, xác thực lại, đổi ngữ cảnh.
-    - Khi xoay, token cũ (`previous_token_hash`) còn hợp lệ trong **60 giây** ân hạn (để tránh lỗi khi nhiều request song song).
-    - Token cũ dùng sau ân hạn bị coi là dấu hiệu đánh cắp: thu hồi phiên (`revoked_reason = token_reuse`), ghi audit, gửi thông báo bảo mật.
-    - Khả năng "làm mới" bị giới hạn bởi idle timeout và absolute timeout.
-  - **Thời hạn** tính theo bảng FR-017, lấy mức chặt nhất của các vai trò ở tổ chức đang chọn. Cờ `remember_device` chỉ bật khi người dùng xác nhận thiết bị cá nhân và mọi vai trò cho phép. Tổ chức có thể tắt.
-  - **Web và API cùng origin** (reverse proxy định tuyến `/api/*`).
-  - **CSRF:** SameSite=Lax + kiểm tra `Origin` + token CSRF double-submit cho request thay đổi dữ liệu.
-  - **Xác thực lại:** `last_auth_at` ≤ 15 phút; vai trò bắt buộc MFA phải nhập cả mã MFA.
-- **Lý do:** Thu hồi tức thì, phát hiện đánh cắp token tương đương refresh-token rotation mà không cần hai loại token. Giáo viên dùng "ghi nhớ thiết bị" không phải đăng nhập lại trong 7 ngày.
-- **Đã cân nhắc:**
-  - Phương án B (JWT access 10–15 phút + refresh token xoay vòng): thu hồi không tức thì, thêm độ phức tạp. Chỉ phù hợp khi có ứng dụng native.
-  - API ở subdomain riêng: phức tạp CORS và cookie.
-
-## R-06 · MFA
+## R-05 · Session, access token, refresh token, CSRF (FR-017 — D-17c ✅)
 
 - **Quyết định:**
-  - TOTP 6 số, bước 30 giây, cho phép lệch ±1 bước; chặn dùng lại mã trong cùng bước.
-  - Secret mã hóa AES-256-GCM bằng khóa ứng dụng có phiên bản (`MFA_ENC_KEY_V1`, lấy từ secret store).
-  - 10 mã khôi phục, mỗi mã 10 ký tự, lưu hash argon2id, dùng một lần.
-  - Việc "bắt buộc MFA" được tính từ vai trò: QT SaaS, Chủ TT, Quản lý chi nhánh, và vai trò tương lai có quyền `users.manage` hoặc `data.export_bulk`. Phiên chưa qua MFA chỉ được vào luồng thiết lập/xác minh MFA.
-- **Lý do:** Theo D-16. TOTP miễn phí, không phụ thuộc SMS.
-- **Đã cân nhắc:** OTP qua SMS hoặc Zalo — tốn phí, phụ thuộc nhà cung cấp, kém an toàn hơn. WebAuthn/passkey — tốt nhưng phức tạp hơn với điện thoại cũ; xem xét sau R3.
+  - **Session** (bảng `sessions`) là nguồn sự thật: người dùng, ngữ cảnh, idle/absolute, `remember_device`, trạng thái thu hồi, `refresh_family_id`.
+  - **Access token:** chuỗi ngẫu nhiên 256-bit, sống **15 phút**, nằm trong cookie `__Host-at` (`HttpOnly; Secure; SameSite=Lax; Path=/`). DB lưu SHA-256. Mỗi request tra access token → session, nên thu hồi có hiệu lực ngay. Không dùng JWT, để không có token "còn hạn nhưng đã bị thu hồi".
+  - **Refresh token:** chuỗi ngẫu nhiên 256-bit, **dùng một lần**, nằm trong cookie `__Host-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`).
+    - Mỗi lần gọi `/auth/refresh`: refresh token cũ bị đánh dấu đã dùng, sinh cặp access + refresh mới cùng `refresh_family_id`. Bảng `refresh_tokens` lưu hash, trạng thái và token cha.
+    - Dùng lại refresh token đã dùng → thu hồi session (`token_reuse`) + thông báo bảo mật.
+    - Hai request làm mới song song: chấp nhận token vừa bị thay trong **10 giây** nếu cùng thiết bị (cookie thiết bị) và trả lại đúng cặp token đã cấp, không sinh nhánh mới. Đây là xử lý race condition, không phải ân hạn để dùng lại.
+  - **Client:** fetch wrapper tự gọi `/auth/refresh` khi nhận `401 access_token_expired`, rồi thử lại request một lần. Người dùng không nhận thấy việc làm mới.
+  - **Không lưu token** trong localStorage, sessionStorage, IndexedDB hay Cache Storage của service worker. Service worker không cache response của `/api/*` có xác thực.
+  - **Thời hạn** theo bảng FR-017, lấy mức chặt nhất của các vai trò ở tổ chức đang chọn. Idle tính từ `last_seen_at`. Refresh token hết hạn tại `min(now + idle, absolute_expires_at)`.
+  - **CSRF:** cookie SameSite + kiểm tra `Origin` + token CSRF double-submit cho request thay đổi dữ liệu.
+  - **Xác thực lại:** `last_auth_at` ≤ 15 phút; vai trò bắt buộc MFA phải nhập cả mã MFA.
+- **Lý do:** Đáp ứng yêu cầu founder tách access/refresh/session. Thu hồi tức thì. Phát hiện đánh cắp bằng refresh-token reuse detection. Giáo viên không phải đăng nhập lại khi còn trong hạn "ghi nhớ thiết bị".
+- **Đã cân nhắc:** JWT access token (không thu hồi tức thì được); một token phiên duy nhất xoay vòng (không đáp ứng yêu cầu tách access/refresh).
+
+## R-06 · MFA và phương thức dự phòng
+
+- **Quyết định:**
+  - Bảng `mfa_factors`: mỗi người dùng **tối đa 2 thiết bị xác thực** TOTP (FR-013a(d)). Secret mã hóa AES-256-GCM bằng khóa có phiên bản. Chặn dùng lại mã trong cùng bước (theo từng factor).
+  - TOTP 6 số, bước 30 giây, cho phép lệch ±1 bước.
+  - 10 mã khôi phục MFA (argon2id, dùng một lần).
+  - Vai trò bắt buộc MFA (D-16) và tài khoản thuộc nhiều tổ chức phải có ≥ 2 phương thức khôi phục (FR-013c(a)): mã khôi phục, cộng email đã xác minh hoặc thiết bị thứ hai. Thiếu → cổng chặn quyền quản trị.
+- **Đã cân nhắc:** SMS/Zalo OTP (tốn phí, kém an toàn); WebAuthn/passkey (xem xét sau R3).
 
 ## R-07 · Tài khoản tên đăng nhập (D-11)
 
@@ -274,20 +272,14 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - "Thiết bị mới" (FR-016a) được nhận diện bằng cookie định danh thiết bị ngẫu nhiên, sống lâu, lưu hash.
 - **Lý do:** Spec cho phép không hiển thị vị trí. Tránh thêm bên xử lý dữ liệu.
 
-## R-28 · Khôi phục tài khoản 3 cấp (FR-013 → FR-013e — ⏳ D-24)
+## R-28 · Khôi phục tài khoản (FR-013 → FR-013e — D-24 ✅)
 
 - **Quyết định:**
-  - **C1:** liên kết email (token 256-bit, lưu hash, 30 phút). 5 mã khôi phục tài khoản, mỗi mã 12 ký tự base32, lưu hash argon2id, tạo khi kích hoạt tài khoản tên đăng nhập và in trên phiếu. 10 mã khôi phục MFA.
-  - **C2:** bảng `recovery_requests` với `level = 'org_assisted'`. Biên bản xác minh gồm: phương thức (**chỉ gặp trực tiếp**; gọi video dễ bị giả mạo, mọi ngoại lệ cần founder duyệt), loại giấy tờ đã xem (chỉ ghi loại, không ghi số, không lưu ảnh), ghi chú, người xác minh. Có điều kiện bắt buộc người xác minh ≠ chủ tài khoản. Kết quả là mã đặt lại một lần, hết hạn 72 giờ.
-  - **C3:** cùng bảng, `level = 'dual_verification'`. Cần 2 dòng `recovery_verifications` từ 2 người khác nhau, gặp trực tiếp. Người xác minh hợp lệ: Chủ TT, QL CN, người xác minh dự phòng (`memberships.is_recovery_verifier`, có MFA), hoặc QT SaaS trong các trường hợp FR-013c(d)(e). Với tài khoản nhiều tổ chức, hai người phải thuộc hai tổ chức khác nhau. `cooling_off_until = last_verified_at + 24h` (72 giờ ở trường hợp (e)).
-  - **Mã chia đôi:** khi `ready`, sinh mã 2 × 10 ký tự. Nửa A chỉ hiển thị cho người xác minh 1, nửa B chỉ hiển thị cho người xác minh 2, mỗi lần một (`code_half_revealed_at`). Người dùng nhập `{ identifier, halfA, halfB, newPassword }`. Không ai nắm mã đầy đủ. Trường hợp chỉ QT SaaS xác minh: nửa B không bao giờ hiển thị cho QT SaaS, mà gửi qua kênh còn đăng ký hoặc thư bảo đảm tới địa chỉ pháp nhân (`half_b_delivery`); thời gian chờ 72 giờ tính từ khi gửi. Nhờ vậy QT SaaS không thể chiếm tài khoản Chủ TT (FR-025). Một job nền gửi thông báo và chuyển trạng thái khi hết thời gian chờ. Chủ tài khoản hủy được bằng liên kết trong thông báo, hoặc trong ứng dụng nếu còn phiên.
-  - **Trạng thái:** `pending_verification → cooling_off → ready → completed | cancelled | expired` (hết hạn sau 7 ngày nếu không đủ xác minh).
-  - Hoàn tất → FR-013d: thu hồi phiên, vô hiệu token, audit, thông báo.
-- **Lý do:** Không có điểm phụ thuộc duy nhất. Không có quản trị viên đơn lẻ nào chiếm được tài khoản thuộc nhiều tổ chức. Biên bản không lưu giấy tờ tùy thân (giảm thiểu dữ liệu). Mẫu biên bản cần luật sư xem.
-- **Đã cân nhắc:**
-  - Chỉ QT SaaS khôi phục: tạo điểm phụ thuộc duy nhất, founder đã từ chối.
-  - Câu hỏi bảo mật: kém an toàn.
-  - OTP qua SMS: tốn phí, phụ thuộc D-10.
+  - **C1:** email (token 256-bit, lưu hash, 30 phút); 5 mã khôi phục tài khoản (12 ký tự base32, argon2id) cho tài khoản tên đăng nhập; 10 mã khôi phục MFA; tối đa 2 thiết bị xác thực.
+  - **C2:** bảng `recovery_requests` (chỉ cấp tổ chức hỗ trợ), điều kiện: tài khoản chỉ thuộc tổ chức hiện hành và không có vai trò bắt buộc MFA. Biên bản `recovery_verifications`: phương thức `in_person`, loại giấy tờ (không lưu số hay ảnh), người xác minh ≠ chủ tài khoản. Mã đặt lại một lần, 24 giờ.
+  - **C3:** **không triển khai trong 001** (cờ `recovery_c3` tắt). Lý do theo đánh giá D-24: khi founder vừa là QT SaaS vừa có quyền hạ tầng, không thể bảo đảm kiểm soát hai người thật sự độc lập. Mọi cơ chế chia mã đều có thể bị người có quyền DB/log/email vượt qua. Gặp trực tiếp giữa nhiều tổ chức và thư bảo đảm tốn chi phí vận hành.
+  - **Thay vào C3:** phòng ngừa (FR-013c(a)) + **thay thế tài khoản** (bảng `account_replacements`): vô hiệu tư cách cũ, tạo tài khoản mới qua lời mời/tên đăng nhập như bình thường, chuyển quyền Chủ TT nếu cần, audit liên kết cũ–mới.
+- **Rủi ro còn lại:** người có quyền hạ tầng (founder) về kỹ thuật vẫn sửa được dữ liệu xác thực trực tiếp trong DB. Giảm thiểu: truy cập DB production chỉ qua quy trình break-glass có ghi log; neo chuỗi hash audit ra ngoài DB (R-29); ghi nhận trong `threat-model.md` (TH-21).
 
 ## R-29 · Bảo vệ nhật ký kiểm toán (FR-028a)
 

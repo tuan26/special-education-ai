@@ -1,13 +1,13 @@
 # API Contract v1 — 001 Foundation
 
-**Ngày:** 2026-12-01, cập nhật 2026-12-02 (D-15, D-17c ⏳, D-24 ⏳, D-27)
+**Ngày:** 2026-12-01, cập nhật 2026-12-02 (D-15, D-17c ✅, D-24 ✅, D-27)
 Nguồn thật (single source of truth) khi triển khai: schema Zod trong `packages/contracts/src/v1/`. Từ đó
 sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây là contract đã chốt ở mức plan.
 
 ## Quy ước chung
 
 - Base path `/api/v1`, cùng origin với web. JSON UTF-8.
-- **Xác thực:** cookie phiên (R-05). Mọi request thay đổi dữ liệu phải có header `X-CSRF-Token` và `Origin` hợp lệ.
+- **Xác thực (D-17c):** cookie `__Host-at` (access token 15 phút, `HttpOnly; Secure; SameSite=Lax`) và `__Host-rt` (refresh token dùng một lần, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`). JavaScript không đọc được token; không token nào nằm trong localStorage/sessionStorage/IndexedDB. Access token hết hạn → `401 access_token_expired`, client gọi `POST /auth/refresh` rồi thử lại một lần. Mọi request thay đổi dữ liệu phải có header `X-CSRF-Token` và `Origin` hợp lệ.
 - **Ngữ cảnh (FR-022b):** tổ chức và vai trò **chỉ** lấy từ phiên phía máy chủ (đổi qua `POST /session/context`). Không endpoint tenant nào nhận định danh tổ chức từ client. Nếu body/query/header có trường `organizationId`/`orgId` khác ngữ cảnh phiên → `403 tenant_context_mismatch` + audit `tenant.context_rejected`. Phiên không có ngữ cảnh hợp lệ → `403 tenant_context_required`.
 - **Lỗi:** `application/problem+json` theo RFC 9457:
 
@@ -35,7 +35,11 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `POST /auth/mfa/setup/confirm` | `{ code }` | `200 { recoveryCodes[10] }` (chỉ trả về một lần) | Phiên đã đăng nhập | `auth.mfa.enabled` |
 | `POST /auth/mfa/disable` 🔐 | `{ code }` | `204`; bị từ chối nếu vai trò bắt buộc MFA | Chính chủ | `auth.mfa.disabled` |
 | `POST /auth/mfa/recovery-codes` 🔐 | — | `200 { recoveryCodes[10] }` (bộ cũ bị vô hiệu) | Chính chủ | `auth.mfa.recovery_regenerated` |
-| `POST /auth/logout` | — | `204` | Phiên | `auth.logout` |
+| `POST /auth/refresh` | — (cookie `__Host-rt`) | `204` + cặp cookie mới. Token đã dùng bị dùng lại (ngoài cửa sổ race 10 giây cùng thiết bị) → `401` + thu hồi session | Công khai, có rate limit | `auth.token_refreshed` (lấy mẫu) / `auth.token_reuse_detected` |
+| `GET /me/mfa-factors` | — | `[{ id, label, createdAt, lastUsedAt }]` | Chính chủ | — |
+| `POST /me/mfa-factors` 🔐 | `{ label }` → rồi xác nhận `{ factorId, code }` | Tối đa 2 thiết bị (FR-013a(d)) | Chính chủ | `auth.mfa.factor_added` |
+| `DELETE /me/mfa-factors/{id}` 🔐 | — | `204`; không cho xóa thiết bị cuối nếu vai trò bắt buộc MFA; thu hồi phiên đã xác minh bằng thiết bị đó | Chính chủ | `auth.mfa.factor_removed` |
+| `POST /auth/logout` | — | `204`; xóa cả hai cookie, thu hồi session | Phiên | `auth.logout` |
 | `POST /auth/reauth` | `{ password, code? }` | `204` | Phiên | `auth.reauth` |
 | `POST /auth/password/forgot` | `{ email }` | `202` (luôn trả như nhau) | Công khai, có rate limit (FR-018) | `auth.password.reset_requested` (khi tài khoản tồn tại) |
 | `POST /auth/recovery/account-code` | `{ username, recoveryCode, newPassword }` | `204`, hoặc `400` chung (C1, FR-013a) | Công khai, có rate limit | `auth.recovery.account_code_used` |
@@ -62,8 +66,6 @@ sinh OpenAPI 3.1 tại `packages/contracts/openapi.json`. Bảng dưới đây l
 | `POST /platform/organizations` | `{ name, contactEmail?, ownerEmail }` | `201 { id }` + gửi lời mời Chủ TT | `org.created`, `invitation.sent` |
 | `PATCH /platform/organizations/{id}/status` 🔐 | `{ status, reason, version }` | `200`; khi `suspended` thì thu hồi phiên | `org.suspended` / `org.reactivated` |
 | `PUT /platform/organizations/{id}/modules/{moduleKey}` 🔐 | `{ enabled }` | `200` | `module.enabled` / `module.disabled` |
-| `GET /platform/recovery-requests` | `?status` | Yêu cầu C3 cần QT SaaS xác minh (chỉ khi không có tổ chức thứ hai) | — |
-| `POST /platform/recovery-requests/{id}/verifications` 🔐 | `{ method: in_person, idDocumentType, note }` | `201`; Chủ TT liên quan nhận thông báo (FR-025a). Khi `ready`, QT SaaS chỉ nhận **một nửa** mã | `recovery.verified` |
 
 Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang ở **ngữ cảnh nền tảng** (`POST /session/context { platform: true }`), áp thời hạn 1 giờ/12 giờ (FR-025a, TC-59). Các endpoint này **không** truy cập được endpoint của tenant.
 
@@ -95,17 +97,15 @@ Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang 
 | `POST /members/{id}/deactivate` 🔐 | `{ reason? }` | `member.deactivate` + FR-010a, FR-020 | `membership.deactivated` (thu hồi phiên) |
 | `POST /members/{id}/reactivate` 🔐 | — | `member.deactivate` | `membership.reactivated` |
 
-### 4a. Khôi phục tài khoản C2/C3 (⏳ D-24, FR-013b, FR-013c)
+### 4a. Khôi phục C2 và thay thế tài khoản (D-24 ✅, FR-013b, FR-013c)
 
 | Method & Path | Body | Quyền | Audit |
 |---|---|---|---|
-| `POST /recovery-requests` 🔐 | `{ memberId, scope: password\|mfa\|both }` — hệ thống tự xác định cấp: tài khoản chỉ thuộc tổ chức này → C2; nhiều tổ chức hoặc Chủ TT duy nhất → C3 | `recovery.initiate` (người tạo ≠ chủ tài khoản) | `recovery.requested`; thông báo bảo mật tới chủ tài khoản |
-| `GET /recovery-requests` | `?status` | Người có quyền xác minh, ở tổ chức mà chủ tài khoản là thành viên | — |
-| `POST /recovery-requests/{id}/verifications` 🔐 | `{ method: in_person, idDocumentType, note }` | `recovery.verify`; người xác minh ≠ chủ tài khoản; ở C3 hai người khác nhau, thuộc hai tổ chức khác nhau nếu tài khoản thuộc nhiều tổ chức | `recovery.verified`. C2: trả `{ resetCode, expiresAt }` một lần. C3: bắt đầu thời gian chờ |
-| `POST /recovery-requests/{id}/code-half` 🔐 | — | Chỉ người xác minh của yêu cầu, khi `ready`; mỗi người chỉ nhận nửa của mình, một lần | `recovery.code_half_revealed` |
-| `POST /recovery-requests/{id}/cancel` | `{ token? }` (chủ tài khoản qua liên kết trong thông báo) hoặc phiên của người tạo/xác minh | Chủ tài khoản, người tạo, người xác minh | `recovery.cancelled` |
-| `POST /auth/recovery/complete` | `{ identifier, resetCode }` (C2) hoặc `{ identifier, halfA, halfB }` (C3), kèm `newPassword?`, `resetMfa?` | Công khai, có rate limit theo định danh (FR-018) | `recovery.completed`; thu hồi phiên (FR-013d) |
-| `PUT /members/{id}/recovery-verifier` 🔐 | `{ enabled }` | Chủ TT; người được chỉ định phải có MFA | `member.recovery_verifier_set` |
+| `POST /recovery-requests` 🔐 | `{ memberId, scope: password\|mfa\|both, method: in_person, idDocumentType, note }` | `recovery.org_assist`. Chỉ khi tài khoản **chỉ thuộc** tổ chức hiện hành **và** không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản. Trường hợp khác → `403 recovery_not_eligible` | `recovery.verified`; trả `{ resetCode, expiresAt }` (24 giờ) **một lần** để trao ngay cho người dùng; thông báo bảo mật tới chủ tài khoản |
+| `POST /auth/recovery/complete` | `{ identifier, resetCode, newPassword?, resetMfa?: boolean }` | Công khai, có rate limit theo định danh (FR-018) | `recovery.completed`; thu hồi phiên (FR-013d) |
+| `POST /members/{id}/replace` 🔐 | `{ reason, transferOwnershipTo?: memberId }` → vô hiệu tư cách cũ, tạo lời mời/tài khoản tên đăng nhập mới | `member.replace_account` (FR-013c(b)) | `member.account_replaced` (liên kết cũ – mới); `ownership.transferred` |
+
+Không có endpoint khôi phục C3 (cờ `recovery_c3` tắt). QT SaaS không có endpoint đặt lại thông tin xác thực.
 
 ## 5. Nhật ký kiểm toán, xuất dữ liệu, tệp (module audit, platform)
 
