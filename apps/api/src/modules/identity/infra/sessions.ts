@@ -232,3 +232,60 @@ export async function rotateRefreshToken(
     },
   );
 }
+
+/**
+ * Re-issues both tokens for an existing session (context switch, FR-017): outstanding refresh tokens are
+ * consumed so an old token replayed later is treated as reuse (outside the same-device race window).
+ */
+export async function reissueSessionTokens(
+  trx: import("kysely").Transaction<DB>,
+  s: SessionRow,
+  now: Date,
+  changes: Partial<{
+    active_organization_id: string | null;
+    active_role: string | null;
+    platform_context: boolean;
+    idle_timeout_seconds: number;
+    absolute_expires_at: Date;
+    remember_device: boolean;
+  }>,
+): Promise<IssuedTokens> {
+  const accessToken = newToken();
+  const refreshToken = newToken();
+  const tokenId = newId();
+  const idle = changes.idle_timeout_seconds ?? s.idle_timeout_seconds;
+  const absolute = changes.absolute_expires_at ?? s.absolute_expires_at;
+  const refreshExpiresAt = refreshExpiry(now, idle, absolute);
+  await trx
+    .insertInto("refresh_tokens")
+    .values({
+      id: tokenId,
+      session_id: s.id,
+      family_id: s.refresh_family_id,
+      token_hash: hashToken(refreshToken),
+      parent_id: null,
+      issued_at: now,
+      expires_at: refreshExpiresAt,
+      used_at: null,
+      replaced_by_id: null,
+    })
+    .execute();
+  await trx
+    .updateTable("refresh_tokens")
+    .set({ used_at: now, replaced_by_id: tokenId })
+    .where("session_id", "=", s.id)
+    .where("used_at", "is", null)
+    .where("id", "!=", tokenId)
+    .execute();
+  await trx
+    .updateTable("sessions")
+    .set({
+      ...changes,
+      access_token_hash: hashToken(accessToken),
+      access_expires_at: addSeconds(now, ACCESS_TOKEN_TTL),
+      last_seen_at: now,
+    })
+    .where("id", "=", s.id)
+    .execute();
+  return { accessToken, refreshToken, refreshExpiresAt };
+}

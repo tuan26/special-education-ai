@@ -2,7 +2,7 @@
  * Detects client-supplied organization identifiers that differ from the session context (T027, FR-022b).
  * Tenant routes never take the organization from client input; a mismatching value is treated as forgery.
  */
-const ORG_KEYS = new Set(["organizationId", "orgId", "organization_id", "org_id"]);
+const ORG_KEYS = new Set(["organizationId", "orgId", "organization_id", "org_id", "x-organization-id"]);
 
 export function findForeignOrganizationId(input: unknown, contextOrgId: string, depth = 0): string | null {
   if (depth > 4 || input === null || typeof input !== "object") return null;

@@ -5,8 +5,11 @@ import { type Kysely, sql } from "kysely";
 import { ZodError } from "zod";
 import type { AppConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
-import { COOKIE, identityRoutes } from "./modules/identity/index.ts";
-import type { ErrorReporter } from "./modules/platform/index.ts";
+import { accountRoutes, COOKIE, identityRoutes, mfaRoutes } from "./modules/identity/index.ts";
+import type { ErrorReporter, JobKeyRing, JobQueue } from "./modules/platform/index.ts";
+import { platformRoutes } from "./modules/tenancy/index.ts";
+import { tenantRoutes } from "./tenant-routes.ts";
+import type { ServiceDeps } from "./shared/deps.ts";
 import { type Clock, systemClock } from "./shared/clock.ts";
 import { AppError, NotFoundError, ValidationError, toProblem } from "./shared/errors.ts";
 import { registerCsrf } from "./shared/http/csrf.ts";
@@ -17,6 +20,9 @@ import { createLogger } from "./shared/logger.ts";
 /** HTTP application composition root (plan §Kiến trúc). `db` connects as app_user only. */
 export interface AppDeps {
   db: Kysely<DB>;
+  platformDb: Kysely<DB>;
+  jobs: { queue: JobQueue; ring: JobKeyRing };
+  mfaRing: ServiceDeps["mfaRing"];
   config: Pick<AppConfig, "APP_ORIGIN" | "APP_ENV"> & { TRUST_PROXY?: string | undefined };
   clock?: Clock;
   reporter?: ErrorReporter;
@@ -73,7 +79,20 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       await sql`select 1`.execute(deps.db);
       return { status: "ok" };
     });
-    identityRoutes(root, { db: deps.db, clock });
+    const services: ServiceDeps = {
+      db: deps.db,
+      platformDb: deps.platformDb,
+      clock,
+      jobs: deps.jobs,
+      mfaRing: deps.mfaRing,
+      appOrigin: deps.config.APP_ORIGIN,
+      appEnv: deps.config.APP_ENV,
+    };
+    identityRoutes(root, services);
+    mfaRoutes(root, services);
+    accountRoutes(root, services);
+    platformRoutes(root, services);
+    tenantRoutes(root, services);
   });
   return app;
 }

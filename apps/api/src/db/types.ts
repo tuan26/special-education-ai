@@ -165,6 +165,136 @@ export interface KnownDevicesTable {
   last_seen_at: Generated<Date>;
 }
 
+export interface PlatformAdminsTable {
+  user_id: string;
+  created_by: string | null;
+  created_at: Generated<Date>;
+}
+
+export interface InvitationsTable {
+  id: string;
+  organization_id: string;
+  kind: "email_invite" | "username_activation";
+  email: string | null;
+  user_id: string | null;
+  intended_roles: Json;
+  token_hash: Buffer;
+  expires_at: Timestamp;
+  used_at: NullableTimestamp;
+  revoked_at: NullableTimestamp;
+  created_by: string | null;
+  created_at: Generated<Date>;
+}
+
+export interface CredentialTokensTable {
+  id: string;
+  user_id: string;
+  kind: "email_reset" | "email_unlock" | "email_verify";
+  token_hash: Buffer;
+  issued_in_organization_id: string | null;
+  created_by: string | null;
+  expires_at: Timestamp;
+  used_at: NullableTimestamp;
+  created_at: Generated<Date>;
+}
+
+export interface MfaFactorsTable {
+  id: string;
+  user_id: string;
+  label: string;
+  secret_enc: Buffer;
+  key_version: number;
+  last_used_step: string | null;
+  created_at: Generated<Date>;
+  last_used_at: NullableTimestamp;
+  deleted_at: NullableTimestamp;
+  confirmed_at: NullableTimestamp;
+}
+
+export interface MfaRecoveryCodesTable {
+  id: string;
+  user_id: string;
+  code_hash: string;
+  used_at: NullableTimestamp;
+  created_at: Generated<Date>;
+}
+
+export interface AccountRecoveryCodesTable {
+  id: string;
+  user_id: string;
+  batch_id: string;
+  code_hash: string;
+  used_at: NullableTimestamp;
+  created_at: Generated<Date>;
+}
+
+export interface RecoveryRequestsTable {
+  id: string;
+  subject_user_id: string;
+  organization_id: string;
+  scope: "password" | "mfa" | "both";
+  status: "verified" | "completed" | "expired";
+  reset_code_hash: Buffer;
+  expires_at: Timestamp;
+  created_at: Generated<Date>;
+  completed_at: NullableTimestamp;
+}
+
+export interface RecoveryVerificationsTable {
+  id: string;
+  request_id: string;
+  verifier_user_id: string;
+  method: "in_person";
+  id_document_type: string;
+  note: string | null;
+  verified_at: Generated<Date>;
+}
+
+export interface AccountReplacementsTable {
+  id: string;
+  organization_id: string;
+  old_membership_id: string;
+  new_membership_id: string | null;
+  performed_by: string;
+  reason: string;
+  created_at: Generated<Date>;
+}
+
+export interface FileObjectsTable {
+  id: string;
+  organization_id: string;
+  storage_key: string;
+  purpose: "org_logo" | "data_export";
+  content_type: string;
+  size_bytes: string | number;
+  sha256: Buffer;
+  created_by: string | null;
+  created_at: Generated<Date>;
+  deleted_at: NullableTimestamp;
+}
+
+export interface DataExportsTable {
+  id: string;
+  organization_id: string;
+  requested_by: string;
+  export_key: string;
+  format: "csv" | "xlsx";
+  status: "queued" | "running" | "ready" | "failed" | "expired";
+  file_object_id: string | null;
+  error_code: string | null;
+  created_at: Generated<Date>;
+  completed_at: NullableTimestamp;
+  expires_at: NullableTimestamp;
+}
+
+export interface AuditAnchorsTable {
+  organization_id: string | null;
+  anchor_date: Date | string;
+  last_seq: string;
+  last_row_hash: Buffer;
+  created_at: Generated<Date>;
+}
+
 export interface DB {
   users: UsersTable;
   sessions: SessionsTable;
@@ -178,4 +308,17 @@ export interface DB {
   ops_error_events: OpsErrorEventsTable;
   security_notifications: SecurityNotificationsTable;
   known_devices: KnownDevicesTable;
+  platform_admins: PlatformAdminsTable;
+  invitations: InvitationsTable;
+  credential_tokens: CredentialTokensTable;
+  mfa_factors: MfaFactorsTable;
+  mfa_recovery_codes: MfaRecoveryCodesTable;
+  account_recovery_codes: AccountRecoveryCodesTable;
+  recovery_requests: RecoveryRequestsTable;
+  recovery_verifications: RecoveryVerificationsTable;
+  account_replacements: AccountReplacementsTable;
+  file_objects: FileObjectsTable;
+  data_exports: DataExportsTable;
+  audit_anchors: AuditAnchorsTable;
+  v_org_admin_stats: { organization_id: string; branch_count: string; member_count: string };
 }

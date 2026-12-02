@@ -14,7 +14,8 @@
     "db:migrate": "tsx src/db/cli/migrate.ts latest",
     "db:migrate:roundtrip": "tsx src/db/cli/migrate.ts roundtrip",
     "db:seed:synthetic": "tsx src/db/seed/synthetic.ts",
-    "db:bootstrap": "tsx src/db/cli/bootstrap.ts"
+    "db:bootstrap": "tsx src/db/cli/bootstrap.ts",
+    "platform:add-admin": "tsx src/modules/identity/cli/bootstrap-platform-admin.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",
@@ -25,6 +26,7 @@
     "fastify": "5.12.8",
     "fastify-plugin": "6.0.1",
     "kysely": "0.29.9",
+    "nodemailer": "6.10.1",
     "pg": "8.23.1",
     "pg-boss": "12.40.1",
     "pino": "10.4.0",
@@ -34,6 +36,7 @@
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
     "@types/node": "26.6.11",
+    "@types/nodemailer": "6.4.17",
     "@types/pg": "8.23.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",

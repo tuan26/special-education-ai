@@ -1,12 +1,10 @@
 import type { FastifyRequest } from "fastify";
-import type { Kysely } from "kysely";
-import type { DB } from "../../../db/types.ts";
-import type { Clock } from "../../../shared/clock.ts";
+import type { ServiceDeps } from "../../../shared/deps.ts";
 import { ForbiddenError } from "../../../shared/errors.ts";
 import { findForeignOrganizationId } from "../../../shared/http/tenant-guard.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { MFA_REQUIRED_ROLES, type TenantContext } from "../../authz/index.ts";
-import { authenticate, COOKIE } from "../../identity/index.ts";
+import type { TenantContext } from "../../authz/index.ts";
+import { requireAuth } from "../../identity/index.ts";
 import { resolveTenantContext, TenantContextError } from "../application/resolve-context.ts";
 
 declare module "fastify" {
@@ -16,12 +14,14 @@ declare module "fastify" {
 }
 
 /**
- * preHandler for every tenant route (T027, FR-022b, FR-014): authenticated session → context from the
- * server-side session only → MFA for roles that require it → reject client-supplied foreign organization ids.
+ * preHandler for every tenant route (T027, FR-022b, FR-014): authenticated session with MFA completed when
+ * required → context from the server-side session only → reject client-supplied foreign organization ids.
  */
-export function requireTenantContext(deps: { db: Kysely<DB>; clock: Clock }) {
+export function requireTenantContext(deps: Pick<ServiceDeps, "db" | "clock">) {
   return async (req: FastifyRequest): Promise<void> => {
-    const s = await authenticate(deps.db, req.cookies[COOKIE.access], deps.clock.now());
+    const auth = await requireAuth(deps, req);
+    const s = auth.session;
+    if (s.platform_context) throw ForbiddenError("tenant_context_required");
     let ctx: TenantContext;
     try {
       ctx = await resolveTenantContext(
@@ -39,10 +39,13 @@ export function requireTenantContext(deps: { db: Kysely<DB>; clock: Clock }) {
       if (err instanceof TenantContextError) throw ForbiddenError("tenant_context_required");
       throw err;
     }
-    if (MFA_REQUIRED_ROLES.includes(ctx.activeRole) && !ctx.mfaVerified) throw ForbiddenError("mfa_required");
-
     const foreign = findForeignOrganizationId(
-      { body: req.body, query: req.query, params: req.params },
+      {
+        body: req.body,
+        query: req.query,
+        params: req.params,
+        headers: { "x-organization-id": req.headers["x-organization-id"] },
+      },
       ctx.organizationId,
     );
     if (foreign) {
@@ -59,5 +62,14 @@ export function requireTenantContext(deps: { db: Kysely<DB>; clock: Clock }) {
       throw ForbiddenError("tenant_context_mismatch");
     }
     req.tenant = ctx;
+  };
+}
+
+/** preHandler for /platform/*: platform administrator, MFA verified, session in platform context (FR-025a, TC-59). */
+export function requirePlatformContext(deps: Pick<ServiceDeps, "db" | "clock">) {
+  return async (req: FastifyRequest): Promise<void> => {
+    const auth = await requireAuth(deps, req);
+    if (!auth.isPlatformAdmin || !auth.session.platform_context)
+      throw ForbiddenError("tenant_context_required");
   };
 }

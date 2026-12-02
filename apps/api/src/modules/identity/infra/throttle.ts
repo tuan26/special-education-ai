@@ -15,7 +15,8 @@ import {
  * DB-backed login throttling (T035, FR-018, R-16). State lives in auth_throttles, reached only through
  * SECURITY DEFINER functions; keys and targets are SHA-256 hashes, never raw identifiers or IPs.
  */
-type Kind = "account" | "source" | "pair" | "spray";
+export type ThrottleKind = "account" | "source" | "pair" | "spray" | "code";
+type Kind = ThrottleKind;
 
 const h = (s: string) => createHash("sha256").update(s).digest();
 
@@ -70,21 +71,36 @@ const toRecord = (r: Row): ThrottleRecord => ({
   lockLevel: r.lock_level,
 });
 
-export class LoginThrottle {
-  constructor(private readonly db: Kysely<DB>) {}
+/** Hash-keyed counter store shared by every secret entry point (FR-018). */
+export class ThrottleStore {
+  constructor(protected readonly db: Kysely<DB>) {}
 
-  private async load(keys: Buffer[]): Promise<Map<string, ThrottleRecord>> {
+  static key(...parts: string[]): Buffer {
+    return h(parts.join(":"));
+  }
+
+  async load(keys: Buffer[]): Promise<Map<string, ThrottleRecord>> {
     const res = await sql<Row>`select * from throttle_get(${keys}::bytea[])`.execute(this.db);
     return new Map(res.rows.map((r) => [r.key_hash.toString("hex"), toRecord(r)]));
   }
 
-  private async put(key: Buffer, kind: Kind, rec: ThrottleRecord): Promise<void> {
+  async get(key: Buffer): Promise<ThrottleRecord | undefined> {
+    return (await this.load([key])).get(key.toString("hex"));
+  }
+
+  async put(key: Buffer, kind: Kind, rec: ThrottleRecord): Promise<void> {
     const targets = rec.targetHashes.map((t) => Buffer.from(t, "hex"));
     await sql`select throttle_put(${key}, ${kind}, ${rec.failureCount}, ${targets}::bytea[], ${rec.windowStartedAt}, ${rec.lockedUntil}, ${rec.lockLevel}::smallint)`.execute(
       this.db,
     );
   }
 
+  async clear(key: Buffer): Promise<void> {
+    await sql`select throttle_clear(${key})`.execute(this.db);
+  }
+}
+
+export class LoginThrottle extends ThrottleStore {
   /**
    * Called before checking the password. Counts the attempt against the source and reports locks.
    * `accountLocked` is reported separately so a known device may bypass it (R-16).
@@ -143,6 +159,6 @@ export class LoginThrottle {
 
   /** Successful login clears the pair counter only; account and source counters keep running. */
   async success(k: LoginKeys): Promise<void> {
-    await sql`select throttle_clear(${k.pair})`.execute(this.db);
+    await this.clear(k.pair);
   }
 }

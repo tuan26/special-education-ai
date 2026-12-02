@@ -18,6 +18,9 @@ const Env = z.object({
   DB_MIGRATOR_PASSWORD: z.string().min(12).optional(),
   MFA_ENC_KEY_V1: z.string().min(32),
   JOB_SIGNING_KEY_V1: z.string().min(32),
+  SMTP_HOST: z.string().default("127.0.0.1"),
+  SMTP_PORT: z.coerce.number().int().default(1025),
+  SMTP_FROM: z.string().default("Giáo dục Đặc biệt <no-reply@example.invalid>"),
 });
 export type AppConfig = z.infer<typeof Env>;
 

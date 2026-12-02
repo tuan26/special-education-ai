@@ -13,6 +13,8 @@ let ownerEmail = "";
 let teacherId = "";
 let ownerId = "";
 
+/** These tests observe token expiry directly, so the browser must not refresh on its own. */
+const manual = (b: Browser) => Object.assign(b, { autoRefresh: false });
 const SECOND = 1000,
   MINUTE = 60 * SECOND,
   HOUR = 60 * MINUTE;
@@ -42,7 +44,7 @@ afterAll(async () => {
 describe("login", () => {
   it("sets HttpOnly token cookies with the right scope and returns no organization data before MFA", async () => {
     const { app } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     const res = await b.login(teacherEmail, PASSWORD);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ mfaRequired: false, mfaSetupRequired: false });
@@ -69,7 +71,7 @@ describe("login", () => {
 
   it("owner without MFA must set it up; session does not expose roles yet", async () => {
     const { app } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     expect((await b.login(ownerEmail, PASSWORD)).json()).toEqual({
       mfaRequired: false,
       mfaSetupRequired: true,
@@ -81,8 +83,11 @@ describe("login", () => {
 
   it("wrong password and unknown account get the same generic 401", async () => {
     const { app } = await createTestApp(appDb);
-    const wrong = await new Browser(app).login(teacherEmail, "sai mật khẩu rồi nhé");
-    const unknown = await new Browser(app).login("khong-ton-tai@example.test", "sai mật khẩu rồi nhé");
+    const wrong = await manual(new Browser(app)).login(teacherEmail, "sai mật khẩu rồi nhé");
+    const unknown = await manual(new Browser(app)).login(
+      "khong-ton-tai@example.test",
+      "sai mật khẩu rồi nhé",
+    );
     expect(wrong.statusCode).toBe(401);
     expect(unknown.statusCode).toBe(401);
     expect(wrong.json()).toEqual(unknown.json());
@@ -93,7 +98,7 @@ describe("login", () => {
 describe("access and refresh tokens", () => {
   it("access token expires after 15 minutes; refresh rotates both tokens", async () => {
     const { app, clock } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     await b.login(teacherEmail, PASSWORD);
     expect((await b.get("/api/v1/session")).json()).toMatchObject({
       user: { id: teacherId },
@@ -116,13 +121,13 @@ describe("access and refresh tokens", () => {
 
   it("reusing a used refresh token revokes the whole session and notifies the owner", async () => {
     const { app, clock } = await createTestApp(appDb);
-    const victim = new Browser(app);
+    const victim = manual(new Browser(app));
     await victim.login(teacherEmail, PASSWORD);
     const stolenRt = victim.jar.get("__Secure-rt")!.value;
     expect((await victim.post("/api/v1/auth/refresh")).statusCode).toBe(204);
 
     clock.advance(30 * SECOND);
-    const attacker = new Browser(app);
+    const attacker = manual(new Browser(app));
     await attacker.get("/api/v1/auth/csrf");
     attacker.jar.set("__Secure-rt", { value: stolenRt, path: "/api/v1/auth/refresh" });
     const reuse = await attacker.post("/api/v1/auth/refresh");
@@ -148,14 +153,14 @@ describe("access and refresh tokens", () => {
 
   it("a concurrent refresh from the same device within 10 seconds is a race, not reuse", async () => {
     const { app, clock } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     await b.login(teacherEmail, PASSWORD);
     const rt1 = b.jar.get("__Secure-rt")!.value;
     expect((await b.post("/api/v1/auth/refresh")).statusCode).toBe(204);
     const fresh = { at: b.jar.get("__Host-at")!.value, rt: b.jar.get("__Secure-rt")!.value };
 
     clock.advance(3 * SECOND);
-    const tab2 = new Browser(app);
+    const tab2 = manual(new Browser(app));
     tab2.jar.set("__Host-csrf", b.jar.get("__Host-csrf")!);
     tab2.jar.set("__Host-did", b.jar.get("__Host-did")!);
     tab2.jar.set("__Secure-rt", { value: rt1, path: "/api/v1/auth/refresh" });
@@ -170,7 +175,7 @@ describe("access and refresh tokens", () => {
 
   it("idle timeout ends the session (12h normal session)", async () => {
     const { app, clock } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     await b.login(teacherEmail, PASSWORD);
     clock.advance(12 * HOUR + MINUTE);
     expect((await b.post("/api/v1/auth/refresh")).statusCode).toBe(401);
@@ -179,9 +184,9 @@ describe("access and refresh tokens", () => {
 
   it("remember device: 30-day absolute for a teacher, ignored for an owner", async () => {
     const { app } = await createTestApp(appDb);
-    const t = new Browser(app);
+    const t = manual(new Browser(app));
     await t.login(teacherEmail, PASSWORD, true);
-    const o = new Browser(app);
+    const o = manual(new Browser(app));
     await o.login(ownerEmail, PASSWORD, true);
     const start = new Date("2026-12-02T01:00:00Z").getTime();
     const view = async (userId: string) =>
@@ -206,7 +211,7 @@ describe("access and refresh tokens", () => {
 describe("logout", () => {
   it("revokes the session and clears the token cookies", async () => {
     const { app } = await createTestApp(appDb);
-    const b = new Browser(app);
+    const b = manual(new Browser(app));
     await b.login(teacherEmail, PASSWORD);
     const at = b.jar.get("__Host-at")!.value;
     const res = await b.post("/api/v1/auth/logout");
@@ -236,7 +241,7 @@ describe("parent account (username login)", () => {
     const org = await createOrg(admin, "AuthParent");
     await addMember(admin, org.orgId, parentId, [{ role: "parent" }]);
     const { app } = await createTestApp(appDb);
-    const res = await new Browser(app).login(`PH.${parentId.slice(-6)}`, PASSWORD);
+    const res = await manual(new Browser(app)).login(`PH.${parentId.slice(-6)}`, PASSWORD);
     expect(res.statusCode).toBe(200);
   });
 });

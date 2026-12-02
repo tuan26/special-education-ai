@@ -2,14 +2,56 @@ import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from "fas
 import type { Kysely } from "kysely";
 import { buildApp } from "../../src/app.ts";
 import type { DB } from "../../src/db/types.ts";
+import { registerIdentityJobs } from "../../src/modules/identity/index.ts";
+import { memoryEmailSender, memoryJobQueue } from "../../src/modules/platform/index.ts";
+import { registerTenancyJobs } from "../../src/modules/tenancy/index.ts";
 import { fixedClock } from "../../src/shared/clock.ts";
+import { dbAs } from "./db.ts";
 
 export const ORIGIN = "https://app.example.test";
+export const TEST_JOB_RING = { current: "v1", keys: { v1: "test-job-signing-key-0123456789abcdef" } };
+export const TEST_MFA_RING = {
+  current: 1,
+  keys: { 1: "test-mfa-key-0123456789abcdef0123456789" } as Record<number, string>,
+};
 
+let shared: { platformDb: Kysely<DB>; jobDb: Kysely<DB> } | undefined;
+/** Long-lived pools for the platform and worker roles (closed with the test process). */
+export function sharedDbs() {
+  shared ??= { platformDb: dbAs("app_platform"), jobDb: dbAs("app_job") };
+  return shared;
+}
+
+/**
+ * Real HTTP app on real PostgreSQL, with an injectable clock, an in-memory job queue whose jobs run through
+ * the real runJob (app_job role) when drained, and an in-memory email outbox.
+ */
 export async function createTestApp(db: Kysely<DB>, start = new Date("2026-12-02T01:00:00Z")) {
   const clock = fixedClock(start);
-  const app = buildApp({ db, config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" }, clock, logger: false });
-  return { app, clock };
+  const { platformDb, jobDb } = sharedDbs();
+  const queue = memoryJobQueue();
+  const email = memoryEmailSender();
+  registerIdentityJobs({ email, appOrigin: ORIGIN, now: () => clock.now() });
+  registerTenancyJobs({ email, appOrigin: ORIGIN, now: () => clock.now() });
+  const app = buildApp({
+    db,
+    platformDb,
+    jobs: { queue, ring: TEST_JOB_RING },
+    mfaRing: TEST_MFA_RING,
+    config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" },
+    clock,
+    logger: false,
+  });
+  const drain = () => queue.drain({ db: jobDb, ring: TEST_JOB_RING });
+  return { app, clock, queue, email, drain };
+}
+
+/** Extracts the token from the last link sent to `to`. */
+export function linkToken(outbox: { to: string; text: string }[], to: string): string {
+  const msg = [...outbox].reverse().find((m) => m.to === to);
+  const m = msg?.text.match(/token=([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error(`no link for ${to}`);
+  return m[1]!;
 }
 
 /** Each simulated browser gets its own /24 so throttle state never leaks between tests sharing one DB. */
@@ -39,7 +81,30 @@ export class Browser {
       .join("; ");
   }
 
+  /** Like the web client: on 401 access_token_expired, refresh once and retry (unless autoRefresh is off). */
+  autoRefresh = true;
+
   async request(opts: {
+    method: InjectOptions["method"];
+    url: string;
+    payload?: unknown;
+    headers?: Record<string, string>;
+    csrf?: boolean;
+  }): Promise<LightMyRequestResponse> {
+    const res = await this.rawRequest(opts);
+    if (
+      this.autoRefresh &&
+      res.statusCode === 401 &&
+      !/\/auth\/(refresh|login|logout|mfa\/verify)$/.test(opts.url) &&
+      (res.json() as { code?: string }).code === "access_token_expired"
+    ) {
+      const r = await this.rawRequest({ method: "POST", url: "/api/v1/auth/refresh" });
+      if (r.statusCode === 204 || r.statusCode === 409) return this.rawRequest(opts);
+    }
+    return res;
+  }
+
+  async rawRequest(opts: {
     method: InjectOptions["method"];
     url: string;
     payload?: unknown;
@@ -78,6 +143,9 @@ export class Browser {
 
   get = (url: string) => this.request({ method: "GET", url });
   post = (url: string, payload?: unknown) => this.request({ method: "POST", url, payload });
+  patch = (url: string, payload?: unknown) => this.request({ method: "PATCH", url, payload });
+  put = (url: string, payload?: unknown) => this.request({ method: "PUT", url, payload });
+  delete = (url: string) => this.request({ method: "DELETE", url });
 
   async login(identifier: string, password: string, rememberDevice = false) {
     if (!this.jar.has("__Host-csrf")) await this.get("/api/v1/auth/csrf");

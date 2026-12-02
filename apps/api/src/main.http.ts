@@ -3,18 +3,45 @@ import pg from "pg";
 import { buildApp } from "./app.ts";
 import { connectionFor, loadConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
-import { createDbErrorReporter } from "./modules/platform/index.ts";
+import { registerIdentityJobs } from "./modules/identity/index.ts";
+import {
+  createDbErrorReporter,
+  createPgBoss,
+  ensureQueue,
+  pgBossQueue,
+  registeredJobNames,
+} from "./modules/platform/index.ts";
+import { registerTenancyJobs } from "./modules/tenancy/index.ts";
+import { keyRings } from "./config/keys.ts";
 
-/** HTTP entry point. Connects as app_user only (never owner/superuser). */
+/** HTTP entry point. Connects as app_user (tenant/user requests) and app_platform (platform admin) only. */
 const config = loadConfig();
-const db = new Kysely<DB>({
-  dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, "app_user"), max: 10 }) }),
+const pool = (role: "app_user" | "app_platform", max: number) =>
+  new Kysely<DB>({
+    dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, role), max }) }),
+  });
+const db = pool("app_user", 10);
+const platformDb = pool("app_platform", 3);
+const boss = createPgBoss(connectionFor(config, "app_user"));
+await boss.start();
+// The API only enqueues; definitions are registered so payloads are validated before sending.
+registerIdentityJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerTenancyJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+for (const name of registeredJobNames()) await ensureQueue(boss, name);
+const rings = keyRings(config);
+const app = buildApp({
+  db,
+  platformDb,
+  jobs: { queue: pgBossQueue(boss), ring: rings.job },
+  mfaRing: rings.mfa,
+  config,
+  reporter: createDbErrorReporter(db),
 });
-const app = buildApp({ db, config, reporter: createDbErrorReporter(db) });
 
 const shutdown = async () => {
   await app.close();
-  await db.destroy();
+  await boss.stop({ graceful: true });
+  await Promise.all([db.destroy(), platformDb.destroy()]);
   process.exit(0);
 };
 process.on("SIGTERM", shutdown);

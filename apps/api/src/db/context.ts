@@ -17,3 +17,8 @@ export async function withDbContext<T>(
     return fn(trx);
   });
 }
+
+/** Narrows a job/definer transaction to one user (identity jobs run without a request user). */
+export async function setUserContext(trx: Transaction<DB>, userId: string): Promise<void> {
+  await sql`select set_config('app.user_id', ${userId}, true)`.execute(trx);
+}

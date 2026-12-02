@@ -2,13 +2,16 @@ import { Kysely, PostgresDialect } from "kysely";
 import pg from "pg";
 import { connectionFor, loadConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
+import { keyRings } from "./config/keys.ts";
+import { registerIdentityJobs } from "./modules/identity/index.ts";
+import { registerTenancyJobs } from "./modules/tenancy/index.ts";
 import {
   createDbErrorReporter,
+  smtpEmailSender,
   createPgBoss,
   ensureQueue,
   registeredJobNames,
   runJob,
-  type JobKeyRing,
 } from "./modules/platform/index.ts";
 import { createLogger } from "./shared/logger.ts";
 
@@ -22,7 +25,10 @@ const log = createLogger();
 const conn = connectionFor(config, "app_job");
 const db = new Kysely<DB>({ dialect: new PostgresDialect({ pool: new pg.Pool({ ...conn, max: 5 }) }) });
 const reporter = createDbErrorReporter(db);
-const ring: JobKeyRing = { current: "v1", keys: { v1: config.JOB_SIGNING_KEY_V1 } };
+const ring = keyRings(config).job;
+const email = smtpEmailSender({ host: config.SMTP_HOST, port: config.SMTP_PORT, from: config.SMTP_FROM });
+registerIdentityJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerTenancyJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
 const boss = createPgBoss(conn);
 
 boss.on("error", (err) => void reporter.capture(err, { source: "worker" }).catch(() => undefined));

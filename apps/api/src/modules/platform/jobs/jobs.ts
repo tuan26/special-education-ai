@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { DB } from "../../../db/types.ts";
 import type { TenantContext } from "../../authz/index.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { withDbContext } from "../../tenancy/index.ts";
+import { withDbContext } from "../../../db/context.ts";
 import { type JobKeyRing, signEnvelope, verifyEnvelope } from "./signing.ts";
 
 /**
@@ -75,6 +75,59 @@ export async function enqueueTenantJob<P>(
   const envelope: Envelope = { v: 1, ...fields, ...signEnvelope(ring, fields) };
   const jobId = await queue.send(name, envelope, { singletonKey: opts.idempotencyKey });
   return { jobId, deduplicated: jobId === null };
+}
+
+/** Tenant job created by a system component (e.g. onboarding by a platform administrator who is not a member). */
+export async function enqueueSystemTenantJob<P>(
+  queue: JobQueue,
+  ring: JobKeyRing,
+  systemActor: string,
+  organizationId: string,
+  name: string,
+  payload: P,
+  opts: { idempotencyKey: string },
+) {
+  const def = registry.get(name);
+  if (!def || !def.tenantScoped) throw new Error(`unknown tenant job ${name}`);
+  if (!def.systemActors?.includes(systemActor)) throw new Error("system actor not allowed");
+  def.payload.parse(payload);
+  const fields = {
+    name,
+    organizationId,
+    actor: { kind: "system" as const, id: systemActor },
+    idempotencyKey: opts.idempotencyKey,
+    payload,
+  };
+  const envelope: Envelope = { v: 1, ...fields, ...signEnvelope(ring, fields) };
+  const jobId = await queue.send(name, envelope, { singletonKey: opts.idempotencyKey });
+  return { jobId, deduplicated: jobId === null };
+}
+
+/** In-process queue for tests and local tools: collects envelopes; `drain` runs them through runJob. */
+export function memoryJobQueue(): JobQueue & {
+  sent: { name: string; data: Envelope }[];
+  drain(deps: { db: Kysely<DB>; ring: JobKeyRing }): Promise<JobOutcome[]>;
+} {
+  const sent: { name: string; data: Envelope }[] = [];
+  const keys = new Set<string>();
+  return {
+    sent,
+    async send(name, data, options) {
+      if (keys.has(options.singletonKey)) return null;
+      keys.add(options.singletonKey);
+      sent.push({ name, data });
+      return `mem-${sent.length}`;
+    },
+    async drain(deps) {
+      const out: JobOutcome[] = [];
+      while (sent.length) {
+        const job = sent.shift()!;
+        keys.delete(job.data.idempotencyKey);
+        out.push(await runJob(deps, job.data));
+      }
+      return out;
+    },
+  };
 }
 
 export async function enqueuePlatformJob<P>(
