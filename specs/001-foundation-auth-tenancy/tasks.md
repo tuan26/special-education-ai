@@ -89,20 +89,20 @@ description: "Task list — 001 foundation auth & tenancy"
 ### Tests trước
 
 - [ ] T039 [P] [US1] E2E tạo tổ chức → mời → kích hoạt → MFA → Tổng quan, trong `apps/web/tests/e2e/us1-org-bootstrap.spec.ts` (TC-01)
-- [ ] T040 [P] [US1] Integration lời mời hết hạn/đã dùng, phản hồi không lộ thông tin, trong `apps/api/tests/integration/tenancy/invitations.test.ts` (TC-19 phần lời mời)
-- [ ] T041 [P] [US1] Security QT SaaS chỉ thấy dữ liệu quản trị, mọi đường vào dữ liệu tenant bị từ chối ở API **và** DB (role `app_platform`), trong `apps/api/tests/isolation/platform-admin.test.ts` (TC-20, FR-025)
-- [ ] T042 [P] [US1] Integration MFA: thiết lập, xác minh, chặn dùng lại mã trong cùng bước, mã khôi phục MFA 10 mã một lần, bắt buộc với QT SaaS/Chủ TT, trong `apps/api/tests/integration/identity/mfa.test.ts` (TC-28 phần US1, FR-014)
+- [X] T040 [P] [US1] Integration lời mời hết hạn/đã dùng, phản hồi không lộ thông tin, trong `apps/api/tests/integration/tenancy/invitations.test.ts` (TC-19 phần lời mời)
+- [X] T041 [P] [US1] Security QT SaaS chỉ thấy dữ liệu quản trị, mọi đường vào dữ liệu tenant bị từ chối ở API **và** DB (role `app_platform`), trong `apps/api/tests/isolation/platform-admin.test.ts` (TC-20, FR-025)
+- [X] T042 [P] [US1] Integration MFA: thiết lập, xác minh, chặn dùng lại mã trong cùng bước, mã khôi phục MFA 10 mã một lần, bắt buộc với QT SaaS/Chủ TT, trong `apps/api/tests/integration/identity/mfa.test.ts` (TC-28 phần US1, FR-014)
 
 ### Triển khai
 
-- [ ] T043 [P] [US1] Security: chức năng `/platform/*` chỉ dùng được với phiên ở ngữ cảnh nền tảng (thời hạn 1 giờ/8 giờ theo FR-017); phiên ở ngữ cảnh tổ chức bị từ chối, trong `apps/api/tests/isolation/platform-context.test.ts` (TC-59, FR-025a)
-- [ ] T044 [US1] Quy trình khởi tạo QT SaaS đầu tiên (lệnh CLI một lần, không có tài khoản mặc định) và quản lý `platform_admins.user_id` có audit; ngữ cảnh nền tảng của phiên (`POST /session/context { platform: true }`), trong `apps/api/src/modules/identity/cli/bootstrap-platform-admin.ts` và `apps/api/src/modules/identity/application/switch-context.ts` (SR-2, FR-025a)
-- [ ] T045 [US1] Use case tạo tổ chức (data-model.md: `organizations.name`, `organizations.status`, `organizations.is_synthetic`) + mời Chủ TT, endpoint `/platform/organizations` theo contracts/api-v1.md §2 (FR-001), trong `apps/api/src/modules/tenancy/application/create-organization.ts`
-- [ ] T046 [US1] Lời mời email (`invitations.kind`, `invitations.token_hash`, `invitations.expires_at` 7 ngày; thu hồi lời mời cũ) + job `email.send` qua `EmailSender` SMTP, trong `apps/api/src/modules/tenancy/application/invitations.ts` và `apps/api/src/modules/platform/email/`
-- [ ] T047 [US1] Kích hoạt tài khoản qua liên kết (`POST /auth/activate`), hiển thị thông báo xử lý dữ liệu cá nhân trước khi kích hoạt (nội dung chờ NB-03), trong `apps/api/src/modules/identity/application/activate.ts` (FR-011, FR-036a)
-- [ ] T048 [US1] MFA TOTP với tối đa 2 thiết bị (data-model.md: `mfa_factors.secret_enc` AES-256-GCM có `mfa_factors.key_version`, `mfa_factors.last_used_step`), mã khôi phục MFA (`mfa_recovery_codes.code_hash`), tên thiết bị `mfa_factors.label` (data-model.md), endpoint `/me/mfa-factors`, cổng "bắt buộc MFA" và "≥ 2 phương thức khôi phục" cho vai trò quản trị/tài khoản nhiều tổ chức theo contracts/permissions.md §4, FR-013c(a), trong `apps/api/src/modules/identity/application/mfa/` (R-06)
+- [X] T043 [P] [US1] Security: chức năng `/platform/*` chỉ dùng được với phiên ở ngữ cảnh nền tảng (thời hạn 1 giờ/8 giờ theo FR-017); phiên ở ngữ cảnh tổ chức bị từ chối, trong `apps/api/tests/isolation/platform-context.test.ts` (TC-59, FR-025a)
+- [X] T044 [US1] Quy trình khởi tạo QT SaaS đầu tiên (lệnh CLI một lần, không có tài khoản mặc định) và quản lý `platform_admins.user_id` có audit; ngữ cảnh nền tảng của phiên (`POST /session/context { platform: true }`), trong `apps/api/src/modules/identity/cli/bootstrap-platform-admin.ts` và `apps/api/src/modules/identity/application/switch-context.ts` (SR-2, FR-025a)
+- [X] T045 [US1] Use case tạo tổ chức (data-model.md: `organizations.name`, `organizations.status`, `organizations.is_synthetic`) + mời Chủ TT, endpoint `/platform/organizations` theo contracts/api-v1.md §2 (FR-001), trong `apps/api/src/modules/tenancy/application/create-organization.ts`
+- [X] T046 [US1] Lời mời email (`invitations.kind`, `invitations.token_hash`, `invitations.expires_at` 7 ngày; thu hồi lời mời cũ) + job `email.send` qua `EmailSender` SMTP, trong `apps/api/src/modules/tenancy/application/invitations.ts` và `apps/api/src/modules/platform/email/`
+- [X] T047 [US1] Kích hoạt tài khoản qua liên kết (`POST /auth/activate`), hiển thị thông báo xử lý dữ liệu cá nhân trước khi kích hoạt (nội dung chờ NB-03), trong `apps/api/src/modules/identity/application/activate.ts` (FR-011, FR-036a)
+- [X] T048 [US1] MFA TOTP với tối đa 2 thiết bị (data-model.md: `mfa_factors.secret_enc` AES-256-GCM có `mfa_factors.key_version`, `mfa_factors.last_used_step`), mã khôi phục MFA (`mfa_recovery_codes.code_hash`), tên thiết bị `mfa_factors.label` (data-model.md), endpoint `/me/mfa-factors`, cổng "bắt buộc MFA" và "≥ 2 phương thức khôi phục" cho vai trò quản trị/tài khoản nhiều tổ chức theo contracts/permissions.md §4, FR-013c(a), trong `apps/api/src/modules/identity/application/mfa/` (R-06)
 - [ ] T049 [P] [US1] Màn hình web: đăng nhập, kích hoạt, thiết lập MFA, danh sách tổ chức (QT SaaS), Tổng quan (Chủ TT), trong `apps/web/app/(auth)/`, `apps/web/app/(platform)/`, `apps/web/app/(app)/manager/`
-- [ ] T050 [US1] Đăng ký sự kiện audit `org.created`, `invitation.sent`, `membership.activated`, `auth.mfa.*` và danh sách trắng redaction trong `apps/api/src/modules/tenancy/audit.ts` và `apps/api/src/modules/identity/audit.ts`
+- [X] T050 [US1] Đăng ký sự kiện audit `org.created`, `invitation.sent`, `membership.activated`, `auth.mfa.*` và danh sách trắng redaction trong `apps/api/src/modules/tenancy/audit.ts` và `apps/api/src/modules/identity/audit.ts`
 
 **Checkpoint**: TC-01, TC-19 (một phần), TC-20, TC-28 (một phần), TC-59 xanh.
 
@@ -118,16 +118,16 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T051 [P] [US2] E2E tạo chi nhánh + chỉ định quản lý; ngừng hoạt động chi nhánh, trong `apps/web/tests/e2e/us2-branches.spec.ts` (TC-21)
 - [ ] T052 [P] [US2] E2E chuyển vai trò/tổ chức, menu đúng 4 nhóm, trong `apps/web/tests/e2e/us2-role-switch.spec.ts` (TC-22)
 - [ ] T053 [P] [US2] E2E tài khoản tên đăng nhập: mã kích hoạt 72 giờ, dùng một lần, bắt buộc đặt mật khẩu, trong `apps/web/tests/e2e/us2-username-account.spec.ts` (TC-27)
-- [ ] T054 [P] [US2] Integration leo thang quyền: QL CN gán Chủ TT/chi nhánh khác bị từ chối; FR-010a với người có vai trò ở CN khác hoặc tổ chức khác; không vô hiệu hóa Chủ TT cuối cùng, trong `apps/api/tests/integration/tenancy/role-assignment.test.ts` (TC-06, TC-10, TC-18)
-- [ ] T055 [P] [US2] Unit cơ chế quyền theo đối tượng: vai trò Phụ huynh không truy cập đối tượng nào khi chưa có nguồn quyền xác minh; thu hồi có hiệu lực ngay, trong `apps/api/tests/unit/authz/subject-access.test.ts` (TC-41, TC-46, FR-008a)
-- [ ] T056 [P] [US2] Integration QL CN bị bắt buộc MFA trước khi dùng quyền quản trị, trong `apps/api/tests/integration/identity/mfa-enforcement.test.ts` (TC-28 phần US2)
+- [X] T054 [P] [US2] Integration leo thang quyền: QL CN gán Chủ TT/chi nhánh khác bị từ chối; FR-010a với người có vai trò ở CN khác hoặc tổ chức khác; không vô hiệu hóa Chủ TT cuối cùng, trong `apps/api/tests/integration/tenancy/role-assignment.test.ts` (TC-06, TC-10, TC-18)
+- [X] T055 [P] [US2] Unit cơ chế quyền theo đối tượng: vai trò Phụ huynh không truy cập đối tượng nào khi chưa có nguồn quyền xác minh; thu hồi có hiệu lực ngay, trong `apps/api/tests/unit/authz/subject-access.test.ts` (TC-41, TC-46, FR-008a)
+- [X] T056 [P] [US2] Integration QL CN bị bắt buộc MFA trước khi dùng quyền quản trị, trong `apps/api/tests/integration/identity/mfa-enforcement.test.ts` (TC-28 phần US2)
 
 ### Triển khai
 
-- [ ] T057 [US2] CRUD chi nhánh (`branches.name`, `branches.status`, `branches.version` khóa lạc quan) theo contracts/api-v1.md §3, trong `apps/api/src/modules/tenancy/application/branches.ts` (FR-004, FR-005)
-- [ ] T058 [US2] Thành viên và vai trò (`memberships.status`, `role_assignments.role`, `role_assignments.branch_id`, `role_assignments.revoked_at`), FR-010/FR-010a/FR-020 trong transaction SERIALIZABLE, trong `apps/api/src/modules/tenancy/application/members.ts`
-- [ ] T059 [US2] Tài khoản tên đăng nhập (`users.username`; mã kích hoạt `invitations.kind = username_activation`, hạn 72 giờ), phiếu kích hoạt hiển thị một lần, trong `apps/api/src/modules/tenancy/application/username-accounts.ts` (FR-011, R-07)
-- [ ] T060 [US2] `POST /session/context`: chọn tổ chức/vai trò, xoay vòng token, tính lại thời hạn phiên (FR-017), trong `apps/api/src/modules/identity/application/switch-context.ts` (FR-019)
+- [X] T057 [US2] CRUD chi nhánh (`branches.name`, `branches.status`, `branches.version` khóa lạc quan) theo contracts/api-v1.md §3, trong `apps/api/src/modules/tenancy/application/branches.ts` (FR-004, FR-005)
+- [X] T058 [US2] Thành viên và vai trò (`memberships.status`, `role_assignments.role`, `role_assignments.branch_id`, `role_assignments.revoked_at`), FR-010/FR-010a/FR-020 trong transaction SERIALIZABLE, trong `apps/api/src/modules/tenancy/application/members.ts`
+- [X] T059 [US2] Tài khoản tên đăng nhập (`users.username`; mã kích hoạt `invitations.kind = username_activation`, hạn 72 giờ), phiếu kích hoạt hiển thị một lần, trong `apps/api/src/modules/tenancy/application/username-accounts.ts` (FR-011, R-07)
+- [X] T060 [US2] `POST /session/context`: chọn tổ chức/vai trò, xoay vòng token, tính lại thời hạn phiên (FR-017), trong `apps/api/src/modules/identity/application/switch-context.ts` (FR-019)
 - [ ] T061 [P] [US2] Màn hình web: chi nhánh, nhân sự, mời, tạo tài khoản tên đăng nhập + phiếu kích hoạt in được, chọn vai trò, trạng thái "đang chờ trung tâm xác nhận" cho phụ huynh, trong `apps/web/app/(app)/manager/` và `apps/web/app/(app)/parent/`
 
 **Checkpoint**: TC-06, TC-10, TC-18, TC-21, TC-22, TC-27, TC-41, TC-46 xanh.

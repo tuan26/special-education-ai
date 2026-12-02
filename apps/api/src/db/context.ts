@@ -10,8 +10,10 @@ export async function withDbContext<T>(
   db: Kysely<DB>,
   context: { organizationId: string | null; userId: string | null },
   fn: (trx: Transaction<DB>) => Promise<T>,
+  opts: { serializable?: boolean } = {},
 ): Promise<T> {
-  return db.transaction().execute(async (trx) => {
+  const tx = opts.serializable ? db.transaction().setIsolationLevel("serializable") : db.transaction();
+  return tx.execute(async (trx) => {
     await sql`select set_config('app.org_id', ${context.organizationId ?? ""}, true),
                      set_config('app.user_id', ${context.userId ?? ""}, true)`.execute(trx);
     return fn(trx);

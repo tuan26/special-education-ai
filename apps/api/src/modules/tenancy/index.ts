@@ -9,3 +9,5 @@ export {
 export { requireTenantContext, requirePlatformContext } from "./api/require-tenant.ts";
 export { platformRoutes } from "./api/platform-routes.ts";
 export { registerTenancyJobs } from "./jobs.ts";
+export { tenancyTenantRoutes, TENANT_ROUTES } from "./api/tenant-routes.ts";
+export { suggestUsername } from "./application/invitations.ts";

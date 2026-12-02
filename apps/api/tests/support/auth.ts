@@ -46,3 +46,46 @@ export async function createPlatformAdmin(
   await admin.insertInto("platform_admins").values({ user_id: id, created_by: null }).execute();
   return { id, email };
 }
+
+const secrets = new Map<string, string>();
+
+/**
+ * Signs a fixture user in through the real API: sets a known password, completes MFA setup or verification
+ * when required, and returns the browser (server auto-selects the context when there is a single role).
+ */
+export async function signIn(
+  admin: Kysely<DB>,
+  b: Browser,
+  clock: { now(): Date; advance(ms: number): void },
+  userId: string,
+): Promise<Browser> {
+  const u = await admin
+    .selectFrom("users")
+    .select(["email", "username", "password_hash"])
+    .where("id", "=", userId)
+    .executeTakeFirstOrThrow();
+  if (!u.password_hash)
+    await admin
+      .updateTable("users")
+      .set({ password_hash: await hashPassword(PASSWORD) })
+      .where("id", "=", userId)
+      .execute();
+  const res = await b.login((u.email ?? u.username)!, PASSWORD);
+  expect(res.statusCode).toBe(200);
+  const body = res.json() as { mfaRequired: boolean; mfaSetupRequired: boolean };
+  if (body.mfaSetupRequired) {
+    const { secret } = await enrolMfa(b, clock);
+    secrets.set(userId, secret);
+  } else if (body.mfaRequired) {
+    const secret = secrets.get(userId);
+    if (!secret) throw new Error("unknown MFA secret for fixture user");
+    clock.advance(31_000);
+    expect((await b.post("/api/v1/auth/mfa/verify", { code: totp(secret, clock.now()) })).statusCode).toBe(
+      200,
+    );
+  }
+  return b;
+}
+
+export const switchTo = (b: Browser, orgId: string, role: string) =>
+  b.post("/api/v1/session/context", { orgId, role });
