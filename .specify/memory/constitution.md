@@ -11,7 +11,7 @@ Sync Impact Report
   IX (phạm vi audit), X (quota AI theo trung tâm, chi phí theo tác vụ, chống khóa nhà cung cấp)
 - Added: XIII. Khả năng xuất dữ liệu (Data Portability)
 - Templates: plan-template "Constitution Check" đọc file này lúc chạy — không cần sửa template
-- Follow-up: RATIFICATION_DATE chờ founder phê duyệt chính thức Hiến chương
+- Ratified 2026-12-02 (v1.2.0).
 -->
 # Special Education AI SaaS — Hiến chương dự án (Constitution)
 
@@ -57,7 +57,8 @@ Quy ước từ khóa: **PHẢI** = bắt buộc, không ngoại lệ; **NÊN** 
   - **Ẩn danh (anonymized):** không thể nhận diện lại người thật bằng bất kỳ cách hợp lý nào, kể cả khi kết hợp dữ liệu khác.
   - **Bí danh hóa (pseudonymized):** đã thay định danh (ví dụ thay tên bằng ID) nhưng vẫn có thể nhận diện lại. **Vẫn là dữ liệu cá nhân.**
   - **Dữ liệu cá nhân:** mọi dữ liệu gắn với người xác định hoặc xác định được.
-  - Thay tên bằng ID **không** phải ẩn danh. Trước cổng pháp lý (FR-116), chỉ được dùng dữ liệu giả lập, hoặc dữ liệu đã được đánh giá pháp lý (NB-03) xác nhận đủ điều kiện ẩn danh. Không dùng giọng nói hay hình ảnh thật của trẻ cho phát triển, thử nghiệm hay benchmark.
+  - Thay tên bằng ID **không** phải ẩn danh. Trước cổng pháp lý (FR-116), chỉ được dùng dữ liệu giả lập, hoặc dữ liệu đã được đánh giá pháp lý (NB-03) xác nhận đủ điều kiện ẩn danh.
+  - **Phạm vi:** quy định không dùng giọng nói, hình ảnh và hồ sơ thật của trẻ áp dụng cho môi trường phát triển, kiểm thử, benchmark và mọi hoạt động **chưa vượt qua cổng G3** (trước pilot dữ liệu thật). Đây **không** phải lệnh cấm vĩnh viễn đối với các chức năng giáo dục hợp pháp trong production. Việc dùng dữ liệu thật trong production PHẢI được đánh giá riêng về mục đích, pháp lý, sự đồng ý, bảo mật và tính cần thiết.
 - KHÔNG ĐƯỢC gửi dữ liệu nhạy cảm tới nhà cung cấp bên ngoài (AI, SMS, email, analytics…) khi
   chưa đáp ứng điều kiện pháp lý, hợp đồng xử lý dữ liệu và cấu hình giảm thiểu dữ liệu.
 - Trước khi sử dụng dữ liệu thật của trẻ, PHẢI có đánh giá độc lập về bảo mật, quyền riêng tư,
@@ -248,4 +249,4 @@ phục vụ yêu cầu truy cập dữ liệu của người giám hộ.
   tắc/mục hoặc mở rộng đáng kể; PATCH = làm rõ câu chữ.
 - Hướng dẫn vận hành cho AI agents nằm ở `CLAUDE.md`; khi mâu thuẫn, Hiến chương được ưu tiên.
 
-**Version**: 1.2.0 | **Status**: Chờ founder phê chuẩn chính thức (đã đồng ý về nguyên tắc 2026-12-02; M-1, M-2, M-3 đã được đưa vào) | **Ratified**: TODO(RATIFICATION_DATE: ngày founder phê duyệt) | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Status**: Approved — founder phê chuẩn chính thức 2026-12-02 (kèm làm rõ phạm vi dữ liệu trẻ em) | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02

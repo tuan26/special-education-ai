@@ -15,13 +15,17 @@ chưa kiểm chứng.
 
 ## A. Mô hình đe dọa và phạm vi
 
-- [ ] CHK001 - Có mô hình đe dọa (tài sản, tác nhân, điểm vào, mối đe dọa chính) được ghi lại, và các yêu cầu bảo mật của 001 có truy vết về các mối đe dọa đó không? [Gap, Traceability]
-- [ ] CHK002 - Phạm vi bảo mật của 001 có ghi rõ phần **không** thuộc 001 (dữ liệu trẻ, AI, quyền hỗ trợ có thời hạn của QT SaaS) và feature nào chịu trách nhiệm không? [Completeness, Spec §Out of Scope]
-- [ ] CHK003 - Mức chuẩn bảo mật mục tiêu (ví dụ OWASP ASVS mức 2 nêu trong plan) có được ghi thành yêu cầu để người rà soát đối chiếu không? [Clarity, Plan §Rủi ro, Gap]
+- [x] CHK001 - Có mô hình đe dọa (tài sản, tác nhân, điểm vào, mối đe dọa chính) được ghi lại, và các yêu cầu bảo mật của 001 có truy vết về các mối đe dọa đó không? [Gap, Traceability]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: threat-model.md (TH-01 → TH-21), FR-035d
+- [x] CHK002 - Phạm vi bảo mật của 001 có ghi rõ phần **không** thuộc 001 (dữ liệu trẻ, AI, quyền hỗ trợ có thời hạn của QT SaaS) và feature nào chịu trách nhiệm không? [Completeness, Spec §Out of Scope]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: spec §Out of Scope (AI/RAG/cache → 006/010; xác minh giám hộ → 002)
+- [x] CHK003 - Mức chuẩn bảo mật mục tiêu (ví dụ OWASP ASVS mức 2 nêu trong plan) có được ghi thành yêu cầu để người rà soát đối chiếu không? [Clarity, Plan §Rủi ro, Gap]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: spec SR-7 (OWASP ASVS mức 2) — bổ sung 2026-12-02
 
 ## B. Xác thực: email, tên đăng nhập, mật khẩu
 
-- [ ] CHK004 - Yêu cầu cho hai loại định danh (email và tên đăng nhập do quản lý cấp) có nhất quán về quy tắc mật khẩu, khóa tài khoản và khôi phục không? [Consistency, Spec §FR-011, §FR-012, §FR-013]
+- [x] CHK004 - Yêu cầu cho hai loại định danh (email và tên đăng nhập do quản lý cấp) có nhất quán về quy tắc mật khẩu, khóa tài khoản và khôi phục không? [Consistency, Spec §FR-011, §FR-012, §FR-013]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-011, FR-012, FR-013a, FR-018 áp dụng chung cho email và tên đăng nhập
 - [ ] CHK005 - Độ dài **tối đa** của mật khẩu và quy tắc định dạng tên đăng nhập có nằm trong spec, hay chỉ nằm trong research/data-model? [Gap, Spec §FR-012, §FR-011]
 - [ ] CHK006 - "Danh sách mật khẩu phổ biến/đã lộ" có xác định nguồn và cách cập nhật không? Việc dùng danh sách cục bộ thay cho dịch vụ ngoài có được chấp nhận rõ ràng không? [Clarity, Spec §FR-012, Research R-04]
 - [ ] CHK007 - Có yêu cầu chống dò tìm tài khoản (enumeration) cho **mọi** luồng: đăng nhập, quên mật khẩu, kích hoạt bằng mã, mời lại, kiểm tra tên đăng nhập trùng khi tạo tài khoản không? [Coverage, Spec §FR-013, SR-3, Gap]
@@ -32,45 +36,61 @@ chưa kiểm chứng.
 
 ## C. MFA và khôi phục tài khoản
 
-- [ ] CHK012 - Danh sách vai trò bắt buộc MFA có nhất quán giữa spec, `contracts/permissions.md` §4 và quyết định D-16 ("người có quyền quản trị dữ liệu hoặc phân quyền") không? [Consistency, Spec §FR-014]
+- [x] CHK012 - Danh sách vai trò bắt buộc MFA có nhất quán giữa spec, `contracts/permissions.md` §4 và quyết định D-16 ("người có quyền quản trị dữ liệu hoặc phân quyền") không? [Consistency, Spec §FR-014]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-014 ↔ contracts/permissions.md §4 ↔ D-16 (QT SaaS, Chủ TT, vai trò `member.*`/`recovery.*`/`export.*`)
 - [ ] CHK013 - Yêu cầu khi một người **được gán thêm** vai trò bắt buộc MFA lúc đang có phiên hoạt động có được định nghĩa không (phiên bị giới hạn ngay hay ở lần đăng nhập sau)? [Edge Case, Spec §FR-014, US2-7]
-- [ ] CHK014 - Quy trình "xác minh danh tính" trước khi QT SaaS hoặc người có thẩm quyền đặt lại mật khẩu/MFA đã đủ cụ thể chưa: ai đối chiếu, bằng chứng gì, lưu bằng chứng ở đâu? [Ambiguity, Spec §FR-010a, §FR-014]
+- [x] CHK014 - Quy trình "xác minh danh tính" trước khi QT SaaS hoặc người có thẩm quyền đặt lại mật khẩu/MFA đã đủ cụ thể chưa: ai đối chiếu, bằng chứng gì, lưu bằng chứng ở đâu? [Ambiguity, Spec §FR-010a, §FR-014]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-013b (C2 gặp trực tiếp, biên bản không lưu giấy tờ), FR-013c (C3 chưa kích hoạt). Mẫu biên bản thuộc G3 (NB-03)
   > Ghi chú 2026-12-02: luồng "QT SaaS đặt lại mật khẩu/MFA" đã bị loại. Thay bằng C2/C3 (FR-013b, FR-013c, mã chia đôi). Đánh giá mục này theo thiết kế mới.
 - [ ] CHK015 - Có yêu cầu về số mã khôi phục, cách hiển thị một lần, và hành vi khi đã dùng hết mã không? [Completeness, Spec §FR-014, Contracts §1]
-- [ ] CHK016 - Chính sách đặt lại MFA có ngăn được việc **một quản trị viên đặt lại MFA cho chính mình** hoặc cho người ngang/cao quyền hơn không? [Coverage, Spec §FR-010, §FR-010a]
+- [x] CHK016 - Chính sách đặt lại MFA có ngăn được việc **một quản trị viên đặt lại MFA cho chính mình** hoặc cho người ngang/cao quyền hơn không? [Coverage, Spec §FR-010, §FR-010a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-013b (người xác minh ≠ chủ tài khoản), FR-013c(b) (người thực hiện ≠ chủ tài khoản), FR-010
 
 ## D. Phiên đăng nhập
 
-- [ ] CHK017 - Bảng thời hạn phiên có khớp đúng giá trị D-17 founder đã duyệt, và có đánh dấu rõ giá trị tạm (Hành chính/Kế toán, D-17b) không? [Consistency, Spec §FR-017]
+- [x] CHK017 - Bảng thời hạn phiên có khớp đúng giá trị D-17 founder đã duyệt, và có đánh dấu rõ giá trị tạm (Hành chính/Kế toán, D-17b) không? [Consistency, Spec §FR-017]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-017 bảng vai trò khớp D-17c ✅
   > Ghi chú 2026-12-02: D-17b đã được thay bằng D-17c (mô hình phiên đầy đủ).
 - [ ] CHK018 - Danh sách sự kiện "rủi ro" gây thu hồi phiên có đầy đủ không? (Ví dụ: tổ chức bị tạm ngừng, thu hồi vai trò quản trị, nghi ngờ phiên bị đánh cắp.) [Completeness, Spec §FR-017, Edge Cases]
-- [ ] CHK019 - Có yêu cầu giới hạn **số phiên đồng thời** của một người dùng không, hay đây là quyết định chủ động không giới hạn? [Gap]
-- [ ] CHK020 - Danh sách thao tác cần xác thực lại (15 phút) có nhất quán giữa spec FR-017 và các endpoint 🔐 trong `contracts/api-v1.md` không? [Consistency, Spec §FR-017, Contracts]
+- [x] CHK019 - Có yêu cầu giới hạn **số phiên đồng thời** của một người dùng không, hay đây là quyết định chủ động không giới hạn? [Gap]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-016 (không giới hạn số phiên, xem/thu hồi từng phiên) — bổ sung 2026-12-02
+- [x] CHK020 - Danh sách thao tác cần xác thực lại (15 phút) có nhất quán giữa spec FR-017 và các endpoint 🔐 trong `contracts/api-v1.md` không? [Consistency, Spec §FR-017, Contracts]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-017 danh sách thao tác nhạy cảm ↔ endpoint 🔐 trong contracts/api-v1.md
 - [ ] CHK021 - "Thiết bị mới" (FR-016a) có định nghĩa đo được không? Hành vi khi người dùng xóa cookie có tạo quá nhiều cảnh báo giả không? [Clarity, Spec §FR-016a]
 - [ ] CHK022 - SC-004 ("mất quyền trong 1 phút") có áp dụng nhất quán cho mọi nguyên nhân thu hồi (vô hiệu hóa, đổi mật khẩu, tạm ngừng tổ chức, thu hồi vai trò) không? [Measurability, Spec §SC-004, §FR-015, §FR-017]
 
 ## E. Phân quyền và leo thang đặc quyền
 
-- [ ] CHK023 - Mỗi ô trong "Ma trận quyền R0" của spec có tương ứng 1–1 với `contracts/permissions.md` không? Có ô nào mâu thuẫn không? [Consistency, Spec §Ma trận quyền, Contracts]
-- [ ] CHK024 - Quy tắc FR-010a có bao phủ mọi thao tác ảnh hưởng tới người khác (vô hiệu hóa, đổi vai trò, đặt lại mật khẩu/MFA, thu hồi lời mời) và mọi tổ hợp vai trò/phạm vi/nhiều tổ chức không? [Coverage, Spec §FR-010a]
-- [ ] CHK025 - Có yêu cầu ngăn người dùng **tự nâng quyền** cho chính mình (tự gán vai trò, tự thêm chi nhánh vào phạm vi) không? [Gap, Spec §FR-010]
+- [x] CHK023 - Mỗi ô trong "Ma trận quyền R0" của spec có tương ứng 1–1 với `contracts/permissions.md` không? Có ô nào mâu thuẫn không? [Consistency, Spec §Ma trận quyền, Contracts]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: Ma trận spec ↔ contracts/permissions.md đã đối chiếu từng dòng; sửa xuất nhật ký QL CN + `platform.audit.read` (2026-12-02)
+- [x] CHK024 - Quy tắc FR-010a có bao phủ mọi thao tác ảnh hưởng tới người khác (vô hiệu hóa, đổi vai trò, đặt lại mật khẩu/MFA, thu hồi lời mời) và mọi tổ hợp vai trò/phạm vi/nhiều tổ chức không? [Coverage, Spec §FR-010a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-010a, FR-013b, FR-013c(b); TC-18, TC-33
+- [x] CHK025 - Có yêu cầu ngăn người dùng **tự nâng quyền** cho chính mình (tự gán vai trò, tự thêm chi nhánh vào phạm vi) không? [Gap, Spec §FR-010]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-010 (không vượt quyền chính mình); TC-06
 - [ ] CHK026 - Khi vai trò hoặc phạm vi bị thu hồi lúc đang có phiên, yêu cầu "hiệu lực ngay" có được định nghĩa đo được và nhất quán với FR-017 không? [Clarity, Spec §Edge Cases]
 - [ ] CHK027 - Hành vi trả "không tìm thấy" (FR-023) và "bị cấm" (mfa_required, reauth_required, module_disabled) có quy tắc phân biệt rõ ràng, không làm lộ sự tồn tại của tài nguyên không? [Clarity, Spec §FR-023, Contracts]
-- [ ] CHK028 - Cơ chế quyền theo đối tượng (FR-008) có đủ rõ để feature 002 dùng mà không phải định nghĩa lại không, ví dụ mặc định từ chối khi chưa có nguồn quyền? [Clarity, Spec §FR-008, Contracts §2]
+- [x] CHK028 - Cơ chế quyền theo đối tượng (FR-008) có đủ rõ để feature 002 dùng mà không phải định nghĩa lại không, ví dụ mặc định từ chối khi chưa có nguồn quyền? [Clarity, Spec §FR-008, Contracts §2]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-008a (mặc định từ chối); contracts/internal-interfaces.md §2
 
 ## F. Tách biệt tenant trên mọi kênh
 
-- [ ] CHK029 - FR-021a có liệt kê đủ các kênh (API, truy vấn, tệp, log, nhật ký, xuất dữ liệu, bộ nhớ đệm, tác vụ nền, email, thông báo) không? Kênh nào cố ý loại trừ? [Completeness, Spec §FR-021a]
-- [ ] CHK030 - Yêu cầu "lớp bảo vệ thứ hai ở tầng lưu trữ" (FR-022) có tiêu chí kiểm chứng rõ ràng (TC-05) và có hành vi **fail-closed** khi thiếu ngữ cảnh không? [Measurability, Spec §FR-022]
-- [ ] CHK031 - Có yêu cầu cho người dùng thuộc nhiều tổ chức: không hiển thị lẫn dữ liệu, và mọi thao tác chỉ áp dụng cho tổ chức đang chọn (kể cả tác vụ nền do người đó khởi tạo) không? [Coverage, Spec §FR-019, Edge Cases]
+- [x] CHK029 - FR-021a có liệt kê đủ các kênh (API, truy vấn, tệp, log, nhật ký, xuất dữ liệu, bộ nhớ đệm, tác vụ nền, email, thông báo) không? Kênh nào cố ý loại trừ? [Completeness, Spec §FR-021a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-021a bảng 11 kênh; kênh chưa có trong 001 được truy vết tới 002/006/009/010
+- [x] CHK030 - Yêu cầu "lớp bảo vệ thứ hai ở tầng lưu trữ" (FR-022) có tiêu chí kiểm chứng rõ ràng (TC-05) và có hành vi **fail-closed** khi thiếu ngữ cảnh không? [Measurability, Spec §FR-022]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-022, FR-022a, FR-022b; research R-08. Bằng chứng test (TC-05, TC-42) thuộc G2
+- [x] CHK031 - Có yêu cầu cho người dùng thuộc nhiều tổ chức: không hiển thị lẫn dữ liệu, và mọi thao tác chỉ áp dụng cho tổ chức đang chọn (kể cả tác vụ nền do người đó khởi tạo) không? [Coverage, Spec §FR-019, Edge Cases]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-019, FR-022b
 - [ ] CHK032 - Yêu cầu tách biệt cho thống kê mà QT SaaS xem được (số chi nhánh, số tài khoản) có xác định rõ những trường được phép, để không thành kênh rò rỉ không? [Clarity, Spec §FR-025, US1-4]
 - [ ] CHK033 - Quy định về dữ liệu tenant trong môi trường dev/staging và trong dữ liệu giả lập có được viết thành yêu cầu đo được (cờ giả lập, chặn seed ở production) không? [Completeness, Spec §FR-038]
 
 ## G. Quản trị viên SaaS và dữ liệu trẻ
 
-- [ ] CHK034 - Yêu cầu "QT SaaS không đọc dữ liệu trẻ" (FR-025) có được nêu là **mặc định bắt buộc ở mọi tầng** (giao diện, API, database) và có tiêu chí kiểm chứng (TC-20) không? [Measurability, Spec §FR-025]
-- [ ] CHK035 - Yêu cầu tạo, thu hồi, giới hạn số lượng tài khoản QT SaaS, và MFA bắt buộc cho nhóm này, có được định nghĩa không? [Gap, Spec SR-2]
-- [ ] CHK036 - Thao tác QT SaaS đặt lại mật khẩu/MFA (FR-010a) có yêu cầu rõ rằng nó không cấp bất kỳ quyền đọc dữ liệu tổ chức nào, và bắt buộc thông báo cho Chủ TT không? [Completeness, Spec §FR-010a, Gap]
+- [x] CHK034 - Yêu cầu "QT SaaS không đọc dữ liệu trẻ" (FR-025) có được nêu là **mặc định bắt buộc ở mọi tầng** (giao diện, API, database) và có tiêu chí kiểm chứng (TC-20) không? [Measurability, Spec §FR-025]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-025, FR-025a, FR-013c(c); data-model §3 (`app_platform`). Bằng chứng test (TC-20, TC-59) thuộc G2
+- [x] CHK035 - Yêu cầu tạo, thu hồi, giới hạn số lượng tài khoản QT SaaS, và MFA bắt buộc cho nhóm này, có được định nghĩa không? [Gap, Spec SR-2]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-025a
+- [x] CHK036 - Thao tác QT SaaS đặt lại mật khẩu/MFA (FR-010a) có yêu cầu rõ rằng nó không cấp bất kỳ quyền đọc dữ liệu tổ chức nào, và bắt buộc thông báo cho Chủ TT không? [Completeness, Spec §FR-010a, Gap]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-025a (thông báo Chủ TT); QT SaaS không có chức năng đặt lại (FR-013c(c))
   > Ghi chú 2026-12-02 (lần 3): C3 chưa kích hoạt; QT SaaS **không** có chức năng đặt lại thông tin xác thực (FR-013c(c)); mọi thao tác của QT SaaS ảnh hưởng tổ chức được thông báo cho Chủ TT (FR-025a).
 
 ## H. Nhật ký kiểm toán
@@ -96,31 +116,42 @@ chưa kiểm chứng.
 
 ## K. Quyền riêng tư của dữ liệu cá nhân trong 001
 
-- [ ] CHK049 - Đánh giá dữ liệu cá nhân của 001 (data-model §6) có được phản ánh thành yêu cầu trong spec (mục đích, thời hạn, ai truy cập) không? [Traceability, Constitution II]
+- [x] CHK049 - Đánh giá dữ liệu cá nhân của 001 (data-model §6) có được phản ánh thành yêu cầu trong spec (mục đích, thời hạn, ai truy cập) không? [Traceability, Constitution II]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-036a, FR-028a, FR-032a, data-model §6. Thời hạn lưu là giả định, chốt ở G3 (NB-03)
 - [ ] CHK050 - Có yêu cầu thông báo xử lý dữ liệu cho **nhân sự và phụ huynh có tài khoản** (chính sách quyền riêng tư, căn cứ xử lý) trước khi kích hoạt tài khoản không? [Gap, Assumption — chờ NB-03]
 - [ ] CHK051 - Có yêu cầu xử lý dữ liệu cá nhân khi nhân sự nghỉ việc hoặc tài khoản bị vô hiệu hóa lâu dài (giữ, ẩn danh, xóa) không? [Gap, Dependency 014]
 - [ ] CHK052 - Các luồng dữ liệu ra ngoài của 001 (email giao dịch, giám sát lỗi) có được liệt kê trong spec và liên kết tới bảng đánh giá D-05 không? [Traceability, Spec §Dependencies, Gap]
 
 ## Bổ sung 2026-12-02 — các gap thực tế (founder yêu cầu)
 
-- [ ] CHK053 - Yêu cầu giới hạn tần suất có bao phủ **mọi** điểm nhập bí mật (mật khẩu, mã MFA, mã khôi phục MFA, mã kích hoạt, mã đặt lại, mã khôi phục tài khoản, yêu cầu quên mật khẩu) với ngưỡng định lượng không? [Completeness, Spec §FR-018]
-- [ ] CHK054 - Yêu cầu chống dò mật khẩu có xác định hành vi cho tấn công phân tán (nhiều nguồn vào một tài khoản), và tấn công rải mật khẩu (một mật khẩu thử trên nhiều tài khoản) không? [Coverage, Spec §FR-018, Gap]
+- [x] CHK053 - Yêu cầu giới hạn tần suất có bao phủ **mọi** điểm nhập bí mật (mật khẩu, mã MFA, mã khôi phục MFA, mã kích hoạt, mã đặt lại, mã khôi phục tài khoản, yêu cầu quên mật khẩu) với ngưỡng định lượng không? [Completeness, Spec §FR-018]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-018 bảng ngưỡng cho mọi điểm nhập bí mật
+- [x] CHK054 - Yêu cầu chống dò mật khẩu có xác định hành vi cho tấn công phân tán (nhiều nguồn vào một tài khoản), và tấn công rải mật khẩu (một mật khẩu thử trên nhiều tài khoản) không? [Coverage, Spec §FR-018, Gap]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-018 (khóa theo cặp, đa nguồn, chống rải mật khẩu > 10 tài khoản/10 phút) — bổ sung 2026-12-02
 - [ ] CHK055 - Thời hạn liên kết tải, phạm vi người được tải và hành vi khi quyền bị thu hồi **sau khi** liên kết đã được cấp có được định nghĩa không? [Clarity, Spec §FR-031]
 - [ ] CHK056 - Yêu cầu kiểm tra tệp tải lên có nêu định dạng cho phép theo từng mục đích, giới hạn kích thước, cách xác định định dạng và yêu cầu quét mã độc cho các feature sau không? [Completeness, Spec §FR-031a]
-- [ ] CHK057 - Danh sách sự kiện thu hồi phiên có nhất quán giữa FR-013d, FR-015, FR-017, FR-025a và contract API không? [Consistency, Spec §FR-017]
+- [x] CHK057 - Danh sách sự kiện thu hồi phiên có nhất quán giữa FR-013d, FR-015, FR-017, FR-025a và contract API không? [Consistency, Spec §FR-017]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-017 là danh sách thu hồi gốc; FR-013d, FR-015 tham chiếu
 - [ ] CHK058 - Quy trình phản ứng sự cố có đủ các bước (phát hiện, phân loại, cô lập, thông báo, lưu bằng chứng, rà soát), có thời hạn đo được, và có người chịu trách nhiệm không? [Completeness, Spec §FR-035a]
 - [ ] CHK059 - Yêu cầu quản lý bí mật có nêu chu kỳ xoay vòng, quyền truy cập, quy trình khi nghi lộ và khi người có quyền rời dự án không? [Completeness, Spec §FR-035b]
 - [ ] CHK060 - Danh sách dữ liệu **không bao giờ được ghi log** có đầy đủ không? Có yêu cầu về thời hạn giữ log và người được đọc log không? [Completeness, Spec §FR-032a]
 - [ ] CHK061 - Yêu cầu bảo vệ nhật ký kiểm toán có định nghĩa khả năng phát hiện sửa đổi, tần suất kiểm tra và hành động khi phát hiện bất thường không? [Clarity, Spec §FR-028a]
-- [ ] CHK062 - Yêu cầu chống truy cập chéo tenant có bao gồm ba trường hợp ngữ cảnh thiếu, sai, giả mạo cho cả API **và** tác vụ nền, với tiêu chí kiểm chứng đo được không? [Coverage, Spec §FR-022b, §SC-010]
-- [ ] CHK063 - Yêu cầu về role DB (không BYPASSRLS, không sở hữu bảng, FORCE RLS) có được viết thành yêu cầu kiểm chứng tự động, thay vì chỉ là hướng dẫn kỹ thuật không? [Measurability, Spec §FR-022a]
-- [ ] CHK064 - Bảng 11 kênh tách biệt có xác định rõ feature nào chịu trách nhiệm cho từng kênh chưa có trong 001 (cache, AI, RAG/vector, nhập dữ liệu) không? [Traceability, Spec §FR-021a]
-- [ ] CHK065 - Yêu cầu vai trò Phụ huynh có tách rõ "có vai trò" với "được xem trẻ", và có yêu cầu thu hồi, audit, giới hạn phạm vi không? [Clarity, Spec §FR-008a]
-- [ ] CHK066 - Ba cấp khôi phục C1/C2/C3 có bao phủ mọi tổ hợp: có/không email, có/không mã khôi phục, một/nhiều tổ chức, có/không phải Chủ TT duy nhất không? [Coverage, Spec §FR-013a–c]
+- [x] CHK062 - Yêu cầu chống truy cập chéo tenant có bao gồm ba trường hợp ngữ cảnh thiếu, sai, giả mạo cho cả API **và** tác vụ nền, với tiêu chí kiểm chứng đo được không? [Coverage, Spec §FR-022b, §SC-010]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-022b (ngữ cảnh chỉ từ phiên; job ký HMAC + actor bắt buộc); TC-42 → TC-44, TC-58 (G2)
+- [x] CHK063 - Yêu cầu về role DB (không BYPASSRLS, không sở hữu bảng, FORCE RLS) có được viết thành yêu cầu kiểm chứng tự động, thay vì chỉ là hướng dẫn kỹ thuật không? [Measurability, Spec §FR-022a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-022a + data-model §2a (danh mục phân loại bảng); TC-45 (G2)
+- [x] CHK064 - Bảng 11 kênh tách biệt có xác định rõ feature nào chịu trách nhiệm cho từng kênh chưa có trong 001 (cache, AI, RAG/vector, nhập dữ liệu) không? [Traceability, Spec §FR-021a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-021a cột "Trong 001"
+- [x] CHK065 - Yêu cầu vai trò Phụ huynh có tách rõ "có vai trò" với "được xem trẻ", và có yêu cầu thu hồi, audit, giới hạn phạm vi không? [Clarity, Spec §FR-008a]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-008a; TC-46; backlog PB-002-12
+- [x] CHK066 - Ba cấp khôi phục C1/C2/C3 có bao phủ mọi tổ hợp: có/không email, có/không mã khôi phục, một/nhiều tổ chức, có/không phải Chủ TT duy nhất không? [Coverage, Spec §FR-013a–c]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-013a → FR-013e (C1/C2; phòng ngừa + thay thế tài khoản; không chuyển quyền thiếu kiểm soát)
 - [ ] CHK067 - Danh sách sự kiện gửi thông báo bảo mật cho chủ tài khoản có đầy đủ, và có quy định nội dung không chứa bí mật không? [Completeness, Spec §FR-016b]
-- [ ] CHK068 - Mô hình phiên có định nghĩa đầy đủ access/refresh (xoay vòng), idle, absolute, "ghi nhớ thiết bị", thu hồi, xác thực lại cho **từng vai trò**, và nằm trong giới hạn D-17 đã duyệt không? [Completeness, Spec §FR-017, Dependency D-17c]
+- [x] CHK068 - Mô hình phiên có định nghĩa đầy đủ access/refresh (xoay vòng), idle, absolute, "ghi nhớ thiết bị", thu hồi, xác thực lại cho **từng vai trò**, và nằm trong giới hạn D-17 đã duyệt không? [Completeness, Spec §FR-017, Dependency D-17c]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-017 (session/access/refresh; idle/absolute; ghi nhớ; thu hồi; xác thực lại; lưu trữ an toàn). Test TC-29, TC-51 thuộc G2
 - [ ] CHK069 - Yêu cầu sao lưu/khôi phục có bảo đảm tách biệt tenant (không ghép dữ liệu giữa tổ chức khi khôi phục) và có RTO/RPO đo được không? [Coverage, Spec §FR-021a(11), §FR-033]
-- [ ] CHK070 - Các yêu cầu bảo mật có truy vết về mối đe dọa trong `threat-model.md` không? [Traceability, Spec §FR-035d]
+- [x] CHK070 - Các yêu cầu bảo mật có truy vết về mối đe dọa trong `threat-model.md` không? [Traceability, Spec §FR-035d]
+  > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: threat-model.md ánh xạ mỗi mối đe dọa → FR → TC
 
 ## Phân loại và hướng xử lý (2026-12-02)
 

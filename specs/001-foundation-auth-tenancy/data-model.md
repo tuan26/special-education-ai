@@ -218,7 +218,7 @@ Thuộc loại **user** (data-model §2a); người xác minh truy cập qua mod
 
 ### 2.10f `account_replacements` (tenancy) — RLS tenant
 
-`id, organization_id, old_membership_id, new_membership_id (nullable cho tới khi tài khoản mới kích hoạt), performed_by, reason, ownership_transferred (boolean), created_at` (FR-013c(b)).
+`id, organization_id, old_membership_id, new_membership_id (nullable cho tới khi tài khoản mới kích hoạt), performed_by (≠ chủ tài khoản cũ/mới), reason, created_at` (FR-013c(b)). Không chuyển vai trò tự động; vai trò mới được ghi riêng ở `role_assignments` + audit.
 
 ### 2.10d `security_notifications` (identity)
 

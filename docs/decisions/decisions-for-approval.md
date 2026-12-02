@@ -32,7 +32,10 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 | ✅ **D-24** | Khôi phục tài khoản 3 cấp — **duyệt về nguyên tắc** (2026-12-02), tối ưu cho startup nhỏ: C1 tự phục vụ (ưu tiên mã khôi phục + phương thức xác thực dự phòng); C2 tổ chức hỗ trợ trong phạm vi được phép; C3 cho tài khoản mất toàn bộ phương thức hoặc tài khoản đặc quyền | C3: không cho một QT SaaS đơn phương chiếm tài khoản; kiểm soát hai người phải thật sự độc lập; không dùng mã chia đôi nếu một người vẫn truy cập được cả hai phần qua DB/log/hệ thống thông báo/hạ tầng. **Kết quả đánh giá: C3 chưa kích hoạt trong pilot** (xem dưới) | Spec FR-013 → FR-013e |
 | ✅ **D-25** | Dùng dữ liệu giả lập và dữ liệu **thực sự** ẩn danh (2026-12-02). Phân biệt 4 loại: giả lập (synthetic), ẩn danh (anonymized), bí danh hóa (pseudonymized), dữ liệu cá nhân. Thay tên bằng ID **không** phải ẩn danh | Trước cổng pháp lý: chỉ dữ liệu giả lập, hoặc dữ liệu được NB-03 xác nhận đủ điều kiện | Hiến chương II (1.2.0) |
 | ✅ **D-29** | Nghiên cứu cả STT tự host và STT thương mại; **ưu tiên giọng tổng hợp + kịch bản giả lập** (2026-12-02) | Giọng người lớn tình nguyện chỉ khi có đồng ý phù hợp, mục đích rõ ràng và đã kiểm tra chính sách dữ liệu của provider. **Không dùng giọng trẻ.** Không gọi API trả phí/dùng API key khi founder chưa xác nhận. Trần 800.000 đ | `docs/business/ai-evaluation-plan.md` |
-| ✅ **D-23** | Hiến chương v1.2.0 — **đồng ý về nguyên tắc** (2026-12-02), kèm M-1 (áp dụng D-25), M-2 (an toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc; thứ tự ưu tiên chỉ áp dụng giữa các phương án đã đạt), M-3 (hết quota AI không làm gián đoạn chức năng không phụ thuộc AI) | **Chờ phê chuẩn chính thức** phần thay đổi (`docs/decisions/constitution-final-review.md` §5) | `.specify/memory/constitution.md` |
+| ✅ **D-23** | Hiến chương v1.2.0 — **phê chuẩn chính thức** (2026-12-02), kèm làm rõ: quy định về dữ liệu thật của trẻ áp dụng cho dev/test/benchmark và hoạt động chưa qua G3, không phải lệnh cấm vĩnh viễn trong production; kèm M-1 (áp dụng D-25), M-2 (an toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc; thứ tự ưu tiên chỉ áp dụng giữa các phương án đã đạt), M-3 (hết quota AI không làm gián đoạn chức năng không phụ thuộc AI) | Đã phê chuẩn 2026-12-02 | `.specify/memory/constitution.md` |
+| ✅ **D-24a** | Số lượng Chủ TT: trước mắt **khuyến nghị + cảnh báo**; có cấu hình bắt buộc ≥ 2 Chủ TT hoặc 2 người có thẩm quyền phù hợp cho tương lai, mặc định tắt (2026-12-02) | Không cản trở đăng ký của trung tâm nhỏ | Spec FR-013e |
+| ✅ **D-22** | Bảo vệ nhánh `main` — **đồng ý về nguyên tắc** (2026-12-02): không push trực tiếp vào main; merge qua PR; bắt buộc CI xanh; không merge khi còn lỗi bảo mật nghiêm trọng; kiểm tra gói GitHub có hỗ trợ không | **Không tự ý thay đổi cấu hình repository từ xa** khi founder chưa cho phép | Quy trình làm việc |
+| ✅ **D-24 (bổ sung)** | Thay thế tài khoản đặc quyền (2026-12-02): không mất audit; không tự động chuyển quyền; cấp quyền mới phải xác minh và phê duyệt; thu hồi toàn bộ session cũ; giữ liên kết lịch sử; không ai tự chiếm quyền sở hữu tổ chức. Tổ chức chỉ có 1 Chủ TT mất toàn bộ phương thức: không có cơ chế chuyển quyền thiếu kiểm soát | — | Spec FR-013c(b) |
 
 8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0** (founder đồng ý định hướng 2026-12-02; bản nháp 1.2.0 thêm yêu cầu ngày 2026-12-02): Privacy by Design, Tenant
 isolation mọi kênh, AI human-in-the-loop, AI cost control, No vendor lock-in, Data export, Audit log,
@@ -45,7 +48,7 @@ Usability first.
 - **Chi phí vận hành:** gặp trực tiếp giữa nhiều tổ chức và gửi thư bảo đảm đều tốn thời gian, khó làm đúng quy trình ở quy mô startup.
 - **Quyết định thực hiện:** C3 **chưa kích hoạt** trong pilot (cờ `recovery_c3` tắt, không có code luồng C3 trong 001). Thay vào đó là **phòng ngừa**:
   - Tài khoản đặc quyền và tài khoản thuộc nhiều tổ chức phải duy trì ≥ 2 phương thức khôi phục: mã khôi phục, cộng email đã xác minh hoặc thiết bị xác thực thứ hai.
-  - Tổ chức phải có ≥ 2 Chủ TT (xem D-24a).
+  - Khuyến nghị và cảnh báo khi tổ chức chỉ có 1 Chủ TT (D-24a ✅); không bắt buộc với trung tâm nhỏ.
   - Nếu tài khoản thuộc loại C3 vẫn mất toàn bộ phương thức: **không khôi phục danh tính cũ**. Người có thẩm quyền trong tổ chức vô hiệu hóa tư cách thành viên cũ và cấp tài khoản mới (Chủ TT còn lại chuyển quyền sở hữu). Lịch sử và audit của tài khoản cũ được giữ.
 - **Điều kiện để kích hoạt C3 sau này:** ≥ 2 người vận hành có quyền hạ tầng tách biệt; nhật ký kiểm toán được neo ra ngoài tầm kiểm soát của một người; quy trình có chi phí chấp nhận được; rà soát bảo mật độc lập.
 
@@ -57,10 +60,8 @@ Usability first.
 
 | Mã | Nội dung | Phương án đề xuất | Feature bị ảnh hưởng | Phải duyệt trước khi | Chặn implementation 001? |
 |---|---|---|---|---|---|
-| D-24a | Bắt buộc mỗi tổ chức có ≥ 2 Chủ TT (phòng ngừa thay cho C3) | (A) Bắt buộc với tổ chức pilot. Khi chỉ có 1 Chủ TT: cảnh báo trên Tổng quan và nhắc trong checklist onboarding. Không chặn sử dụng | 001 | Trước pilot dữ liệu thật | **Không**: triển khai dạng cảnh báo có cấu hình; việc bắt buộc bật/tắt bằng cấu hình |
 | D-30 | Nhà cung cấp email giao dịch (lời mời, khôi phục, thông báo bảo mật) | Chọn theo bảng đánh giá D-05 (dòng 5); dev/test dùng Mailpit | 001 | Trước khi triển khai staging công khai | Không |
 | D-19 | Giám sát lỗi | Adapter nội bộ (`ops_error_events`) trước; dịch vụ ngoài khi pháp lý cho phép | 001 | Trước pilot | Không |
-| D-22 | Bảo vệ nhánh `main` trên GitHub | Founder bật branch protection, mọi thay đổi qua PR có CI xanh | 001 | Trước lần merge đầu tiên vào `main` | Không chặn code; chặn merge |
 | D-13b | Con số phân bổ ngân sách | Theo `docs/business/budget-allocation.md`; chờ chi phí AI coding thực tế | Toàn dự án | Khi founder cung cấp chi phí | Không |
 | D-14 | Thời gian founder | Toàn thời gian / bán thời gian | Lộ trình | Khi lập kế hoạch release | Không |
 | D-02 | Feature 014 quyền dữ liệu (R3) | Feature riêng ở R3 | 002, 009, 014 | Trước `/speckit-specify` 002 | Không |
@@ -143,12 +144,6 @@ Chi tiết phương án, chi phí, rủi ro của các mục cũ giữ nguyên �
 - **Phương án:** (A) Dịch vụ giám sát lỗi có gói miễn phí + **bắt buộc lọc PII** — nhanh, ~0 đ. (B) Tự host công cụ mã nguồn mở tại VN: dữ liệu ở trong nước, tốn ~0,3–0,5 triệu/tháng tài nguyên + công vận hành. (C) Chỉ dùng log trên server.
 - **Gợi ý:** A cho dev/staging ngay. Production theo kết luận pháp lý (dòng 6 bảng đánh giá D-05).
 - **Rủi ro:** A có thể là chuyển dữ liệu kỹ thuật ra nước ngoài (đã giảm thiểu). C phát hiện lỗi chậm.
-
-### ⏳ D-22 · Quy trình Git và bảo vệ nhánh
-
-- **Nội dung:** bảo vệ nhánh `main`, mọi thay đổi qua PR có CI xanh, feature branch theo tên spec.
-- **Cần founder:** bật branch protection trên GitHub (cài đặt repository). Tác vụ này không làm được từ phiên này nếu thiếu quyền admin.
-- **Chi phí:** 0. **Rủi ro nếu không làm:** code chưa test có thể vào nhánh chính.
 
 ## Phần B — Câu hỏi nghiệp vụ & chuyên môn còn mở
 

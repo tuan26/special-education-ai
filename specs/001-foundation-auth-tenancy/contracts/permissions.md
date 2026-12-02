@@ -30,7 +30,7 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 | `member.assign_role` | O | B | — | — | — | — | FR-010 + FR-010a |
 | `member.deactivate` | O | B | — | — | — | — | FR-010a; FR-020 (không vô hiệu hóa Chủ TT cuối cùng) |
 | `recovery.org_assist` (C2) | O | B | — | — | — | — | Chỉ tài khoản thuộc duy nhất tổ chức hiện hành và không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản; QL CN thêm điều kiện phạm vi FR-010a (FR-013b) |
-| `member.replace_account` | O | B | — | — | — | — | QL CN chỉ trong CN mình và không với vai trò quản lý; chuyển quyền Chủ TT chỉ do Chủ TT khác (FR-013c(b), FR-020) |
+| `member.replace_account` | O | B | — | — | — | — | QL CN chỉ trong CN mình, không với vai trò quản lý; không tự động chuyển quyền; vai trò `owner` cho tài khoản mới chỉ do Chủ TT khác gán; người thực hiện ≠ chủ tài khoản (FR-013c(b), FR-020) |
 | `audit.read` | O | B | — | — | — | — | QL CN: sự kiện có `branch_id` thuộc CN mình |
 | `export.org_admin` | O | — | — | — | — | — | MFA + xác thực lại |
 | `export.audit_events` | O | B | — | — | — | — | MFA + xác thực lại |
@@ -43,6 +43,7 @@ Chủ TT = owner · QL CN = branch_manager · CG = specialist · GV = teacher ·
 |---|---|
 | `platform.org.list/create/set_status` | ✔ |
 | `platform.module.set` | ✔ |
+| `platform.audit.read` | ✔ chỉ sự kiện cấp nền tảng (`audit_events.organization_id IS NULL`) |
 | Đặt lại thông tin xác thực của người dùng | **✘** — QT SaaS không có chức năng này (C3 chưa kích hoạt, FR-013c) |
 | Mọi action tenant ở mục 2 | **✘** — bị chặn cả ở ứng dụng lẫn ở DB (role `app_platform`) |
 
