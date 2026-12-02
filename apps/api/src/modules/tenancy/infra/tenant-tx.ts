@@ -1,0 +1,19 @@
+import { type Kysely, type Transaction, sql } from "kysely";
+import type { DB } from "../../../db/types.ts";
+
+/**
+ * Runs `fn` in a transaction whose RLS context is set with transaction-local settings (T026, R-08).
+ * Values are bound parameters (no string interpolation). The context disappears at commit/rollback,
+ * so pooled connections never leak a previous tenant's context.
+ */
+export async function withDbContext<T>(
+  db: Kysely<DB>,
+  context: { organizationId: string | null; userId: string | null },
+  fn: (trx: Transaction<DB>) => Promise<T>,
+): Promise<T> {
+  return db.transaction().execute(async (trx) => {
+    await sql`select set_config('app.org_id', ${context.organizationId ?? ""}, true),
+                     set_config('app.user_id', ${context.userId ?? ""}, true)`.execute(trx);
+    return fn(trx);
+  });
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@sea/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.http.ts",
+    "dev:worker": "tsx watch src/main.worker.ts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:isolation": "vitest run --project isolation",
+    "test:security": "vitest run --project security",
+    "db:migrate": "tsx src/db/cli/migrate.ts latest",
+    "db:migrate:roundtrip": "tsx src/db/cli/migrate.ts roundtrip",
+    "db:seed:synthetic": "tsx src/db/seed/synthetic.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/csrf-protection": "8.0.2",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/rate-limit": "11.3.0",
+    "@node-rs/argon2": "2.2.2",
+    "@sea/contracts": "workspace:*",
+    "fastify": "5.12.8",
+    "fastify-plugin": "6.0.1",
+    "kysely": "0.29.9",
+    "pg": "8.23.1",
+    "pg-boss": "12.40.1",
+    "pino": "10.4.0",
+    "uuidv7": "1.2.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

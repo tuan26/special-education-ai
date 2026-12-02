@@ -32,3 +32,9 @@ test-results/
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Build caches
+*.tsbuildinfo
+.turbo/
+next-env.d.ts
+*.log

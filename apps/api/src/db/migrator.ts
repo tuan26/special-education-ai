@@ -1,0 +1,39 @@
+import { Kysely, PostgresDialect } from "kysely";
+import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
+import pg from "pg";
+import * as m0001 from "./migrations/0001_roles_and_extensions.ts";
+import * as m0002 from "./migrations/0002_identity.ts";
+import * as m0003 from "./migrations/0003_tenancy.ts";
+import * as m0004 from "./migrations/0004_audit.ts";
+import * as m0005 from "./migrations/0005_platform.ts";
+
+export const migrations: Record<string, Migration> = {
+  "0001_roles_and_extensions": m0001,
+  "0002_identity": m0002,
+  "0003_tenancy": m0003,
+  "0004_audit": m0004,
+  "0005_platform": m0005,
+};
+
+/**
+ * Migrations run as app_migrator and immediately `SET ROLE app_owner`, so every object is owned by
+ * the NOLOGIN owner role and never by a login role (FR-022a).
+ */
+export function createMigratorDb(connection: pg.PoolConfig): Kysely<unknown> {
+  const pool = new pg.Pool({ ...connection, max: 1 });
+  pool.on("connect", (client) => {
+    void client.query("SET ROLE app_owner");
+  });
+  return new Kysely<unknown>({ dialect: new PostgresDialect({ pool }) });
+}
+
+export function createMigrator(db: Kysely<unknown>): Migrator {
+  return new Migrator({ db, provider: { getMigrations: async () => migrations } });
+}
+
+export function assertMigrationResult(result: MigrationResultSet): void {
+  if (result.error) {
+    const failed = result.results?.find((r) => r.status === "Error");
+    throw new Error(`Migration failed${failed ? ` at ${failed.migrationName}` : ""}: ${String(result.error)}`);
+  }
+}
