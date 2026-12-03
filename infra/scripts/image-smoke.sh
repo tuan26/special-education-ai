@@ -4,31 +4,29 @@
 set -euo pipefail
 NET=sea-smoke
 cleanup() { docker rm -f smoke-api smoke-worker smoke-web postgres >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
+trap 'cleanup; rm -f "${ENVF:-}"' EXIT
 cleanup
 
+# Throwaway values generated per run (never reused; nothing secret is committed).
+rnd() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+PG_PASS=$(rnd)
 ENVF=$(mktemp)
-cat >"$ENVF" <<'EOF'
-APP_ENV=production
-APP_ORIGIN=http://localhost:3000
-DATABASE_HOST=postgres
-DATABASE_PORT=5432
-DATABASE_NAME=sea
-POSTGRES_SUPERUSER=postgres
-POSTGRES_SUPERUSER_PASSWORD=smoke-admin-password
-DB_MIGRATOR_PASSWORD=smoke-migrator-password
-DB_APP_USER_PASSWORD=smoke-app-user-password
-DB_APP_JOB_PASSWORD=smoke-app-job-password
-DB_APP_PLATFORM_PASSWORD=smoke-app-platform-password
-MFA_ENC_KEY_V1=smoke-mfa-key-synthetic-0123456789abcdef
-JOB_SIGNING_KEY_V1=smoke-job-key-synthetic-0123456789abcdef
-FILE_SIGNING_KEY_V1=smoke-file-key-synthetic-0123456789abcdef
-TRUST_PROXY=loopback
-SMTP_HOST=127.0.0.1
-SMTP_PORT=1025
-SMTP_FROM=no-reply@example.test
-HTTP_PORT=3001
-EOF
+{
+  echo "APP_ENV=production"
+  echo "APP_ORIGIN=http://localhost:3000"
+  echo "DATABASE_HOST=postgres"
+  echo "DATABASE_PORT=5432"
+  echo "DATABASE_NAME=sea"
+  echo "POSTGRES_SUPERUSER=postgres"
+  echo "POSTGRES_SUPERUSER_PASSWORD=$PG_PASS"
+  for v in DB_MIGRATOR_PASSWORD DB_APP_USER_PASSWORD DB_APP_JOB_PASSWORD DB_APP_PLATFORM_PASSWORD \
+    MFA_ENC_KEY_V1 JOB_SIGNING_KEY_V1 FILE_SIGNING_KEY_V1; do echo "$v=$(rnd)"; done
+  echo "TRUST_PROXY=loopback"
+  echo "SMTP_HOST=127.0.0.1"
+  echo "SMTP_PORT=1025"
+  echo "SMTP_FROM=no-reply@example.test"
+  echo "HTTP_PORT=3001"
+} >"$ENVF"
 
 echo "== npm/npx/corepack must be absent from the runtime images"
 for img in sea-api:ci sea-web:ci; do
@@ -38,7 +36,7 @@ for img in sea-api:ci sea-web:ci; do
 done
 
 docker network create "$NET" >/dev/null
-docker run -d --name postgres --network "$NET" -e POSTGRES_PASSWORD=smoke-admin-password -e POSTGRES_DB=sea \
+docker run -d --name postgres --network "$NET" -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=sea \
   postgres:16-alpine >/dev/null
 for _ in $(seq 1 60); do docker exec postgres pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
 

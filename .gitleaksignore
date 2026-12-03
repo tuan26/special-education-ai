@@ -1,3 +1,6 @@
 # Historical, reviewed false positive: a throwaway key for the local full-stack E2E harness
 # (synthetic data, never used anywhere else). Since 2026-12-02 the harness generates random values per run.
 59266acd6a7ea601ae4c151a5f517c5db7370f2a:apps/web/tests/full/stack.ts:generic-api-key:44
+# Reviewed false positive: synthetic throwaway values in the CI image smoke test (commit a74c52f). Since the next commit the
+# script generates random values per run.
+a74c52f927f30d11a4ddedd8a87f100c26ae54a1:infra/scripts/image-smoke.sh:generic-api-key:23
