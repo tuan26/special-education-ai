@@ -107,6 +107,8 @@ jobs:
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --scanners vuln "$img" || rc=1
           done
           exit $rc
+      - name: Start containers (API, worker, web) and check health
+        run: infra/scripts/image-smoke.sh
       - name: Secret scan inside images
         run: |
           for img in sea-api:ci sea-web:ci; do
