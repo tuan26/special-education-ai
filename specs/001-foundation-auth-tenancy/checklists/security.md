@@ -125,7 +125,7 @@ chưa kiểm chứng.
 - [X] CHK043 - Có yêu cầu quản lý vòng đời bí mật hệ thống (tạo, lưu, xoay vòng khóa mã hóa MFA, thu hồi khi lộ) không? [Gap, Spec SR-4]
   > G2 ✅ 2026-12-02 — bằng chứng: FR-035b + runbook `infra/runbooks/secrets-rotation.md`; khóa có phiên bản (`config/keys.ts`), mã hóa MFA AES-256-GCM theo phiên bản. Test: `unit/identity/totp` (khóa nhiều phiên bản)
 - [X] CHK044 - Có yêu cầu đo được cho cập nhật lỗ hổng thư viện (ví dụ thời hạn vá lỗ hổng mức cao) không? [Clarity, Spec SR-5]
-  > G2 ✅ 2026-12-02 — bằng chứng: FR-035c: critical ≤ 7 ngày, high ≤ 30 ngày; CI chạy `pnpm audit` và Trivy. Bằng chứng: `pnpm audit --prod` 0 lỗ hổng (chạy local)
+  > G2 ✅ 2026-12-02 — bằng chứng: FR-035c: critical ≤ 7 ngày, high ≤ 30 ngày; CI chạy `pnpm audit` và Trivy. Bằng chứng (chạy lại 2026-12-03): `pnpm audit --prod` 0 high/critical, 1 moderate (`uuid` qua `exceljs`, nhánh mã không được gọi); toàn repo thêm 3 moderate trong `testcontainers` (chỉ dùng khi test). Moderate không có hạn bắt buộc theo FR-035c
 - [X] CHK045 - Có yêu cầu về header bảo mật trình duyệt (chống nhúng trang, chính sách nội dung) ở mức spec, hay chỉ nằm trong kiến trúc? [Gap]
   > G2 ✅ 2026-12-02 — bằng chứng: FR-035c (chống nhúng trang, giới hạn nguồn). Test: `security/headers` (API), E2E `auth.spec` (CSP nonce, frame-ancestors, X-Frame-Options)
 
