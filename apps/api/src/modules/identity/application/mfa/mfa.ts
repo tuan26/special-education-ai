@@ -364,6 +364,10 @@ export async function disableMfa(
 ) {
   assertMfaOptional(auth);
   const now = deps.clock.now();
+  // Re-review N1: shares the step-up budget; charged before the code is checked.
+  const store = new ThrottleStore(deps.db);
+  const key = ThrottleStore.key("reauth", auth.user.id);
+  if ((await store.reserve(key, "pair", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
   await userCtx(deps, auth.user.id, async (trx) => {
     const factors = await confirmedFactors(trx, auth.user.id);
     const valid = factors.some(
@@ -376,6 +380,7 @@ export async function disableMfa(
         ) !== null,
     );
     if (!valid) throw ValidationError([{ path: "code", message: "Mã chưa đúng hoặc đã hết hạn" }]);
+    await store.clear(key);
     await trx
       .updateTable("mfa_factors")
       .set({ deleted_at: now })

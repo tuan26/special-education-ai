@@ -78,4 +78,33 @@ describe("throttle under concurrency (H1)", () => {
     expect(evaluated).toBeLessThanOrEqual(5);
     expect(res.filter((r) => r.statusCode === 429).length).toBeGreaterThanOrEqual(25);
   });
+  it("re-review N1: 40 parallel wrong current passwords on password change — at most 5 are checked", async () => {
+    const { app } = await createTestApp(appDb);
+    const teacherEmail = (
+      await admin
+        .selectFrom("users")
+        .select("email")
+        .where("id", "=", org.teacherAUserId)
+        .executeTakeFirstOrThrow()
+    ).email!;
+    const c = new Browser(app);
+    c.autoRefresh = false;
+    expect((await c.login(teacherEmail, PASSWORD)).statusCode).toBe(200);
+    const res = await Promise.all(
+      Array.from({ length: 40 }, (_, i) =>
+        c.post("/api/v1/auth/password/change", {
+          currentPassword: `sai mật khẩu số ${i}`,
+          newPassword: "Mật khẩu mới giả lập 2026!",
+        }),
+      ),
+    );
+    expect(res.filter((r) => r.statusCode === 400).length).toBeLessThanOrEqual(5);
+    expect(res.filter((r) => r.statusCode === 429).length).toBeGreaterThanOrEqual(35);
+    // Once locked, even the right password is refused.
+    const right = await c.post("/api/v1/auth/password/change", {
+      currentPassword: PASSWORD,
+      newPassword: "Mật khẩu mới giả lập 2026!",
+    });
+    expect(right.statusCode).toBe(429);
+  });
 });

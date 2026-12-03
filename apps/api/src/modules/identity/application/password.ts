@@ -137,6 +137,10 @@ export async function changePassword(
   meta: Meta,
 ): Promise<void> {
   const now = deps.clock.now();
+  // Re-review N1: same budget as step-up re-authentication, charged before the current password is checked.
+  const store = new ThrottleStore(deps.db);
+  const key = ThrottleStore.key("reauth", auth.user.id);
+  if ((await store.reserve(key, "pair", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
   await withDbContext(deps.db, { organizationId: null, userId: auth.user.id }, async (trx) => {
     const u = await trx
       .selectFrom("users")
@@ -145,6 +149,7 @@ export async function changePassword(
       .executeTakeFirstOrThrow();
     if (!u.password_hash || !(await verifyPassword(u.password_hash, input.currentPassword)))
       throw ValidationError([{ path: "currentPassword", message: "Mật khẩu hiện tại chưa đúng" }]);
+    await store.clear(key);
     assertPolicy(input.newPassword, u);
     await trx
       .updateTable("users")

@@ -40,6 +40,7 @@ ghi rõ là chưa chạy.
 | E2E toàn hệ thống (web, API, worker, PostgreSQL, Mailpit thật) | Xanh |
 | Diễn tập backup/restore (dữ liệu giả lập) | Xanh |
 | Image + Trivy + quét secret | Xanh. Sau khi sửa: `sea-api`, `sea-web` (Debian 12.15) có 0 HIGH/CRITICAL đã có bản vá |
+| Khởi động container (API, worker, web; npm vắng mặt) | Xanh từ commit 6a4f179. Phát hiện và sửa lỗi API chỉ lắng nghe 127.0.0.1 trong container (thêm `HTTP_HOST`) |
 
 **Sửa lỗi CI image:**
 
@@ -94,6 +95,23 @@ ghi rõ là chưa chạy.
 | L6 | Low | `app_user` đọc được cột `password_hash` của người cùng tổ chức ở tầng DB (API không trả cột này) | **Còn lại**. Cần cấp quyền theo cột và sửa truy vấn; để sang đợt hardening | — |
 | L8 | Low | Trạng thái `disabled_global` chưa được kiểm tra (hiện chưa có đường code nào đặt trạng thái này) | **Còn lại**. Xử lý khi có chức năng vô hiệu hóa toàn hệ thống | — |
 | I1–I6 | Info | Mã C1 trả cho người quản lý tạo tài khoản; job không có hạn/nonce; cấu hình `TRUST_PROXY`… | Ghi nhận. I5 (`TRUST_PROXY`) phải kiểm khi dựng staging | — |
+
+### 4.0. Kiểm lại bản sửa H1, M1, M2 (agent độc lập, 2026-12-03, commit 6a4f179)
+
+| Mục | Kết luận | Bằng chứng (PoC chạy thật trên PostgreSQL) |
+|---|---|---|
+| H1 | Đã sửa đúng | 40 request song song × 5 phiên × 3 tài khoản: mỗi tài khoản chỉ 10 mã MFA được kiểm (bản gốc: 200). Đăng nhập, xác thực lại, C1, C2, mã kích hoạt: tối đa 5 lượt được kiểm, còn lại 429. Xen kẽ đúng/sai 6 vòng: `undo` không mở được đường brute-force. Không có deadlock (khóa theo thứ tự cố định) |
+| M1 | Đã sửa đúng | Chỉ còn 4 route cho phép phiên chờ MFA (thiết lập, xác nhận, xác minh MFA, `GET /session`), khớp `permissions.md` §4 |
+| M2 | Đã sửa đúng, có một giới hạn đã biết | Kẻ tấn công không có cookie thiết bị: 10/10 lần bị phát hiện reuse (bản gốc 0/10). Hai tab cùng thiết bị: 10/10 lần không bị đăng xuất nhầm. Giới hạn: nếu kẻ tấn công chép được cả cookie thiết bị thì chỉ bị phát hiện ở lần refresh kế tiếp của bên thua (10/10 lần sau 11 giây). Đây là giới hạn vốn có của xoay vòng token |
+
+**Phát hiện mới N1 (Low), đã sửa:**
+- Lỗi: đổi mật khẩu (`changePassword`) và tắt MFA (`disableMfa`) kiểm mật khẩu hoặc mã mà không giới hạn lượt thử.
+- Rủi ro: kẻ có phiên bị đánh cắp, còn trong cửa sổ xác thực gần đây 15 phút, đoán được mật khẩu không giới hạn.
+- Cách sửa: dùng chung ngân sách lượt thử với xác thực lại, trừ lượt trước khi kiểm.
+- Test: `security/throttle-concurrency` (40 request song song → tối đa 5 lượt được kiểm, mật khẩu đúng cũng bị 429 khi đã khóa).
+
+Phần agent đề nghị bổ sung (hồi quy song song riêng cho C1, C2, mã kích hoạt; kịch bản `undo`) đã được PoC kiểm, nhưng
+chưa đưa thành test hồi quy trong repo. Ghi nhận là việc nên làm, không chặn merge.
 
 ### 4.1. Ba mục Low còn lại
 
