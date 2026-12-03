@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft — chờ founder trả lời 3 câu hỏi làm rõ (Q1–Q3 ở cuối tài liệu) và duyệt spec. **Chưa được `/speckit-plan` hay `/speckit-implement`.**
+**Status**: Draft — đã cập nhật theo quyết định founder 2026-12-03 (Q1–Q3, xem Clarifications); chờ founder duyệt spec. **Chưa được `/speckit-plan` hay `/speckit-implement`.**
 
 **Release**: R1 — Giáo dục cốt lõi (không AI)
 
@@ -22,6 +22,19 @@ Nguồn truy vết: Master Requirements v2.0 — EPIC 02 (MR FR-010 → FR-014),
 4. Có **bằng chứng đồng ý** của người giám hộ theo từng mục đích trước khi xử lý dữ liệu trẻ thật (MR FR-112 lõi, Hiến chương II).
 5. Trung tâm **chuyển dữ liệu từ Excel/phần mềm đang dùng** vào hệ thống mà không phải nhập lại, có xem trước và chống trùng; và **xuất được** dữ liệu của mình (Hiến chương XIII).
 6. Kiểm chứng UX với **7 chi nhánh bằng prototype và dữ liệu giả lập**; không có dữ liệu trẻ thật trong bất kỳ môi trường nào trước cổng FR-116.
+
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: Phạm vi đồng ý và quyền dữ liệu trong 002 so với 014 (D-02)? → A: Phương án A có bổ sung. 002 làm đủ 9 điểm: đồng ý theo từng mục đích; phiên bản nội dung đồng ý; người đồng ý, người ghi nhận, thời điểm; ghi nhận rút đồng ý; kiểm tra căn cứ xử lý trước tác vụ cần đồng ý; chặn xử lý AI khi chưa đủ điều kiện; audit trail; tiếp nhận yêu cầu truy cập/chỉnh sửa/xuất/xóa (sổ yêu cầu do nhân viên ghi nhận); runbook thủ công. 014 làm phần nâng cao (vòng đời dữ liệu, lưu giữ, tự phục vụ, xử lý yêu cầu nâng cao). Không dời nghĩa vụ bảo vệ dữ liệu sang 014. Nội dung pháp lý, thời hạn, cơ sở xử lý: chờ xác nhận trước G3 (NB-03); spec không kết luận tuân thủ pháp luật. → FR-015, FR-017, FR-017a, FR-018a, FR-018b.
+- Q: Ai được xem nội dung hồ sơ khám (S3)? → A: Phương án A có giới hạn. Chuyên gia được phân công xem đầy đủ theo nhiệm vụ. Chủ TT/QL chi nhánh mặc định chỉ thấy siêu dữ liệu; xem nội dung phải chọn lý do truy cập mỗi lần mở, có audit. Giáo viên mặc định chỉ thấy khuyến nghị, nhu cầu hỗ trợ, lưu ý an toàn, điểm mạnh, sở thích. Hành chính chỉ thông tin hành chính. Phụ huynh chỉ trẻ có quan hệ đã xác minh, trong phạm vi chia sẻ. QT SaaS không có quyền mặc định. Thực thi ở backend và tầng dữ liệu, không chỉ UI. AI dùng dữ liệu tối thiểu; bí danh hóa không gọi là ẩn danh. → FR-033, FR-033a, FR-033b, FR-017a.
+- Q: Quy trình và người xác minh quan hệ giám hộ (D-27)? → A: Phương án A có hỗ trợ import hàng loạt. Người xác minh: QL chi nhánh hoặc Chủ TT. Nhập được trẻ, người giám hộ, quan hệ từ Excel; quan hệ nhập mặc định chưa xác minh. Không cấp quyền tự động vì trùng email, số điện thoại hoặc tên. Phương thức "dựa trên hồ sơ nhập học đã kiểm tra" có trong danh mục nhưng khóa cho tới khi quy trình được phê duyệt (kiểm chứng 7 chi nhánh + chuyên gia pháp lý). Chỉ lưu bằng chứng tối thiểu + audit. → FR-027, FR-027a, FR-027b, FR-028.
+- Q: Hồ sơ trẻ cần những thành phần nào (bổ sung nghiệp vụ mục III)? → A: 20 thành phần; nguồn dữ liệu phân loại bắt buộc (6 loại, "AI đề xuất" khóa); cho phép "Chưa biết / Chưa đánh giá / Chưa có dữ liệu"; không bắt buộc nhập đủ khi tạo. → FR-038a, FR-039a, FR-040a, FR-040b, FR-042, FR-043, FR-043a.
+- Q: Yêu cầu UX, import và kiểm chứng (mục IV, V, VIII)? → A: tạo nhanh với 4 trường bắt buộc, lưu nháp, 7 tab theo quyền, tìm thông tin quan trọng ~10 giây là mục tiêu cần kiểm chứng; import bổ sung kiểm tra tệp độc hại, sửa/hủy lô an toàn; kiểm chứng ≥ 14 người thử không chặn phát triển. → FR-082, FR-082a, FR-083a, FR-056a, FR-063a, SC-006, SC-008.
+
+> **Quy ước FR mới (2026-12-03):** thêm bằng hậu tố chữ cái sau FR liên quan (ví dụ FR-017a) để giữ ổn định
+> đánh số FR-001 → FR-086.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,7 +122,9 @@ Hệ thống không bao giờ tự đưa ra hay thay đổi chẩn đoán.
 2. **Given** hồ sơ "Chưa xác minh", **When** chuyên gia phụ trách xác nhận đã đối chiếu bản gốc (ghi loại bản gốc đã xem, ghi chú), **Then** trạng thái chuyển "Đã xác minh", lưu người xác minh và thời điểm; người tạo hồ sơ không được tự xác minh hồ sơ do chính mình tạo nếu tổ chức bật "xác minh bởi người thứ hai" (mặc định bật).
 3. **Given** hồ sơ đã xác minh, **When** ai đó cố sửa kết quả hay khuyến nghị, **Then** không có thao tác sửa trực tiếp; chỉ có "Tạo bản đính chính" (lưu lý do, giữ bản cũ) hoặc "Thêm hồ sơ mới thay thế".
 4. **Given** trẻ có 2 hồ sơ đã xác minh, **When** xem phần "Kết quả khám/đánh giá", **Then** thấy lịch sử theo thời gian; phần tóm tắt trên hồ sơ chỉ lấy từ hồ sơ đã xác minh gần nhất và luôn ghi "Theo [cơ sở], ngày [dd/mm/yyyy]".
-5. **Given** giáo viên được phân công, **When** mở thẻ trẻ, **Then** không thấy nội dung hồ sơ khám hay tệp đính kèm y tế, trừ khi quy tắc ở FR-033 cho phép [phụ thuộc Q2].
+5. **Given** giáo viên được phân công, **When** mở thẻ trẻ hoặc tab "Hồ sơ khám", **Then** chỉ thấy **khuyến nghị chuyên môn** của hồ sơ đã xác minh (kèm "Theo [cơ sở], ngày [dd/mm/yyyy]"); không thấy kết quả, mã phân loại, tệp đính kèm y tế (FR-033).
+7. **Given** Chủ TT mở tab "Hồ sơ khám" của trẻ X, **When** chưa chọn lý do truy cập, **Then** chỉ thấy siêu dữ liệu (loại, cơ sở, ngày khám, trạng thái xác minh); khi chọn lý do "Đối chiếu/xác minh hồ sơ" + ghi chú, **Then** thấy nội dung trong phiên tối đa 30 phút và sự kiện được ghi nhật ký kèm lý do (FR-033a).
+8. **Given** Quản lý CN1 không có phiên mở có lý do còn hiệu lực, **When** gọi trực tiếp interface hoặc truy vấn dữ liệu nội dung S3 của trẻ CN1, **Then** không nhận được nội dung (0 dòng) ở cả tầng nghiệp vụ và tầng dữ liệu (FR-033b).
 6. **Given** người có quyền mở tệp hồ sơ khám, **When** tải/xem tệp, **Then** liên kết có hạn ≤ 5 phút, mỗi lần xem/tải được ghi nhật ký truy cập.
 
 ---
@@ -119,7 +134,7 @@ Hệ thống không bao giờ tự đưa ra hay thay đổi chẩn đoán.
 Chuyên gia và giáo viên phụ trách cùng xây dựng hồ sơ phát triển theo 13 lĩnh vực của MR FR-012 (mô tả hiện
 trạng bằng lời, điểm mạnh, nhu cầu hỗ trợ trong từng lĩnh vực), danh sách điểm mạnh và sở thích (dùng để cá nhân
 hóa hoạt động), nhu cầu hỗ trợ và lưu ý an toàn, mong muốn của gia đình. Mỗi lần cập nhật được lưu thành phiên bản,
-ghi người cập nhật và **nguồn thông tin** (giáo viên quan sát / phụ huynh cung cấp / chuyên gia đánh giá / hồ sơ cơ sở bên ngoài).
+ghi người cập nhật và **nguồn thông tin** theo danh mục FR-042 (ví dụ giáo viên quan sát / phụ huynh cung cấp / nhận định chuyên gia / đánh giá giáo dục).
 
 **Why this priority**: Là đầu vào chính cho đánh giá đầu vào và IEP (004), nhưng 004 có thể bắt đầu với hồ sơ cơ bản và hồ sơ khám; vì vậy P2.
 
@@ -127,7 +142,7 @@ ghi người cập nhật và **nguồn thông tin** (giáo viên quan sát / ph
 
 **Acceptance Scenarios**:
 
-1. **Given** chuyên gia phụ trách, **When** cập nhật lĩnh vực "Giao tiếp và ngôn ngữ" kèm nguồn "Chuyên gia đánh giá", **Then** một phiên bản mới được lưu; phiên bản trước vẫn xem được; mỗi lĩnh vực hiển thị ngày cập nhật gần nhất và nguồn.
+1. **Given** chuyên gia phụ trách, **When** cập nhật lĩnh vực "Giao tiếp và ngôn ngữ" kèm nguồn "Nhận định chuyên gia", **Then** một phiên bản mới được lưu; phiên bản trước vẫn xem được; mỗi lĩnh vực hiển thị ngày cập nhật gần nhất và nguồn.
 2. **Given** giáo viên phụ trách trên điện thoại, **When** thêm sở thích "Thích xếp khối màu" bằng 1 trường nhập và nút chọn nhanh, **Then** sở thích được thêm với nhãn nguồn "Giáo viên quan sát" trong ≤ 30 giây.
 3. **Given** lưu ý an toàn "Dị ứng đậu phộng (GIẢ LẬP)", **When** bất kỳ người được phân công nào mở thẻ trẻ, **Then** lưu ý an toàn hiển thị nổi bật ở đầu thẻ.
 4. **Given** thông tin do phụ huynh kể lại, **When** nhập, **Then** phải chọn nguồn "Phụ huynh cung cấp"; hệ thống không cho lưu thông tin phát triển mà không có nguồn.
@@ -138,7 +153,7 @@ ghi người cập nhật và **nguồn thông tin** (giáo viên quan sát / ph
 ### User Story 6 — Xác minh quan hệ giám hộ và liên kết tài khoản phụ huynh (Priority: P2)
 
 Một phụ huynh đã có tài khoản vai trò Phụ huynh (001) được liên kết với hồ sơ người giám hộ của trẻ. Người có thẩm
-quyền xác minh quan hệ giám hộ theo quy trình [phụ thuộc Q3], ghi người xác minh, loại bằng chứng đã đối chiếu
+quyền (Quản lý chi nhánh hoặc Chủ TT) xác minh quan hệ giám hộ theo phương thức được bật (FR-027), ghi người xác minh, loại bằng chứng đã đối chiếu
 (không lưu bản sao giấy tờ tùy thân), thời điểm. Chỉ sau khi xác minh, tài khoản mới có quyền xem đúng trẻ đó.
 Quyền bị thu hồi khi thay đổi giám hộ, theo yêu cầu, khi có hạn chế pháp lý, hoặc khi trẻ nghỉ học.
 
@@ -154,6 +169,8 @@ Quyền bị thu hồi khi thay đổi giám hộ, theo yêu cầu, khi có hạ
 4. **Given** tòa án hạn chế quyền của một người giám hộ (tình huống giả lập), **When** quản lý đánh dấu quan hệ là "Hạn chế", **Then** liên kết tài khoản bị thu hồi ngay, người đó không nhận được bất kỳ thông tin nào về trẻ, và các nhân viên phụ trách thấy cảnh báo "Không cung cấp thông tin cho người này".
 5. **Given** trẻ X chuyển trạng thái "Đã nghỉ", **When** P đăng nhập, **Then** quyền xem X đã bị thu hồi; P vẫn đăng nhập được nếu còn con khác đang học.
 6. **Given** mọi lần cấp, xác minh, từ chối, thu hồi, **When** Chủ trung tâm xem nhật ký, **Then** thấy đủ người thực hiện, thời điểm, lý do.
+7. **Given** tài khoản Phụ huynh P có email và số điện thoại trùng với người giám hộ của trẻ X (nhập từ Excel), **When** P đăng nhập, **Then** P không thấy X; hệ thống không tự tạo liên kết hay cấp quyền; quan hệ nhập hiển thị "Chưa xác minh" (FR-027a).
+8. **Given** Quản lý CN1 xác minh liên kết, **When** chọn phương thức, **Then** chỉ "Gặp trực tiếp, đối chiếu bản gốc" chọn được; "Dựa trên hồ sơ nhập học đã kiểm tra" hiển thị "Chưa được phê duyệt" và không chọn được (FR-027b).
 
 ---
 
@@ -176,6 +193,8 @@ từng dòng, có thể tải báo cáo lỗi để sửa và nhập lại.
 4. **Given** đã nhập xong lô, **When** tải lại đúng tệp đó, **Then** hệ thống nhận ra lô đã nhập và không tạo hồ sơ trùng.
 5. **Given** tệp chứa cột chẩn đoán, **When** ánh xạ, **Then** cột đó không thể ánh xạ vào hồ sơ khám (hồ sơ khám phải tạo từng bản có tài liệu và xác minh); người dùng được cảnh báo và cột bị bỏ qua.
 6. **Given** tổ chức chưa được bật "dữ liệu thật" (FR-069), **When** tải tệp lên một tổ chức không phải giả lập, **Then** bị từ chối.
+7. **Given** tệp `.xlsm` có macro, hoặc tệp `.xlsx` có ô công thức và liên kết ngoài, **When** tải lên, **Then** tệp có macro bị từ chối; với ô công thức, hệ thống chỉ đọc giá trị đã lưu, không thực thi, và đánh dấu "Cảnh báo" ở dòng đó (FR-056a).
+8. **Given** lô đang "Chờ xác nhận" có 4 dòng lỗi, **When** người dùng sửa 4 ô trên màn hình xem trước hoặc hủy lô, **Then** dòng đã sửa được kiểm tra lại; hủy lô không tạo dữ liệu nào và tệp nguồn bị xóa (FR-063a).
 
 ---
 
@@ -278,7 +297,10 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 - **Chi nhánh bị ngừng hoạt động khi còn trẻ đang học**: không chặn ngừng chi nhánh ở 001, nhưng 002 hiển thị cảnh báo danh sách trẻ cần chuyển; trẻ vẫn truy cập được bởi Chủ TT.
 - **Người dùng giữ hai vai trò** (Chuyên gia ở CN1, Phụ huynh của một trẻ ở CN1): quyền theo vai trò đang chọn (001/FR-007); khi ở vai trò Phụ huynh chỉ thấy con mình; không tự xác minh con mình.
 - **Trẻ nghỉ rồi quay lại**: mở lại hồ sơ cũ (không tạo mới), thêm đoạn theo học mới; phân công và liên kết phụ huynh phải cấp lại.
-- **Yêu cầu xóa hồ sơ** của người giám hộ trước khi có 014: không có nút xóa cứng cho người dùng; quy trình thủ công theo runbook, có audit (xem FR-064).
+- **Yêu cầu xóa hồ sơ** của người giám hộ trước khi có 014: không có nút xóa cứng cho người dùng; ghi vào sổ yêu cầu dữ liệu (FR-018a) và xử lý theo runbook, có audit (xem FR-064, FR-018b).
+- **Người gửi yêu cầu dữ liệu chưa được xác minh là người giám hộ có thẩm quyền**: yêu cầu vẫn được ghi sổ ở trạng thái "Đang xác minh người yêu cầu"; không cung cấp dữ liệu cho tới khi xác minh xong.
+- **Tài liệu đánh giá giáo dục cũ có ghi chẩn đoán**: phần chẩn đoán phải nhập thành hồ sơ khám (S3, FR-031); bản ghi đánh giá giáo dục (FR-038a) không chứa kết luận chẩn đoán; tệp chứa chẩn đoán phải chọn loại tài liệu S3.
+- **Chủ TT/QL mở nội dung S3 nhiều lần trong ngày**: mỗi lần mở mới (sau khi phiên 30 phút hết hạn hoặc chuyển sang trẻ khác) phải chọn lại lý do.
 
 ## Requirements *(mandatory)*
 
@@ -294,7 +316,7 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 - **FR-006**: Chủ TT hoặc người có quyền với cả hai hồ sơ PHẢI gộp được hai hồ sơ trùng: chọn hồ sơ giữ lại; toàn bộ dữ liệu con (giám hộ, đồng ý, hồ sơ khám, hồ sơ phát triển, tài liệu, dòng thời gian, phân công) được chuyển; hồ sơ bị gộp thành "Đã gộp vào [mã]" chỉ đọc; thao tác yêu cầu xác thực lại và được ghi nhật ký. Không có thao tác "tách" trong 002 (xử lý theo runbook).
 - **FR-007**: Trẻ có trạng thái **Đã nghỉ** PHẢI chuyển sang chỉ đọc với mọi người trừ Chủ TT/quản lý chi nhánh (để mở lại hoặc chỉnh sai sót hành chính); phân công đang hiệu lực tự kết thúc; liên kết tài khoản phụ huynh bị thu hồi (FR-026); quyền xem của giáo viên/chuyên gia cũ chấm dứt.
 - **FR-008**: Trẻ quay lại học PHẢI dùng lại hồ sơ cũ (mở lại → "Đang tiếp nhận"/"Đang học"), tạo đoạn theo học mới; phân công và liên kết phụ huynh phải cấp lại.
-- **FR-009**: Danh sách trẻ PHẢI tìm được theo tên (không phân biệt dấu), mã học sinh; lọc theo chi nhánh (trong phạm vi), trạng thái, người phụ trách, "chưa có người phụ trách", "chưa có đồng ý", "có hồ sơ khám chờ xác minh". Kết quả chỉ chứa trẻ trong phạm vi quyền.
+- **FR-009**: Danh sách trẻ PHẢI tìm được theo tên (không phân biệt dấu), mã học sinh; lọc theo chi nhánh (trong phạm vi), trạng thái, người phụ trách, "chưa có người phụ trách", "chưa có đồng ý", "có hồ sơ khám chờ xác minh", "thiếu thông tin cần thiết" (FR-043a), "có quan hệ giám hộ chưa xác minh", "có yêu cầu dữ liệu đang mở" (chỉ người có quyền FR-018a). Kết quả chỉ chứa trẻ trong phạm vi quyền. Tìm kiếm trả kết quả khi gõ ≥ 2 ký tự.
 
 #### B. Người giám hộ và quan hệ giám hộ (MR FR-010, PB-002-02)
 
@@ -306,15 +328,18 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 
 #### C. Sự đồng ý của người giám hộ (MR FR-112 phần lõi, PB-002-03)
 
-- **FR-015**: Hệ thống PHẢI có **danh mục mục đích xử lý** có phiên bản, tối thiểu: (M1) Quản lý hồ sơ và chương trình giáo dục cá nhân; (M2) Lưu hồ sơ khám, kết quả đánh giá và thông tin sức khỏe; (M3) Ảnh của trẻ; (M4) Chia sẻ thông tin với người giám hộ qua tài khoản trực tuyến (dùng từ 009); (M5) Xử lý bằng dịch vụ AI (dùng từ 006/010; ở 002 chỉ ghi nhận, không kích hoạt xử lý nào). Nội dung và danh sách mục đích chính thức do NB-03 cung cấp; môi trường giả lập dùng nội dung mẫu đánh dấu "MẪU — CHƯA DUYỆT PHÁP LÝ".
+- **FR-015**: Hệ thống PHẢI có **danh mục mục đích xử lý** có phiên bản, tối thiểu: (M1) Quản lý hồ sơ và chương trình giáo dục cá nhân; (M2) Lưu hồ sơ khám, kết quả đánh giá và thông tin sức khỏe; (M3) Ảnh của trẻ; (M4) Chia sẻ thông tin với người giám hộ qua tài khoản trực tuyến (dùng từ 009); (M5) Xử lý bằng dịch vụ AI (dùng từ 006/010; ở 002 chỉ ghi nhận, không kích hoạt xử lý nào). Nội dung và danh sách mục đích chính thức do NB-03 cung cấp; môi trường giả lập dùng nội dung mẫu đánh dấu "MẪU — CHƯA DUYỆT PHÁP LÝ". Nội dung pháp lý, thời hạn và cơ sở xử lý: **chờ xác nhận trước G3 (NB-03)**. Spec và giao diện KHÔNG ĐƯỢC tuyên bố hệ thống "tuân thủ" một văn bản pháp luật cụ thể.
 - **FR-016**: Người có quyền PHẢI ghi nhận được **bản ghi đồng ý** cho một trẻ: người giám hộ cho đồng ý (chỉ chọn được quan hệ có thẩm quyền đồng ý), các mục đích đồng ý / không đồng ý (từng mục riêng, không gộp một ô "đồng ý tất cả" mặc định), phiên bản văn bản đồng ý, hình thức (giấy ký tay có bản chụp / xác nhận trực tiếp có biên bản), ngày ký, người ghi nhận, bản chụp đính kèm (tùy chọn nhưng được khuyến nghị). Bản ghi đồng ý là bất biến; thay đổi = bản ghi mới.
 - **FR-017**: Hệ thống PHẢI **chặn** thao tác khi thiếu đồng ý tương ứng, ở tầng nghiệp vụ (không chỉ ở giao diện):
-  - thiếu M1 → chặn nhập/sửa hồ sơ phát triển, điểm mạnh/sở thích/nhu cầu hỗ trợ, mốc phát triển, phân công chuyên môn mới; cho phép lưu hồ sơ cơ bản, người giám hộ và trạng thái "Đang tiếp nhận" (cần để có đối tượng ghi nhận đồng ý);
+  - thiếu M1 → chặn nhập/sửa mọi nội dung S2 (FR-025), mốc phát triển, phân công chuyên môn mới; cho phép lưu hồ sơ cơ bản, người giám hộ và trạng thái "Đang tiếp nhận" (cần để có đối tượng ghi nhận đồng ý);
   - thiếu M2 → chặn tạo hồ sơ khám, tải tài liệu loại y tế, nhập lưu ý an toàn có nội dung sức khỏe;
   - thiếu M3 → chặn tải ảnh của trẻ;
   - M4, M5 → hệ thống cung cấp trạng thái đồng ý qua interface công khai để 009, 006, 010 tự kiểm tra trước khi xử lý.
-  Trẻ không thể chuyển sang "Đang học" khi chưa có M1. [NEEDS CLARIFICATION Q1 — xem cuối tài liệu: phạm vi đồng ý trong 002 so với 014 (D-02 còn Pending)]
+  Trẻ không thể chuyển sang "Đang học" khi chưa có M1. Kiểm tra căn cứ xử lý PHẢI qua **một điểm kiểm tra dùng chung** ở tầng nghiệp vụ, mặc định **từ chối** khi không xác định được trạng thái (fail-closed). Trong 002, căn cứ duy nhất hệ thống công nhận là đồng ý còn hiệu lực theo mục đích; căn cứ xử lý khác chỉ thêm sau khi NB-03 xác nhận (chờ xác nhận trước G3).
+- **FR-017a** *(mới 2026-12-03)*: Interface trạng thái đồng ý PHẢI trả **"không được phép xử lý AI"** cho trẻ khi một trong các điều kiện sau đúng: chưa có M5 hiệu lực; M5 đã rút hoặc mâu thuẫn (FR-020); tổ chức chưa bật "dữ liệu thật" mà trẻ không phải dữ liệu giả lập (FR-069). 002 không gọi dịch vụ AI nào; có test tự động chứng minh interface trả "chặn" ở mọi điều kiện trên. Khi feature sau được phép xử lý, chỉ nhận dữ liệu tối thiểu qua contract "Góc nhìn tối thiểu cho AI"; dữ liệu bí danh hóa KHÔNG ĐƯỢC gọi là ẩn danh.
 - **FR-018**: Người có quyền PHẢI ghi nhận được **rút đồng ý** cho từng mục đích (người rút, ngày, hình thức, người ghi nhận). Sau khi rút: thao tác mới thuộc mục đích đó bị chặn ngay; dữ liệu đã có thuộc mục đích đó bị **ẩn** khỏi mọi người dùng trừ Chủ TT và người được giao xử lý, được đánh dấu "chờ xử lý theo yêu cầu rút đồng ý", và xuất hiện trong danh sách việc có hạn xử lý; việc xóa/giữ lại thực hiện theo runbook thủ công cho tới khi 014 có chức năng tự phục vụ.
+- **FR-018a** *(mới 2026-12-03)*: Hệ thống PHẢI có **sổ yêu cầu dữ liệu** do nhân viên ghi nhận (Chủ TT, QL chi nhánh, Hành chính trong phạm vi chi nhánh). Loại yêu cầu: truy cập, chỉnh sửa, xuất, xóa. Mỗi yêu cầu có: trẻ, người yêu cầu (chọn từ quan hệ giám hộ), kênh nhận (trực tiếp / giấy / điện thoại / email), ngày nhận, **hạn xử lý** (mặc định 30 ngày từ ngày nhận, cấu hình được ở tổ chức; giá trị chờ xác nhận trước G3 — NB-03), **người xử lý** được giao, **trạng thái** (Mới → Đang xác minh người yêu cầu → Đang xử lý → Hoàn tất / Từ chối có lý do), kết quả, bước runbook đã dùng. Danh sách việc của người xử lý và QL chi nhánh hiển thị yêu cầu còn ≤ 7 ngày tới hạn và quá hạn. Chỉ Chủ TT/QL chi nhánh đóng được yêu cầu. Mọi thay đổi được audit. Thực hiện yêu cầu dùng chức năng sẵn có: xuất → FR-066; chỉnh sửa → sửa/đính chính (FR-036); xóa → FR-064 + runbook. Phụ huynh tự gửi yêu cầu trực tuyến thuộc 014.
+- **FR-018b** *(mới 2026-12-03)*: 002 PHẢI bàn giao **runbook thủ công** cho phần chưa tự động hóa, tối thiểu: (R1) xử lý yêu cầu truy cập/xuất; (R2) chỉnh sửa dữ liệu theo yêu cầu; (R3) xóa hồ sơ/dữ liệu theo yêu cầu; (R4) xử lý dữ liệu sau khi rút đồng ý; (R5) xác minh, thay đổi, thu hồi quan hệ giám hộ; (R6) tách hồ sơ gộp nhầm. Mỗi runbook ghi: ai thực hiện, các bước, bằng chứng tối thiểu cần lưu, sự kiện audit, hạn xử lý. Phần pháp lý trong runbook đánh dấu "chờ xác nhận trước G3 (NB-03)".
 - **FR-019**: Khi danh mục mục đích hoặc văn bản đồng ý có phiên bản mới, quản lý PHẢI lọc được trẻ đang có đồng ý theo phiên bản cũ; đồng ý cũ giữ hiệu lực cho tới khi có quyết định khác (từ NB-03).
 - **FR-020**: Khi có hai người giám hộ có thẩm quyền đồng ý cho kết quả khác nhau với cùng mục đích, hệ thống PHẢI coi mục đích đó là **chưa đồng ý/đã rút** và cảnh báo quản lý (giả định thận trọng, chờ NB-03).
 
@@ -327,15 +352,17 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 - **FR-025**: Quyền xem PHẢI được kiểm tra theo **từng phần hồ sơ** với 4 mức nhạy cảm, áp dụng thống nhất cho màn hình, tìm kiếm, dòng thời gian, xuất dữ liệu, tệp và interface cho feature khác:
   - **S0 — Thông tin tối thiểu**: họ tên, mã, tuổi, chi nhánh, trạng thái, người phụ trách.
   - **S1 — Hành chính**: ngày sinh đầy đủ, người giám hộ và liên hệ, lịch sử theo học, đồng ý (trạng thái).
-  - **S2 — Giáo dục**: hồ sơ phát triển, điểm mạnh, sở thích, nhu cầu hỗ trợ, lưu ý an toàn, mong muốn gia đình, mốc phát triển, tài liệu loại giáo dục.
+  - **S2 — Giáo dục**: hồ sơ phát triển, kết quả đánh giá giáo dục đã có, điểm mạnh, sở thích, động lực, nhu cầu hỗ trợ, lưu ý an toàn, cách hỗ trợ hữu ích, hoạt động/phương pháp đã áp dụng, yếu tố môi trường, mong muốn gia đình, mốc phát triển, tài liệu loại giáo dục.
   - **S3 — Sức khỏe/chẩn đoán**: hồ sơ khám, kết quả đánh giá từ cơ sở ngoài, tài liệu loại y tế.
   Ma trận quyền mặc định theo mục "Ma trận quyền 002". Tổ chức KHÔNG ĐƯỢC cấu hình rộng hơn ma trận mặc định ở 002.
 
 #### E. Xác minh quan hệ giám hộ và liên kết tài khoản phụ huynh (D-27, 001/FR-008a, PB-002-12)
 
 - **FR-026**: Người có quyền PHẢI liên kết được một tài khoản có vai trò Phụ huynh (001) với một quan hệ giám hộ "Hiệu lực" của trẻ. Liên kết có trạng thái **Chờ xác minh → Đã xác minh → Đã thu hồi** (và **Bị từ chối** từ "Chờ xác minh"). Chỉ liên kết **Đã xác minh** mới cấp quyền xem trẻ, và chỉ khi tài khoản đang có vai trò Phụ huynh với phạm vi bao gồm chi nhánh hiện tại của trẻ (001/FR-008a).
-- **FR-027**: Xác minh PHẢI ghi: người xác minh, phương thức, **loại** bằng chứng đã đối chiếu (ví dụ giấy khai sinh của trẻ, quyết định giám hộ, giấy tờ tùy thân của người giám hộ), thời điểm, ghi chú. Hệ thống KHÔNG ĐƯỢC lưu số giấy tờ hay bản sao giấy tờ tùy thân. Người xác minh KHÔNG ĐƯỢC là chính chủ tài khoản được liên kết. Quy trình và người được xác minh: [NEEDS CLARIFICATION Q3 — xem cuối tài liệu]. Danh mục bằng chứng chấp nhận được do NB-03 xác nhận.
-- **FR-028**: Liên kết PHẢI bị thu hồi (tự động hoặc bởi người có quyền, có lý do) khi: quan hệ giám hộ kết thúc hoặc chuyển "Hạn chế"; người giám hộ yêu cầu; trẻ "Đã nghỉ" hoặc "Đã gộp" (liên kết được chuyển sang hồ sơ giữ lại ở trạng thái "Chờ xác minh"); tài khoản bị vô hiệu hóa. Thu hồi có hiệu lực ở thao tác kế tiếp.
+- **FR-027**: Xác minh PHẢI ghi: người xác minh, phương thức, **loại** bằng chứng đã đối chiếu (ví dụ giấy khai sinh của trẻ, quyết định giám hộ, giấy tờ tùy thân của người giám hộ), thời điểm, ghi chú. Hệ thống KHÔNG ĐƯỢC lưu số giấy tờ hay bản sao giấy tờ tùy thân. Người xác minh KHÔNG ĐƯỢC là chính chủ tài khoản được liên kết. Người được xác minh: **Quản lý chi nhánh** (trẻ thuộc chi nhánh trong phạm vi) hoặc **Chủ TT**; Hành chính không được xác minh. Danh mục phương thức: (V1) **Gặp trực tiếp, đối chiếu bản gốc giấy tờ** — được bật; (V2) **Dựa trên hồ sơ nhập học đã kiểm tra trước đó** — có trong danh mục nhưng **khóa** (FR-027b). Danh mục bằng chứng chấp nhận được do NB-03 xác nhận. Hệ thống KHÔNG ĐƯỢC tạo liên kết hay cấp quyền tự động chỉ vì trùng email, số điện thoại hoặc tên; gợi ý trùng (FR-011) chỉ là gợi ý.
+- **FR-027a** *(mới 2026-12-03)*: Mỗi quan hệ giám hộ PHẢI có **trạng thái xác minh quan hệ**: **Chưa xác minh** (mặc định cho mọi quan hệ, kể cả quan hệ nhập từ Excel) → **Đã xác minh**. Xác minh quan hệ theo FR-027 (người, phương thức, loại bằng chứng, thời điểm). Liên kết tài khoản chỉ chuyển "Đã xác minh" khi quan hệ đã xác minh và tài khoản được xác nhận thuộc đúng người giám hộ đó (làm được trong cùng một thao tác). Một trẻ có nhiều người giám hộ; một người giám hộ có nhiều trẻ; mỗi quan hệ xác minh riêng.
+- **FR-027b** *(mới 2026-12-03)*: Phương thức V2 và mọi thao tác **xác minh hàng loạt** (nhiều quan hệ trong một thao tác) PHẢI bị khóa ở cấp nền tảng, mặc định tắt. Chỉ founder mở khóa (có audit) sau khi quy trình được phê duyệt dựa trên kiểm chứng với 7 chi nhánh và chuyên gia pháp lý, trước khi dùng với dữ liệu thật. Khi mở khóa, mỗi quan hệ vẫn lưu riêng người xác minh, phương thức, bằng chứng tối thiểu.
+- **FR-028**: Đổi loại quan hệ hoặc cờ "có thẩm quyền đồng ý" của quan hệ đã xác minh PHẢI đưa quan hệ về "Chưa xác minh" và liên kết tài khoản về "Chờ xác minh" ngay. Liên kết PHẢI bị thu hồi (tự động hoặc bởi người có quyền, có lý do) khi: quan hệ giám hộ kết thúc hoặc chuyển "Hạn chế"; người giám hộ yêu cầu; trẻ "Đã nghỉ" hoặc "Đã gộp" (liên kết được chuyển sang hồ sơ giữ lại ở trạng thái "Chờ xác minh"); tài khoản bị vô hiệu hóa. Thu hồi có hiệu lực ở thao tác kế tiếp.
 - **FR-029**: Trong 002, phụ huynh có liên kết đã xác minh chỉ xem được trang **"Con của tôi" tối thiểu**: họ tên, tên thường gọi, chi nhánh, trạng thái theo học, tên giáo viên/chuyên gia phụ trách, và trạng thái các đồng ý của chính trẻ đó. Nội dung khác chia sẻ cho phụ huynh thuộc 009.
 - **FR-030**: Mọi lần tạo liên kết, xác minh, từ chối, thu hồi PHẢI được ghi nhật ký và gửi thông báo trong ứng dụng cho tài khoản phụ huynh liên quan (không chứa dữ liệu trẻ ngoài tên gọi).
 
@@ -343,7 +370,13 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 
 - **FR-031**: Người có quyền PHẢI tạo được **hồ sơ khám/đánh giá ngoài** gồm: loại (Chẩn đoán / Đánh giá phát triển / Đánh giá chuyên ngành — ví dụ ngôn ngữ, vận động, thính lực, thị lực / Khác), tên cơ sở, loại cơ sở (bệnh viện, phòng khám, trung tâm đánh giá, khác), người thực hiện (tùy chọn), ngày khám, **kết quả chép nguyên văn** theo tài liệu, **khuyến nghị chuyên môn** của cơ sở, tên công cụ đánh giá nếu tài liệu có ghi (chỉ là tên — không lưu bộ câu hỏi hay thang điểm có bản quyền), mã phân loại bệnh nếu tài liệu có ghi, tệp đính kèm, nguồn cung cấp (phụ huynh cung cấp / cơ sở gửi trực tiếp), người nhập.
 - **FR-032**: Hệ thống KHÔNG ĐƯỢC tạo, gợi ý, suy diễn, chuẩn hóa thành nhãn chẩn đoán, hoặc thay đổi kết quả khám/đánh giá. Mọi hiển thị kết quả PHẢI kèm "Theo [cơ sở], ngày [dd/mm/yyyy]" và trạng thái xác minh. Nhận xét chuyên môn của chuyên gia trung tâm (nếu có) PHẢI là trường riêng, gắn nhãn "Nhận xét của chuyên gia trung tâm", không thay thế kết quả của cơ sở.
-- **FR-033**: Quyền xem nội dung S3 (hồ sơ khám, tài liệu y tế): [NEEDS CLARIFICATION Q2 — xem cuối tài liệu]. Trong mọi phương án: Giáo viên luôn thấy **lưu ý an toàn** và **nhu cầu hỗ trợ** (S2) để dạy an toàn; Nhân viên hành chính, Phụ huynh (ở 002) và Quản trị viên SaaS không bao giờ thấy S3.
+- **FR-033**: Quyền xem nội dung S3 (hồ sơ khám, tài liệu y tế) PHẢI theo quy tắc sau:
+  - **Chuyên gia được phân công** trẻ (vai trò chăm sóc loại Chuyên gia): xem đầy đủ.
+  - **Chủ TT** (toàn tổ chức) và **QL chi nhánh** (trẻ thuộc chi nhánh trong phạm vi): mặc định chỉ thấy **siêu dữ liệu** (loại, cơ sở, ngày khám, trạng thái xác minh, người xác minh); xem nội dung chỉ qua **mở có lý do** (FR-033a). Người tạo hồ sơ khám thấy nội dung mình đang nhập trong phiên tạo; xem lại sau đó theo quy tắc này.
+  - **Giáo viên được phân công**: chỉ thấy **khuyến nghị chuyên môn** của hồ sơ đã xác minh (kèm cơ sở, ngày); không thấy kết quả, mã phân loại, tên công cụ, tệp y tế. Cùng với S2: nhu cầu hỗ trợ, lưu ý an toàn, điểm mạnh, sở thích.
+  - **Hành chính/Kế toán**, **Phụ huynh** (ở 002), **QT SaaS**: không thấy S3, kể cả siêu dữ liệu.
+- **FR-033a** *(mới 2026-12-03)*: **Mở có lý do**: trước khi xem nội dung S3, Chủ TT/QL chi nhánh PHẢI chọn một lý do trong danh mục cố định — (1) Đối chiếu/xác minh hồ sơ; (2) Xử lý yêu cầu dữ liệu của người giám hộ (gắn mã yêu cầu FR-018a); (3) Giải quyết khiếu nại hoặc sự việc an toàn; (4) Phối hợp chuyên môn khi trẻ chưa có chuyên gia phụ trách; (5) Xuất trọn bộ hồ sơ trẻ (FR-066) — và nhập ghi chú bắt buộc (10–200 ký tự, hướng dẫn không ghi nội dung hồ sơ). Quyền xem có hiệu lực cho **một trẻ** trong tối đa **30 phút** hoặc tới khi rời hồ sơ; hết hạn phải chọn lại. Mỗi lần mở ghi audit (người, trẻ, lý do, ghi chú, thời điểm). Chủ TT xem được danh sách các lần mở có lý do của toàn tổ chức.
+- **FR-033b** *(mới 2026-12-03)*: Quyền S0–S3 PHẢI được thực thi ở **tầng nghiệp vụ** VÀ **tầng dữ liệu** (chính sách RLS hoặc hàm truy cập có kiểm tra phân công, liên kết đã xác minh, phiên mở có lý do còn hiệu lực). Ẩn trên giao diện không được tính là kiểm soát quyền. Truy vấn nội dung S3 bằng role ứng dụng thiếu điều kiện PHẢI trả 0 dòng.
 - **FR-034**: Hồ sơ khám có trạng thái xác minh: **Chưa xác minh → Đã xác minh** hoặc **Không xác minh được**; và **Đã được thay thế** khi có hồ sơ mới cùng loại được đánh dấu thay thế. Xác minh nghĩa là đã đối chiếu với tài liệu gốc/bản sao có xác nhận do người giám hộ hoặc cơ sở cung cấp — **không** phải đánh giá chuyên môn lại kết quả. Lưu người xác minh, thời điểm, loại tài liệu đã đối chiếu, ghi chú.
 - **FR-035**: Người được xác minh là Chuyên gia (phụ trách trẻ hoặc có phạm vi toàn tổ chức) hoặc Chủ TT. Tổ chức có cấu hình "xác minh bởi người thứ hai" (mặc định **bật**): người tạo hồ sơ không được tự xác minh.
 - **FR-036**: Hồ sơ đã xác minh là **bất biến**. Sửa sai chép nhầm chỉ qua **bản đính chính** (lý do bắt buộc, giữ bản trước, cần xác minh lại). Kết quả mới chỉ được ghi nhận bằng hồ sơ mới (Hiến chương I).
@@ -352,12 +385,17 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 #### G. Hồ sơ phát triển, điểm mạnh, sở thích, nhu cầu hỗ trợ (MR FR-012, PB-002-06)
 
 - **FR-038**: Hồ sơ phát triển PHẢI có 9 lĩnh vực theo dõi: Giao tiếp và ngôn ngữ; Tương tác xã hội; Chơi và tham gia hoạt động; Tự phục vụ; Vận động; Kỹ năng học tập; Điều hòa cảm xúc; Khả năng thích nghi; Nhu cầu hỗ trợ cảm giác. Mỗi lĩnh vực có: mô tả hiện trạng (văn bản), điều trẻ làm được tốt, khó khăn/nhu cầu hỗ trợ trong lĩnh vực, nguồn thông tin (bắt buộc), ngày ghi nhận. Danh mục lĩnh vực có **mã ổn định** để 003/004/007 ánh xạ.
+- **FR-038a** *(mới 2026-12-03)*: Người có quyền sửa hồ sơ phát triển PHẢI nhập được **kết quả đánh giá giáo dục đã có** (đánh giá từ trước hoặc từ nơi khác, ví dụ trường/trung tâm cũ): đơn vị/người đánh giá, ngày đánh giá, tên công cụ nếu tài liệu ghi (chỉ tên, không lưu bộ câu hỏi/thang điểm có bản quyền), tóm tắt kết quả bằng lời hoặc chép nguyên văn, nguồn "Đánh giá giáo dục" (bắt buộc), tệp tùy chọn (loại "Hồ sơ học tập/giáo dục cũ", S2). Bản ghi là S2, bất biến sau khi lưu (sửa = bản đính chính). **Ranh giới với 004:** 002 không tạo đánh giá đầu vào của trung tâm, không có thang mức hỗ trợ (D-18); 002 chỉ cung cấp chỗ hiển thị trong tab "Đánh giá phát triển" và loại sự kiện `assessment.*` để 004 gắn đánh giá đầu vào của trung tâm.
 - **FR-039**: Bốn mục còn lại của MR FR-012 PHẢI có cấu trúc riêng: **Điểm mạnh** (danh sách: nội dung, lĩnh vực liên quan tùy chọn, nguồn); **Sở thích** (danh sách: nội dung, nhóm — đồ vật, hoạt động, nhân vật/chủ đề, giác quan, khác —, mức độ "rất thích/thích", ghi chú "dùng làm phần thưởng/động lực", nguồn); **Yếu tố môi trường** (gia đình, ngôn ngữ ở nhà, thói quen sinh hoạt, yếu tố dễ gây khó chịu/kích hoạt); **Mong muốn của gia đình** (danh sách ưu tiên, ngày ghi nhận, người giám hộ nêu).
-- **FR-040**: **Nhu cầu hỗ trợ** PHẢI là danh sách có cấu trúc: loại (giao tiếp, cảm giác, hành vi, vận động, học tập, sinh hoạt, **lưu ý an toàn/sức khỏe**), mô tả, cách hỗ trợ hiệu quả đã biết, nguồn, trạng thái (đang áp dụng / không còn). Mục "lưu ý an toàn/sức khỏe" (ví dụ dị ứng, cách trấn an khi quá tải) hiển thị nổi bật cho mọi người được phân công, và cần đồng ý M2 nếu có nội dung sức khỏe.
-- **FR-041**: Mỗi lần lưu hồ sơ phát triển hoặc danh sách ở FR-039/FR-040 PHẢI tạo **phiên bản** (người cập nhật, thời điểm, nguồn, nội dung thay đổi); người có quyền xem được lịch sử và so sánh hai phiên bản dạng "thêm/bớt/sửa". Không có xóa cứng mục; "không còn đúng" = kết thúc mục.
-- **FR-042**: Mọi mục thông tin phát triển PHẢI có **nguồn** thuộc danh mục: Giáo viên quan sát; Phụ huynh cung cấp; Chuyên gia đánh giá; Hồ sơ cơ sở bên ngoài; (dự phòng cho 006/010: AI suy luận — chưa dùng ở 002, không thể chọn thủ công). Không cho lưu khi thiếu nguồn.
-- **FR-043**: Lĩnh vực/mục chưa có dữ liệu PHẢI hiển thị "Chưa có thông tin"; hệ thống không tự điền, không suy đoán.
-- **FR-044**: Giáo viên được phân công PHẢI thêm được sở thích, điểm mạnh, cách hỗ trợ hiệu quả, mốc phát triển với nhãn "Giáo viên quan sát" bằng tối đa 1 trường nhập văn bản + các nút chọn nhanh. Sửa mô tả hiện trạng các lĩnh vực và mong muốn gia đình chỉ do Chuyên gia phụ trách (hoặc quản lý khi được ủy quyền theo ma trận).
+- **FR-039a** *(mới 2026-12-03)*: **Động lực tham gia hoạt động** PHẢI là danh sách có cấu trúc: điều giúp trẻ bắt đầu/duy trì tham gia, nhóm (đồ vật/hoạt động ưa thích, khen ngợi/tương tác, được lựa chọn, báo trước/lịch trực quan, khác), mô tả, nguồn, trạng thái (đang áp dụng / không còn).
+- **FR-040**: **Nhu cầu hỗ trợ** PHẢI là danh sách có cấu trúc: loại (giao tiếp, cảm giác, hành vi, vận động, học tập, sinh hoạt, **lưu ý an toàn/sức khỏe**), mô tả, cách hỗ trợ hiệu quả đã biết (hiển thị các mục FR-040b gắn với nhu cầu), nguồn, trạng thái (đang áp dụng / không còn). Mục "lưu ý an toàn/sức khỏe" (ví dụ dị ứng, cách trấn an khi quá tải) hiển thị nổi bật cho mọi người được phân công, và cần đồng ý M2 nếu có nội dung sức khỏe.
+- **FR-040a** *(mới 2026-12-03)*: **Hoạt động/phương pháp đã áp dụng** PHẢI là danh sách: tên/mô tả (văn bản), nơi áp dụng (tại trung tâm / nơi khác / ở nhà), khoảng thời gian, nhận xét kết quả bằng lời, nguồn. Hệ thống không đánh giá hiệu quả và không khuyến nghị phương pháp (thư viện thuộc 003, đề xuất thuộc 010).
+- **FR-040b** *(mới 2026-12-03)*: **Cách hỗ trợ từng được ghi nhận là hữu ích** PHẢI là mục riêng: mô tả, bối cảnh, gắn tùy chọn với nhu cầu hỗ trợ hoặc lĩnh vực, nguồn, ngày ghi nhận, trạng thái. "Hữu ích" là ghi nhận của người nhập, không phải kết luận chuyên môn.
+- **FR-041**: Mỗi lần lưu hồ sơ phát triển hoặc danh sách ở FR-038a–FR-040b PHẢI tạo **phiên bản** (người cập nhật, thời điểm, nguồn, nội dung thay đổi); người có quyền xem được lịch sử và so sánh hai phiên bản dạng "thêm/bớt/sửa". Không có xóa cứng mục; "không còn đúng" = kết thúc mục.
+- **FR-042** *(sửa 2026-12-03)*: Mọi mục thông tin hồ sơ (FR-038 → FR-040b, FR-047) PHẢI có **nguồn** thuộc danh mục có mã ổn định: (N1) **Cơ sở chuyên môn bên ngoài** — chẩn đoán/kết luận, chỉ dùng cho nội dung lấy từ hồ sơ khám; (N2) **Đánh giá giáo dục**; (N3) **Giáo viên quan sát**; (N4) **Phụ huynh cung cấp**; (N5) **Nhận định chuyên gia**; (N6) **AI đề xuất** — có trong danh mục nhưng **khóa** ở 002, không chọn thủ công được (dùng từ 006/010 sau khi con người duyệt). Không cho lưu khi thiếu nguồn.
+- **FR-043** *(sửa 2026-12-03)*: Mỗi lĩnh vực/nhóm thông tin PHẢI có trạng thái tường minh: **Có dữ liệu**, **Chưa biết** (đã hỏi, chưa ai biết), **Chưa đánh giá**, **Chưa có dữ liệu** (mặc định). Lưu ý an toàn có thêm "Không có lưu ý" (người có quyền xác nhận), khác với "Chưa có dữ liệu". Hệ thống không tự điền, không suy đoán. Tạo hồ sơ lần đầu KHÔNG bắt buộc nhập các nhóm này.
+- **FR-043a** *(mới 2026-12-03)*: Mỗi hồ sơ PHẢI hiển thị **trạng thái đầy đủ**: danh sách cố định nhóm thông tin cần thiết — người giám hộ có thẩm quyền đồng ý (đã xác minh), đồng ý M1, giáo viên và chuyên gia phụ trách, lưu ý an toàn (có hoặc "Không có lưu ý"), ≥ 1 điểm mạnh, ≥ 1 sở thích, ≥ 1 nhu cầu hỗ trợ, ≥ 3/9 lĩnh vực phát triển không ở "Chưa có dữ liệu". Hiển thị "x/8 nhóm" và danh sách thiếu kèm nút bổ sung; người xem chỉ thấy nhóm mình có quyền. Đây là chỉ báo đầy đủ, không phải đánh giá chất lượng hay mức độ của trẻ. Hồ sơ "Đang học" thiếu nhóm cần thiết hiển thị cảnh báo trên Tổng quan và danh sách việc của QL chi nhánh.
+- **FR-044**: Giáo viên được phân công PHẢI thêm được sở thích, điểm mạnh, động lực, cách hỗ trợ hữu ích, mốc phát triển với nhãn "Giáo viên quan sát" bằng tối đa 1 trường nhập văn bản + các nút chọn nhanh. Sửa mô tả hiện trạng các lĩnh vực và mong muốn gia đình chỉ do Chuyên gia phụ trách (hoặc quản lý khi được ủy quyền theo ma trận).
 
 #### H. Dòng thời gian phát triển (MR FR-013, PB-002-07)
 
@@ -379,19 +417,22 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 #### J. Nhập dữ liệu (MR FR-014, MR FR-102, PB-002-08)
 
 - **FR-056**: Người có quyền PHẢI nhập được tệp **XLSX hoặc CSV** (UTF-8, UTF-8 BOM, Windows-1258/ANSI phổ biến; dấu phân cách `,` `;` tab) tối đa **5.000 dòng và 10 MB**/tệp. Đối tượng nhập được: trẻ (hồ sơ cơ bản), người giám hộ và quan hệ (luôn ở trạng thái chưa liên kết tài khoản, chưa xác minh), đoạn theo học hiện tại (chi nhánh, ngày bắt đầu, trạng thái), phân công (khớp người dùng theo email/tên đăng nhập trong tổ chức), và các trường văn bản điểm mạnh / sở thích / nhu cầu hỗ trợ (nguồn bắt buộc chọn cho cả cột). **Không** nhập: hồ sơ khám, kết quả chẩn đoán, đồng ý, liên kết phụ huynh, tệp.
+- **FR-056a** *(mới 2026-12-03)*: Tệp nhập PHẢI qua kiểm tra an toàn trước khi đọc: nhận diện định dạng theo nội dung; chỉ nhận `.xlsx` và `.csv` (từ chối tệp có macro như `.xlsm`, `.xls`, `.xlsb`); quét mã độc như FR-051; giới hạn kích thước sau giải nén ≤ 50 MB; chỉ đọc trang tính người dùng chọn; ô công thức chỉ đọc giá trị đã lưu, không thực thi công thức hay liên kết ngoài, dòng có ô công thức ở trạng thái "Cảnh báo".
 - **FR-057**: Hệ thống PHẢI cung cấp **mẫu tệp** tải về (có hướng dẫn tiếng Việt và dòng ví dụ đánh dấu GIẢ LẬP) và **ánh xạ cột**: tự gợi ý theo tên cột (kể cả tên phổ biến không dấu/viết tắt), cho chọn lại từng cột, bỏ qua cột, gộp "Họ" + "Tên" thành họ tên, tách một cột "Họ tên mẹ – SĐT" thành hai trường khi có mẫu rõ ràng; lưu và dùng lại **mẫu ánh xạ** theo tổ chức.
-- **FR-058**: Trước khi nhập, hệ thống PHẢI hiển thị **xem trước** toàn bộ dòng với trạng thái: Hợp lệ / Cảnh báo (nhập được, ví dụ thiếu trường tùy chọn) / Lỗi (không nhập được) / Có thể trùng; mỗi dòng lỗi có số dòng trong tệp, cột, lý do bằng tiếng Việt và cách sửa. Tải được **báo cáo lỗi** (chỉ chứa số dòng, cột, lý do và giá trị của chính ô lỗi) để sửa và nhập lại.
+- **FR-058**: Trước khi nhập, hệ thống PHẢI hiển thị **xem trước** toàn bộ dòng với trạng thái: Hợp lệ / Cảnh báo (nhập được, ví dụ thiếu trường tùy chọn) / Lỗi (không nhập được) / Có thể trùng; mỗi dòng lỗi có số dòng trong tệp, cột, lý do bằng tiếng Việt và cách sửa. Tải được **báo cáo lỗi** (chỉ chứa số dòng, cột, lý do và giá trị của chính ô lỗi; chống chèn công thức theo 001/FR-039) để sửa và nhập lại.
 - **FR-059**: Chống trùng khi nhập PHẢI kiểm tra (a) với hồ sơ đã có theo FR-005, (b) giữa các dòng trong cùng tệp, (c) người giám hộ theo số điện thoại/email. Với dòng "Có thể trùng", người dùng chọn: **Bỏ qua** (mặc định) / **Bổ sung vào hồ sơ đã có — chỉ điền trường đang trống** / **Tạo mới (xác nhận là trẻ khác)**. KHÔNG có lựa chọn ghi đè dữ liệu đã có và không có tự gộp.
-- **FR-060**: Lô nhập PHẢI chạy dưới dạng tác vụ nền mang ngữ cảnh tổ chức tường minh (001/FR-034, Hiến chương VI), có trạng thái (Đang kiểm tra → Chờ xác nhận → Đang nhập → Hoàn tất / Hoàn tất một phần / Thất bại), **idempotent** (nhập lại cùng tệp hoặc chạy lại sau gián đoạn không tạo trùng), và tạo **báo cáo kết quả** (số dòng đã tạo, đã bổ sung, bỏ qua, lỗi). Người dùng có thể rời màn hình và nhận thông báo trong ứng dụng khi xong.
+- **FR-060**: Lô nhập PHẢI chạy dưới dạng tác vụ nền mang ngữ cảnh tổ chức tường minh (001/FR-034, Hiến chương VI), có trạng thái (Đang kiểm tra → Chờ xác nhận → Đang nhập → Hoàn tất / Hoàn tất một phần / Thất bại), **idempotent** (nhập lại cùng tệp hoặc chạy lại sau gián đoạn không tạo trùng; chạy lại chỉ xử lý dòng chưa hoàn tất), và tạo **báo cáo kết quả** (số dòng đã tạo, đã bổ sung, bỏ qua, lỗi). Người dùng có thể rời màn hình và nhận thông báo trong ứng dụng khi xong.
 - **FR-061**: Chỉ nhập được vào chi nhánh trong phạm vi của người nhập; dòng có chi nhánh ngoài phạm vi là Lỗi. Tệp nguồn PHẢI được xóa khỏi kho tệp sau tối đa **7 ngày** hoặc ngay khi người dùng hủy lô; báo cáo lỗi hết hạn sau 24 giờ.
 - **FR-062**: Mỗi lô nhập PHẢI được ghi nhật ký (người nhập, thời điểm, số dòng theo trạng thái, mẫu ánh xạ đã dùng); mỗi hồ sơ được tạo/bổ sung từ lô ghi tham chiếu tới lô để truy vết và hoàn tác.
 - **FR-063**: Trong vòng **48 giờ** sau khi nhập, người nhập hoặc Chủ TT PHẢI hoàn tác được toàn bộ lô: hồ sơ do lô tạo ra mà chưa có dữ liệu phát sinh thêm (đồng ý, hồ sơ khám, phân công mới, mốc…) bị loại bỏ; trường được bổ sung trở về trống; hồ sơ đã có dữ liệu phát sinh được liệt kê để xử lý tay.
+
+- **FR-063a** *(mới 2026-12-03)*: Trước khi xác nhận, người nhập PHẢI sửa được giá trị ô lỗi ngay trên màn hình xem trước (dòng sửa được kiểm tra lại) hoặc thay bằng tệp đã sửa trong cùng lô. Hủy lô ở trạng thái trước "Đang nhập" không tạo dữ liệu nào. Hủy khi "Đang nhập" dừng sau dòng đang xử lý; dòng đã nhập được giữ và hoàn tác được theo FR-063. Mỗi chi nhánh chỉ có tối đa một lô "Đang nhập" cùng lúc.
 
 #### K. Xuất dữ liệu, lưu giữ và xóa (MR FR-014, Hiến chương XIII, MR FR-112)
 
 - **FR-064**: Hệ thống KHÔNG ĐƯỢC có chức năng xóa cứng hồ sơ trẻ cho người dùng, trừ: hồ sơ tạo nhầm trong **7 ngày** đầu, chưa có đồng ý, hồ sơ khám, tài liệu hay dữ liệu từ feature khác — chỉ Chủ TT/quản lý chi nhánh, có lý do, xác thực lại, audit. Mọi trường hợp xóa khác (yêu cầu của người giám hộ, hết thời hạn lưu trữ) theo **runbook thủ công** có audit cho tới khi 014 có chức năng tự phục vụ; thời hạn lưu trữ theo NB-03/014.
 - **FR-065**: Chủ TT (toàn tổ chức) và Quản lý chi nhánh (chi nhánh mình) PHẢI xuất được CSV/XLSX: danh sách trẻ (S0–S1), người giám hộ và quan hệ, lịch sử theo học, phân công, trạng thái đồng ý, hồ sơ phát triển/điểm mạnh/sở thích/nhu cầu hỗ trợ (S2). Nội dung S3 chỉ có trong bản xuất trọn bộ của từng trẻ (FR-066). Mỗi lần xuất yêu cầu xác thực lại, ghi nhật ký, tệp hết hạn sau 24 giờ, chỉ người yêu cầu tải được, chống chèn công thức (001/FR-031, FR-039).
-- **FR-066**: Chủ TT hoặc quản lý chi nhánh của trẻ PHẢI xuất được **trọn bộ hồ sơ một trẻ** (dữ liệu có cấu trúc dạng JSON + bảng CSV + bản PDF tóm tắt dễ đọc + tệp gốc) để phục vụ yêu cầu truy cập dữ liệu của người giám hộ hoặc chuyển cơ sở; có lý do bắt buộc (chọn từ danh sách), xác thực lại, audit. Phần S3 chỉ có khi người xuất có quyền S3.
+- **FR-066**: Chủ TT hoặc quản lý chi nhánh của trẻ PHẢI xuất được **trọn bộ hồ sơ một trẻ** (dữ liệu có cấu trúc dạng JSON + bảng CSV + bản PDF tóm tắt dễ đọc + tệp gốc) để phục vụ yêu cầu truy cập dữ liệu của người giám hộ hoặc chuyển cơ sở; có lý do bắt buộc (chọn từ danh sách), xác thực lại, audit. Phần S3 chỉ có khi người xuất có quyền S3 (với Chủ TT/QL chi nhánh: qua mở có lý do FR-033a).
 - **FR-067**: Hệ thống PHẢI có tùy chọn **xuất bí danh hóa** cho danh sách/thống kê: loại bỏ họ tên, tên gọi, mã học sinh, ngày sinh (thay bằng tuổi theo tháng), thông tin người giám hộ, địa chỉ, số điện thoại, ảnh, tên người phụ trách, **mọi trường văn bản tự do** và mọi nội dung S3; thay mỗi trẻ bằng mã ngẫu nhiên mới cho từng lần xuất; gộp nhóm có dưới 5 trẻ thành "khác" ở các cột phân loại. Tệp PHẢI ghi rõ "Dữ liệu bí danh hóa — vẫn là dữ liệu cá nhân, không phải ẩn danh" (D-25). Gọi là "ẩn danh" chỉ khi NB-03 xác nhận phương pháp.
 - **FR-068**: Dữ liệu của 002 PHẢI được bổ sung vào khung xuất dữ liệu dùng chung của 001 (Hiến chương XIII) và có thể được 014 gọi cho chức năng xuất toàn bộ.
 
@@ -405,7 +446,7 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 
 #### M. Nhật ký kiểm toán và truy vết truy cập (MR FR-114, Hiến chương IX, PB-002-11)
 
-- **FR-074**: 002 PHẢI ghi nhật ký append-only (dùng hạ tầng 001/FR-026–FR-029) cho: tạo/sửa/đổi trạng thái/gộp/xóa trẻ; tạo/sửa/kết thúc quan hệ giám hộ, chuyển "Hạn chế"; liên kết/xác minh/từ chối/thu hồi tài khoản phụ huynh; ghi nhận/rút đồng ý; phân công/kết thúc phân công; tạo/xác minh/đính chính/thay thế hồ sơ khám; **mỗi lần xem nội dung S3**; **mỗi lần xem/tải tệp**; tạo/xóa tài liệu; lô nhập (tạo, xác nhận, hoàn tác); mọi lần xuất; đề nghị/chấp nhận/hủy chuyển chi nhánh; truy cập bị từ chối.
+- **FR-074**: 002 PHẢI ghi nhật ký append-only (dùng hạ tầng 001/FR-026–FR-029) cho: tạo/sửa/đổi trạng thái/gộp/xóa trẻ; tạo/sửa/kết thúc quan hệ giám hộ, chuyển "Hạn chế"; liên kết/xác minh/từ chối/thu hồi tài khoản phụ huynh; ghi nhận/rút đồng ý; phân công/kết thúc phân công; tạo/xác minh/đính chính/thay thế hồ sơ khám; **mỗi lần xem nội dung S3**; **mỗi lần xem/tải tệp**; tạo/xóa tài liệu; lô nhập (tạo, xác nhận, hoàn tác); mọi lần xuất; đề nghị/chấp nhận/hủy chuyển chi nhánh; truy cập bị từ chối; **mở nội dung S3 có lý do** (lý do, ghi chú); xác minh/đưa về chưa xác minh quan hệ giám hộ; tạo/giao/đổi trạng thái/đóng yêu cầu dữ liệu (FR-018a); mở khóa phương thức xác minh V2 (FR-027b).
 - **FR-075**: Việc **xem** phần S1–S2 của hồ sơ PHẢI được ghi ở mức gộp: tối đa một sự kiện cho mỗi (người dùng, trẻ, phần hồ sơ) trong 15 phút, để truy vết mà không làm nhiễu nhật ký. Xem S3 và tải tệp luôn ghi từng lần.
 - **FR-076**: Nhật ký KHÔNG ĐƯỢC chứa nội dung hồ sơ trẻ (kết quả khám, mô tả phát triển, tên tệp, họ tên trẻ); chỉ chứa định danh nội bộ, loại hành động, phần hồ sơ, chi nhánh **tại thời điểm** sự kiện, kết quả, lý do (001/FR-029).
 - **FR-077**: Chủ TT (toàn tổ chức) và Quản lý chi nhánh (trẻ thuộc chi nhánh mình tại thời điểm sự kiện) PHẢI xem được **"Lịch sử truy cập" theo từng trẻ** và lọc nhật ký tổ chức theo trẻ.
@@ -419,9 +460,11 @@ học, phân công, hồ sơ phát triển ra CSV/XLSX; xuất **trọn bộ h�
 #### O. Trải nghiệm người dùng (Hiến chương V, MR mục 5)
 
 - **FR-081**: Mọi màn hình của 002 PHẢI dùng được trên điện thoại từ 360 px (mobile-first) và máy tính; vùng chạm ≥ 48×48 px; có trạng thái đang tải, rỗng (kèm hành động gợi ý), lỗi (kèm cách khắc phục), offline (001/FR-036, FR-037).
-- **FR-082**: Tạo trẻ PHẢI là luồng tối đa **3 bước** (Thông tin trẻ → Người giám hộ → Xem lại), tự lưu nháp, chỉ bắt buộc trường ở FR-001/FR-010; các phần khác bổ sung sau.
-- **FR-083**: **Thẻ trẻ** cho giáo viên PHẢI hiển thị trên một màn hình điện thoại (không cần cuộn với ≤ 3 lưu ý an toàn): ảnh hoặc chữ viết tắt, tên + tuổi, lưu ý an toàn, 3 sở thích và 3 điểm mạnh nổi bật, nhu cầu hỗ trợ đang áp dụng, người phụ trách; và nút "Thêm ghi nhận nhanh" (sở thích/điểm mạnh/mốc).
-- **FR-084**: Giao diện PHẢI luôn hiển thị **trạng thái** (Chưa xác minh / Đã xác minh / Đã thay thế; Chờ xác minh / Đã xác minh / Đã thu hồi) và **nguồn** (Giáo viên / Phụ huynh / Chuyên gia / Cơ sở bên ngoài) bằng huy hiệu có chữ, không chỉ bằng màu (docs/ux U5, U6).
+- **FR-082** *(sửa 2026-12-03)*: Tạo trẻ PHẢI là luồng tối đa **3 bước** (Thông tin trẻ → Người giám hộ → Xem lại). Bắt buộc đúng **4 trường** của trẻ (FR-001). Bước người giám hộ bỏ qua được ("Bổ sung sau"); nếu nhập thì bắt buộc 3 trường (họ tên, số điện thoại, loại quan hệ). Mọi phần khác bổ sung sau, mỗi màn hình nhập không quá 7 trường.
+- **FR-082a** *(mới 2026-12-03)*: Luồng tạo PHẢI có **lưu nháp** (tự lưu mỗi khi rời trường và nút "Lưu nháp"). Nháp chưa phải hồ sơ: chỉ người tạo thấy trong "Hồ sơ nháp của tôi", không cấp mã học sinh, tự xóa sau 7 ngày không sửa. Kiểm tra trùng chạy khi lưu chính thức.
+- **FR-083**: **Thẻ trẻ** cho giáo viên PHẢI hiển thị trên một màn hình điện thoại (không cần cuộn với ≤ 3 lưu ý an toàn): ảnh hoặc chữ viết tắt, tên + tuổi, lưu ý an toàn, 3 sở thích và 3 điểm mạnh nổi bật, nhu cầu hỗ trợ đang áp dụng, người phụ trách, khuyến nghị chuyên môn đã xác minh (rút gọn, chạm để xem đủ); và nút "Thêm ghi nhận nhanh" (sở thích/điểm mạnh/mốc).
+- **FR-083a** *(mới 2026-12-03)*: Trang chi tiết trẻ PHẢI có 7 tab: **Tổng quan** (thẻ trẻ, trạng thái đầy đủ, cảnh báo); **Người giám hộ** (quan hệ, xác minh, liên kết, đồng ý — S1); **Hồ sơ khám** (S3 theo FR-033); **Đánh giá phát triển** (9 lĩnh vực, đánh giá giáo dục đã có, chỗ cho đánh giá đầu vào của 004); **Điểm mạnh và nhu cầu hỗ trợ** (điểm mạnh, sở thích, động lực, nhu cầu hỗ trợ, lưu ý an toàn, cách hỗ trợ hữu ích, hoạt động/phương pháp đã áp dụng, yếu tố môi trường, mong muốn gia đình); **Lịch sử** (theo học, phân công, chuyển chi nhánh, dòng thời gian, lịch sử cập nhật; lịch sử truy cập cho Chủ TT/QL); **Tài liệu**. Tab và mục không có quyền bị ẩn hoàn toàn. Mỗi tab mở ở dạng tóm tắt; chi tiết mở khi chạm.
+- **FR-084**: Giao diện PHẢI luôn hiển thị **trạng thái** (Chưa xác minh / Đã xác minh / Đã thay thế; Chờ xác minh / Đã xác minh / Đã thu hồi) và **nguồn** (6 loại FR-042) bằng huy hiệu có chữ, không chỉ bằng màu (docs/ux U5, U6).
 - **FR-085**: Thao tác có hậu quả (kết thúc phân công, thu hồi liên kết, rút đồng ý, chuyển "Hạn chế", gộp, xóa, hoàn tác lô nhập, chuyển chi nhánh) PHẢI có bước xác nhận nêu rõ hậu quả.
 - **FR-086**: Màn hình ghi nhận ở mọi feature sau có tham chiếu trẻ PHẢI dùng được thành phần nhận diện trẻ chuẩn của 002 (ảnh/chữ viết tắt + tên + tuổi) để chống nhầm trẻ (docs/ux U7).
 
@@ -435,15 +478,18 @@ Vai trò lấy từ 001 (`owner`, `branch_manager`, `specialist`, `teacher`, `pa
 | Xem S1 (hành chính) | — | ✔ | CN | PC | PC: chỉ tên người giám hộ liên hệ chính + cảnh báo "Hạn chế" | CN | — |
 | Tạo/sửa hồ sơ cơ bản, người giám hộ, trạng thái | — | ✔ | CN | — | — | CN (trừ "Đã nghỉ", gộp) | — |
 | Ghi nhận/rút đồng ý | — | ✔ | CN | — | — | CN | — (009/014) |
+| Ghi nhận yêu cầu dữ liệu (FR-018a) | — | ✔ | CN | — | — | CN (ghi nhận, không đóng) | — (014) |
+| Xử lý, đóng yêu cầu dữ liệu | — | ✔ | CN | — | — | — | — |
 | Phân công người phụ trách | — | ✔ | CN | — | — | — | — |
 | Liên kết tài khoản phụ huynh | — | ✔ | CN | — | — | CN (chỉ tạo "Chờ xác minh") | — |
-| Xác minh liên kết phụ huynh | — | ✔ | CN | — | — | [Q3] | — |
+| Xác minh quan hệ giám hộ và liên kết phụ huynh (V1; V2 khóa) | — | ✔ | CN | — | — | — | — |
 | Xem S2 (giáo dục) | — | ✔ | CN | PC | PC | — | — |
 | Sửa hồ sơ phát triển (mô tả lĩnh vực, mong muốn gia đình) | — | — | — | PC (Chuyên gia phụ trách) | — | — | — |
-| Thêm sở thích/điểm mạnh/cách hỗ trợ/mốc | — | — | — | PC | PC | — | — |
-| Xem S3 (hồ sơ khám, tài liệu y tế) | — | [Q2] | [Q2] | PC (Chuyên gia phụ trách) | [Q2] | — | — |
+| Thêm sở thích/điểm mạnh/động lực/cách hỗ trợ hữu ích/mốc | — | — | — | PC | PC | — | — |
+| Xem siêu dữ liệu S3 | — | ✔ | CN | PC | — | — | — |
+| Xem nội dung S3 (hồ sơ khám, tài liệu y tế) | — | mở có lý do (FR-033a) | CN: mở có lý do (FR-033a) | PC | PC: chỉ khuyến nghị chuyên môn đã xác minh | — | — |
 | Tạo hồ sơ khám, tải tài liệu y tế | — | ✔ | CN | PC | — | — | — |
-| Xác minh hồ sơ khám | — | ✔ | — | PC hoặc phạm vi toàn TC | — | — | — |
+| Xác minh hồ sơ khám | — | ✔ (qua mở có lý do) | — | PC hoặc phạm vi toàn TC | — | — | — |
 | Nhập dữ liệu (import) | — | ✔ | CN | — | — | CN (chỉ S0–S1) | — |
 | Xuất danh sách CSV/XLSX, bí danh hóa | — | toàn TC | CN | — | — | — | — |
 | Xuất trọn bộ một trẻ | — | ✔ | CN | — | — | — | — |
@@ -456,6 +502,7 @@ Ghi chú:
 - Chuyên gia có phạm vi toàn tổ chức vẫn chỉ xem S2/S3 của trẻ **được phân công**; phạm vi chi nhánh chỉ mở S0 để phối hợp (thận trọng hơn ghi chú "CN được cấp" ở ma trận R0 của 001 — theo nguyên tắc quyền tối thiểu; plan 002 cập nhật ma trận chung).
 - Hành chính/Kế toán chỉ thấy "trường hành chính" (S0–S1), đúng với ma trận R0 của 001.
 - Người giữ nhiều vai trò chỉ có quyền của vai trò đang chọn (001/FR-007).
+- Mọi ô của ma trận được thực thi ở tầng nghiệp vụ và tầng dữ liệu (FR-033b); giao diện chỉ phản ánh quyền.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -465,7 +512,7 @@ Mọi thực thể dưới đây (trừ danh mục DevelopmentDomain và Consent
 - **Enrollment (Đoạn theo học)**: trẻ × chi nhánh × khoảng thời gian × trạng thái × lý do kết thúc; nhãn nhóm/lớp (văn bản, cho tới 011).
 - **BranchTransfer (Chuyển chi nhánh)**: trẻ, chi nhánh nguồn/đích, ngày hiệu lực, lý do, người đề nghị/chấp nhận, trạng thái (chờ / đã chấp nhận / từ chối / hết hạn / hủy).
 - **Guardian (Người giám hộ)**: người liên hệ trong tổ chức; họ tên, điện thoại, email, địa chỉ, ghi chú liên lạc; có thể liên kết nhiều trẻ.
-- **GuardianRelationship (Quan hệ giám hộ)**: người giám hộ × trẻ; loại quan hệ, có thẩm quyền đồng ý, được liên hệ, liên hệ chính, trạng thái (Hiệu lực / Hạn chế / Đã kết thúc), thời hạn.
+- **GuardianRelationship (Quan hệ giám hộ)**: người giám hộ × trẻ; loại quan hệ, có thẩm quyền đồng ý, được liên hệ, liên hệ chính, trạng thái (Hiệu lực / Hạn chế / Đã kết thúc), thời hạn, trạng thái xác minh (Chưa xác minh / Đã xác minh), người xác minh, phương thức (V1/V2), loại bằng chứng, lô nhập (nếu có).
 - **GuardianAccountLink (Liên kết tài khoản phụ huynh)**: quan hệ giám hộ × tư cách thành viên có vai trò Phụ huynh (001); trạng thái (Chờ xác minh / Đã xác minh / Bị từ chối / Đã thu hồi), người xác minh, phương thức, loại bằng chứng (không lưu số/bản sao), thời điểm, lý do thu hồi. Là nguồn quyền theo trẻ cho Phụ huynh.
 - **ConsentPurpose (Mục đích xử lý)**: danh mục có phiên bản (M1–M5…), nội dung văn bản theo phiên bản.
 - **ConsentRecord (Bản ghi đồng ý)**: trẻ, người giám hộ có thẩm quyền, từng mục đích → đồng ý / không đồng ý / rút, phiên bản văn bản, hình thức, ngày, người ghi nhận, bản chụp (tham chiếu tài liệu loại Giấy đồng ý, S1). Bất biến; trạng thái hiệu lực của mỗi mục đích được tính từ chuỗi bản ghi.
@@ -473,6 +520,12 @@ Mọi thực thể dưới đây (trừ danh mục DevelopmentDomain và Consent
 - **ExternalAssessmentRecord (Hồ sơ khám/đánh giá ngoài)**: trẻ, loại, cơ sở, ngày khám, kết quả nguyên văn, khuyến nghị, tên công cụ (nếu có), mã phân loại (nếu tài liệu ghi), nhận xét của chuyên gia trung tâm (riêng), trạng thái xác minh, người xác minh, quan hệ đính chính/thay thế, tài liệu căn cứ.
 - **DevelopmentProfile (Hồ sơ phát triển)** + **DevelopmentProfileRevision (Phiên bản)**: 9 lĩnh vực (mã ổn định) × mô tả/điểm làm tốt/khó khăn/nguồn/ngày; mỗi lần lưu là một phiên bản.
 - **StrengthItem, InterestItem, SupportNeedItem, EnvironmentFactor, FamilyPriority (Điểm mạnh, Sở thích, Nhu cầu hỗ trợ/lưu ý an toàn, Yếu tố môi trường, Mong muốn gia đình)**: mục có cấu trúc, nguồn, trạng thái (đang áp dụng / kết thúc), lịch sử.
+- **MotivatorItem, AppliedApproachItem, HelpfulSupportItem (Động lực, Hoạt động/phương pháp đã áp dụng, Cách hỗ trợ hữu ích)**: mục có cấu trúc, nguồn, trạng thái, lịch sử (FR-039a, FR-040a, FR-040b).
+- **PriorEducationalAssessment (Kết quả đánh giá giáo dục đã có)**: trẻ, đơn vị/người đánh giá, ngày, tên công cụ (nếu có), tóm tắt/nguyên văn, nguồn, tài liệu căn cứ, quan hệ đính chính (FR-038a).
+- **SourceCategory (Danh mục nguồn)**: N1–N6, mã ổn định toàn hệ thống; N6 khóa (FR-042).
+- **DataSubjectRequest (Yêu cầu dữ liệu)**: trẻ, người yêu cầu (quan hệ giám hộ), loại, kênh, ngày nhận, hạn, người xử lý, trạng thái, kết quả, bước runbook (FR-018a).
+- **SensitiveAccessJustification (Lần mở S3 có lý do)**: người dùng, trẻ, lý do (danh mục), ghi chú, thời điểm bắt đầu, hạn 30 phút, mã yêu cầu dữ liệu nếu có (FR-033a).
+- **StudentProfileDraft (Hồ sơ nháp)**: người tạo, dữ liệu nháp S0–S1, hạn 7 ngày (FR-082a).
 - **DevelopmentDomain (Lĩnh vực phát triển)**: danh mục mã ổn định toàn hệ thống (không chứa dữ liệu cá nhân) để 003/004/007 ánh xạ.
 - **TimelineEvent (Sự kiện dòng thời gian)**: trẻ, loại sự kiện (danh mục đăng ký theo feature), ngày xảy ra, ngày ghi, mức nhạy cảm, nguồn, người ghi, tóm tắt an toàn, tham chiếu đối tượng gốc (feature + định danh).
 - **StudentDocument (Tài liệu của trẻ)**: trẻ, loại tài liệu (→ mức nhạy cảm), tham chiếu tệp ở kho tệp 001, trạng thái quét mã độc, người tải, xóa mềm.
@@ -486,11 +539,11 @@ Mục tiêu: thiết kế dữ liệu 002 để feature sau **thêm** chứ khô
 | Feature | Dùng gì từ 002 | Điểm mở rộng 002 cung cấp | 002 KHÔNG làm |
 |---|---|---|---|
 | **003** Thư viện mục tiêu | Danh mục DevelopmentDomain (mã ổn định) | 003 ánh xạ SkillDomain ↔ DevelopmentDomain; sở thích có "nhóm" để 003/010 gợi ý hoạt động phù hợp | Phân loại kỹ năng, thư viện, mức kỹ năng |
-| **004** IEP & đánh giá đầu vào | Hồ sơ phát triển, điểm mạnh, sở thích, nhu cầu hỗ trợ, mong muốn gia đình, khuyến nghị **đã xác minh** từ hồ sơ khám; người phụ trách (người soạn/duyệt) | Interface đọc "hồ sơ trẻ cho lập kế hoạch" theo quyền; loại sự kiện dòng thời gian `assessment.*`, `plan.*` do 004 đăng ký; đánh giá đầu vào của trung tâm (MR FR-030) là thực thể của 004, tham chiếu Student | Đánh giá giáo dục đầu vào, mức hỗ trợ (D-18), mục tiêu, IEP |
+| **004** IEP & đánh giá đầu vào | Hồ sơ phát triển, điểm mạnh, sở thích, nhu cầu hỗ trợ, mong muốn gia đình, khuyến nghị **đã xác minh** từ hồ sơ khám; người phụ trách (người soạn/duyệt) | Interface đọc "hồ sơ trẻ cho lập kế hoạch" theo quyền; loại sự kiện dòng thời gian `assessment.*`, `plan.*` do 004 đăng ký; đánh giá đầu vào của trung tâm (MR FR-030) là thực thể của 004, tham chiếu Student, hiển thị ở chỗ dành sẵn trong tab "Đánh giá phát triển"; 002 chỉ lưu kết quả đánh giá giáo dục đã có (FR-038a) | Đánh giá giáo dục đầu vào, mức hỗ trợ (D-18), mục tiêu, IEP |
 | **005** Buổi học | Danh sách trẻ được phân công của giáo viên, thẻ trẻ (lưu ý an toàn, sở thích), thành phần nhận diện trẻ (FR-086) | Interface "trẻ tôi phụ trách" + thay đổi phân công (để thu hồi nháp offline); loại sự kiện `session.*` | Lịch, buổi học, quan sát |
-| **006** Giọng nói (AI) | Mã/nhãn trẻ không định danh, danh sách trẻ được phân công, trạng thái đồng ý **M5** | Interface trả **nhãn bí danh** của trẻ cho xử lý AI (không tên, không ngày sinh, không S3); kiểm tra M5 trước khi gửi dữ liệu; nguồn "AI suy luận" đã có trong danh mục nhưng khóa | Bất kỳ xử lý AI nào |
+| **006** Giọng nói (AI) | Mã/nhãn trẻ không định danh, danh sách trẻ được phân công, trạng thái đồng ý **M5** | Interface trả **nhãn bí danh** của trẻ cho xử lý AI (không tên, không ngày sinh, không S3); kiểm tra M5 trước khi gửi dữ liệu; nguồn "AI đề xuất" đã có trong danh mục nhưng khóa | Bất kỳ xử lý AI nào |
 | **007** Tiến bộ | Lĩnh vực phát triển, khung dòng thời gian, đoạn theo học (để biết khoảng thời gian trẻ ở chi nhánh nào) | Loại sự kiện `progress.*`; truy vấn dòng thời gian theo khoảng thời gian/lĩnh vực | Tính toán, biểu đồ tiến bộ |
-| **010** Đề xuất chuyên môn (AI) | Hồ sơ phát triển, sở thích, nhu cầu hỗ trợ, chỉ dữ liệu **đã xác minh**, có nhãn nguồn; trạng thái đồng ý M5 | Interface "góc nhìn tối thiểu cho AI" (chỉ trường được phép, đã bí danh hóa, kèm nguồn và ngày); nguồn "AI suy luận" cho mục do AI đề xuất **sau khi** con người duyệt | Phân tích, đề xuất, cảnh báo |
+| **010** Đề xuất chuyên môn (AI) | Hồ sơ phát triển, sở thích, nhu cầu hỗ trợ, chỉ dữ liệu **đã xác minh**, có nhãn nguồn; trạng thái đồng ý M5 | Interface "góc nhìn tối thiểu cho AI" (chỉ trường được phép, đã bí danh hóa, kèm nguồn và ngày); nguồn "AI đề xuất" cho mục do AI đề xuất **sau khi** con người duyệt | Phân tích, đề xuất, cảnh báo |
 | 008, 009, 014 (liên quan) | Quan hệ giám hộ (người nhận báo cáo, loại trừ "Hạn chế"), liên kết đã xác minh, đồng ý M4, xuất trọn bộ một trẻ | Interface "người giám hộ được nhận thông tin"; trạng thái đồng ý theo mục đích; hàm xuất trọn bộ; danh sách "chờ xử lý theo yêu cầu rút đồng ý" | Báo cáo, cổng phụ huynh, rút đồng ý tự phục vụ, chính sách lưu trữ |
 
 ### Data Contracts (mức khái niệm)
@@ -515,7 +568,7 @@ Chi tiết kỹ thuật chốt trong `contracts/` khi chạy `/speckit-plan`. Co
 | Định danh trẻ, ngày sinh, ảnh | Quản lý hồ sơ, chống nhầm trẻ | Theo ma trận (S0–S1) | DB + kho tệp (ảnh) | Thời gian theo học + thời hạn lưu trữ sau khi nghỉ | Chỉ khi xuất theo quyền |
 | Người giám hộ, liên hệ | Liên lạc, đồng ý | QL, Hành chính, Chủ TT | DB | Như trên | Không |
 | Bản ghi đồng ý + bản chụp | Bằng chứng pháp lý | QL, Chủ TT | DB + kho tệp | ≥ thời hạn xử lý dữ liệu + thời hạn pháp lý | Không |
-| Hồ sơ khám, tài liệu y tế (dữ liệu sức khỏe — nhạy cảm) | Hỗ trợ giáo dục phù hợp | Theo Q2 | DB + kho tệp (mã hóa) | Như trên | Không (không gửi AI trong 002) |
+| Hồ sơ khám, tài liệu y tế (dữ liệu sức khỏe — nhạy cảm) | Hỗ trợ giáo dục phù hợp | Chuyên gia PC; Chủ TT/QL qua mở có lý do; Giáo viên chỉ khuyến nghị (FR-033) | DB + kho tệp (mã hóa) | Như trên | Không (không gửi AI trong 002) |
 | Hồ sơ phát triển, sở thích, nhu cầu hỗ trợ | Cá nhân hóa giáo dục | Người phụ trách, QL | DB | Như trên | Không trong 002; 006/010 chỉ nhận bản bí danh hóa khi có M5 |
 | Tệp nhập nguồn | Onboarding | Người nhập | Kho tệp | ≤ 7 ngày | Không |
 | Nhật ký truy cập | Truy vết | Chủ TT, QL (phạm vi) | DB | ≥ 2 năm (001) | Không |
@@ -544,6 +597,12 @@ Chi tiết kỹ thuật chốt trong `contracts/` khi chạy `/speckit-plan`. Co
 | TC-18 | Offline | Nháp offline khi mất quyền; đăng xuất; quá 7 ngày | Nháp bị xóa/từ chối đúng FR-073 |
 | TC-19 | E2E | Luồng: tạo trẻ → ghi đồng ý → phân công → giáo viên mở thẻ trẻ → thêm sở thích → chuyên gia thêm và người thứ hai xác minh hồ sơ khám → dòng thời gian | Thành công trên điện thoại 360 px |
 | TC-20 | Data safety | Tạo/nhập trẻ vào tổ chức không giả lập khi khóa "dữ liệu thật" tắt | Bị từ chối; mọi màn hình/tệp của tổ chức giả lập có nhãn GIẢ LẬP |
+| TC-21 | Permission | Chủ TT/QL xem S3 không có lý do, có lý do, sau 30 phút; giáo viên mở tab Hồ sơ khám; truy vấn tầng dữ liệu thiếu điều kiện | Siêu dữ liệu / nội dung + audit lý do / hết hạn; chỉ khuyến nghị; 0 dòng (FR-033–FR-033b) |
+| TC-22 | Data rights | Ghi nhận 4 loại yêu cầu dữ liệu, giao người xử lý, tới hạn, quá hạn, người yêu cầu chưa xác minh | Đủ trạng thái, cảnh báo đúng hạn, audit đủ (FR-018a) |
+| TC-23 | Guardian | Trùng email/SĐT/tên giữa tài khoản và người giám hộ; quan hệ nhập từ Excel; chọn V2 khi khóa; đổi loại quan hệ đã xác minh | Không tự cấp quyền; "Chưa xác minh"; không chọn được; về "Chưa xác minh" (FR-027–FR-028) |
+| TC-24 | Import | Tệp `.xlsm`, ô công thức/liên kết ngoài, tệp nén vượt giới hạn, sửa ô trên xem trước, hủy lô ở từng trạng thái, chạy lại lô gián đoạn | Từ chối / chỉ đọc giá trị / từ chối / kiểm tra lại / không tạo dữ liệu / 0 trùng (FR-056a, FR-063a) |
+| TC-25 | Consent/AI | Interface trạng thái đồng ý với M5 thiếu, đã rút, mâu thuẫn; trẻ thật khi khóa dữ liệu thật tắt | Luôn "không được phép xử lý AI" (FR-017a) |
+| TC-26 | Profile | Tạo hồ sơ chỉ 4 trường; nháp; trạng thái Chưa biết/Chưa đánh giá/Chưa có dữ liệu; lưu mục thiếu nguồn; chọn nguồn N6 | Tạo được; nháp hết hạn 7 ngày; hiển thị đúng; bị chặn; không chọn được (FR-042–FR-043a, FR-082a) |
 
 ## Success Criteria *(mandatory)*
 
@@ -556,13 +615,15 @@ Các chỉ số SC-001, SC-002, SC-006, SC-008 đo bằng **prototype/sản ph�
 - **SC-003**: **100%** kịch bản truy cập chéo tổ chức / chi nhánh / trẻ không được phân công / phụ huynh chưa xác minh trong bộ kiểm thử bị từ chối; 0 sự cố rò rỉ dữ liệu trẻ.
 - **SC-004**: Mất quyền (kết thúc phân công, thu hồi liên kết, chuyển chi nhánh, trẻ nghỉ) có hiệu lực ở thao tác kế tiếp và trên mọi thiết bị trong **≤ 1 phút**.
 - **SC-005**: **100%** lần xem nội dung S3, tải tệp và xuất dữ liệu xuất hiện trong nhật ký với đủ trường bắt buộc; 0 bản ghi nhật ký chứa nội dung hồ sơ trẻ.
-- **SC-006**: Giáo viên tìm thấy lưu ý an toàn và sở thích của một trẻ được phân công trong **≤ 10 giây / ≤ 2 lần chạm** từ màn hình "Học sinh"; thêm một sở thích trong **≤ 30 giây**.
+- **SC-006**: *(mục tiêu UX cần kiểm chứng)* ≥ 80% lượt thử của giáo viên tìm thấy lưu ý an toàn, sở thích, điểm mạnh, nhu cầu hỗ trợ của một trẻ được phân công trong **≤ 10 giây / ≤ 2 lần chạm** từ màn hình "Học sinh"; thêm một sở thích trong **≤ 30 giây**. Không đạt → ghi vào backlog điều chỉnh UI.
 - **SC-007**: **0** trường hợp hệ thống tạo, suy diễn hoặc thay đổi kết quả chẩn đoán; 100% kết quả khám hiển thị kèm cơ sở, ngày và trạng thái xác minh.
-- **SC-008**: Prototype được kiểm thử với nhân sự từ **cả 7 chi nhánh** (tối thiểu 1 quản lý, 1 giáo viên, 1 chuyên gia mỗi chi nhánh hoặc tổng ≥ 14 người): ≥ 80% tác vụ hoàn thành không cần trợ giúp; điểm dễ sử dụng trung bình ≥ 4/5; mọi vấn đề mức nghiêm trọng được ghi nhận và xử lý trước plan UI.
+- **SC-008**: Prototype được kiểm thử với nhân sự từ **cả 7 chi nhánh** (tối thiểu 1 quản lý, 1 giáo viên, 1 chuyên gia mỗi chi nhánh hoặc tổng ≥ 14 người): ≥ 80% tác vụ hoàn thành không cần trợ giúp; điểm dễ sử dụng trung bình ≥ 4/5; mọi vấn đề mức nghiêm trọng được ghi nhận và xử lý trước plan UI. Nội dung đo: thời gian tạo hồ sơ, thời gian tìm thông tin, mức dễ hiểu, số thao tác, import, xác minh giám hộ, thông tin còn thiếu, khác biệt nghiệp vụ giữa chi nhánh. Chưa đủ 14 người thử **không chặn** phát triển: ghi số người thực tế và giới hạn của kết quả. Phản hồi được cập nhật vào backlog.
 - **SC-009**: 100% trẻ trong trạng thái "Đang học" (dữ liệu giả lập kiểm thử) có bản ghi đồng ý M1 hợp lệ; 100% thao tác thiếu đồng ý tương ứng bị chặn ở kiểm thử tự động.
 - **SC-010**: Bản xuất bí danh hóa chứa **0** định danh trực tiếp và **0** trường văn bản tự do (kiểm tra tự động trên bộ dữ liệu giả lập).
 - **SC-011**: Chuyển chi nhánh giữ **100%** lịch sử (hồ sơ, tài liệu, dòng thời gian, đồng ý); 0 người ở chi nhánh cũ còn quyền sau chuyển (trừ người được chọn giữ lại).
 - **SC-012**: Thẻ trẻ và danh sách trẻ (≤ 200 trẻ) hiển thị dùng được trong **≤ 3 giây** trên điện thoại Android tầm trung với mạng 4G thông thường.
+- **SC-014**: 100% lần Chủ TT/QL xem nội dung S3 có lý do và sự kiện audit tương ứng; 0 dòng nội dung S3 trả về trong kiểm thử truy vấn trực tiếp tầng dữ liệu thiếu điều kiện.
+- **SC-015**: 100% yêu cầu dữ liệu trong kịch bản kiểm thử có trạng thái, hạn, người xử lý; 100% yêu cầu còn ≤ 7 ngày tới hạn hoặc quá hạn xuất hiện trong danh sách việc; 0 quyền phụ huynh được cấp do trùng email/số điện thoại/tên.
 - **SC-013**: **0** hồ sơ trẻ thật trong mọi môi trường trước cổng FR-116; bộ dữ liệu giả lập có ≥ 140 trẻ trên 7 chi nhánh, 100% được đánh dấu giả lập.
 
 ## Dependencies
@@ -570,17 +631,17 @@ Các chỉ số SC-001, SC-002, SC-006, SC-008 đo bằng **prototype/sản ph�
 - **Phụ thuộc cứng: 001** — ngữ cảnh tenant, kiểm tra quyền và cơ chế quyền theo đối tượng (001/FR-008, FR-008a), vai trò và phạm vi, nhật ký kiểm toán (001/FR-026–FR-029), kho tệp (001/FR-031, FR-031a), tác vụ nền (001/FR-034), khung xuất (001/FR-039), khung UI theo vai trò.
 - **Có thể song song với: 003** (feature-dependencies.md) — điểm ghép nối duy nhất là danh mục DevelopmentDomain (mã ổn định); cần thống nhất trong plan của hai feature.
 - **Được dùng bởi:** 004, 005, 006, 007, 008, 009, 010, 012, 014 (xem "Điểm mở rộng").
-- **Quyết định founder:** D-02 (Pending — "trước `/speckit-specify` 002") → Q1; D-27 ✅ (xác minh giám hộ); D-21 ✅, D-25 ✅ (chỉ dữ liệu giả lập trước cổng); D-06 Pending (không ảnh hưởng 002: QT SaaS không đọc dữ liệu trẻ).
+- **Quyết định founder:** D-02 ✅ 2026-12-03 (phương án A có bổ sung); D-31 ✅ (quyền xem S3) và D-32 ✅ (xác minh giám hộ, import hàng loạt) 2026-12-03 (Clarifications); D-27 ✅ (xác minh giám hộ); D-21 ✅, D-25 ✅ (chỉ dữ liệu giả lập trước cổng); D-06 Pending (không ảnh hưởng 002: QT SaaS không đọc dữ liệu trẻ).
 - **Ngoài phần mềm:** NB-01 (mẫu bảng tính đã xóa dữ liệu, Q-02, Q-09), NB-03 (văn bản đồng ý, mục đích, bằng chứng xác minh giám hộ, thời hạn lưu trữ, quy tắc hai người giám hộ, tuổi lấy ý kiến của trẻ), NB-04 (rà soát bảo mật trước dữ liệu thật). Dịch vụ quét mã độc cho tệp tải lên: chọn trong plan (ưu tiên chạy trong hạ tầng, không gửi tệp ra ngoài; nếu có phí định kỳ cần founder duyệt — Hiến chương X).
-- **Điều kiện trước `/speckit-plan`:** founder trả lời Q1–Q3 và duyệt spec. Trước `/speckit-implement`: plan được duyệt; 001 đã merge.
+- **Điều kiện trước `/speckit-plan`:** founder duyệt spec (Q1–Q3 đã trả lời 2026-12-03). Trước `/speckit-implement`: plan được duyệt; 001 đã merge.
 
 ## Out of Scope (thuộc feature khác hoặc giai đoạn sau)
 
-- Đánh giá giáo dục đầu vào của trung tâm, mức hỗ trợ (D-18), mục tiêu, IEP → 004.
+- Đánh giá giáo dục đầu vào của trung tâm, mức hỗ trợ (D-18), mục tiêu, IEP → 004 (002 chỉ lưu kết quả đánh giá giáo dục đã có, FR-038a).
 - Lịch học, buổi học, quan sát, điểm danh → 005/011; quản lý lớp/nhóm có cấu trúc → 011 (002 chỉ có nhãn văn bản).
 - Bất kỳ xử lý AI nào (trích xuất từ tài liệu khám, OCR, tóm tắt) → 006/010; 002 không gửi dữ liệu ra ngoài.
 - Cổng phụ huynh (xem báo cáo, tiến bộ, trao đổi), phụ huynh tự tải hồ sơ khám, phụ huynh tự cập nhật thông tin → 009.
-- Phụ huynh tự rút đồng ý trực tuyến, yêu cầu truy cập/xuất/xóa tự phục vụ, cấu hình chính sách lưu trữ, xóa tự động theo thời hạn → 014 (trong R1–R2: runbook thủ công).
+- Phụ huynh tự rút đồng ý trực tuyến, yêu cầu truy cập/xuất/xóa tự phục vụ, vòng đời dữ liệu, cấu hình chính sách lưu trữ, xóa tự động theo thời hạn, xử lý yêu cầu nâng cao → 014 (trong R1–R2: sổ yêu cầu FR-018a + runbook FR-018b).
 - Kết nối trực tiếp (API) với phần mềm khác hoặc Google Sheets; nhập hồ sơ khám, đồng ý, tệp hàng loạt → xem xét sau pilot.
 - Tách hồ sơ đã gộp nhầm → runbook.
 - Chia sẻ hồ sơ trẻ giữa các tổ chức khác nhau, chuyển trẻ sang tổ chức khác (ngoài xuất trọn bộ) → không làm (dữ liệu tenant tách biệt).
@@ -589,61 +650,23 @@ Các chỉ số SC-001, SC-002, SC-006, SC-008 đo bằng **prototype/sản ph�
 
 ## Definition of Done
 
-1. Spec được founder duyệt, Q1–Q3 đã trả lời; plan (có đánh giá dữ liệu cá nhân đầy đủ, cách tách biệt từng kênh dùng: DB, API, kho tệp, tác vụ nền, nhập/xuất, thông báo, log, sao lưu) đã duyệt.
+1. Spec được founder duyệt (Q1–Q3 đã trả lời 2026-12-03); plan (có đánh giá dữ liệu cá nhân đầy đủ, cách tách biệt từng kênh dùng: DB, API, kho tệp, tác vụ nền, nhập/xuất, thông báo, log, sao lưu) đã duyệt.
 2. Acceptance scenarios US1–US11 đã triển khai và có test; TC-01 → TC-20 đã **thực sự chạy** và đạt, kết quả ghi trong báo cáo hoàn thành.
 3. Ma trận quyền 002 đã kiểm tra đủ ô; test truy cập chéo tenant và chéo chi nhánh đạt.
 4. Luồng quan trọng (phân quyền theo trẻ, đồng ý, chuyển chi nhánh) có test viết trước (Hiến chương VII).
 5. Giao diện responsive 360 px → máy tính; đủ trạng thái tải/rỗng/lỗi/offline.
-6. Bộ dữ liệu giả lập 7 chi nhánh và prototype đã dùng trong ≥ 1 vòng kiểm thử UX; kết quả SC-008 được ghi lại.
+6. Bộ dữ liệu giả lập 7 chi nhánh và prototype đã dùng trong ≥ 1 vòng kiểm thử UX; kết quả SC-008 được ghi lại (kể cả khi chưa đủ 14 người) và phản hồi đã cập nhật vào backlog.
 7. Dữ liệu 002 có trong chức năng xuất; threat-model được cập nhật cho bề mặt mới (tệp y tế, nhập liệu, liên kết phụ huynh).
 8. Giới hạn còn tồn tại và việc chờ NB-03 được ghi nhận; demo bằng dữ liệu giả lập cho founder.
-
-## Câu hỏi làm rõ (cần founder quyết)
-
-Ba câu hỏi dưới đây tương ứng với 3 marker `[NEEDS CLARIFICATION]` trong spec. Các chi tiết khác đã tự quyết và ghi ở Assumptions.
-
-### Q1 — Phạm vi đồng ý và quyền dữ liệu trong 002 (D-02 đang Pending)
-
-**Context**: FR-017/FR-018 — 002 ghi nhận đồng ý theo mục đích, chặn xử lý khi thiếu đồng ý, và ghi nhận rút đồng ý do nhân viên nhập; xử lý xóa/giữ dữ liệu sau khi rút và yêu cầu xuất/xóa theo runbook thủ công.
-
-**What we need to know**: Founder chọn phương án nào cho D-02?
-
-| Option | Answer | Implications |
-|--------|--------|--------------|
-| A | Feature 014 riêng ở R3; 002 làm phần lõi như spec hiện tại (ghi nhận + chặn + nhân viên ghi nhận rút đồng ý + xuất trọn bộ một trẻ) | R1 gọn; R1–R2 xử lý yêu cầu xuất/xóa bằng runbook; ~3 tuần công ở R3 (đề xuất) |
-| B | Gộp toàn bộ vào 002: thêm cấu hình chính sách lưu trữ, xóa theo thời hạn, quy trình yêu cầu truy cập/xóa có hạn xử lý | Đầy đủ sớm; 002 dài thêm ~2 tuần; phụ huynh vẫn chưa tự phục vụ vì chưa có 009 |
-| C | Để sau R5 | Rủi ro pháp lý khi pilot có phụ huynh; không khuyến nghị |
-| Custom | Nêu phương án khác | — |
-
-### Q2 — Ai được xem nội dung hồ sơ khám/chẩn đoán (S3)?
-
-**Context**: FR-033 và ma trận quyền 002 — Chuyên gia phụ trách luôn xem được; Hành chính, Phụ huynh (ở 002), QT SaaS không bao giờ; Giáo viên luôn thấy lưu ý an toàn và nhu cầu hỗ trợ.
-
-**What we need to know**: Chủ trung tâm, Quản lý chi nhánh và Giáo viên phụ trách có được xem **nội dung** hồ sơ khám (kết quả, khuyến nghị, tệp y tế) không?
-
-| Option | Answer | Implications |
-|--------|--------|--------------|
-| A | Chuyên gia phụ trách + Chủ TT + Quản lý chi nhánh xem đầy đủ; Giáo viên phụ trách chỉ thấy **khuyến nghị chuyên môn** (không thấy kết quả chẩn đoán, không mở tệp) | Cân bằng vận hành và quyền tối thiểu; giáo viên đủ thông tin để dạy (đề xuất) |
-| B | Chỉ Chuyên gia phụ trách xem nội dung; Chủ TT/Quản lý chỉ thấy siêu dữ liệu (cơ sở, ngày, trạng thái xác minh) trừ khi được Chuyên gia/Chủ TT cấp quyền xem từng hồ sơ có thời hạn | Riêng tư cao nhất; quản lý khó hỗ trợ xác minh và giải quyết khiếu nại; thêm cơ chế cấp quyền tạm |
-| C | Mọi nhân sự chuyên môn được phân công (Chuyên gia + Giáo viên) và quản lý xem đầy đủ | Đơn giản nhất; rộng hơn mức cần thiết với dữ liệu sức khỏe của trẻ |
-| Custom | Nêu phương án khác | — |
-
-### Q3 — Quy trình và người xác minh quan hệ giám hộ
-
-**Context**: FR-027, User Story 6 — chỉ liên kết đã xác minh mới cấp quyền xem trẻ (D-27); hệ thống chỉ lưu loại bằng chứng, không lưu số hay bản sao giấy tờ.
-
-**What we need to know**: Xác minh được thực hiện thế nào và bởi ai (trong khi chờ NB-03 xác nhận danh mục giấy tờ)?
-
-| Option | Answer | Implications |
-|--------|--------|--------------|
-| A | Gặp trực tiếp, đối chiếu bản gốc giấy tờ (giấy khai sinh của trẻ hoặc quyết định giám hộ + giấy tờ tùy thân); người xác minh là **Quản lý chi nhánh hoặc Chủ TT** | Thống nhất với C2 của 001 (gặp trực tiếp); quản lý tốn thêm thời gian khi onboard (đề xuất) |
-| B | Như A nhưng **Nhân viên hành chính** cũng được xác minh (họ là người tiếp nhận hồ sơ nhập học) | Nhanh hơn khi onboard nhiều phụ huynh; mở quyền cấp truy cập dữ liệu trẻ cho thêm một vai trò |
-| C | Như A hoặc B, cộng thêm **xác minh hàng loạt** dựa trên hồ sơ nhập học sẵn có của trung tâm (người giám hộ đã ký hợp đồng nhập học, số điện thoại khớp) với xác nhận của Quản lý chi nhánh | Onboard 7 chi nhánh nhanh; độ chắc chắn thấp hơn; cần NB-03 chấp thuận |
-| Custom | Nêu phương án khác | — |
+9. Sáu runbook R1–R6 (FR-018b) đã viết, có người chịu trách nhiệm, được diễn tập ít nhất một lần bằng dữ liệu giả lập; phần pháp lý đánh dấu "chờ xác nhận trước G3 (NB-03)".
 
 ## Assumptions
 
-- **Phương án mặc định khi chưa có câu trả lời** (để plan có thể chuẩn bị): Q1 = A, Q2 = A, Q3 = A. Spec không được coi là đã duyệt cho tới khi founder trả lời.
+- Quyết định Q1–Q3 của founder (2026-12-03) ghi ở mục Clarifications. Spec chưa được coi là đã duyệt cho tới khi founder duyệt toàn văn.
+- Mở nội dung S3 có lý do: danh mục 5 lý do cố định, phiên 30 phút cho một trẻ, ghi chú 10–200 ký tự (chi tiết triển khai tự quyết; điều chỉnh sau kiểm chứng).
+- Sổ yêu cầu dữ liệu: hạn mặc định 30 ngày, cảnh báo khi còn ≤ 7 ngày; giá trị chờ xác nhận trước G3 (NB-03).
+- Trạng thái đầy đủ dùng 8 nhóm cố định (FR-043a); ngưỡng "≥ 3/9 lĩnh vực" là giả định, điều chỉnh sau kiểm chứng 7 chi nhánh.
+- Nháp tạo hồ sơ hết hạn sau 7 ngày (thống nhất với FR-073).
 - 7 chi nhánh thử nghiệm thuộc **một** tổ chức (Q-11, như 001); kiểm tra trùng và người giám hộ dùng chung có phạm vi tổ chức.
 - **Không có dữ liệu trẻ thật** ở bất kỳ môi trường nào cho tới khi qua cổng FR-116 và founder bật khóa "dữ liệu thật" (FR-069); trước đó mọi kiểm thử, prototype, nhập liệu dùng dữ liệu giả lập đánh dấu rõ (D-21, D-25).
 - Hồ sơ trẻ thuộc module lõi `core` (luôn bật); 002 không thêm khóa module mới. Feature sau (009, 006, 010) tự kiểm tra module của mình **và** trạng thái đồng ý (M4, M5).
