@@ -88,7 +88,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [X] T039 [P] [US1] E2E tạo tổ chức → mời → kích hoạt → MFA → Tổng quan, trong `apps/web/tests/e2e/us1-org-bootstrap.spec.ts` (TC-01)
+- [X] T039 [P] [US1] E2E tạo tổ chức → mời → kích hoạt → MFA → Tổng quan, trong `apps/web/tests/e2e/full-us1-org-bootstrap.spec.ts` (E2E toàn hệ thống) (TC-01)
 - [X] T040 [P] [US1] Integration lời mời hết hạn/đã dùng, phản hồi không lộ thông tin, trong `apps/api/tests/integration/tenancy/invitations.test.ts` (TC-19 phần lời mời)
 - [X] T041 [P] [US1] Security QT SaaS chỉ thấy dữ liệu quản trị, mọi đường vào dữ liệu tenant bị từ chối ở API **và** DB (role `app_platform`), trong `apps/api/tests/isolation/platform-admin.test.ts` (TC-20, FR-025)
 - [X] T042 [P] [US1] Integration MFA: thiết lập, xác minh, chặn dùng lại mã trong cùng bước, mã khôi phục MFA 10 mã một lần, bắt buộc với QT SaaS/Chủ TT, trong `apps/api/tests/integration/identity/mfa.test.ts` (TC-28 phần US1, FR-014)
@@ -115,9 +115,9 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [X] T051 [P] [US2] E2E tạo chi nhánh + chỉ định quản lý; ngừng hoạt động chi nhánh, trong `apps/web/tests/e2e/us2-branches.spec.ts` (TC-21)
-- [X] T052 [P] [US2] E2E chuyển vai trò/tổ chức, menu đúng 4 nhóm, trong `apps/web/tests/e2e/us2-role-switch.spec.ts` (TC-22)
-- [X] T053 [P] [US2] E2E tài khoản tên đăng nhập: mã kích hoạt 72 giờ, dùng một lần, bắt buộc đặt mật khẩu, trong `apps/web/tests/e2e/us2-username-account.spec.ts` (TC-27)
+- [X] T051 [P] [US2] E2E tạo chi nhánh + chỉ định quản lý; ngừng hoạt động chi nhánh, trong `apps/web/tests/e2e/full-us2-management.spec.ts` (toàn hệ thống) + `stub-branches.spec.ts` (TC-21)
+- [X] T052 [P] [US2] E2E chuyển vai trò/tổ chức, menu đúng 4 nhóm, trong `apps/web/tests/e2e/full-us2-management.spec.ts` (toàn hệ thống) + `stub-role.spec.ts` (TC-22)
+- [X] T053 [P] [US2] E2E tài khoản tên đăng nhập: mã kích hoạt 72 giờ, dùng một lần, bắt buộc đặt mật khẩu, trong `apps/web/tests/e2e/full-us2-management.spec.ts` (toàn hệ thống) + `stub-staff.spec.ts` (TC-27)
 - [X] T054 [P] [US2] Integration leo thang quyền: QL CN gán Chủ TT/chi nhánh khác bị từ chối; FR-010a với người có vai trò ở CN khác hoặc tổ chức khác; không vô hiệu hóa Chủ TT cuối cùng, trong `apps/api/tests/integration/tenancy/role-assignment.test.ts` (TC-06, TC-10, TC-18)
 - [X] T055 [P] [US2] Unit cơ chế quyền theo đối tượng: vai trò Phụ huynh không truy cập đối tượng nào khi chưa có nguồn quyền xác minh; thu hồi có hiệu lực ngay, trong `apps/api/tests/unit/authz/subject-access.test.ts` (TC-41, TC-46, FR-008a)
 - [X] T056 [P] [US2] Integration QL CN bị bắt buộc MFA trước khi dùng quyền quản trị, trong `apps/api/tests/integration/identity/mfa-enforcement.test.ts` (TC-28 phần US2)
@@ -155,12 +155,12 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [X] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/identity/deactivation.test.ts` (TC-07, SC-004)
-- [X] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/password-reset.test.ts` (TC-08)
-- [X] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/session-policy.test.ts` và `apps/web/tests/e2e/us4-token-storage.spec.ts` (TC-29, TC-51)
-- [X] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/us4-sessions.spec.ts` (TC-35)
-- [X] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/security-notifications.test.ts` (TC-32, TC-49)
-- [X] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/lockout-dos.test.ts` (TC-09, TC-50)
+- [X] T066 [P] [US4] Integration vô hiệu hóa → thu hồi phiên ở request kế tiếp, trong `apps/api/tests/integration/tenancy/role-assignment.test.ts` (mục deactivation) (TC-07, SC-004)
+- [X] T067 [P] [US4] Integration quên mật khẩu qua email: phản hồi giống nhau, liên kết một lần 30 phút, thu hồi phiên, trong `apps/api/tests/integration/identity/account-lifecycle.test.ts` (TC-08)
+- [X] T068 [P] [US4] Integration mô hình phiên: bảng FR-017 theo vai trò; "ghi nhớ thiết bị" chỉ cho GV/CG/PH; mức chặt nhất khi nhiều vai trò; access token 15 phút; refresh token dùng một lần + reuse → thu hồi; cửa sổ race 10 giây cùng thiết bị; danh sách nguyên nhân thu hồi; xác thực lại 15 phút; kiểm tra không token nào nằm trong storage JS (đồng hồ tiêm), trong `apps/api/tests/integration/identity/auth-flow.test.ts` + `account-lifecycle.test.ts` và `apps/web/tests/e2e/full-us4-session.spec.ts` (TC-29, TC-51)
+- [X] T069 [P] [US4] E2E danh sách phiên, đăng xuất từng phiên/tất cả phiên khác, trong `apps/web/tests/e2e/full-us4-session.spec.ts` + `stub-profile.spec.ts` (TC-35)
+- [X] T070 [P] [US4] Integration thông báo bảo mật cho từng sự kiện FR-016b + thiết bị mới FR-016a, trong `apps/api/tests/integration/identity/account-lifecycle.test.ts` (TC-32, TC-49)
+- [X] T071 [P] [US4] Integration khóa tài khoản từ nhiều nguồn, chủ tài khoản vẫn vào được từ thiết bị đã biết hoặc mở khóa qua email, trong `apps/api/tests/integration/identity/account-lifecycle.test.ts` + `throttle.test.ts` (TC-09, TC-50)
 
 ### Triển khai
 
@@ -206,9 +206,9 @@ description: "Task list — 001 foundation auth & tenancy"
 
 ### Tests trước
 
-- [X] T087 [P] [US7] Integration C1: mã khôi phục tài khoản (5 mã, một lần, nhắc khi ≤ 2), mã khôi phục MFA, thiết bị xác thực thứ hai, giới hạn thử sai không phá mã, trong `apps/api/tests/integration/identity/recovery-c1.test.ts` (TC-47)
-- [X] T088 [P] [US7] Integration C2: chỉ tài khoản một tổ chức và không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản; chỉ `in_person`; biên bản không lưu số/ảnh giấy tờ; mã 24 giờ; thu hồi phiên, trong `apps/api/tests/integration/identity/recovery-c2.test.ts` (TC-34, TC-48)
-- [X] T089 [P] [US7] Integration phòng ngừa + thay thế tài khoản: tài khoản đặc quyền/nhiều tổ chức thiếu ≥ 2 phương thức bị chặn quyền quản trị; C2 với tài khoản nhiều tổ chức/quản trị bị từ chối; thay thế tài khoản (vô hiệu cũ, cấp mới, chuyển quyền Chủ TT, audit liên kết); không có endpoint C3; QT SaaS không có chức năng đặt lại, trong `apps/api/tests/integration/identity/recovery-prevention.test.ts` (TC-33)
+- [X] T087 [P] [US7] Integration C1: mã khôi phục tài khoản (5 mã, một lần, nhắc khi ≤ 2), mã khôi phục MFA, thiết bị xác thực thứ hai, giới hạn thử sai không phá mã, trong `apps/api/tests/integration/identity/recovery.test.ts` (TC-47)
+- [X] T088 [P] [US7] Integration C2: chỉ tài khoản một tổ chức và không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản; chỉ `in_person`; biên bản không lưu số/ảnh giấy tờ; mã 24 giờ; thu hồi phiên, trong `apps/api/tests/integration/identity/recovery.test.ts` (TC-34, TC-48)
+- [X] T089 [P] [US7] Integration phòng ngừa + thay thế tài khoản: tài khoản đặc quyền/nhiều tổ chức thiếu ≥ 2 phương thức bị chặn quyền quản trị; C2 với tài khoản nhiều tổ chức/quản trị bị từ chối; thay thế tài khoản (vô hiệu cũ, cấp mới, chuyển quyền Chủ TT, audit liên kết); không có endpoint C3; QT SaaS không có chức năng đặt lại, trong `apps/api/tests/integration/identity/recovery.test.ts` (TC-33)
 
 ### Triển khai
 
@@ -239,7 +239,7 @@ description: "Task list — 001 foundation auth & tenancy"
 
 - [X] T100 [P] Seed dữ liệu giả lập 2 tổ chức (cờ `organizations.is_synthetic`), từ chối chạy khi `APP_ENV=production`, trong `apps/api/src/db/seed/synthetic.ts` + test `apps/api/tests/integration/seed.test.ts` (FR-038, TC-40)
 - [X] T101 [P] Test bảo mật tổng hợp: quét log/audit tìm bí mật và dữ liệu nhạy cảm sau bộ test; ID không tuần tự; URL/báo lỗi không chứa dữ liệu nhạy cảm, trong `apps/api/tests/security/leak-scan.test.ts` (TC-12, TC-39)
-- [X] T102 [P] E2E accessibility + trạng thái tải/rỗng/lỗi mọi màn hình 001 (axe), trong `apps/web/tests/e2e/a11y.spec.ts` (TC-15, TC-02)
+- [X] T102 [P] E2E accessibility + trạng thái tải/rỗng/lỗi mọi màn hình 001 (axe), trong axe trong mọi `apps/web/tests/e2e/stub-*.spec.ts` và `full-*.spec.ts` (TC-15, TC-02)
 - [X] T103 [P] Compose production (`infra/compose/prod.yml`: caddy, web, api, worker, postgres, pgbackrest) + pgBackRest mã hóa, WAL `archive_timeout=60s`, giữ 35 ngày; TLS qua Caddy, mã hóa đĩa/DB/object storage (FR-030, FR-033, R-18)
 - [X] T104 Runbook + diễn tập khôi phục đo RTO ≤ 4 giờ, RPO ≤ 15 phút, trong `infra/runbooks/backup-restore.md` và script `infra/scripts/restore-drill.sh` (TC-13, TC-55, SC-008)
 - [X] T105 [P] Runbook triển khai/rollback + CI migration up → down → up, trong `infra/runbooks/deploy-rollback.md` (TC-26)

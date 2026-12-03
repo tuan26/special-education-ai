@@ -153,11 +153,11 @@ Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, em
 
 ### 2.8 `credential_tokens` (identity)
 
-Token dùng một lần: `id, user_id, kind (email_reset|email_unlock|email_verify), token_hash, issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút), used_at`. Mã đặt lại C2 nằm ở `recovery_requests.reset_code_hash` (24 giờ), không ở bảng này. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+Token dùng một lần: `id, user_id, kind (email_reset|email_unlock|email_verify), token_hash, target_email (chỉ cho `email_verify`: địa chỉ mới chờ xác nhận, chữ thường), issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút), used_at`. Mã đặt lại C2 nằm ở `recovery_requests.reset_code_hash` (24 giờ), không ở bảng này. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
 
 ### 2.9a `mfa_factors` (identity)
 
-`id, user_id, label (1–40 ký tự), secret_enc (AES-256-GCM), key_version, last_used_step, created_at, last_used_at, deleted_at`. Tối đa 2 dòng chưa xóa cho mỗi `user_id` (kiểm tra trong service + unique một phần theo vị trí).
+`id, user_id, label (1–40 ký tự), secret_enc (AES-256-GCM), key_version, last_used_step, created_at, last_used_at, deleted_at, confirmed_at` (`confirmed_at` NULL = đang thiết lập, chưa dùng được; chỉ thiết bị đã xác nhận bằng mã hợp lệ mới tính). Tối đa 2 dòng chưa xóa cho mỗi `user_id` (kiểm tra trong service + unique một phần theo vị trí).
 
 ### 2.9 `mfa_recovery_codes` (identity)
 

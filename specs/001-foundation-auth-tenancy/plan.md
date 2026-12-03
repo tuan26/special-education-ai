@@ -230,3 +230,11 @@ Không có vi phạm Hiến chương cần biện minh. Ghi chú về độ ph�
 | Xác thực tự xây (mỏng) | Yêu cầu D-11, D-16, D-17 và RLS ngữ cảnh đặc thù | Thư viện có sẵn phải tùy biến sâu, dễ sai hơn; dịch vụ ngoài trái ưu tiên D-05 |
 | Chuỗi hash cho nhật ký kiểm toán | Phát hiện sửa đổi kể cả bởi người có quyền DB (FR-028a) | Chỉ dùng quyền + trigger thì không phát hiện được người có quyền chủ sở hữu |
 | Bảng `refresh_tokens` riêng (refresh token dùng một lần) | Founder yêu cầu tách access/refresh/session; phát hiện token reuse (D-17c) | Một token phiên duy nhất không tách được access/refresh |
+| Trigger ràng buộc trì hoãn giữ ≥ 1 Chủ TT (migration 0007) | Lớp bảo vệ thứ hai cho FR-020 khi kiểm tra ở ứng dụng bị bỏ qua | Chỉ kiểm tra ở ứng dụng thì một lỗi code có thể làm tổ chức mất chủ |
+| Hàm `SECURITY DEFINER` hẹp cho tra cứu trước xác thực và khôi phục (0006, 0009, 0010) | Đọc đúng một dòng cần thiết khi chưa có ngữ cảnh, giữ RLS FORCE cho mọi bảng | Mở quyền đọc bảng cho `app_user` làm mất tác dụng RLS |
+| Token liên kết (mời, đặt lại, mở khóa, xác nhận email) sinh **trong job** | Token gốc không bao giờ nằm trong bảng hàng đợi | Sinh ở API rồi đưa vào payload job sẽ để lộ token trong DB |
+| Liên kết tải ký 5 phút **kèm** kiểm tra phiên + quyền mỗi lượt tải | FR-031(a): thu hồi quyền có hiệu lực ngay kể cả với liên kết đã cấp | Liên kết ký đơn thuần là bearer token, không thu hồi được |
+| Thư viện `sharp` (native) + `file-type` | FR-031a: xác định định dạng theo nội dung và mã hóa lại ảnh để loại metadata | Chỉ kiểm tra đuôi tệp không đạt FR-031a |
+| `exceljs` | FR-039 xuất XLSX | Chỉ CSV không đáp ứng yêu cầu XLSX |
+| Harness E2E toàn hệ thống (Docker: PostgreSQL + Mailpit, API + worker thật) | Founder yêu cầu E2E với hệ thống thật, phân biệt với E2E giả lập | Chỉ E2E giả lập không kiểm chứng được email, job, cookie qua proxy |
+
