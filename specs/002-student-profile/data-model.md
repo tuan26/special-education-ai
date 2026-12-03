@@ -325,7 +325,7 @@ FR-043), `confirmed_by`, `updated_at`.
 | facility_name | text | 1–200 (văn bản tự do, gợi ý từ tên đã dùng) |
 | facility_type | text | `hospital\|clinic\|assessment_center\|other` |
 | examined_on | date | ≤ hôm nay |
-| provided_by | text | `guardian\|facility_direct` |
+| provided_by | text | `guardian\|facility_direct`; CHECK `record_type <> 'diagnosis' OR provided_by = 'guardian'` (Hiến chương I, FR-031) |
 | verification_status | text | `unverified\|verified\|unverifiable\|superseded` |
 | verified_by, verified_at | | `verified_by <> created_by` khi `second_verifier_required` (trigger) |
 | verification_document_type | text | `original\|certified_copy` |
@@ -417,7 +417,7 @@ bị xóa khi `purge_after` (giữ số dòng, trạng thái, mã lỗi).
 
 ### 2.11 Thông báo trong ứng dụng (platform — mở rộng)
 
-**`in_app_notifications`** — RLS tenant **AND** `user_id = app_current_user()`
+**`in_app_notifications`** — SELECT/UPDATE: RLS tenant **AND** `user_id = app_current_user()`; INSERT: RLS tenant **AND** `user_id` là người dùng có membership `active` trong tổ chức hiện hành (để `notifyUser` gửi cho người khác trong cùng tổ chức; không đọc lại được — không dùng `RETURNING`)
 
 `id`, `organization_id`, `user_id`, `kind` (`guardian_link.status_changed|import.finished|transfer.pending|dsr.due_soon|…`),
 `ref_type`, `ref_id`, `created_at`, `read_at`. Nội dung từ mẫu cố định theo `kind`, không dữ liệu trẻ (FR-030, FR-072).
@@ -444,7 +444,14 @@ bị xóa khi `purge_after` (giữ số dòng, trạng thái, mã lỗi).
 | `consent_purpose_state(student_id, purpose_code) → text` | consent | trạng thái hiệu lực (R2-05) |
 | `consent_withdrawal_handler(student_id, purpose_code) → uuid` | consent | người xử lý mục follow-up đang mở (để `app_student_levels` cho phép) |
 | `platform_set_data_controls(org_id, …, reason)` | consent | chỉ `app_platform` EXECUTE |
+| `students_job_*`, `imports_job_purge`, `consent_job_due_requests` | students / imports / consent | thao tác bảo trì của job hệ thống (§3.3); chỉ `app_job` EXECUTE |
 | Trigger `students_real_data_guard`, `guardian_relationship_reverify`, `guardian_link_guard`, `consent_records_guard`, `consent_immutable`, `ea_verifier_guard`, `ea_contents_immutable`, `append_only_guard` (record_revisions, timeline_events, prior_educational_assessments) | | §2 |
+
+Quy tắc chung cho mọi hàm `SECURITY DEFINER` của 002: kiểm tra `session_user` thuộc danh sách role được phép, `app_current_org()`
+khác NULL, và chỉ đọc/ghi dòng của tổ chức đó (mẫu `record_audit` của 001). Hàm trả thông tin về **một trẻ cụ thể**
+(`consent_purpose_state`, `students_teacher_contact`, `students_relationship_can_consent`) trả kết quả "không có" (`none`/rỗng/false)
+khi `app_student_levels(student_id)` của người gọi rỗng; `students_teacher_contact` chỉ trả khi người gọi có `S2` qua phân công
+giáo viên. Consent gate vì thế fail-closed khi người gọi không có quyền với trẻ.
 
 ### 3.1 Quy tắc `app_student_levels` (giống hàm TS `computeStudentLevels`; contracts/permissions.md §3 là nguồn)
 
@@ -464,8 +471,31 @@ còn hiệu lực. Trẻ `merged` → chỉ đọc (mức giữ nguyên, ghi b�
 | khác / thiếu ngữ cảnh | | ∅ |
 
 Gỡ khi rút đồng ý: M1 `withdrawn|conflict` → bỏ `S2`, `S2F` (trừ owner và người xử lý follow-up; mục `safety_note` vẫn
-đọc được ở mức S2 riêng qua policy bổ sung — FQ-4); M2 `withdrawn|conflict` → bỏ `S3M`, `S3` (trừ owner, người xử lý).
+đọc được ở mức S2 riêng qua policy bổ sung — **mở rộng FQ-4 sang M1, chưa có trong spec FR-018: chờ founder quyết FQ-6**,
+xem analysis-report; khi founder quyết khác, chỉ sửa policy bổ sung này); M2 `withdrawn|conflict` → bỏ `S3M`, `S3` (trừ owner, người xử lý).
 Mức `S2` của bảng `shared_recommendations` cũng bị bỏ khi M2 rút (khuyến nghị đã tự thu hồi).
+
+### 3.2 Ghi dữ liệu S3 khi người ghi chưa có quyền đọc S3 (FR-033, `s3.create`)
+
+Chủ TT, QL chi nhánh, Chuyên gia tư vấn có quyền `s3.create` nhưng chỉ có `S3M` khi chưa mở có lý do. Policy tách theo lệnh:
+- `external_assessment_contents`, `external_assessment_documents`, `student_documents` (dòng `sensitivity = 'S3'`):
+  **SELECT/UPDATE** cần `'S3' = ANY(app_student_levels(student_id))`; **INSERT** (`WITH CHECK`) cần `'S3M' = ANY(levels)` **và**
+  dòng cha `external_assessments.created_by = app_current_user()` trong cùng transaction tạo/đính chính (với tài liệu S3:
+  `uploaded_by = app_current_user()`). Không policy nào cho phép đọc lại nội dung vừa ghi khi thiếu `S3`.
+- Service ghi S3 **không dùng `RETURNING`** trên các bảng này; "người tạo thấy nội dung mình đang nhập" (FR-033) là dữ liệu
+  còn trên màn hình nhập (phía client), không đọc lại từ DB. Đính chính (`corrections`) vẫn cần `S3` (đọc bản gốc).
+- Test: T015 (truy vấn trực tiếp), T086 (tạo bởi owner/QL không có phiên → tạo được, đọc lại → 0 dòng).
+
+### 3.3 Tác vụ nền hệ thống (actor `system:*`, không có người dùng/vai trò)
+
+Job hệ thống chạy bằng `app_job` với `app.org_id` của tổ chức (001 R-12), **không** có `app.active_role` → `app_student_levels`
+trả rỗng, nên job **không** đọc/ghi trực tiếp bảng dữ liệu trẻ. Mỗi thao tác bảo trì là một hàm `SECURITY DEFINER` hẹp, chỉ
+`app_job` được EXECUTE, kiểm tra `session_user = 'app_job'` và `app_current_org()`, chỉ thực hiện đúng một việc, không trả dữ
+liệu cá nhân (chỉ ID/số lượng):
+`students_job_purge_drafts()`, `students_job_expire_transfers()`, `students_job_apply_transfer(transfer_id)`,
+`students_job_end_invalid_assignments()`, `imports_job_purge()`, `consent_job_due_requests() → setof (request_id, assignee_user_id)`.
+Không role nào có `BYPASSRLS`; không policy chung nào mở bảng 002 cho `app_job` (Hiến chương VI). Job do người dùng khởi tạo
+(`imports.*`, `export.student_bundle`) chạy với `activeRole` của người đó trong payload đã ký và chịu đủ RLS theo trẻ.
 
 ## 4. Kiểm tra dữ liệu (validation) chính
 
@@ -492,8 +522,8 @@ Mức `S2` của bảng `shared_recommendations` cũng bị bỏ khi M2 rút (kh
 | 16 | `0016_guardians` | `guardians`, `guardian_relationships`, `guardian_account_links`; trigger xác minh lại/thu hồi; `guardians_exist_in_org`, `students_teacher_contact`, `students_relationship_can_consent` |
 | 17 | `0017_consent` | `consent_purposes` (seed mẫu), `consent_form_versions`, `consent_records`, `consent_record_items`, `data_subject_requests`, `consent_org_settings`, `org_data_controls`; `consent_purpose_state`, `consent_withdrawal_handler`, `platform_set_data_controls`; trigger bất biến |
 | 18 | `0018_student_records` | `sensitive_access_sessions`, `student_view_marks`, `development_profile_domains`, `student_profile_items`, `student_profile_section_states`, `prior_educational_assessments`, `record_revisions`, `external_assessments`, `external_assessment_contents`, `external_assessment_documents`, `shared_recommendations`, `student_documents`, `timeline_events`; trigger bất biến |
-| 19 | `0019_student_access_policies` | `app_student_levels`, `app_guardian_visible`; policy RLS trẻ cho mọi bảng 0015–0018 (một chỗ để rà soát) |
-| 20 | `0020_imports` | `import_batches`, `import_rows`, `import_mapping_templates`, `import_branch_locks`; FK `students.import_*`, `guardians.import_*` |
+| 19 | `0019_student_access_policies` | `app_student_levels`, `app_guardian_visible`; policy RLS trẻ cho mọi bảng 0015–0018 (một chỗ để rà soát), gồm policy ghi S3 tách lệnh (§3.2); hàm bảo trì job hệ thống của students/consent (§3.3) |
+| 20 | `0020_imports` | `import_batches`, `import_rows`, `import_mapping_templates`, `import_branch_locks`; FK `students.import_*`, `guardians.import_*`; `imports_job_purge` (§3.3). Thuộc Phase 2 (task T174) để bộ catalog/RLS của Phase 2 phủ đủ bảng §2a |
 
 CI chạy up → down → up (TC-26 của 001). `down` của 0019 gỡ policy trước khi 0018 xóa bảng.
 

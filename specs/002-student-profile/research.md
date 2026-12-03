@@ -140,7 +140,7 @@ ghi chú tài nguyên ở R2-09.
 
 - **Quyết định:** `external_assessments` (S3M: loại, cơ sở, ngày, nguồn cung cấp, trạng thái xác minh, liên kết
   `corrects_id`/`superseded_by_id`) và `external_assessment_contents` (S3: kết quả nguyên văn, khuyến nghị gốc, tên công
-  cụ, mã phân loại, cờ "chép một phần", nhận xét chuyên gia trung tâm — trường riêng). Trigger `ea_immutable_after_verify`
+  cụ, mã phân loại, cờ "chép một phần", nhận xét chuyên gia trung tâm — trường riêng). Trigger `ea_contents_immutable`
   chặn UPDATE nội dung khi đã xác minh; đính chính = bản ghi mới `corrects_id` + lý do, cần xác minh lại. "Người thứ hai":
   `student_org_settings.second_verifier_required` (mặc định true) → service + CHECK trigger `verified_by <> created_by`.
   `shared_recommendations` (S2): câu chữ biên tập ≤ 1.000 ký tự, chỉ tạo khi nguồn đã xác minh, chỉ Chuyên gia phụ trách;

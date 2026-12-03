@@ -4,14 +4,14 @@
 
 **Input**: Feature specification from `specs/002-student-profile/spec.md` (quyết định founder Q1–Q3 2026-12-03 + Clarifications lần 2)
 
-**Trạng thái**: Chờ founder duyệt plan (kèm thay đổi contract 001 ở §"Thay đổi contract 001" và câu hỏi FQ-1 → FQ-5).
+**Trạng thái**: Chờ founder duyệt plan (kèm thay đổi contract 001 ở §"Thay đổi contract 001" và câu hỏi FQ-1 → FQ-5; FQ-6, FQ-7 phát sinh từ `/speckit-analyze` — xem `analysis-report.md`).
 **Chưa được chạy `/speckit-implement`.**
 
 ## Summary
 
 002 xây hồ sơ trẻ — nguồn dữ liệu gốc cho 003–010 — trên nền 001, gồm: trẻ + vòng đời theo học + chuyển chi nhánh; người
 giám hộ, quan hệ, **xác minh quan hệ (V1)** và liên kết tài khoản phụ huynh; **phân công = nguồn quyền theo trẻ**; quyền
-theo phần hồ sơ **S0/S1/S2/S2F/S3M/S3** thực thi **hai lớp** (service + RLS với hàm `app_student_levels`), "mở có lý do"
+theo phần hồ sơ **S0/S1/S2/S2F/S3M/S3** (S2F = nhóm S2-GĐ của spec FR-025a; S3M = siêu dữ liệu S3) thực thi **hai lớp** (service + RLS với hàm `app_student_levels`), "mở có lý do"
 30 phút cho S3; **đồng ý theo mục đích** và **consent gate** dùng chung (chặn AI); sổ yêu cầu dữ liệu + runbook; hồ sơ phát
 triển 9 lĩnh vực + các mục có cấu trúc có phiên bản và nhãn nguồn N1–N6; hồ sơ khám lưu nguyên văn, xác minh người thứ hai,
 khuyến nghị chia sẻ cho giáo viên; tài liệu quét mã độc cục bộ (ClamAV); dòng thời gian dùng chung; nhập Excel/CSV qua
@@ -175,7 +175,7 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 ## Kế hoạch triển khai theo giai đoạn (đầu vào `/speckit-tasks`)
 
 1. **Nền (tuần tự, một agent):** mở rộng contract 001 (context, authz, platform files/scan/notifications/bundle, audit
-   index), migration 0014–0019, registry, hàm `app_student_levels` + `computeStudentLevels`, consent gate lõi, timeline
+   index), migration 0014–0020 (0020 nhập dữ liệu thuộc nền để catalog/RLS phủ đủ bảng), registry, hàm `app_student_levels` + `computeStudentLevels`, consent gate lõi, timeline
    registry, routes skeleton. **Viết trước**: catalog, RLS fail-closed, parity TS↔SQL, levels-matrix, consent state, real-data
    guard, S3 truy vấn trực tiếp.
 2. **Song song sau khi nền + contracts merge:** lane `students/core` (US1, US2, US6, US10), lane `consent` (US3), lane
@@ -202,6 +202,12 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 - ClamAV qua giao thức `INSTREAM` tự viết (không thêm thư viện client).
 - PDF tóm tắt bằng `pdfkit` với font Be Vietnam Pro tự host; không kết xuất PDF người dùng tải lên.
 - Màu và huy hiệu trạng thái/nguồn luôn có chữ (FR-084); route web dùng slug tiếng Việt như 001.
+- Ghi S3 khi người ghi chỉ có S3M (Chủ TT/QL/CG tư vấn tạo hồ sơ khám): policy INSERT tách khỏi SELECT, service không dùng
+  `RETURNING` (data-model §3.2) — người tạo không đọc lại được nội dung khi chưa mở có lý do.
+- Job hệ thống (`system:*`) không có vai trò nên không qua được RLS theo trẻ; mỗi thao tác bảo trì là một hàm `SECURITY DEFINER`
+  hẹp chỉ `app_job` gọi được (data-model §3.3), theo mẫu `record_audit` của 001; không BYPASSRLS, không policy mở cho `app_job`.
+- Hồ sơ khám loại `diagnosis` chỉ nhận nguồn `guardian` (CHECK, Hiến chương I).
+- Sự kiện dòng thời gian của 002 được đăng ký sẵn ở Phase 2 (T033); mỗi lane tự phát sự kiện trong dịch vụ của mình.
 
 ## Rủi ro và cách giảm thiểu
 

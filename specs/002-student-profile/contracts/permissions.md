@@ -47,10 +47,10 @@ có action nào dưới đây (001/FR-025).
 | `profile.add_quick_items` | — | — | PC | PC | — | — | sở thích, điểm mạnh, động lực, cách hỗ trợ hữu ích, mốc |
 | `profile.edit_items` | — | — | PC | — | — | — | nhu cầu hỗ trợ, lưu ý an toàn, phương pháp đã áp dụng, yếu tố môi trường; M2 với nội dung sức khỏe |
 | `profile.share_family_priority` | O | B | PCL | — | — | — | cờ "chia sẻ với giáo viên" |
-| `prior_assessment.create` | — | — | PC | — | — | — | |
+| `prior_assessment.create` | — | — | PCL | — | — | — | FR-038a: người có quyền sửa hồ sơ phát triển (Chuyên gia phụ trách) |
 | `s3.read_meta` (S3M) | O | B | PC | — | — | — | |
 | `s3.read_content` (S3) | R | R | PCL; PCT+R | — | — | — | FQ-2 |
-| `s3.create` | O | B | PC | — | — | — | M2 |
+| `s3.create` | O | B | PC | — | — | — | M2; ghi được khi chỉ có S3M nhưng không đọc lại nội dung (data-model §3.2); loại `diagnosis` chỉ nguồn `guardian` |
 | `s3.verify` | R | — | PCL; PCT+R | — | — | — | người thứ hai (FR-035) |
 | `s3.share_recommendation` | — | — | PCL | — | — | — | nguồn đã xác minh (FR-033c) |
 | `shared_recommendation.read` | O | B | PC | PC | — | — | |
