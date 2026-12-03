@@ -262,10 +262,11 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T119 Vòng khóa MFA/job có phiên bản, CLI `ops:reencrypt-mfa`, diễn tập xoay khóa bằng khóa giả lập (CHK043) — `tests/security/key-rotation.test.ts`
 - [X] T120 Sửa các phát hiện của review bảo mật độc lập H1, M1, M2, L1, L2, L4, L5, L7 (migration 0012, 0013) — `tests/security/{throttle-concurrency,mfa-pending-routes,refresh-race,review-hardening}.test.ts`
 - [X] T121 Vá advisory dependency (override), gỡ gói không dùng, vá OS và gỡ npm khỏi image runtime (Trivy xanh)
-- [ ] T122 [US7] Thu hồi yêu cầu C2 đang chờ khi người dùng tự đổi mật khẩu hoặc MFA (review L3) — trước pilot
-- [ ] T123 Cấp quyền theo cột cho `users.password_hash` (review L6) — đợt hardening
-- [ ] T124 Kiểm `users.status` khi xác thực và refresh (review L8) — khi có chức năng vô hiệu hóa toàn hệ thống
+- [ ] T122 [US7] Kiểm lại điều kiện đủ của C2 tại thời điểm dùng mã; vô hiệu mã khi điều kiện khôi phục không còn hợp lệ, gồm khi người dùng tự đổi mật khẩu hoặc MFA (review L3) — ưu tiên đợt hardening gần nhất; bắt buộc trước pilot dữ liệu thật (founder 2026-12-03)
+- [ ] T123 Quyền tối thiểu với `users.password_hash`: phân quyền theo cột hoặc cơ chế truy cập thông tin xác thực riêng (review L6) — bắt buộc trước dữ liệu thật (founder 2026-12-03)
+- [ ] T124 Vô hiệu hóa tài khoản toàn hệ thống phải thu hồi các phiên hiện tại; kiểm `users.status` khi xác thực và refresh (review L8) — xử lý trước khi chức năng vô hiệu hóa được sử dụng (founder 2026-12-03)
 - [X] T125 Giới hạn lượt thử khi đổi mật khẩu và tắt MFA (re-review N1) — `tests/security/throttle-concurrency.test.ts`
+- [X] T126 Regression test gửi đồng thời mã C1, C2 và mã kích hoạt theo PoC của reviewer (40 yêu cầu song song: tối đa 5 được kiểm; mã đúng bị từ chối khi đang khóa và vẫn dùng được sau khi hết khóa) — `tests/security/throttle-concurrency.test.ts`
 
 ---
 

@@ -7,7 +7,7 @@
 
 | Mức | Trạng thái |
 |---|---|
-| Implementation Complete | ✅ Đạt (119/125 task). Còn T109, T114, T115 (cần người thật) và T122, T123, T124 (review Low L3, L6, L8; làm trước pilot) |
+| Implementation Complete | ✅ Đạt (120/126 task). Còn T109, T114, T115 (cần người thật) và T122, T123, T124 (review Low L3, L6, L8) |
 | Technical Verification Complete | ✅ Đạt, có giới hạn: test local + CI xanh; G2 25/27, CHK060 và CHK069 ⛔ chờ staging |
 | G2 Approved | ⏳ Chờ founder duyệt |
 | Production Ready | ❌ Chưa (chưa có staging, G3 0/12, chưa pentest, chưa có T109, T114, T115) |
@@ -26,7 +26,7 @@ Chi tiết: [`acceptance-report.md`](acceptance-report.md). Hướng dẫn demo:
   - US6: cài đặt tổ chức, logo, bật/tắt module.
   - US7: khôi phục tài khoản C1/C2.
 - Có thêm khu quản trị nền tảng (QT SaaS) và Phase 10 vận hành: ảnh Docker, compose, sao lưu/khôi phục, runbook, CI.
-- 119/125 task xong. Còn 3 task cần người thật tham gia và 3 task hardening (mục 5).
+- 120/126 task xong. Còn 3 task cần người thật tham gia và 3 task hardening (mục 5).
 - Không mở rộng phạm vi và không đổi kiến trúc đã duyệt. Mọi độ phức tạp thêm vào đã được ghi trong `plan.md` §Complexity Tracking.
 - Thay đổi tài liệu sau `/speckit-analyze`:
   - FR-016a được ghi theo quy tắc thiết bị đầu tiên founder đã duyệt.

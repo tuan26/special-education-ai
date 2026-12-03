@@ -8,7 +8,7 @@ ghi rõ là chưa chạy.
 
 | Mức | Trạng thái | Căn cứ |
 |---|---|---|
-| Implementation Complete | **Đạt** | 119/125 task xong. Còn T109, T114, T115 (cần người thật tham gia) và T122–T124 (hardening mức Low, làm trước pilot) |
+| Implementation Complete | **Đạt** | 120/126 task xong. Còn T109, T114, T115 (cần người thật tham gia) và T122–T124 (hardening mức Low: L3, L6 bắt buộc trước dữ liệu thật; L8 trước khi dùng chức năng vô hiệu hóa) |
 | Technical Verification Complete | **Đạt, có giới hạn** | Test local và CI xanh (§2). G2: 25/27 mục đạt; CHK060 và CHK069 ở trạng thái BLOCKED vì cần staging |
 | G2 Approved | **Chưa** | Cần founder duyệt. Hai mục G2 còn BLOCKED (CHK060, CHK069) |
 | Production Ready | **Chưa** | Chưa có staging/production, chưa diễn tập pgBackRest, chưa xoay khóa thật, chưa review pháp lý (G3 0/12), chưa có T109, T114, T115 |
