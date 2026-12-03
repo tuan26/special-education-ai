@@ -3,10 +3,22 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Loại tài liệu | Nghiên cứu đầu vào cho `/speckit-specify` 003 (không phải spec, không phải nội dung chuyên môn đã duyệt) |
-| Ngày | 2026-12-03 |
+| Phiên bản | **Bản 2** — 2026-12-03 (bản 1 cùng ngày) |
 | Người soạn | Agent nghiên cứu AI |
 | Trạng thái | **Bản nháp — chờ founder và chuyên gia rà soát** |
-| Liên quan | FR-020…FR-025 (Master Requirements v2.0), PB-003-01…08, D-09, D-18, Hiến chương I, III, IV, IX, XI; 002 FR-038 (DevelopmentDomain) |
+| Liên quan | FR-020…FR-025 (Master Requirements v2.0), PB-003-01…08, D-09, D-18, Hiến chương I, III, IV, IX, XI; 002 `development_domains` (`specs/002-student-profile/data-model.md`) |
+| Tệp đi kèm | `docs/research/003-sample-content-draft.md` — bộ 15 mục nội dung mẫu (Draft) có cột góp ý cho chuyên gia |
+
+**Thay đổi bản 2 (theo yêu cầu founder 2026-12-03):**
+- A — Thay cột "dùng thương mại" bằng **bảng phân loại giấy phép** (mục 1.1): mỗi nguồn thuộc đúng một nhóm, có URL,
+  trích đoạn, ngày kiểm. Bổ sung nguồn mở dùng được thương mại (Hume 2021 CC BY 4.0, CDC "Learn the Signs. Act
+  Early.", văn bản Bộ GD&ĐT, ký hiệu Mulberry). Sửa hai nhận định của bản 1: Sandbank 2023 là **CC BY-NC 4.0** (không
+  phải "chưa rõ"); danh sách 28 EBP có thể lấy từ bản **CC BY 4.0** (Hume 2021) thay vì báo cáo FPG chưa rõ giấy phép.
+- B — Thêm mục 10: định hướng thư viện biên soạn độc lập.
+- C — Thêm mục 11: đặc tả 13 nội dung (taxonomy khớp mã đã chốt ở 002, đồ thị kỹ năng nền, D-18, quy trình
+  Draft → In review → Approved → Retired, versioning, quy tắc AI truy xuất).
+- D — Thêm mục 12: cách dùng thư viện theo hồ sơ cá nhân, không theo chẩn đoán.
+- E — Chuyển và mở rộng nội dung mẫu từ 7 lên 15 mục sang tệp đi kèm; mục 8 còn bảng tóm tắt.
 
 > **Cảnh báo bắt buộc.** Toàn bộ nội dung chuyên môn trong tài liệu này (taxonomy, cấu trúc mục tiêu, nội dung mẫu)
 > là **bản nháp do AI nghiên cứu soạn — CHƯA được chuyên gia kiểm định, không dùng cho trẻ thật**. Theo Hiến chương
@@ -15,21 +27,83 @@
 
 ## 0. Phương pháp nghiên cứu và mức xác minh
 
-- Công cụ: tìm kiếm web (WebSearch). Công cụ tải trang (WebFetch) **bị chặn** trong phiên này với các host
-  `www.who.int`, `ncaep.fpg.unc.edu`, `afirm.fpg.unc.edu` (không phân giải được tên miền do giới hạn mạng của phiên).
-  Vì vậy các thông tin dưới đây được xác minh qua **trích đoạn kết quả tìm kiếm của trang gốc** (WHO, NICE, PubMed,
-  Cochrane, nhà xuất bản), chưa đọc toàn văn mọi tài liệu. Muốn xác minh toàn văn cần cho phép các host trên.
-- Ký hiệu mức xác minh trong bảng:
-  - **[XM]** đã xác minh qua trang chính thức/PubMed/nhà xuất bản (trích đoạn tìm kiếm).
-  - **[XM-1P]** xác minh một phần (ví dụ có thông tin nhưng chưa thấy văn bản giấy phép).
-  - **[CXM]** chưa xác minh được — dựa trên hiểu biết chung của người nghiên cứu, cần kiểm tra lại.
-- Không dùng API trả phí. Không sao chép nội dung/checklist của công cụ thương mại; chỉ mô tả ở mức chung.
+- Công cụ: tìm kiếm web (WebSearch) và tải trang (WebFetch). Không dùng API trả phí.
+- **Thử lại truy cập ngày 2026-12-03 (bản 2): vẫn bị chặn.** WebFetch trả lỗi `getaddrinfo ENOTFOUND` (host nằm ngoài
+  danh sách mạng được phép của phiên) với: `www.who.int`, `ncaep.fpg.unc.edu`, `afirm.fpg.unc.edu`, và thêm
+  `www.cdc.gov`, `pmc.ncbi.nlm.nih.gov`. Các API siêu dữ liệu giấy phép (`www.ebi.ac.uk` Europe PMC, `api.crossref.org`,
+  `api.openalex.org`) bị proxy từ chối (HTTP 403). Muốn đọc toàn văn trang giấy phép cần founder cho phép các host này
+  trong cài đặt mạng của môi trường (câu hỏi Q13).
+- Vì vậy bằng chứng giấy phép ở mục 1.1 là **trích đoạn trang gốc do công cụ tìm kiếm trả về** (tiêu đề + URL + đoạn
+  văn), không phải bản chụp trang. Mỗi dòng ghi rõ mức xác minh:
+  - **[XM]** trích đoạn trực tiếp từ trang chính thức của chủ sở hữu/nhà xuất bản, có câu giấy phép rõ ràng.
+  - **[XM-1P]** có bằng chứng nhưng gián tiếp (trang thứ cấp, nhãn kho lưu trữ, phiên bản giấy phép chưa thống nhất).
+  - **[CXM]** chưa tìm thấy văn bản giấy phép.
+- **Quy tắc phân loại (theo yêu cầu founder):** không kết luận "không được dùng thương mại" khi chưa thấy giấy phép cụ
+  thể. Nguồn chưa thấy giấy phép → nhóm **Chưa xác minh**, không suy diễn sang nhóm khác. Mọi nhận định pháp lý là
+  thông tin tham khảo, **cần luật sư xác nhận** trước khi thương mại hóa.
+- Không sao chép nội dung/checklist của công cụ thương mại; chỉ mô tả ở mức chung.
 
 ---
 
 ## 1. Bảng nguồn
 
-### 1.1. Bảng tổng hợp (loại, bằng chứng, bản quyền, dùng thương mại)
+### 1.1. Bảng phân loại giấy phép (bản 2 — thay thế cột "Bản quyền" và "Dùng thương mại" của bảng 1.2)
+
+**Định nghĩa 6 nhóm (mỗi nguồn thuộc đúng một nhóm):**
+
+| Nhóm | Mã | Định nghĩa dùng trong tài liệu này |
+|---|---|---|
+| Public domain | `PD` | Không thuộc phạm vi bảo hộ quyền tác giả: tác phẩm của chính phủ liên bang Hoa Kỳ; văn bản quy phạm pháp luật, văn bản hành chính VN (Luật SHTT, Điều 15 khoản 2). Vẫn có thể có điều kiện về ghi nguồn, logo, hình bên thứ ba |
+| Giấy phép cho phép thương mại | `OPEN-COM` | Giấy phép mở không có điều khoản NC (CC BY, CC BY-SA, CC BY-SA IGO). Phải ghi công; SA thì bản phái sinh cùng giấy phép |
+| Chỉ phi thương mại | `OPEN-NC` | Giấy phép mở có điều khoản NC (CC BY-NC, CC BY-NC-SA, …) |
+| Cần xin phép | `PERMISSION` | Đã thấy điều khoản của chủ sở hữu: giữ bản quyền và có quy trình xin phép/cấp phép |
+| Chỉ tham khảo và trích dẫn | `CITE-ONLY` | Dự án chỉ dùng **ý tưởng, khái niệm, phương pháp, số liệu** (không thuộc phạm vi bảo hộ — Luật SHTT, Điều 15 khoản 3) + trích dẫn; không dùng văn bản/hình thức thể hiện |
+| Chưa xác minh | `UNVERIFIED` | Chưa tìm thấy văn bản giấy phép; không suy đoán. Trong lúc chờ, chỉ được trích dẫn dữ kiện |
+
+Ngày kiểm cho mọi dòng: **2026-12-03**. Cột "Quyết định dự án" là chính sách sử dụng của sản phẩm (định hướng B, mục 10),
+tách khỏi tình trạng pháp lý.
+
+| # | Nguồn | Nhóm | Bằng chứng (URL · trích đoạn ngắn) | Mức XM | Quyết định dự án |
+|---|---|---|---|---|---|
+| 1 | WHO (2022) Caregiver Skills Training (CST), bộ 5 phần | `OPEN-NC` | who.int/publications/i/item/9789240048836 · "Licence: CC BY-NC-SA 3.0 IGO"; bản hướng dẫn: "you may copy, redistribute and adapt the work for non-commercial purposes, provided the work is appropriately cited" | [XM] (trích đoạn trang WHO; host bị chặn khi tải trực tiếp) | Không đưa văn bản vào thư viện/AI. Học nguyên tắc (ý tưởng — `CITE-ONLY` ở mức khái niệm), trích dẫn; liên kết khóa OpenWHO cho phụ huynh. Muốn dùng văn bản → xin phép WHO (Q8) |
+| 2 | WHO–UNICEF (2023) Global report on children with developmental disabilities | `OPEN-NC` | who.int/publications/i/item/9789240080232 · "available under the … CC BY-NC-SA 3.0 IGO licence … permit copying, redistribution and adaptation for non-commercial purposes" | [XM] | Trích dẫn số liệu bối cảnh; không tái bản |
+| 3 | NICE CG170 (2013, cập nhật 2021) | `PERMISSION` | nice.org.uk/reusing-our-content/use-of-our-content-internationally · "cannot be used, except for personal educational purposes, outside of the United Kingdom without written permission from NICE supported by a signed licence agreement"; AI: trang use-of-our-content-for-ai-purposes, "not covered by the terms of this licence" | [XM] | Chỉ trích dẫn tên + URL; không xin phép ở R1 (Q8) |
+| 4 | NICE CG128 (2011, cập nhật 2017) | `PERMISSION` | Như dòng 3 | [XM] | Chỉ dùng để xác định ranh giới "không chẩn đoán" |
+| 5 | NCAEP — Steinbrenner et al. (2020) EBP Report (FPG–UNC) | `UNVERIFIED` | ncaep.fpg.unc.edu/wp-content/uploads/EBP-Report-2020.pdf · trích đoạn chỉ thấy "©2020" + trích dẫn đề xuất; không thấy điều khoản tái sử dụng. Host bị chặn | [CXM] | Không cần dùng: danh sách 28 EBP lấy từ bản CC BY (dòng 6) |
+| 6 | **Hume et al. (2021)** Third Generation Review, J Autism Dev Disord 51:4013–4032, doi:10.1007/s10803-020-04844-2 (cùng dữ liệu NCAEP) | `OPEN-COM` | link.springer.com/article/10.1007/s10803-020-04844-2 · "licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit…"; bản đính chính 2022 (PMC11972181) đổi tên thành "Ayres Sensory Integration® (ASI®)" | [XM-1P] (trích đoạn tìm kiếm của trang Springer; cần mở trang chụp lại khi host được phép) | **Nguồn chính** cho danh mục thẻ EBP (mục 1.3): được dịch, chỉnh sửa, dùng thương mại với ghi công. Nhãn hiệu trong bài (ASI®) vẫn theo luật nhãn hiệu |
+| 7 | AFIRM (FPG–UNC) | `UNVERIFIED` | afirm.fpg.unc.edu bị chặn; tìm kiếm không thấy điều khoản riêng của AFIRM (chỉ thấy chính sách chung của UNC) | [CXM] | Liên kết ngoài cho chuyên gia tự học; không nhúng tài liệu |
+| 8 | Schreibman et al. (2015) NDBI, J Autism Dev Disord 45:2411–2428 | `UNVERIFIED` | link.springer.com/article/10.1007/s10803-015-2407-8; bản eScholarship ghi "published with open access at Springerlink.com" — **không thấy tên giấy phép** | [CXM] | Chỉ dùng nguyên tắc NDBI (ý tưởng) + trích dẫn. Kiểm lại khi mở được PMC4513196 |
+| 9 | Sandbank et al. (2023) Project AIM, BMJ 383:e076733 | `OPEN-NC` | PMC (bản đính chính) và OSF osf.io/kr2cd · "Re-use permitted under CC BY-NC. No commercial re-use"; OSF: "CC-BY Attribution-NonCommercial 4.0 International" (25/09/2023) | [XM-1P] | Trích dẫn kết luận/số liệu (dữ kiện); không tái bản văn bản, bảng, hình |
+| 10 | Reichow et al. (2018) Cochrane CD009260.pub3 | `UNVERIFIED` | Chưa tìm giấy phép | [CXM] | Trích dẫn kết luận |
+| 11 | Dawson et al. (2010) Pediatrics; Rogers et al. (2019) JAACAP — RCT ESDM | `UNVERIFIED` | Chưa tìm giấy phép | [CXM] | Trích dẫn kết quả |
+| 12 | Ganz et al. (2012) meta-analysis AAC, J Autism Dev Disord 42:60–74 | `UNVERIFIED` | Trang Springer không hiển thị trạng thái truy cập; bản trên CORE/OAKTrust là bản thảo tác giả, không ghi giấy phép | [CXM] | Trích dẫn kết quả |
+| 13 | ESDM — sách và Curriculum Checklist (Rogers & Dawson; Guilford Press) | `PERMISSION` | guilford.com/permissions · "Guilford Press books, journals, and video programs may not be reproduced, in whole or in part, in any medium, without written permission"; checklist dùng nghiên cứu phải xin trực tiếp | [XM] (chính sách chung của NXB; chưa đọc trang bản quyền của chính cuốn checklist) | **Không xin phép, không dùng** (định hướng B). Chỉ trích dẫn RCT |
+| 14 | PECS (Pyramid Educational Consultants) | `UNVERIFIED` | pecsusa.com — chưa đọc điều khoản sử dụng/đăng ký nhãn hiệu | [CXM] | Không dùng tên/giao thức; chỉ khái niệm "trao đổi tranh" (AAC, dòng 27) |
+| 15 | TEACCH (UNC TEACCH Autism Program) | `UNVERIFIED` | teacch.com — có chương trình chứng nhận; chưa đọc điều khoản sử dụng tài liệu/nhãn hiệu | [CXM] | Không dùng tên "TEACCH"; chỉ khái niệm "hỗ trợ trực quan" |
+| 16 | VB-MAPP (Sundberg; AVB Press) | `UNVERIFIED` | avbpress.com — không thấy thông báo bản quyền/quy trình xin phép trong trích đoạn; liên hệ contact@avbpress.com | [CXM] | **Không dùng nội dung** (định hướng B), không ánh xạ mã. Chỉ ghi "tên công cụ + kết quả" ở 002 |
+| 17 | ABLLS-R (Partington; Behavior Analysts, Inc.) | `UNVERIFIED` | Chỉ thấy dòng "Copyright © 2010 by Behavior Analysts, Inc." trên bản sao không chính thức (Scribd); chưa có trang điều khoản của chủ sở hữu | [CXM] | Như dòng 16 |
+| 18 | PEP-3 (Schopler et al.; PRO-ED) | `UNVERIFIED` | proedinc.com — chưa đọc điều khoản | [CXM] | Như dòng 16 |
+| 19 | **CDC "Learn the Signs. Act Early."** — mốc phát triển, checklist (bản 2022) | `PD` | cdc.gov/other/agencymaterials.html · nội dung public domain được dùng lại với điều kiện ghi CDC/HHS là nơi phát triển, ghi rõ không hàm ý chính phủ bảo trợ, không thay đổi nội dung cốt lõi; logo CDC/HHS cần văn bản cho phép. stacks.cdc.gov gắn nhãn "Public Domain" cho nhiều tài liệu LTSAE. Trang customization: bản dịch phải dẫn tài liệu gốc, không dùng logo CDC/HHS, gửi ActEarly@cdc.gov xem xét. Ảnh có thể của bên thứ ba | [XM-1P] (trích đoạn; trang cdc.gov bị chặn; trạng thái kiểm theo **từng** tài liệu) | Dùng được làm **tài liệu tham khảo cho chuyên gia** khi viết kỹ năng nền, có ghi nguồn + tuyên bố miễn trừ. **Không** dùng mốc để so sánh/gắn nhãn trẻ (Hiến chương I). Không dùng ảnh trong tài liệu |
+| 20 | Zubler et al. (2022) Evidence-Informed Milestones, Pediatrics | `UNVERIFIED` | Có bản thảo tác giả trên PMC9680195 và stacks.cdc.gov; không thấy giấy phép của bản xuất bản | [CXM] | Trích dẫn phương pháp |
+| 21 | Thông tư 03/2018/TT-BGDĐT (giáo dục hòa nhập người khuyết tật; sửa đổi bởi TT 10/2025) | `PD` | Luật SHTT, Điều 15 khoản 2: "văn bản quy phạm pháp luật, văn bản hành chính … và bản dịch chính thức" không thuộc phạm vi bảo hộ (thuvienphapluat.vn, luatvietnam.vn); TT 03/2018 Điều 14 nhắc "kế hoạch giáo dục cá nhân" (pbgdpl.moj.gov.vn) | [XM-1P] (chưa đọc nguyên văn tại vbpl.vn; tình trạng hiệu lực trên các trang không thống nhất) | Dùng thuật ngữ và cấu trúc trường IEP; chuyên gia/luật sư xác nhận điều khoản hiện hành |
+| 22 | Chương trình Giáo dục mầm non (Bộ GD&ĐT; TT 51/2020 sửa đổi) | `PD` | Như dòng 21 (văn bản QPPL); vbpl.vn có tệp TT 51/2020 | [XM-1P] (chưa đọc văn bản gốc, chưa xác định văn bản hợp nhất) | Tham khảo cách gọi lĩnh vực phát triển trong bối cảnh VN; không dùng làm chuẩn đánh giá trẻ |
+| 23 | UNESCO — tài liệu cụ thể (chưa chọn) | `UNVERIFIED` | Nhiều tài liệu UNESCO dùng CC BY-SA 3.0 IGO (cho phép thương mại) nhưng một số dùng CC BY-NC-SA 3.0 IGO; phải đọc giấy phép in trên từng tài liệu | [CXM] cho từng tài liệu | Khi chuyên gia chọn tài liệu cụ thể → kiểm và thêm dòng riêng |
+| 24 | UNICEF — ấn phẩm nói chung | `PERMISSION` | unicef.org (FAQ ấn phẩm) · cần "written permission from UNICEF" để tái bản; phi thương mại thường miễn phí, NXB thương mại có thể phải đóng góp; nyhqdoc.permit@unicef.org | [XM-1P] (FAQ văn phòng quốc gia; một số ấn phẩm hợp tác với WHO dùng CC BY-NC-SA — dòng 2) | Chỉ trích dẫn; ấn phẩm cụ thể kiểm riêng |
+| 25 | ARASAAC (bộ ký hiệu hình AAC) | `OPEN-NC` | aulaabierta.arasaac.org/en/terms-of-use · dùng phi thương mại có ghi công; "use within any product or publication for commercial purposes is excluded"; phiên bản (3.0/4.0) chưa thống nhất | [XM] | Không dùng trong sản phẩm thu phí |
+| 26 | Mulberry Symbols (bộ ký hiệu hình AAC) | `OPEN-COM` | opensymbols.org/repositories/mulberry · "Default License: CC BY-SA"; globalsymbols.com: bộ CC BY-SA "can be incorporated and integrated into both free and commercial products" | [XM-1P] (phiên bản 2.0 UK/2.0 chưa thống nhất) | Ứng viên cho thẻ hình mẫu; cần luật sư xem điều kiện SA đối với tài liệu ghép |
+| 27 | Khái niệm/phương pháp: ABA, Verbal Behavior (mand, tact…), NDBI, AAC, phân tích nhiệm vụ, ABCD/SMART | `CITE-ONLY` | Luật SHTT, Điều 15 khoản 3: "Quy trình, hệ thống, phương pháp hoạt động, khái niệm, nguyên lý, số liệu" không thuộc phạm vi bảo hộ (luatvietnam.vn, thuvienphapluat.vn) | [XM-1P] (trang tư vấn pháp lý; cần luật sư xác nhận bản luật hợp nhất 2025) | Tự viết định nghĩa tiếng Việt, trích nguồn học thuật |
+| 28 | S-Edu, Luca Education và chương trình thương mại khác | `UNVERIFIED` | Chưa đọc điều khoản (không cần cho mục đích dự án) | [CXM] | **Không tham khảo nội dung** (định hướng B, Hiến chương IV) — quyết định chính sách, không phải kết luận giấy phép |
+| 29 | Hamdani et al. (2021) RCT CST Pakistan | `UNVERIFIED` | Chưa tìm giấy phép | [CXM] | Trích dẫn kết quả |
+
+**Kết luận chính của bảng:**
+- Nguồn **dùng được cho sản phẩm thương mại** (có điều kiện): Hume 2021 (CC BY 4.0) cho danh mục thực hành; CDC LTSAE
+  (public domain, theo điều kiện của CDC) làm tham khảo; văn bản pháp quy VN; Mulberry (CC BY-SA); khái niệm/phương
+  pháp khoa học (tự viết).
+- `OPEN-NC` và `PERMISSION`: chỉ trích dẫn. `UNVERIFIED`: chỉ trích dẫn dữ kiện cho tới khi kiểm xong — **không** được
+  hiểu là "cấm dùng thương mại".
+- Định hướng của dự án **không phụ thuộc** vào việc xin được giấy phép: thư viện tự viết (mục 10), nên các nguồn
+  `PERMISSION`/`UNVERIFIED` không chặn R1.
+### 1.2. Bảng mô tả nguồn (bản 1 — giữ thông tin bằng chứng khoa học; cột "Bản quyền / giấy phép" và "Dùng cho sản phẩm thương mại?" đã được **thay thế bởi mục 1.1**, nếu khác nhau thì theo mục 1.1)
 
 | # | Nguồn | Tổ chức / tác giả | Loại | Mức bằng chứng (tóm tắt) | Bản quyền / giấy phép | Dùng cho sản phẩm thương mại? | Cách dùng hợp lệ đề xuất | Xác minh |
 |---|---|---|---|---|---|---|---|---|
@@ -55,11 +129,13 @@
 | 20 | **Thông tư 03/2018/TT-BGDĐT** — Quy định về giáo dục hòa nhập đối với người khuyết tật (ban hành 29/01/2018, hiệu lực 16/03/2018; có sửa đổi theo Thông tư 10/2025/TT-BGDĐT) | Bộ GD&ĐT | Văn bản pháp quy (bối cảnh VN) | — | Văn bản quy phạm pháp luật (không thuộc đối tượng bảo hộ quyền tác giả — cần luật sư xác nhận) | Có (tham chiếu thuật ngữ "kế hoạch giáo dục cá nhân") | Đối chiếu thuật ngữ, trường thông tin IEP; cần chuyên gia/luật sư xác nhận điều khoản cụ thể và tình trạng hiệu lực | [XM-1P] (chưa đọc nguyên văn điều về KHGDCN) |
 | 21 | **S-Edu và các nền tảng thương mại** (Luca Education, CentralReach…) | Doanh nghiệp | Sản phẩm thương mại | — | Độc quyền | **Không** (Hiến chương IV) | Không tham khảo nội dung thư viện; không sao chép cấu trúc danh mục | — |
 
-### 1.2. Danh sách 28 thực hành dựa trên bằng chứng (NCAEP 2020) — dùng làm **thẻ gắn** cho hoạt động
+### 1.3. Danh sách 28 thực hành dựa trên bằng chứng (Hume et al. 2021 — CC BY 4.0; cùng dữ liệu NCAEP 2020) — dùng làm **thẻ gắn** cho hoạt động
 
-> Danh sách theo hiểu biết của người nghiên cứu, đã đối chiếu **một phần** qua kết quả tìm kiếm (FBA, FCT, Modeling,
-> Music-Mediated, Naturalistic, Peer-Based, Parent-Implemented, AAC, Antecedent-Based, ASI®). **Cần đối chiếu báo
-> cáo gốc** (ncaep.fpg.unc.edu, EBP-Report-2020.pdf) trước khi đưa vào danh mục hệ thống. Tên tiếng Việt là đề xuất
+> **Bản 2:** nguồn trích dẫn cho danh mục này là Hume et al. (2021), doi:10.1007/s10803-020-04844-2 — **CC BY 4.0**
+> (mục 1.1 dòng 6), cùng 28 thực hành với báo cáo NCAEP 2020; được dịch/chỉnh sửa/dùng thương mại với ghi công. Bản đính
+> chính 2022 (PMC11972181) dùng tên "Ayres Sensory Integration® (ASI®)" — nhãn hiệu, chỉ dùng làm thẻ tham chiếu. Danh
+> sách dưới đây đã đối chiếu **một phần** qua kết quả tìm kiếm; **cần đối chiếu toàn văn Hume 2021** (bảng định nghĩa)
+> khi host được phép, trước khi đưa vào danh mục hệ thống. Tên tiếng Việt là đề xuất
 > dịch, cần chuyên gia thống nhất thuật ngữ. Mã là mã nội bộ đề xuất của sản phẩm, **không phải** mã của NCAEP.
 
 | Mã nội bộ đề xuất | Thực hành (EN) | Đề xuất tên tiếng Việt |
@@ -105,7 +181,7 @@ gốc phải được chuyên gia tra cứu khi gắn thẻ.
 | Khái niệm | Định nghĩa dùng trong sản phẩm | Ví dụ | Hệ quả thiết kế cho 003 |
 |---|---|---|---|
 | **Phương pháp / khung lý thuyết** | Nguyên lý khoa học về cách dạy/học; không thuộc sở hữu riêng | ABA, Verbal Behavior (lý thuyết), NDBI (họ), AAC (khái niệm) | Có thể dùng làm **thẻ phương pháp** cho hoạt động; nội dung tự viết |
-| **Thực hành tập trung (focused practice)** | Kỹ thuật cụ thể, có thể dạy và đo độ trung thành | Gợi ý, củng cố, phân tích nhiệm vụ, hỗ trợ trực quan, làm mẫu qua video | Danh mục **EBP tag** (mục 1.2) gắn vào hoạt động, kèm trích dẫn NCAEP |
+| **Thực hành tập trung (focused practice)** | Kỹ thuật cụ thể, có thể dạy và đo độ trung thành | Gợi ý, củng cố, phân tích nhiệm vụ, hỗ trợ trực quan, làm mẫu qua video | Danh mục **EBP tag** (mục 1.3) gắn vào hoạt động, kèm trích dẫn NCAEP |
 | **Mô hình can thiệp toàn diện / chương trình có giáo trình** | Gói can thiệp có manual, cường độ, đào tạo, thường có chứng nhận và tài liệu độc quyền | ESDM, PECS, TEACCH, WHO CST, EIBI (theo mô hình cụ thể) | **Không** tái tạo chương trình; chỉ học nguyên tắc chung. Không gắn nhãn "theo chương trình X". Có thể ghi nhận ở hồ sơ trẻ rằng trẻ đang tham gia chương trình X (dữ liệu, không phải nội dung) |
 | **Công cụ đánh giá** | Bộ mục test/mốc + quy trình chấm, có bản quyền, thường cần trình độ người dùng | VB-MAPP, ABLLS-R, PEP-3, ESDM Curriculum Checklist (vừa là công cụ đánh giá vừa là chương trình) | Thư viện **không** chứa mục test; **không** ánh xạ mục tiêu sang mã công cụ. Đánh giá đầu vào (004) dùng thang mức hỗ trợ chung (D-18) và mô tả quan sát, không phải điểm chuẩn hóa |
 | **Danh mục thực hành / kho tài liệu** | Tổng hợp bằng chứng về các thực hành | NCAEP 2020, AFIRM (học liệu), Cochrane, Project AIM | Nguồn **trích dẫn** cho trường "nguồn khoa học" và "mức bằng chứng" |
@@ -142,8 +218,8 @@ gốc phải được chuyên gia tra cứu khi gắn thẻ.
 
 | Cấp | Định dạng | Ví dụ | Ghi chú |
 |---|---|---|---|
-| DevelopmentDomain (002) | Mã chữ in hoa do **plan 002** chốt | đề xuất bên dưới | 003 chỉ tham chiếu; nếu plan 002 chọn mã khác, 003 theo 002 |
-| SkillDomain (003) | 3 chữ cái | `COM` | Có thể trùng 1–1 với DevelopmentDomain ở bản đầu, nhưng tách thực thể để mở rộng |
+| DevelopmentDomain (002) | Mã chữ in hoa **đã chốt** ở 002 data-model | `COMMUNICATION` | 003 chỉ tham chiếu FK `development_domains.code` |
+| Tiền tố lĩnh vực (003) | 3 chữ cái | `COM` | Bản 2: chỉ là tiền tố mã, ánh xạ cố định 1–1 với mã 002; **không** tách bảng SkillDomain (mục 11.1) |
 | SkillGroup | `<domain>.<2–4 chữ>` | `COM.REQ` | |
 | Skill | `<group>.<3 số>` | `COM.REQ.001` | Số tuần tự cấp phát, không biểu thị thứ tự phát triển |
 | GoalTemplate | `G-<skill>-<2 số>` | `G-COM.REQ.001-01` | Một kỹ năng có nhiều mẫu mục tiêu (mức độ/bối cảnh khác) |
@@ -153,10 +229,10 @@ gốc phải được chuyên gia tra cứu khi gắn thẻ.
 
 ### 3.3. Ánh xạ với 9 lĩnh vực DevelopmentDomain (002 FR-038) và cây đề xuất
 
-> Mã DevelopmentDomain dưới đây là **đề xuất** để thảo luận; 002 chưa chốt mã (sẽ chốt trong plan 002 — điểm ghép
-> nối duy nhất giữa 002 và 003 theo feature-dependencies).
+> Mã DevelopmentDomain: **đã chốt** ở `specs/002-student-profile/data-model.md` (bảng `development_domains`) — trùng
+> với cột dưới. Cột "SkillDomain 003" của bản 1 nay chỉ là tiền tố hiển thị (mục 11.1), không phải bảng riêng.
 
-| DevelopmentDomain (002) | Mã DD đề xuất | SkillDomain 003 | Nhóm kỹ năng (SkillGroup) đề xuất — ví dụ kỹ năng |
+| DevelopmentDomain (002) | Mã DD (đã chốt ở 002) | Tiền tố 003 | Nhóm kỹ năng (SkillGroup) đề xuất — ví dụ kỹ năng |
 |---|---|---|---|
 | Giao tiếp và ngôn ngữ | `COMMUNICATION` | `COM` | `COM.PRE` Giao tiếp tiền ngôn ngữ (dùng cử chỉ, chỉ tay, giao tiếp bằng mắt có chức năng) · `COM.REC` Hiểu ngôn ngữ (làm theo chỉ dẫn 1 bước, nhận biết tên đồ vật/người quen) · `COM.REQ` Yêu cầu (đồ vật, hành động, giúp đỡ, nghỉ) · `COM.LAB` Gọi tên/bình luận · `COM.IMV` Bắt chước âm/từ · `COM.CNV` Đối đáp và hội thoại (trả lời câu hỏi đơn giản, luân phiên lượt lời) · `COM.AAC` Sử dụng phương thức thay thế (thẻ hình, thiết bị) |
 | Tương tác xã hội | `SOCIAL_INTERACTION` | `SOC` | `SOC.JA` Chú ý chung (đáp ứng/khởi xướng) · `SOC.RSP` Đáp ứng xã hội (đáp lại khi gọi tên, chào hỏi) · `SOC.TURN` Luân phiên trong tương tác · `SOC.PEER` Tương tác với bạn · `SOC.EMO` Nhận biết cảm xúc người khác |
@@ -210,8 +286,8 @@ hoạt động. Danh sách kỹ năng chi tiết phải do chuyên gia biên so�
 | `applicability` | ✔ | Điều kiện áp dụng/không áp dụng (ví dụ "trẻ dùng phương thức giao tiếp bất kỳ — lời nói, cử chỉ, thẻ hình, thiết bị") | Điều kiện áp dụng |
 | `suggested_activity_codes[]` | – | Hoạt động đề xuất | Hoạt động đề xuất |
 | `materials` | – | Giáo cụ cần thiết | Giáo cụ cần thiết |
-| `support_strategies` + `ebp_tags[]` | ✔ | Chiến lược hỗ trợ + thẻ EBP (mục 1.2) | Phương pháp hỗ trợ |
-| `sources[]` + `evidence_level` | ✔ | Nguồn (tên, tác giả, năm, URL/DOI) + mức bằng chứng (mục 9.3) | Nguồn khoa học |
+| `support_strategies` + `ebp_tags[]` | ✔ | Chiến lược hỗ trợ + thẻ EBP (mục 1.3) | Phương pháp hỗ trợ |
+| `sources[]` + `evidence_level` | ✔ | Nguồn (tên, tác giả, năm, URL/DOI) + mức bằng chứng (mục 11.10) | Nguồn khoa học |
 | `safety_notes` | ✔ (có thể "Không có lưu ý đặc biệt") | Lưu ý an toàn | Lưu ý an toàn |
 | `limitations` | ✔ | Giới hạn sử dụng (Hiến chương IV) | (bổ sung) |
 | `review_status`, `author`, `reviewer`, `approved_at` | ✔ | Nháp → Chờ duyệt → Đã duyệt → Ngừng → Lưu trữ | Trạng thái kiểm định |
@@ -247,7 +323,7 @@ Thời hạn (SMART-T) đặt ở IEP (004), không ở thư viện. Giá trị 
 | `support_strategies` | ✔ | Cách hỗ trợ theo thang D-18, cách giảm dần gợi ý | Cách hỗ trợ trẻ |
 | `interest_adaptation` | ✔ | Điều chỉnh theo **nhóm sở thích** (đồ vật, hoạt động, nhân vật/chủ đề, giác quan — khớp 002 FR-039) | (phục vụ FR-025 "sở thích") |
 | `support_need_tags[]` | – | Nhu cầu hỗ trợ phù hợp (ví dụ: chưa có lời nói, nhạy cảm âm thanh, cần vận động) | (phục vụ FR-025 "nhu cầu hỗ trợ") |
-| `ebp_tags[]` | ✔ | Thực hành dựa trên bằng chứng (mục 1.2) | Điều kiện áp dụng/nguồn |
+| `ebp_tags[]` | ✔ | Thực hành dựa trên bằng chứng (mục 1.3) | Điều kiện áp dụng/nguồn |
 | `data_recording` | ✔ | Cách ghi kết quả (liên kết chỉ số mục 6) | Phương pháp ghi nhận kết quả |
 | `settings[]` | ✔ | `CENTER_1_1`, `CENTER_GROUP`, `HOME` (cờ "phù hợp tại nhà" — FR-022/FR-083) | Điều kiện áp dụng |
 | `home_guidance_vi` | nếu `HOME` | Hướng dẫn ngắn cho phụ huynh, ngôn ngữ dễ hiểu | (phục vụ 009) |
@@ -305,121 +381,28 @@ Thời hạn (SMART-T) đặt ở IEP (004), không ở thư viện. Giá trị 
 
 ---
 
-## 8. Nội dung mẫu (tự viết)
+## 8. Nội dung mẫu (tự viết) — đã chuyển sang tệp đi kèm
 
-> ⚠️ **Bản nháp do AI nghiên cứu soạn — CHƯA được chuyên gia kiểm định, không dùng cho trẻ thật.**
-> Chỉ dùng để minh họa cấu trúc dữ liệu và làm dữ liệu giả lập/demo (đánh dấu rõ — Hiến chương XI). Mã là mã minh
-> họa. Thẻ EBP tham chiếu danh mục NCAEP 2020 (Steinbrenner et al., 2020) — chuyên gia cần đối chiếu ma trận tuổi ×
-> kết cục trong báo cáo gốc. Tiêu chí số là giá trị minh họa, chưa được chuyên gia chốt.
+> ⚠️ Mọi mục: **Draft — chưa kiểm định, không dùng cho trẻ thật.**
 
-### Mẫu 1 — Giao tiếp: Yêu cầu đồ vật ưa thích
+Bản 2 chuyển 7 mẫu của bản 1 (giữ nguyên nội dung, chuẩn hóa mã lĩnh vực và mức hỗ trợ) và bổ sung 8 mẫu mới vào
+`docs/research/003-sample-content-draft.md`, dạng bảng 3 cột (Trường · Nội dung nháp · **Góp ý chuyên gia**) và ô
+**Kết luận kiểm định** cho từng mục. Phủ đủ 9 lĩnh vực:
 
-- **Mục tiêu** `G-COM.REQ.001-01` · Lĩnh vực chính: Giao tiếp và ngôn ngữ; phụ: Tương tác xã hội.
-  - *Khi* đồ vật/hoạt động trẻ thích được đặt trong tầm nhìn nhưng ngoài tầm với, *trẻ sẽ* yêu cầu bằng một phương thức
-    giao tiếp (từ/âm gần đúng, cử chỉ chỉ tay, đưa thẻ hình hoặc thiết bị) hướng về người lớn, *với mức hỗ trợ* Gợi ý
-    cử chỉ/hình ảnh trở xuống, *đạt* ≥ 80% cơ hội trong 3 buổi liên tiếp, với ≥ 2 người lớn.
-  - Chỉ số: `TRIAL_PERCENT` + `PROMPT_LEVEL`. Kỹ năng nền: thể hiện ưa thích đồ vật; chú ý tới người lớn trong ≥ vài giây.
-  - Khái quát: ở nhà khi ăn nhẹ/chơi. Duy trì: kiểm tra sau 2 tuần.
-- **Hoạt động** `A-0001` "Trong tầm nhìn, ngoài tầm với" · Bối cảnh: trung tâm 1-1, gia đình.
-  - Vật liệu: 3–5 đồ vật/đồ ăn nhẹ trẻ thích (theo hồ sơ sở thích), hộp trong suốt có nắp hoặc kệ cao.
-  - Các bước: (1) Chọn đồ trẻ thích; (2) Đặt trong hộp trong suốt/kệ cao, trẻ nhìn thấy; (3) Chờ 3–5 giây xem trẻ có tự
-    yêu cầu; (4) Nếu chưa, đưa gợi ý theo thang từ ít đến nhiều (cử chỉ chỉ vào thẻ → làm mẫu từ/cử chỉ → hỗ trợ thể
-    chất nhẹ đưa thẻ); (5) Ngay khi trẻ yêu cầu, đưa đồ vật kèm gọi tên ("Bóng!"); (6) Lặp lại tự nhiên, tạo 5–10 cơ hội
-    rải trong hoạt động.
-  - Điều chỉnh: dễ hơn — chấp nhận bất kỳ phương thức nào; khó hơn — yêu cầu 2 từ ("bóng nữa"), hoặc yêu cầu với
-    người lớn ở xa.
-  - Theo sở thích: nhóm "đồ vật" → đồ chơi; "giác quan" → bong bóng xà phòng, đồ chơi phát sáng; "nhân vật" → hình nhân vật.
-  - EBP: Can thiệp trong bối cảnh tự nhiên (EBP-NI), Gợi ý (EBP-PP), Trì hoãn thời gian (EBP-TD), Củng cố (EBP-R), AAC
-    (EBP-AAC) khi phù hợp. Nguyên tắc NDBI (Schreibman et al., 2015).
-  - An toàn: đồ ăn phù hợp độ tuổi, kiểm tra dị ứng với gia đình; không dùng vật nhỏ gây hóc.
-  - Hướng dẫn tại nhà: "Đặt bánh/đồ chơi bé thích ở chỗ bé thấy nhưng chưa lấy được. Chờ bé ra hiệu, nói hoặc chỉ, rồi
-    đưa ngay và nói tên đồ vật."
+| Mã lĩnh vực (002) | Mục mẫu | Mới ở bản 2 |
+|---|---|---|
+| `COMMUNICATION` | S01 Yêu cầu đồ vật ưa thích · S02 Làm theo chỉ dẫn 1 bước | S02 |
+| `SOCIAL_INTERACTION` | S03 Đáp lại khi được gọi tên · S04 Nhìn theo hướng chỉ | S04 |
+| `PLAY_ENGAGEMENT` | S05 Luân phiên đơn giản · S06 Chơi giả vờ một bước | S06 |
+| `SELF_CARE` | S07 Rửa tay theo bước · S08 Cởi và cất dép/giày | S08 |
+| `MOTOR` | S09 Ném bóng mềm vào thùng 🔶 · S10 Bỏ vật vào hộp có lỗ/xâu hạt to 🔶 | S09, S10 |
+| `LEARNING_SKILLS` | S11 Bắt chước hành động · S12 Ghép cặp ảnh | S12 |
+| `EMOTION_REGULATION` | S13 Xin nghỉ bằng thẻ 🔶 | — |
+| `ADAPTIVE` | S14 Chuyển tiếp theo lịch trình hình ảnh | — |
+| `SENSORY` | S15 Yêu cầu điều chỉnh môi trường khi khó chịu với âm thanh 🔶 | S15 |
 
-### Mẫu 2 — Tương tác xã hội: Đáp lại khi được gọi tên
-
-- **Mục tiêu** `G-SOC.RSP.001-01`: *Khi* người lớn quen gọi tên trẻ từ khoảng cách 1–2 m trong lúc trẻ đang chơi, *trẻ
-  sẽ* quay đầu hoặc nhìn/hướng người về phía người gọi trong ≤ 5 giây, *độc lập*, *đạt* ≥ 4/5 cơ hội trong 3 buổi liên
-  tiếp, với ≥ 2 người.
-  - Chỉ số: `LATENCY` (chọn khoảng) + `TRIAL_PERCENT`. Lưu ý văn hóa: chấp nhận định hướng cơ thể/đáp lời thay cho giao
-    tiếp mắt.
-- **Hoạt động** `A-0002` "Gọi tên – có điều thú vị": người lớn gọi tên một lần (không lặp liên tục), khi trẻ quay lại thì
-  ngay lập tức đưa ra điều trẻ thích (thổi bong bóng, cù nhẹ nếu trẻ thích, đưa đồ chơi). Nếu trẻ không quay lại sau 5
-  giây: tiến gần hơn, gọi kèm cử chỉ/vật trẻ thích ngang tầm mắt; giảm dần hỗ trợ. 5–8 cơ hội/buổi, xen giữa hoạt động.
-  - EBP: EBP-NI, EBP-PP, EBP-R, EBP-PII (khi hướng dẫn phụ huynh).
-  - An toàn/lưu ý: không gọi tên để rồi đưa ra yêu cầu khó chịu ngay sau đó (tránh tên gắn với trải nghiệm tiêu cực);
-    nếu trẻ không đáp ứng âm thanh nói chung, chuyên gia cân nhắc đề nghị gia đình kiểm tra thính lực (chuyển tuyến
-    do chuyên gia quyết định, phần mềm không kết luận).
-
-### Mẫu 3 — Chơi: Chơi luân phiên đơn giản với người lớn
-
-- **Mục tiêu** `G-PLY.SOC.001-01`: *Trong* trò chơi hai người với một đồ chơi (lăn bóng, xếp tháp), *trẻ sẽ* thực hiện
-  lượt của mình và chờ lượt người lớn, duy trì ≥ 4 lượt trao đổi liên tiếp, *với mức hỗ trợ* Gợi ý lời nói trở xuống,
-  *trong* 3 buổi liên tiếp.
-  - Chỉ số: `FREQUENCY` (số lượt liên tiếp tối đa) + `PROMPT_LEVEL`.
-- **Hoạt động** `A-0003` "Lăn bóng qua lại": ngồi đối diện, khoảng 1 m; người lớn nói "lượt cô – lượt con", lăn bóng; dùng
-  thẻ "lượt của…" (hỗ trợ trực quan) nếu cần; khen cụ thể khi trẻ chờ. Khó hơn: thêm bạn thứ ba (dạy qua bạn). Dễ hơn:
-  bắt đầu với 2 lượt rồi để trẻ chơi tự do.
-  - EBP: EBP-NI, EBP-VS, EBP-MD, EBP-PBII (biến thể nhóm). Bối cảnh: trung tâm, gia đình.
-  - An toàn: bóng mềm, không gian trống.
-
-### Mẫu 4 — Tự phục vụ: Rửa tay theo các bước
-
-- **Mục tiêu** `G-SLF.HYG.001-01`: *Khi* được nhắc "đi rửa tay" trước bữa ăn tại bồn rửa quen thuộc, *trẻ sẽ* thực hiện
-  chuỗi rửa tay (theo phân tích nhiệm vụ của hoạt động A-0004) *với* mọi bước ở mức Độc lập hoặc Gợi ý hình ảnh, *đạt*
-  100% bước trong 3 lần liên tiếp, ở ≥ 2 bồn rửa (trung tâm và nhà).
-  - Chỉ số: `TASK_ANALYSIS`.
-- **Hoạt động** `A-0004` "Rửa tay với bảng hình": bảng hình các bước (tự chụp/vẽ) dán cạnh bồn: mở vòi → làm ướt tay →
-  lấy xà phòng → xoa lòng bàn tay, mu bàn tay, kẽ ngón → xả nước → khóa vòi → lau khô. Dạy theo chuỗi (thuận hoặc
-  ngược — chuyên gia chọn), giảm dần hỗ trợ từng bước; có thể dùng video tự quay làm mẫu (không quay trẻ thật khi chưa
-  có đồng ý; dùng video người lớn).
-  - EBP: EBP-TA, EBP-VS, EBP-VM, EBP-PP, EBP-R.
-  - An toàn: kiểm tra nhiệt độ nước (tránh bỏng), sàn chống trơn, ghế bục vững; xà phòng phù hợp da trẻ.
-  - Văn hóa: điều chỉnh theo loại vòi/bồn ở nhà (vòi gạt, chậu nước).
-
-### Mẫu 5 — Kỹ năng học tập: Bắt chước hành động với đồ vật
-
-- **Mục tiêu** `G-LRN.IMI.001-01`: *Khi* người lớn làm mẫu một hành động với đồ vật (gõ trống, cho khối vào hộp, đẩy xe)
-  và nói "con làm đi", *trẻ sẽ* bắt chước hành động trong ≤ 5 giây, *với mức hỗ trợ* Gợi ý cử chỉ trở xuống, *đạt* ≥ 80%
-  cơ hội trên ≥ 5 hành động khác nhau trong 3 buổi liên tiếp.
-  - Chỉ số: `TRIAL_PERCENT` + `PROMPT_LEVEL`.
-- **Hoạt động** `A-0005` "Làm theo cô": có hai bộ đồ vật giống nhau (một của người lớn, một của trẻ); ưu tiên hành động
-  vui, có hiệu ứng (âm thanh, chuyển động); xen kẽ hành động trẻ đã biết và hành động mới (tạo đà). Có thể nhúng vào
-  bài hát.
-  - EBP: EBP-MD, EBP-PP, EBP-R, EBP-BMI, EBP-MMI (biến thể bài hát).
-  - An toàn: đồ vật kích thước lớn hơn mức nguy cơ hóc; giám sát chặt.
-
-### Mẫu 6 — Khả năng thích nghi: Chuyển tiếp giữa hoạt động bằng lịch trình hình ảnh
-
-- **Mục tiêu** `G-ADP.TRN.001-01`: *Khi* người lớn báo kết thúc hoạt động và chỉ vào lịch trình hình ảnh, *trẻ sẽ* đến
-  hoạt động tiếp theo trong ≤ 1 phút mà không cần hỗ trợ thể chất, *đạt* ≥ 4/5 lần chuyển tiếp trong 3 buổi liên tiếp.
-  - Chỉ số: `LATENCY` + `PROMPT_LEVEL`.
-- **Hoạt động** `A-0006` "Lịch trình hình ảnh và báo trước": lịch 3–5 hình (ảnh thật hoặc hình vẽ tự làm) theo thứ tự buổi
-  học; báo trước "còn 2 phút" (có thể dùng đồng hồ cát); mời trẻ gỡ/lật hình đã xong; hoạt động kế tiếp ưu tiên xen
-  hoạt động trẻ thích (luân phiên khó – thích).
-  - EBP: EBP-VS, EBP-ABI, EBP-PP. Nguyên tắc cấu trúc trực quan phổ biến trong giáo dục có cấu trúc (không gọi là "TEACCH").
-  - Lưu ý: nếu chuyển tiếp thường dẫn đến hành vi thách thức nghiêm trọng, chuyên gia đánh giá riêng (không xử lý chỉ
-    bằng hoạt động này).
-
-### Mẫu 7 — Điều hòa cảm xúc: Xin nghỉ bằng thẻ khi cần
-
-- **Mục tiêu** `G-EMO.HLP.001-01` *(gắn cờ: cần chuyên gia lựa chọn — liên quan hành vi)*: *Khi* có dấu hiệu mệt/khó chịu
-  trong hoạt động (do chuyên gia mô tả cho từng trẻ ở IEP), *trẻ sẽ* xin nghỉ bằng cách đưa/chạm thẻ "nghỉ" hoặc nói
-  "nghỉ", *với mức hỗ trợ* Gợi ý cử chỉ trở xuống, *đạt* ≥ 80% tình huống được ghi nhận trong 2 tuần.
-  - Chỉ số: `FREQUENCY` (số lần xin nghỉ phù hợp) + `PROMPT_LEVEL`.
-- **Hoạt động** `A-0007` "Thẻ nghỉ": chuẩn bị góc nghỉ yên tĩnh; dạy khi trẻ **bình tĩnh** trước (thực hành trong trò
-  chơi), sau đó nhắc dùng thẻ khi bắt đầu thấy dấu hiệu sớm; luôn chấp nhận yêu cầu nghỉ (thời gian ngắn, có hẹn
-  giờ trực quan) rồi quay lại hoạt động với nhiệm vụ dễ.
-  - EBP: EBP-FCT, EBP-VS, EBP-AAC, EBP-SN (câu chuyện xã hội cho trẻ lớn hơn).
-  - An toàn: góc nghỉ không khóa, có người giám sát; không dùng như hình phạt (không phải "phòng cách ly").
-  - Giới hạn: FCT thường dựa trên đánh giá chức năng hành vi (EBP-FBA) do chuyên gia thực hiện; hoạt động này không
-    thay thế kế hoạch hỗ trợ hành vi.
-
-> Lĩnh vực **Vận động** và **Nhu cầu hỗ trợ cảm giác** chưa có mẫu: đề xuất chuyên gia (ưu tiên nhà trị liệu hoạt động)
-> viết trực tiếp vì rủi ro an toàn và giới hạn chuyên môn cao hơn.
-
-Nguồn tham chiếu thực hành của các mẫu: Steinbrenner et al. (2020) NCAEP — https://ncaep.fpg.unc.edu/ ; Schreibman et al.
-(2015) — https://doi.org/10.1007/s10803-015-2407-8 ; Ganz et al. (2012) — https://doi.org/10.1007/s10803-011-1212-2 ;
-Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
+🔶 = bắt buộc người kiểm định chuyên ngành (OT cho vận động/cảm giác; chuyên gia hành vi cho S13). Thẻ EBP lấy từ
+Hume 2021 (CC BY 4.0). Con số trong tiêu chí là minh họa (Q4).
 
 ---
 
@@ -446,7 +429,7 @@ Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
 7. Bản quyền: không trùng cấu trúc/văn bản của công cụ độc quyền; nguồn NC/hạn chế chỉ được trích dẫn.
 8. Không chẩn đoán: không có ngôn ngữ chẩn đoán/tiên lượng.
 
-### 9.3. Thang mức bằng chứng nội bộ (đề xuất, cần founder + chuyên gia duyệt)
+### 9.3. Thang mức bằng chứng nội bộ (bản 1 — **đã thay bằng mục 11.10**)
 
 | Mức | Ý nghĩa | Ví dụ nguồn |
 |---|---|---|
@@ -455,7 +438,7 @@ Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
 | C | Đồng thuận chuyên gia/thực hành tốt, chưa có nghiên cứu trực tiếp | Điều chỉnh văn hóa địa phương |
 | D | Kinh nghiệm nội bộ trung tâm, chưa kiểm chứng | Chỉ cho thư viện riêng tổ chức; AI không dùng (đề xuất) |
 
-### 9.4. Quy trình (khớp FR-024)
+### 9.4. Quy trình (khớp FR-024) — bản 2 dùng trạng thái `Draft` → `In review` → `Approved` → `Retired` (mục 11.11)
 
 `Nháp` → (tác giả gửi) → `Chờ duyệt` → (kiểm định viên) → `Đã duyệt` (bất biến, phiên bản n) | `Yêu cầu sửa` → `Nháp`
 → … `Ngừng sử dụng` (khi có bằng chứng mới/phản hồi an toàn; IEP đang dùng được cảnh báo, không tự sửa) → `Lưu trữ`.
@@ -469,8 +452,8 @@ Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
 | # | Câu hỏi | Người quyết | Ảnh hưởng |
 |---|---|---|---|
 | Q1 | D-09: chỉ định tác giả, người kiểm định (tên, thời gian ~40–80 giờ), có cần kiểm định viên chuyên ngành (ngôn ngữ, hoạt động, hành vi) không? | Founder | Tiến độ R1 |
-| Q2 | Duyệt taxonomy 9 lĩnh vực → nhóm → kỹ năng và định dạng mã (mục 3); thống nhất mã DevelopmentDomain với plan 002 | Founder + chuyên gia; agent 002/003 | Contract chung 002–003 |
-| Q3 | Thang mức bằng chứng A–D (9.3) có dùng không? Nội dung mức D có cho AI dùng ở R4? | Founder + chuyên gia | Hiến chương IV, 010 |
+| Q2 | Duyệt taxonomy nhóm → kỹ năng và định dạng mã (mục 3, 11.1). Mã 9 lĩnh vực **đã chốt** ở 002 data-model; 003 bỏ bảng SkillDomain riêng — đồng ý? | Founder + chuyên gia | Contract chung 002–003 |
+| Q3 | Thang mức bằng chứng A–D (11.10) có dùng không? Nội dung mức D có cho AI dùng ở R4? | Founder + chuyên gia | Hiến chương IV, 010 |
 | Q4 | Tiêu chí đạt mặc định (ví dụ 80% × 3 buổi, ≥ 5 cơ hội/buổi, duy trì sau 2–4 tuần) — giá trị chuẩn của trung tâm là gì? | Chuyên gia | 004, 007 |
 | Q5 | Thuật ngữ tiếng Việt chuẩn: prompt (gợi ý/nhắc/hỗ trợ), 5 mức D-18, tên 28 EBP | Chuyên gia | UX, báo cáo |
 | Q6 | R1 có đưa mục tiêu liên quan hành vi thách thức/FCT không, hay chỉ mục tiêu kỹ năng tích cực? | Founder + chuyên gia hành vi | An toàn chuyên môn |
@@ -480,11 +463,230 @@ Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
 | Q10 | Có cho phép ghi "trẻ đang dùng PECS/chương trình X" như dữ liệu hồ sơ (do chuyên gia nhập) không? | Founder | 002/004 |
 | Q11 | Thư viện chung toàn hệ thống do ai sở hữu và bảo trì sau khi bán cho trung tâm độc lập (nội dung do chuyên gia chuỗi 7 chi nhánh viết)? Quyền tác giả/hợp đồng với tác giả? | Founder + luật sư | Thương mại (R5) |
 | Q12 | Có hợp tác thẩm định với cơ sở đào tạo giáo dục đặc biệt tại VN (ví dụ khoa giáo dục đặc biệt của trường sư phạm) để kiểm chứng độc lập (Hiến chương: kiểm chứng với trung tâm độc lập)? | Founder | Chất lượng, uy tín |
-| Q13 | Cho phép mở các host `www.who.int`, `ncaep.fpg.unc.edu`, `afirm.fpg.unc.edu` để xác minh toàn văn (danh sách 28 EBP, điều khoản AFIRM, Thông tư 03/2018)? | Founder | Độ tin cậy nghiên cứu |
+| Q13 | Cho phép mở các host `www.who.int`, `ncaep.fpg.unc.edu`, `afirm.fpg.unc.edu`, `www.cdc.gov`, `pmc.ncbi.nlm.nih.gov`, `link.springer.com`, `vbpl.vn` để chụp trang giấy phép và đọc toàn văn (vẫn bị chặn khi thử lại 2026-12-03)? | Founder | Độ tin cậy mục 1.1 (các dòng [XM-1P]/[CXM]) |
+| Q14 | Chấp nhận Hume 2021 (CC BY 4.0) làm nguồn chính cho danh mục thẻ EBP, và CDC LTSAE (public domain) làm tài liệu tham khảo kỹ năng nền? | Founder + luật sư | Mục 1.1, 1.3 |
+| Q15 | Dùng bộ ký hiệu Mulberry (CC BY-SA) cho thẻ hình mẫu, hay tự vẽ/ảnh thật? (Điều kiện share-alike cần luật sư xem) | Founder + luật sư | AAC, vật liệu hoạt động |
+| Q16 | Chốt 4 trạng thái `Draft`/`In review`/`Approved`/`Retired` (11.11) và quy tắc "mỗi mã một bản Approved hiện hành" (11.12)? | Founder | Spec 003, 004 |
+| Q17 | Xác nhận quy tắc AI: không dùng chẩn đoán làm khóa truy xuất/xếp hạng (11.13, 12.1); mức D không vào chỉ mục | Founder + chuyên gia | Hiến chương I, IV; 010 |
+| Q18 | D-09: ai kiểm định bộ 15 mục mẫu (có OT cho S09, S10, S15; chuyên gia hành vi cho S13) và hạn góp ý? | Founder | Thử quy trình kiểm định |
 
 ---
 
-## 10. Tài liệu tham khảo (URL, năm)
+## 10. Định hướng: thư viện riêng, biên soạn độc lập (yêu cầu founder B)
+
+1. **Thư viện riêng của sản phẩm**, do chuyên gia chi nhánh biên soạn độc lập (D-09 phương án A), dựa trên **nguyên lý
+   khoa học** đã công bố (mục 1.1 dòng 6, 27) và kinh nghiệm thực hành tại VN; người kiểm định chuyên môn duyệt trước khi
+   dùng (mục 11.11).
+2. **Không sao chép** S-Edu, Luca, ABLLS-R, VB-MAPP, ESDM Curriculum Checklist, PEP-3, PECS, TEACCH hay chương trình
+   thương mại nào — kể cả khi có thể xin phép. "Không sao chép" gồm: văn bản, danh mục mục/mốc, thứ tự, mã, cấp độ, cấu
+   trúc lĩnh vực × cấp, biểu mẫu, tiêu chí chấm, hình minh họa.
+3. **Được dùng:** khái niệm và nguyên lý (củng cố, gợi ý, phân tích nhiệm vụ, NDBI, AAC…), tên thực hành chung, dữ kiện
+   và kết luận nghiên cứu (có trích dẫn), tài liệu `PD`/`OPEN-COM` theo điều kiện giấy phép.
+4. **Bảo đảm độc lập:** (a) tác giả ký cam kết biên soạn độc lập; (b) không để bản sao công cụ thương mại trong hệ thống
+   hay thư mục làm việc chung khi biên soạn; (c) mỗi mục ghi nguồn; (d) người kiểm định kiểm điểm 7 checklist (bản
+   quyền); (e) tác giả quen công cụ X không viết lại kỹ năng "theo trí nhớ" của X — viết từ trình tự phát triển chung
+   và quan sát thực tế.
+5. **Kiểm định chuyên gia là điều kiện bắt buộc** để nội dung được dùng cho trẻ thật và được AI truy xuất.
+
+## 11. Đặc tả 13 nội dung của thư viện (yêu cầu founder C)
+
+### 11.1. Taxonomy lĩnh vực phát triển
+
+- Dùng **đúng 9 mã đã chốt** ở `specs/002-student-profile/data-model.md` (bảng `development_domains`, contract 002↔003,
+  lớp `global`, `status active|retired`, mã không tái sử dụng): `COMMUNICATION`, `SOCIAL_INTERACTION`,
+  `PLAY_ENGAGEMENT`, `SELF_CARE`, `MOTOR`, `LEARNING_SKILLS`, `EMOTION_REGULATION`, `ADAPTIVE`, `SENSORY`.
+- 003 **không tạo bảng lĩnh vực thứ hai**: `SkillDomain` của bản 1 bỏ; `SkillGroup` tham chiếu trực tiếp
+  `development_domains.code`. Tiền tố mã nhóm 3 chữ (`COM`, `SOC`, `PLY`, `SLF`, `MOT`, `LRN`, `EMO`, `ADP`, `SEN`) chỉ là
+  tiền tố hiển thị, ánh xạ cố định 1–1 với 9 mã trên (bảng 3.3).
+- Cấp bậc: `development_domains` (002) → `SkillGroup` → `Skill` → `GoalTemplate` → `Activity` (n–n với Goal) →
+  `MeasurementCriterion`. Mỗi Skill có 1 lĩnh vực chính + 0..n lĩnh vực phụ.
+
+### 11.2. Cấu trúc kỹ năng và kỹ năng nền (prerequisite graph)
+
+- **Đồ thị có hướng không chu trình (DAG)**: cạnh `A → B` nghĩa là "A là kỹ năng nền của B". Hệ thống từ chối lưu cạnh
+  tạo chu trình (kiểm tra khi gửi duyệt).
+- **Loại cạnh:** `REQUIRED` (thường cần trước khi dạy B) và `SUPPORTIVE` (giúp học B dễ hơn, không bắt buộc). Chuyên gia
+  có thể bỏ qua cạnh `REQUIRED` cho từng trẻ (có lý do) — kỹ năng nền là **gợi ý sư phạm, không phải cổng chặn**.
+- **Không dùng độ tuổi** làm cạnh hay điều kiện; mốc CDC (mục 1.1 dòng 19) chỉ là tham khảo cho tác giả.
+- Cạnh thuộc **phiên bản** của Skill đích (thay đổi cạnh = phiên bản mới, mục 11.12).
+- Dùng cho: tìm theo kỹ năng nền (FR-025); gợi ý "kỹ năng tiếp theo" khi trẻ đã đạt các kỹ năng nền (004/010); cảnh báo
+  khi IEP chọn mục tiêu mà kỹ năng nền chưa được ghi nhận.
+- Ví dụ đồ thị cho 15 mục mẫu (R = REQUIRED, S = SUPPORTIVE):
+
+```
+SOC.RSP.002 (chú ý tới người lớn) ─R→ SOC.RSP.001 (S03) ─R→ SOC.JA.001 (S04) ─S→ COM.REC.001 (S02)
+SOC.RSP.001 (S03) ─R→ COM.REC.001 (S02) ─S→ SLF.HYG.001 (S07)
+                                          └─S→ ADP.TRN.001 (S14)
+PLY.EXP.001 (ưa thích đồ vật) ─R→ COM.REQ.001 (S01) ─R→ EMO.HLP.001 (S13)
+                                                  └─R→ SEN.SLF.001 (S15)
+MOT.FIN.001 (S10) ─S→ LRN.IMI.001 (S11) ─R→ PLY.SYM.001 (S06)
+                                       └─S→ LRN.MTC.001 (S12) ─S→ ADP.TRN.001 (S14)
+PLY.EXP.002 (chơi chức năng) ─R→ PLY.SOC.001 (S05) ;  EMO.TOL.001 (chờ ngắn) ─S→ PLY.SOC.001 (S05)
+MOT.GRS.002 (đứng vững) ─R→ MOT.GRS.001 (S09) ;  MOT.GRS.002 ─S→ SLF.DRS.001 (S08), SLF.HYG.001 (S07)
+```
+
+### 11.3. Mục tiêu (GoalTemplate)
+
+Giữ cấu trúc mục 4 (ABCD/SMART, 14 trường FR-021). Bổ sung: `support_level_target` dùng mã D-18 (11.6);
+`applicability` theo 11.7; `adaptations` theo 11.8; `safety_notes` theo 11.9; `evidence` theo 11.10. Mục tiêu trong
+thư viện là **mẫu có tham số**; giá trị cụ thể, thời hạn, người phụ trách đặt ở IEP (004).
+
+### 11.4. Hoạt động (Activity)
+
+Giữ cấu trúc mục 5 (FR-022). Một hoạt động phục vụ nhiều mục tiêu; hoạt động có phiên bản riêng. Bắt buộc có: các bước
+đánh số, vật liệu sẵn có tại VN, bối cảnh (`CENTER_1_1`, `CENTER_GROUP`, `HOME`), câu cho phụ huynh nếu có `HOME`.
+
+### 11.5. Tiêu chí đo
+
+Giữ 9 loại chỉ số mục 6.1. Quy tắc: mỗi mục tiêu **một chỉ số chính** + tối đa một chỉ số phụ (thường `PROMPT_LEVEL`);
+tiêu chí đạt gồm ngưỡng + số buổi + số người/bối cảnh; "Không có cơ hội" ≠ 0; đạt tiêu chí chỉ là đề xuất, chuyên gia xác
+nhận (004). Giá trị mặc định chờ chuyên gia chốt (Q4).
+
+### 11.6. Mức hỗ trợ (D-18 — chưa duyệt)
+
+| Thứ tự | Mã đề xuất | Tên tiếng Việt (chờ chuyên gia thống nhất) | Mô tả ngắn |
+|---|---|---|---|
+| 0 | `INDEPENDENT` | Độc lập | Trẻ thực hiện khi có tình huống/chỉ dẫn tự nhiên, không thêm gợi ý |
+| 1 | `VERBAL` | Gợi ý lời nói | Thêm lời nhắc ngoài chỉ dẫn ban đầu |
+| 2 | `GESTURE_VISUAL` | Gợi ý cử chỉ/hình ảnh | Chỉ, gật, thẻ hình, bảng bước |
+| 3 | `MODEL` | Làm mẫu | Người lớn làm toàn bộ hành động để trẻ làm theo |
+| 4 | `PHYSICAL` | Hỗ trợ thể chất | Hướng dẫn bằng tay, **nhẹ**, dừng khi trẻ chống cự; không ép |
+
+- Cấu hình được theo tổ chức (đổi tên hiển thị, ẩn mức) nhưng **mã và thứ tự cố định** để so sánh dữ liệu và cho AI.
+- Giá trị ghi nhận khác (không phải mức hỗ trợ): `NO_OPPORTUNITY`, `NOT_ATTEMPTED`, `REFUSED` — không tính vào %.
+- Hướng giảm gợi ý (ít → nhiều, hoặc nhiều → ít) là lựa chọn sư phạm của chuyên gia, ghi ở IEP, không cố định trong thư viện.
+- Một số trẻ dùng AAC: "Độc lập" nghĩa là độc lập **bằng phương thức của trẻ**.
+
+### 11.7. Điều kiện áp dụng
+
+Trường có cấu trúc (để lọc) + văn bản: `requires_skills[]` (liên kết 11.2), `communication_modalities[]` (lời nói, cử
+chỉ, thẻ hình, thiết bị — phương thức tối thiểu cần có), `settings[]`, `support_need_tags[]` (phù hợp/không phù hợp),
+`not_applicable_when` (văn bản: mệt, ốm, quá tải; điều kiện y khoa cần ý kiến chuyên môn), `specialist_required`
+(`NONE` · `OT` · `SLP` · `BEHAVIOR`). **Không có trường chẩn đoán, không có trường độ tuổi chuẩn.**
+
+### 11.8. Cách điều chỉnh hoạt động
+
+Năm trục điều chỉnh, mỗi hoạt động điền ít nhất 3 trục đầu: (1) **độ khó** — dễ hơn/khó hơn (số lựa chọn, khoảng cách,
+số bước, thời lượng); (2) **mức hỗ trợ** — theo 11.6; (3) **sở thích** — theo nhóm sở thích 002 (đồ vật, hoạt động, nhân
+vật/chủ đề, giác quan); (4) **nhu cầu hỗ trợ** — phương thức giao tiếp, nhạy cảm âm thanh/chạm, cần vận động, thời gian
+chú ý; (5) **bối cảnh** — trung tâm 1-1, nhóm, gia đình (vật liệu thay thế sẵn có ở nhà VN). Giáo viên chỉ chọn điều
+chỉnh có sẵn; điều chỉnh mới → phản hồi về kiểm định viên.
+
+### 11.9. Lưu ý an toàn
+
+Danh mục an toàn chuẩn (chọn + ghi chi tiết): `CHOKING` (vật < ~3 cm), `WATER_TEMP`, `SHARP`, `FALL` (bục, vận động),
+`FOOD_ALLERGY`, `NOISE`, `PHYSICAL_GUIDANCE` (chỉ nhẹ, dừng khi chống cự), `ELOPEMENT` (ra khỏi phòng/cửa), `PRIVACY`
+(ảnh/video trẻ cần đồng ý — 002), `MEDICAL_CLEARANCE` (cần ý kiến bác sĩ/OT). **Cấm** trong mọi nội dung: hình phạt,
+cách ly/khóa phòng, ép buộc thể chất, rút bỏ nhu cầu cơ bản (ăn, uống, đi vệ sinh) làm hệ quả. Mục có cờ `PHYSICAL`
+hoặc vận động/cảm giác → bắt buộc người kiểm định chuyên ngành.
+
+### 11.10. Nguồn bằng chứng (thang bằng chứng — thay mục 9.3)
+
+| Mức | Ý nghĩa | Được AI truy xuất? |
+|---|---|---|
+| A | Thực hành có trong danh mục EBP (Hume 2021) **và** phù hợp kết cục/độ tuổi theo ma trận của nghiên cứu, hoặc được tổng quan hệ thống ủng hộ | Có (nếu `Approved`) |
+| B | Có nghiên cứu bình duyệt hỗ trợ nhưng chưa đạt A, hoặc A nhưng kết cục/độ tuổi nằm ngoài ma trận | Có, kèm nhãn "bằng chứng hạn chế" |
+| C | Đồng thuận chuyên gia/thực hành tốt; điều chỉnh văn hóa địa phương | Có, kèm nhãn "dựa trên đồng thuận chuyên gia" |
+| D | Kinh nghiệm nội bộ chưa kiểm chứng | Chỉ thư viện riêng tổ chức; **AI không truy xuất** (đề xuất — Q3) |
+
+Mỗi nguồn trong trường `sources[]` lưu: loại (bài báo, hướng dẫn, văn bản pháp quy, khái niệm), trích dẫn đầy đủ,
+URL/DOI, **nhóm giấy phép** (mục 1.1), ngày kiểm. Nguồn `OPEN-NC`/`PERMISSION`/`UNVERIFIED` chỉ được trích dẫn, không
+chép văn bản.
+
+### 11.11. Quy trình chuyên gia kiểm định (D-09)
+
+Trạng thái theo yêu cầu founder: **`Draft` → `In review` → `Approved` → `Retired`**.
+
+| Chuyển | Ai | Điều kiện |
+|---|---|---|
+| (mới) → `Draft` | Tác giả (chuyên gia chi nhánh) | Tạo mới, hoặc tạo phiên bản n+1 từ bản `Approved` |
+| `Draft` → `In review` | Tác giả | Kiểm tra tự động đạt (mục 4.4; DAG không chu trình; đủ nguồn + nhóm giấy phép) |
+| `In review` → `Approved` | Kiểm định viên **khác tác giả**; + kiểm định viên chuyên ngành nếu có cờ | Checklist 8 điểm (9.2) đạt; ghi kết luận + lý do |
+| `In review` → `Draft` | Kiểm định viên | Yêu cầu sửa (bắt buộc ghi góp ý) |
+| `Approved` → `Retired` | Kiểm định viên hoặc người phụ trách thư viện | Có bằng chứng mới, phản hồi an toàn, hoặc đã có phiên bản thay thế; ghi lý do |
+
+- Từ chối hẳn = `Draft` bị lưu trữ (không xóa). `Retired` không quay lại `Approved`; muốn dùng lại → phiên bản mới.
+- Bản 1 dùng "Nháp/Chờ duyệt/Đã duyệt/Ngừng/Lưu trữ": ánh xạ `Draft`/`In review`/`Approved`/`Retired`; "Lưu trữ" là
+  cờ ẩn khỏi danh sách, không phải trạng thái riêng.
+- Audit đầy đủ (ai, khi nào, lý do); phản hồi thực địa của giáo viên tạo việc trong hàng chờ kiểm định viên.
+- Bộ mẫu `003-sample-content-draft.md` là đầu vào thử quy trình: chuyên gia góp ý → tác giả sửa → kiểm định viên duyệt.
+
+### 11.12. Versioning
+
+- Khóa nội dung = `code` (ổn định, không tái sử dụng) + `version` (số nguyên tăng). Bản `Approved` **bất biến**: mọi
+  thay đổi, kể cả sửa chính tả, tạo phiên bản mới ở `Draft` (Hiến chương IX). Có thể đánh dấu thay đổi `minor` (diễn
+  đạt) / `major` (hành vi, tiêu chí, an toàn) để quyết định có cảnh báo IEP hay không.
+- **IEP tham chiếu phiên bản**: mục tiêu IEP lưu `(goal_template_code, version)` + bản chụp các giá trị đã điền; IEP không
+  tự đổi khi thư viện ra phiên bản mới. Khi phiên bản bị `Retired` hoặc có `major` mới → IEP đang dùng hiện cảnh báo cho
+  chuyên gia, chuyên gia quyết định chuyển hay giữ.
+- Tại một thời điểm, mỗi `code` có tối đa **một** phiên bản `Approved` hiện hành; bản cũ tự chuyển `Retired` (lý do
+  "superseded") khi bản mới được duyệt.
+- Cạnh kỹ năng nền, liên kết Goal–Activity, nguồn thuộc phiên bản. Thư viện riêng tổ chức sao chép từ thư viện chung →
+  mã mới tiền tố `ORG-…` + trường `derived_from (code, version)`.
+
+### 11.13. Cách AI truy xuất nội dung đã duyệt (R4, FR-024, Hiến chương IV)
+
+1. **Chỉ `Approved`**: chỉ phiên bản `Approved` hiện hành (hoặc đúng phiên bản IEP đang tham chiếu khi giải thích IEP)
+   được đưa vào chỉ mục truy xuất. `Draft`, `In review`, `Retired`, mức bằng chứng D: **không** đưa vào chỉ mục —
+   lọc ở tầng dữ liệu, không chỉ ở prompt.
+2. **Phạm vi tenant**: thư viện chung + thư viện riêng của chính tổ chức (qua tenant context + RLS); không bao giờ lấy
+   thư viện riêng của tổ chức khác.
+3. **Lọc theo hồ sơ, không theo chẩn đoán**: đầu vào lọc/xếp hạng là kỹ năng đã đánh giá, kỹ năng nền đã đạt, mức hỗ trợ
+   hiện tại, phương thức giao tiếp, sở thích, nhu cầu hỗ trợ, bối cảnh, dữ liệu quan sát gần đây (mục 12). Trường chẩn
+   đoán **không** là khóa truy xuất hay đặc trưng xếp hạng; AI không được suy diễn "chẩn đoán X → nội dung Y".
+4. **Trích nguồn bắt buộc**: mỗi gợi ý hiển thị `code` + `version` + tên mục + nguồn khoa học + mức bằng chứng; gợi ý
+   không trỏ tới mục thư viện cụ thể thì không hiển thị.
+5. **Không có nội dung phù hợp** → AI trả "chưa có nội dung đã duyệt phù hợp", không tự viết hoạt động mới cho trẻ.
+6. AI **không** ghi vào thư viện ở R1–R4; nếu sau này cho phép AI soạn nháp, bản nháp mang nhãn `N6_AI_SUGGESTED`, vào
+   `Draft`, và đi đúng quy trình 11.11.
+7. Gợi ý AI là đề xuất cho chuyên gia (nhãn nguồn `N6_AI_SUGGESTED` ở 002), không tự vào IEP. Lưu nhật ký: tập ứng viên,
+   bộ lọc, phiên bản, ai chấp nhận/từ chối.
+
+## 12. Cách dùng thư viện theo hồ sơ cá nhân (yêu cầu founder D)
+
+### 12.1. Nguyên tắc
+
+1. **Không có quy tắc cứng "chẩn đoán → giáo án cố định".** Thư viện không có trường chẩn đoán; không có "gói cho trẻ
+   tự kỷ", "gói ADHD".
+2. **Bắt đầu từ trẻ cụ thể:** hồ sơ (002), đánh giá kỹ năng (004, theo mức hỗ trợ D-18), điểm mạnh, sở thích, nhu cầu
+   hỗ trợ, phương thức giao tiếp, dữ liệu quan sát buổi học (005/007), ưu tiên của gia đình.
+3. **Ba bước:** (a) chọn **kỹ năng ưu tiên** (chuyên gia, cùng gia đình) — AI chỉ gợi ý từ kỹ năng mà kỹ năng nền đã
+   đạt hoặc gần đạt; (b) chọn **mục tiêu mẫu** phù hợp mức hỗ trợ hiện tại; (c) chọn **hoạt động + điều chỉnh** theo sở
+   thích, nhu cầu hỗ trợ, bối cảnh.
+4. **Chẩn đoán/nhận định chuyên môn là bối cảnh cho chuyên gia đọc**, không phải bộ lọc. Hai trẻ cùng chẩn đoán có thể
+   nhận gợi ý hoàn toàn khác; hai trẻ khác chẩn đoán có thể dùng cùng một mục tiêu.
+5. **Điều chỉnh theo dữ liệu:** 2–3 buổi không tiến bộ → xem lại mức hỗ trợ, hoạt động, kỹ năng nền (007), không đổi
+   "gói".
+6. Mục cần chuyên ngành (🔶) chỉ được gợi ý khi hồ sơ có chuyên gia tương ứng phụ trách hoặc đã có khuyến nghị chuyên môn.
+
+### 12.2. Dữ liệu hồ sơ → ảnh hưởng tới gợi ý
+
+| Dữ liệu (nguồn) | Ảnh hưởng | Không được làm |
+|---|---|---|
+| Kỹ năng đã đánh giá + mức hỗ trợ (004) | Chọn kỹ năng kế tiếp theo đồ thị 11.2; chọn `support_level_target` thấp hơn mức hiện tại một bậc | Suy ra "cấp độ" của trẻ hay so với tuổi |
+| Phương thức giao tiếp (002) | Lọc mục tiêu/hoạt động chấp nhận phương thức đó | Bắt buộc lời nói khi trẻ dùng AAC |
+| Sở thích (002 FR-039) | Chọn biến thể `interest_adaptation`, vật liệu | — |
+| Điểm mạnh (002) | Ưu tiên hoạt động tận dụng điểm mạnh (ví dụ trí nhớ hình ảnh → hỗ trợ trực quan) | — |
+| Nhu cầu hỗ trợ (002, `SENSORY`…) | Loại hoạt động có `support_need_tags` không phù hợp; thêm điều chỉnh môi trường | Coi nhu cầu hỗ trợ là "vấn đề cần xóa" |
+| Dữ liệu quan sát (005/007) | Đề xuất giảm/tăng độ khó, đổi hoạt động | Kết luận lâm sàng |
+| Chẩn đoán/nhận định chuyên môn (002 N1) | Chỉ hiển thị cho chuyên gia làm bối cảnh | Dùng làm bộ lọc hoặc đặc trưng xếp hạng |
+
+### 12.3. Ví dụ kết hợp (trẻ giả lập, không phải trẻ thật)
+
+| Nhóm hồ sơ thường gặp | Ví dụ trẻ giả lập | Cách kết hợp (không theo chẩn đoán) |
+|---|---|---|
+| Tự kỷ | "Bé A" 4 tuổi: chưa có lời nói, thích ô tô, đáp ứng gọi tên tốt, chưa nhìn theo hướng chỉ, nhạy cảm tiếng ồn | Kỹ năng ưu tiên S04 (nền S03 đã đạt) rồi S01 qua thẻ hình; biến thể sở thích ô tô; thêm S15 vì nhu cầu hỗ trợ âm thanh (OT xem). **Không** gợi ý S02 bằng lời khi chưa có S04 |
+| Tự kỷ (khác) | "Bé B" 6 tuổi: nói câu ngắn, ghép cặp tốt, khó chuyển hoạt động | S14 lịch trình hình ảnh (điểm mạnh thị giác), S06 chơi giả vờ — khác hẳn Bé A dù cùng chẩn đoán |
+| ADHD | "Bé C" 7 tuổi: nói tốt, khó chờ lượt, thích vận động | S05 với biến thể vận động (lăn bóng xa hơn, nhiều lượt nhanh), S09 làm hoạt động xen kẽ; chỉ số `DURATION`/`FREQUENCY`; buổi ngắn |
+| Chậm nói | "Bé D" 3 tuổi: hiểu tốt, nói ít từ, chơi giả vờ tốt | S01 mức khó hơn (2 từ), S02 với chỉ dẫn mới; không cần S04/S06 vì đã đạt — dữ liệu đánh giá quyết định |
+| Khó khăn giao tiếp | "Bé E" 5 tuổi: dùng thiết bị AAC, ít khởi xướng | S01 qua thiết bị, S13 xin nghỉ qua thiết bị (chuyên gia chọn); "Độc lập" tính bằng thiết bị |
+| Chậm phát triển | "Bé F" 4 tuổi: vận động tinh còn yếu, rất hợp tác, thích âm nhạc | S10 (OT), S11 qua bài hát, S08 tự phục vụ; chọn hoạt động có nhịp/bài hát |
+| Nhu cầu hỗ trợ giáo dục khác | "Bé G" 8 tuổi: học hòa nhập, đọc chậm, lo âu khi đổi lịch | S14 cho chuyển tiếp; mục `LRN.ACA` (chưa có mẫu) do chuyên gia chọn; thông tin trường học theo TT 03/2018 |
+
+Các ví dụ chỉ minh họa logic kết hợp; quyết định cuối cùng là của chuyên gia phụ trách và gia đình.
+---
+
+## 13. Tài liệu tham khảo (URL, năm)
 
 1. WHO (2022). *Caregiver skills training for families of children with developmental delays or disabilities* (bộ 5
    phần). Licence: CC BY-NC-SA 3.0 IGO. https://www.who.int/publications/i/item/9789240048836 ;
@@ -528,3 +730,31 @@ Sandbank et al. (2023) BMJ — https://pubmed.ncbi.nlm.nih.gov/37963634/ .
 22. Bộ GD&ĐT (2018). Thông tư 03/2018/TT-BGDĐT quy định về giáo dục hòa nhập đối với người khuyết tật.
     https://luatvietnam.vn/giao-duc/thong-tu-03-2018-tt-bgddt-quy-dinh-ve-giao-duc-hoa-nhap-doi-voi-nguoi-khuyet-tat-160422-d1.html
     (cần đối chiếu bản chính thức tại vbpl.moj.gov.vn và văn bản sửa đổi 10/2025/TT-BGDĐT)
+
+**Bổ sung bản 2 (kiểm giấy phép 2026-12-03, qua trích đoạn tìm kiếm — trang gốc bị chặn):**
+
+23. Hume K. et al. — giấy phép CC BY 4.0: https://link.springer.com/article/10.1007/s10803-020-04844-2 ; đính chính
+    2022: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11972181/
+24. WHO–UNICEF (2023). *Global report on children with developmental disabilities: from the margins to the mainstream*.
+    CC BY-NC-SA 3.0 IGO. https://www.who.int/publications/i/item/9789240080232
+25. NICE — Use of our content internationally: https://www.nice.org.uk/reusing-our-content/use-of-our-content-internationally
+26. Sandbank et al. (2023) — CC BY-NC 4.0: PMC (đính chính) https://pmc.ncbi.nlm.nih.gov/articles/PMC13159617/ ; OSF
+    Project AIM https://osf.io/kr2cd/
+27. Guilford Press — Permissions: https://www.guilford.com/permissions
+28. CDC — Use of Agency Materials: https://www.cdc.gov/other/agencymaterials.html ; LTSAE customization:
+    https://www.cdc.gov/act-early/resources/customization.html ; CDC Stacks (nhãn Public Domain):
+    https://stacks.cdc.gov/view/cdc/47458
+29. UNICEF — Publications FAQ: https://www.unicef.org/india/frequently-asked-questions-publications ;
+    https://www.unicef.org/legal
+30. ARASAAC — Terms of use: https://aulaabierta.arasaac.org/en/terms-of-use
+31. Mulberry Symbols — https://www.opensymbols.org/repositories/mulberry ; Global Symbols terms:
+    https://globalsymbols.com/about/terms-and-conditions
+32. Luật Sở hữu trí tuệ, Điều 15 (đối tượng không thuộc phạm vi bảo hộ quyền tác giả):
+    https://thuvienphapluat.vn/hoi-dap-phap-luat/cac-doi-tuong-khong-thuoc-pham-vi-bao-ho-quyen-tac-gia-235097.html ;
+    văn bản hợp nhất 2025: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/9/155-vbhn-vpqh.pdf (chưa đọc)
+33. Bộ GD&ĐT — Thông tư 51/2020/TT-BGDĐT sửa đổi Chương trình Giáo dục mầm non:
+    https://vbpl.vn/TW/Lists/vbpq/Attachments/147474/51-2020-TT-BGDĐT.doc ; Thông tư 03/2018 Điều 14:
+    https://pbgdpl.moj.gov.vn/qt/tintuc/Lists/ToGap/Attachments/367/Tờ%2020.pdf
+34. UNESCO — CC BY-SA 3.0 IGO: https://creativecommons.org/licenses/by/3.0/igo/ (giấy phép từng tài liệu phải kiểm riêng)
+35. Schreibman et al. (2015) — bản eScholarship ghi "published with open access at Springerlink.com" (chưa thấy tên
+    giấy phép): https://escholarship.org/content/qt05n894kb/qt05n894kb.pdf
