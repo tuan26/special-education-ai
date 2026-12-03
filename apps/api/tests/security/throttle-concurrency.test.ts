@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "../../src/modules/identity/index.ts";
-import { enrolMfa, PASSWORD } from "../support/auth.ts";
+import { enrolMfa, PASSWORD, signIn } from "../support/auth.ts";
 import { dbAs } from "../support/db.ts";
 import { createOrg, type OrgFixture } from "../support/fixtures.ts";
 import { Browser, createTestApp } from "../support/http.ts";
@@ -106,5 +106,117 @@ describe("throttle under concurrency (H1)", () => {
       newPassword: "Mật khẩu mới giả lập 2026!",
     });
     expect(right.statusCode).toBe(429);
+  });
+});
+
+// Reviewer PoC (2026-12-03): C1 account codes, C2 organization-assisted codes and activation codes sent in parallel.
+// Each burst of 40 wrong codes may evaluate at most the pair limit (5); the rest are refused before any check,
+// the right code is refused while locked, and it still works once the lock expires (wrong tries never destroy it).
+describe("throttle under concurrency: recovery and activation codes (reviewer PoC)", () => {
+  const NEW_PW = "Mật khẩu song song giả lập 2026";
+  const WRONG = (i: number) => `ZZZZ-ZZZZ-${String(1000 + i).padStart(4, "0")}`;
+
+  async function setup() {
+    const env = await createTestApp(appDb);
+    const manager = await signIn(admin, new Browser(env.app), env.clock, org.managerAUserId);
+    const created = (
+      await manager.post("/api/v1/members/username-accounts", {
+        displayName: "Phụ huynh song song (giả lập)",
+        roles: [{ role: "parent", branchId: org.branchA }],
+      })
+    ).json() as { username: string; activationCode: string; recoveryCodes: string[]; memberId: string };
+    const anon = new Browser(env.app);
+    anon.autoRefresh = false;
+    await anon.get("/api/v1/auth/csrf");
+    return { env, manager, created, anon };
+  }
+
+  function expectBurst(res: { statusCode: number }[]) {
+    expect(res.filter((r) => r.statusCode === 400).length).toBeLessThanOrEqual(5);
+    expect(res.filter((r) => r.statusCode === 429).length).toBeGreaterThanOrEqual(35);
+    expect(res.every((r) => r.statusCode === 400 || r.statusCode === 429)).toBe(true);
+  }
+
+  it("activation code: 40 parallel wrong codes — at most 5 checked; the code is not invalidated", async () => {
+    const { env, created, anon } = await setup();
+    const body = (code: string) => ({
+      username: created.username,
+      activationCode: code,
+      newPassword: PASSWORD,
+      acceptPrivacyNotice: true,
+    });
+    expectBurst(
+      await Promise.all(
+        Array.from({ length: 40 }, (_, i) => anon.post("/api/v1/auth/activate", body(WRONG(i)))),
+      ),
+    );
+    expect((await anon.post("/api/v1/auth/activate", body(created.activationCode))).statusCode).toBe(429);
+    env.clock.advance(61_000);
+    expect((await anon.post("/api/v1/auth/activate", body(created.activationCode))).statusCode).toBe(200);
+  });
+
+  it("C1 account recovery code: 40 parallel wrong codes — at most 5 checked; codes survive", async () => {
+    const { env, created, anon } = await setup();
+    expect(
+      (
+        await anon.post("/api/v1/auth/activate", {
+          username: created.username,
+          activationCode: created.activationCode,
+          newPassword: PASSWORD,
+          acceptPrivacyNotice: true,
+        })
+      ).statusCode,
+    ).toBe(200);
+    const b = new Browser(env.app);
+    b.autoRefresh = false;
+    await b.get("/api/v1/auth/csrf");
+    const body = (code: string) => ({ username: created.username, recoveryCode: code, newPassword: NEW_PW });
+    expectBurst(
+      await Promise.all(
+        Array.from({ length: 40 }, (_, i) => b.post("/api/v1/auth/recovery/account-code", body(WRONG(i)))),
+      ),
+    );
+    expect(
+      (await b.post("/api/v1/auth/recovery/account-code", body(created.recoveryCodes[0]!))).statusCode,
+    ).toBe(429);
+    env.clock.advance(61_000);
+    expect(
+      (await b.post("/api/v1/auth/recovery/account-code", body(created.recoveryCodes[0]!))).statusCode,
+    ).toBe(204);
+  });
+
+  it("C2 organization-assisted reset code: 40 parallel wrong codes — at most 5 checked; the code survives", async () => {
+    const { env, manager, created, anon } = await setup();
+    expect(
+      (
+        await anon.post("/api/v1/auth/activate", {
+          username: created.username,
+          activationCode: created.activationCode,
+          newPassword: PASSWORD,
+          acceptPrivacyNotice: true,
+        })
+      ).statusCode,
+    ).toBe(200);
+    const req = await manager.post("/api/v1/recovery-requests", {
+      memberId: created.memberId,
+      scope: "password",
+      method: "in_person",
+      idDocumentType: "CCCD",
+      note: "Kiểm thử song song (giả lập)",
+    });
+    expect(req.statusCode).toBe(201);
+    const { resetCode } = req.json() as { resetCode: string };
+    const b = new Browser(env.app);
+    b.autoRefresh = false;
+    await b.get("/api/v1/auth/csrf");
+    const body = (code: string) => ({ identifier: created.username, resetCode: code, newPassword: NEW_PW });
+    expectBurst(
+      await Promise.all(
+        Array.from({ length: 40 }, (_, i) => b.post("/api/v1/auth/recovery/complete", body(WRONG(i)))),
+      ),
+    );
+    expect((await b.post("/api/v1/auth/recovery/complete", body(resetCode))).statusCode).toBe(429);
+    env.clock.advance(61_000);
+    expect((await b.post("/api/v1/auth/recovery/complete", body(resetCode))).statusCode).toBe(204);
   });
 });
