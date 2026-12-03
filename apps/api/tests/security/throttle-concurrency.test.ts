@@ -116,9 +116,15 @@ describe("throttle under concurrency: recovery and activation codes (reviewer Po
   const NEW_PW = "Mật khẩu song song giả lập 2026";
   const WRONG = (i: number) => `ZZZZ-ZZZZ-${String(1000 + i).padStart(4, "0")}`;
 
+  // One app (one fake clock) and one manager session for the group: signing in again on a fresh clock would
+  // replay the same TOTP step, which the server correctly refuses.
+  let shared: { env: Awaited<ReturnType<typeof createTestApp>>; manager: Browser } | undefined;
   async function setup() {
-    const env = await createTestApp(appDb);
-    const manager = await signIn(admin, new Browser(env.app), env.clock, org.managerAUserId);
+    if (!shared) {
+      const env = await createTestApp(appDb);
+      shared = { env, manager: await signIn(admin, new Browser(env.app), env.clock, org.managerAUserId) };
+    }
+    const { env, manager } = shared;
     const created = (
       await manager.post("/api/v1/members/username-accounts", {
         displayName: "Phụ huynh song song (giả lập)",
