@@ -3,9 +3,20 @@
 > Mô tả PR để founder review. Base đề xuất: commit `7bd49cb` (G1 đã duyệt, trước khi triển khai).
 > **Không merge tự động.** Không có dữ liệu trẻ thật; mọi dữ liệu mẫu là giả lập, có đánh dấu.
 
+## 0. Trạng thái (2026-12-03)
+
+| Mức | Trạng thái |
+|---|---|
+| Implementation Complete | ✅ Đạt (118/123 task). Còn T109, T114, T115 (cần người thật) và T122, T123 (review Low L3, L6, làm trước pilot) |
+| Technical Verification Complete | ✅ Đạt, có giới hạn: test local + CI xanh; G2 25/27, CHK060 và CHK069 ⛔ chờ staging |
+| G2 Approved | ⏳ Chờ founder duyệt |
+| Production Ready | ❌ Chưa (chưa có staging, G3 0/12, chưa pentest, chưa có T109, T114, T115) |
+
+Chi tiết: [`acceptance-report.md`](acceptance-report.md). Hướng dẫn demo: [`docs/demo/feature-001-demo.md`](../../docs/demo/feature-001-demo.md).
+
 ## 1. Tóm tắt và phạm vi
 
-- 27 commit, 385 tệp, khoảng 39.300 dòng thêm (gồm test, tài liệu, 32 ảnh giao diện).
+- 33 commit, 407 tệp, khoảng 41.800 dòng thêm (gồm test, tài liệu, 32 ảnh giao diện).
 - Đã làm đủ 7 user story của spec 001:
   - US1: tạo tổ chức, kích hoạt, MFA.
   - US2: chi nhánh, nhân sự, vai trò, tài khoản tên đăng nhập.
@@ -15,34 +26,42 @@
   - US6: cài đặt tổ chức, logo, bật/tắt module.
   - US7: khôi phục tài khoản C1/C2.
 - Có thêm khu quản trị nền tảng (QT SaaS) và Phase 10 vận hành: ảnh Docker, compose, sao lưu/khôi phục, runbook, CI.
-- 112/115 task xong. 3 task chưa xong cần người thật tham gia (mục 5).
+- 118/123 task xong. Còn 3 task cần người thật tham gia và 2 task hardening (mục 5).
 - Không mở rộng phạm vi và không đổi kiến trúc đã duyệt. Mọi độ phức tạp thêm vào đã được ghi trong `plan.md` §Complexity Tracking.
 - Thay đổi tài liệu sau `/speckit-analyze`:
   - FR-016a được ghi theo quy tắc thiết bị đầu tiên founder đã duyệt.
   - data-model bổ sung `mfa_factors.confirmed_at` và `credential_tokens.target_email`.
   - tasks.md trỏ đúng các file test hiện có.
 - Có 13 migration (0001–0013). Danh mục thật nằm ở `data-model.md` §5. quickstart và runbook đã thống nhất con số 13.
+- **Thay đổi theo quyết định founder 2026-12-03:**
+  - Tên đăng nhập 6–32 ký tự, do hệ thống tự sinh (CHK005, CHK007).
+  - Mã khôi phục MFA: nhắc khi còn ≤ 2, tạo bộ mới sau khi xác thực lại (CHK015).
+  - Audit CLI đặc quyền (CHK037).
+  - Diễn tập xoay khóa bằng khóa giả lập (CHK043).
+  - Sửa các phát hiện của review bảo mật độc lập (1 High, 2 Medium, 5 Low).
+  - Vá dependency và image.
 
 ## 2. Báo cáo test cuối cùng
 
-Tất cả lệnh dưới đây được chạy thật trên commit cuối của nhánh, ngày 2026-12-03.
+Chạy thật ngày 2026-12-03. CI: GitHub Actions trên commit cuối của nhánh; cả 7 job xanh ở e717dc6 (run 47018489052).
 
 | Bước | Kết quả |
 |---|---|
 | lint, format:check, typecheck, depcruise | exit 0 (cả 4) |
-| `pnpm audit --audit-level high` | exit 0: 0 high/critical, 4 moderate (xem mục 6) |
-| gitleaks (toàn bộ lịch sử, 37 commit) | không phát hiện lộ bí mật |
+| `pnpm audit` | "No known vulnerabilities found" sau khi override 4 advisory moderate (mục 6). Không có nghĩa là không còn lỗ hổng |
+| gitleaks | CI xanh |
 | API unit | 53/53 |
-| API integration (Testcontainers PostgreSQL 16) | 111/111 |
+| API integration (Testcontainers PostgreSQL 16) | 119/119 |
 | API isolation (cách ly tenant) | 30/30 |
-| API security | 28/28 |
+| API security | 43/43 + 2/2 (`review-hardening`, thêm sau) |
 | Web unit | 43/43 |
-| Build (api + web) | exit 0 |
-| E2E giả lập (stub API, 360 px + 1280 px, axe) | 142/142 |
-| E2E toàn hệ thống (web, API, worker, PostgreSQL, Mailpit thật) | 16/16 |
-| Hiệu năng (Android tầm trung + 4G, mục tiêu < 3 s) | trang đăng nhập 1,0 s; trang chủ giáo viên 1,2 s |
-| Migration roundtrip (bootstrap → up → down → up) | ok |
-| Diễn tập khôi phục local (pg_basebackup + WAL) | không mất dòng nào (6.234/6.234), RTO 2 giây |
+| Build web | exit 0 |
+| E2E giả lập (360 px + 1280 px, axe) | CI xanh |
+| E2E toàn hệ thống (web, API, worker, PostgreSQL, Mailpit thật) | CI xanh |
+| Migration roundtrip, 13 migration | CI xanh |
+| Diễn tập backup/restore (dữ liệu giả lập) | CI xanh. RTO 2 giây ở local **không phải SLA production** |
+| Image + Trivy (HIGH/CRITICAL đã có bản vá) + quét secret | CI xanh: `sea-api`, `sea-web` có 0 lỗi |
+| Hiệu năng (lần đo 2026-12-02) | trang đăng nhập 1,0 s; trang chủ giáo viên 1,2 s |
 
 **Hai loại E2E:**
 - E2E giả lập chỉ kiểm giao diện, với API được giả lập.
@@ -64,13 +83,13 @@ Chi tiết và tên test nằm trong `checklists/security.md`. Mục chỉ đư�
 
 | Mục | Trạng thái | Bằng chứng / lý do |
 |---|---|---|
-| CHK005 | ❌ Chờ founder | Quy tắc định dạng tên đăng nhập đã có trong DB và có test, nhưng chưa được ghi vào spec |
-| CHK007 | ❌ Chờ founder | FR-011 yêu cầu tên đăng nhập duy nhất toàn hệ thống, nên báo trùng làm lộ tên của tổ chức khác |
+| CHK005 | ✅ | `integration/tenancy/username` (quy tắc 6–32 trong FR-011, migration 0011) |
+| CHK007 | ✅ | `integration/tenancy/username` (tự sinh, trùng thì thử lại âm thầm, rate limit), E2E `stub-staff` |
 | CHK008 | ✅ | `branches-staff`, `recovery` |
 | CHK009 | ✅ | `unit/identity/throttle`, `integration/identity/throttle` |
 | CHK010 | ✅ | `throttle`, `account-lifecycle` |
 | CHK013 | ✅ | `email-and-gates` |
-| CHK015 | ❌ Chờ founder | Hành vi khi dùng hết mã MFA chưa được viết thành yêu cầu trong spec |
+| CHK015 | ✅ | `integration/identity/mfa-recovery-codes` (FR-013a(c)) |
 | CHK018 | ✅ | `auth-flow`, `role-assignment`, `email-and-gates`, `account-lifecycle` |
 | CHK021 | ✅ | `account-lifecycle` (thiết bị đầu tiên chỉ ghi audit) |
 | CHK022 | ✅ | `role-assignment`, `account-lifecycle`, `email-and-gates` |
@@ -78,12 +97,12 @@ Chi tiết và tên test nằm trong `checklists/security.md`. Mục chỉ đư�
 | CHK027 | ✅ | `route-matrix`, `role-assignment` |
 | CHK032 | ✅ | `isolation/platform-admin`, `platform-context` |
 | CHK033 | ✅ | `integration/seed` |
-| CHK037 | ✅ | `audit/action-catalog` (riêng `platform.admin_added` do CLI ghi, chưa có assertion) |
+| CHK037 | ✅ | `audit/action-catalog`, `security/privileged-cli` (gồm `platform.admin_added`) |
 | CHK040 | ✅ | `platform/export` |
 | CHK041 | ✅ | `tenancy/org-settings` |
 | CHK042 | ✅ | `platform/export` |
-| CHK043 | ✅ | `unit/identity/totp`, runbook xoay vòng khóa |
-| CHK044 | ✅ | audit: 0 high/critical |
+| CHK043 | ✅ | `security/key-rotation` (diễn tập bằng khóa giả lập). Xoay khóa thật trên staging chưa làm |
+| CHK044 | ✅ | `pnpm audit` 0 lỗ hổng đã biết sau override; Trivy xanh |
 | CHK045 | ✅ | `security/headers`, E2E `auth.spec` |
 | CHK055 | ✅ | `security/email-file-access` |
 | CHK056 | ✅ | `org-settings` |
@@ -92,11 +111,11 @@ Chi tiết và tên test nằm trong `checklists/security.md`. Mục chỉ đư�
 | CHK067 | ✅ | `account-lifecycle`, `mfa`, `recovery`, `leak-scan` |
 | CHK069 | ⛔ BLOCKED / NOT VERIFIED | Diễn tập local đạt, nhưng diễn tập bằng pgBackRest với kho mã hóa ở nơi khác phải chạy trên staging |
 
-**Tổng:** 22 ✅, 3 ❌ chờ founder quyết định, 2 ⛔ blocked.
+**Tổng:** 25 ✅, 2 ⛔ blocked (CHK060, CHK069: chờ staging).
 
 ## 4. Ảnh giao diện
 
-32 ảnh trong `docs/screenshots/001/`: 16 màn hình, mỗi màn hình có bản mobile-360 và desktop-1280. Dữ liệu trong ảnh là dữ liệu giả lập.
+32 ảnh trong `docs/screenshots/001/` (trang tổng hợp: `docs/screenshots/001/index.html`): 16 màn hình, mỗi màn hình có bản mobile-360 và desktop-1280. Dữ liệu trong ảnh là dữ liệu giả lập. Ảnh "Thêm người" và "Hồ sơ nhân sự" chụp trước khi bỏ ô nhập tên đăng nhập.
 
 | Màn hình | Mobile 360 | Desktop 1280 |
 |---|---|---|
@@ -114,20 +133,16 @@ Các màn hình còn lại có cùng cách đặt tên: giáo viên hôm nay, c�
 |---|---|---|
 | CHK060 (FR-032a) | Thời hạn giữ log và quyền đọc log chỉ kiểm được trên hạ tầng thật | Hạ tầng staging/production (chưa dựng; không triển khai production) |
 | CHK069 (FR-033) | pgBackRest không cài được trong môi trường agent (apt bị chặn); cần kho sao lưu mã hóa ở nơi khác | Staging |
-| CHK005, CHK015 | Chưa có trong spec. Agent không tự đổi yêu cầu | Founder quyết định nội dung bổ sung vào spec |
-| CHK007 | FR-011 mâu thuẫn với yêu cầu chống dò tìm tài khoản | Founder chọn: chấp nhận rủi ro, **hoặc** chỉ cho hệ thống tự sinh tên đăng nhập + giới hạn tần suất |
-| FR-012 "mật khẩu đã lộ" | Mới kiểm bằng danh sách cục bộ (R-04); muốn kiểm qua dịch vụ ngoài thì cần founder duyệt tích hợp | Founder |
+| FR-012 "mật khẩu đã lộ" | Đã so sánh danh sách offline và HIBP k-anonymity (research R-04). Đề xuất giữ offline; chưa tích hợp | Founder duyệt |
+| T122, T123 (review L3, L6) | Mức Low, làm trước pilot | Agent, sau khi founder đồng ý thứ tự |
 | T109 | Tabletop phản ứng sự cố cần người thật tham gia | Founder + đội vận hành |
 | T114 | Buổi test UX có kịch bản cần người dùng thật (dùng dữ liệu giả lập) | Founder + người dùng thử |
 | T115 | Đã chạy toàn bộ quickstart bằng harness và chụp ảnh; còn thiếu buổi demo US1–US3 cho founder | Founder |
-| Build ảnh Docker + Trivy | Chỉ chạy được trong CI vì Docker Hub giới hạn lượt tải ở môi trường agent | CI khi mở PR |
 
 ## 6. Rủi ro
 
-- **Lỗ hổng mức trung bình (4 mục):**
-  - `uuid` (qua `exceljs`): code không gọi tới nhánh có lỗi.
-  - `minimatch`/`glob` (qua `testcontainers`): chỉ dùng khi chạy test, không có trong ảnh production.
-  - Cả 4 đều nằm trong ngưỡng FR-035c. Sẽ cập nhật khi thư viện gốc ra bản vá.
+- **Dependency:** 4 advisory moderate (`uuid` qua `exceljs`, ở production; `minimatch`/`glob` qua `testcontainers`, chỉ khi test) đã vá bằng override. Bảng chi tiết ở `acceptance-report.md` §3. Image runtime đã vá OS và gỡ npm/corepack.
+- **Review bảo mật còn 3 mục Low** (L3, L6, L8) và 6 mục Info: `acceptance-report.md` §4.
 - **Nhật ký kiểm toán** phát hiện được sửa đổi (chuỗi hash, anchor, job kiểm tra hằng ngày). Người có quyền chủ sở hữu DB vẫn có thể sửa log và tính lại hash (threat-model §5).
 - **Xác thực tự xây:** đã có test security và isolation, nhưng chưa có pentest độc lập. Nên pentest trước khi đưa dữ liệu trẻ thật vào.
 - **Thiết bị mới được nhận diện bằng cookie:** người dùng xóa cookie sẽ nhận cảnh báo dư. Đây là hướng an toàn và đã được chấp nhận.
@@ -136,6 +151,6 @@ Các màn hình còn lại có cùng cách đặt tên: giáo viên hôm nay, c�
 ## 7. Hướng rollback
 
 - **Mã nguồn:** chưa merge vào nhánh chính. Nếu từ chối PR, chỉ cần đóng PR. Nếu sau này đã merge, dùng `git revert` cho merge commit.
-- **Cơ sở dữ liệu:** mọi migration đều có `down`, và roundtrip up → down → up đã đạt. Quy trình rollback triển khai nằm ở `infra/runbooks/deploy-rollback.md`. Khôi phục dữ liệu theo `infra/runbooks/backup-restore.md`.
+- **Cơ sở dữ liệu:** mọi migration đều có `down` và roundtrip đã đạt trong CI, nhưng **mặc định không chạy down trên production**. Cách làm: sao lưu trước khi migrate, ưu tiên sửa tiến, schema tương thích ngược một phiên bản, khôi phục PITR khi dữ liệu hỏng (`infra/runbooks/deploy-rollback.md`, `backup-restore.md`).
 - **Phiên đăng nhập khi có sự cố:** CLI `ops:revoke-sessions` thu hồi mọi phiên của một tổ chức hoặc một tài khoản, có ghi audit (`infra/runbooks/incident.md`).
 - **Production:** chưa triển khai, nên không có rollback production.
