@@ -8,7 +8,7 @@ ghi rõ là chưa chạy.
 
 | Mức | Trạng thái | Căn cứ |
 |---|---|---|
-| Implementation Complete | **Đạt** | Toàn bộ task kỹ thuật trong `tasks.md` đã xong. Chỉ còn T109, T114, T115 là các task cần người thật tham gia |
+| Implementation Complete | **Đạt** | 119/125 task xong. Còn T109, T114, T115 (cần người thật tham gia) và T122–T124 (hardening mức Low, làm trước pilot) |
 | Technical Verification Complete | **Đạt, có giới hạn** | Test local và CI xanh (§2). G2: 25/27 mục đạt; CHK060 và CHK069 ở trạng thái BLOCKED vì cần staging |
 | G2 Approved | **Chưa** | Cần founder duyệt. Hai mục G2 còn BLOCKED (CHK060, CHK069) |
 | Production Ready | **Chưa** | Chưa có staging/production, chưa diễn tập pgBackRest, chưa xoay khóa thật, chưa review pháp lý (G3 0/12), chưa có T109, T114, T115 |
@@ -21,7 +21,7 @@ ghi rõ là chưa chạy.
 |---|---|
 | API unit | 53/53 |
 | API isolation (tách biệt tenant) | 30/30 |
-| API security | 43/43, cộng 2 test mới `review-hardening` (L4, L5) chạy riêng: 2/2 |
+| API security | 46/46 (gồm `review-hardening` L4, L5 và test N1) |
 | API integration | 119/119 |
 | Web unit | 43/43 |
 | typecheck, lint, ranh giới module, format | Đạt |

@@ -7,7 +7,7 @@
 
 | Mức | Trạng thái |
 |---|---|
-| Implementation Complete | ✅ Đạt (118/123 task). Còn T109, T114, T115 (cần người thật) và T122, T123 (review Low L3, L6, làm trước pilot) |
+| Implementation Complete | ✅ Đạt (119/125 task). Còn T109, T114, T115 (cần người thật) và T122, T123, T124 (review Low L3, L6, L8; làm trước pilot) |
 | Technical Verification Complete | ✅ Đạt, có giới hạn: test local + CI xanh; G2 25/27, CHK060 và CHK069 ⛔ chờ staging |
 | G2 Approved | ⏳ Chờ founder duyệt |
 | Production Ready | ❌ Chưa (chưa có staging, G3 0/12, chưa pentest, chưa có T109, T114, T115) |
@@ -26,7 +26,7 @@ Chi tiết: [`acceptance-report.md`](acceptance-report.md). Hướng dẫn demo:
   - US6: cài đặt tổ chức, logo, bật/tắt module.
   - US7: khôi phục tài khoản C1/C2.
 - Có thêm khu quản trị nền tảng (QT SaaS) và Phase 10 vận hành: ảnh Docker, compose, sao lưu/khôi phục, runbook, CI.
-- 118/123 task xong. Còn 3 task cần người thật tham gia và 2 task hardening (mục 5).
+- 119/125 task xong. Còn 3 task cần người thật tham gia và 3 task hardening (mục 5).
 - Không mở rộng phạm vi và không đổi kiến trúc đã duyệt. Mọi độ phức tạp thêm vào đã được ghi trong `plan.md` §Complexity Tracking.
 - Thay đổi tài liệu sau `/speckit-analyze`:
   - FR-016a được ghi theo quy tắc thiết bị đầu tiên founder đã duyệt.
@@ -38,7 +38,8 @@ Chi tiết: [`acceptance-report.md`](acceptance-report.md). Hướng dẫn demo:
   - Mã khôi phục MFA: nhắc khi còn ≤ 2, tạo bộ mới sau khi xác thực lại (CHK015).
   - Audit CLI đặc quyền (CHK037).
   - Diễn tập xoay khóa bằng khóa giả lập (CHK043).
-  - Sửa các phát hiện của review bảo mật độc lập (1 High, 2 Medium, 5 Low).
+  - Sửa các phát hiện của review bảo mật độc lập (1 High, 2 Medium, 5 Low); agent độc lập kiểm lại H1, M1, M2 và phát hiện thêm N1 (Low), đã sửa.
+  - Thêm bước khởi động container trong CI; bước này phát hiện và sửa lỗi API chỉ lắng nghe 127.0.0.1 trong image.
   - Vá dependency và image.
 
 ## 2. Báo cáo test cuối cùng
@@ -53,7 +54,7 @@ Chạy thật ngày 2026-12-03. CI: GitHub Actions trên commit cuối của nh�
 | API unit | 53/53 |
 | API integration (Testcontainers PostgreSQL 16) | 119/119 |
 | API isolation (cách ly tenant) | 30/30 |
-| API security | 43/43 + 2/2 (`review-hardening`, thêm sau) |
+| API security | 46/46 |
 | Web unit | 43/43 |
 | Build web | exit 0 |
 | E2E giả lập (360 px + 1280 px, axe) | CI xanh |
