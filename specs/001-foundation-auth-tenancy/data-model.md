@@ -84,7 +84,7 @@ Chuyển trạng thái: `active → inactive` (Chủ TT); `inactive → active` 
 |---|---|---|
 | id | uuid | PK |
 | email | citext | UNIQUE, nullable |
-| username | citext | UNIQUE, nullable; `^[a-z0-9._-]{4,32}$` |
+| username | citext | UNIQUE, nullable; `^[a-z0-9._-]{6,32}$` (migration 0011); do hệ thống sinh, dạng `ph.482731` |
 | display_name | text | 1–120 ký tự |
 | password_hash | text | nullable cho tới khi kích hoạt; chứa tham số argon2id |
 | password_changed_at | timestamptz | |

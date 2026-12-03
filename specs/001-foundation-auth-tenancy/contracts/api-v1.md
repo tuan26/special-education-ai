@@ -89,7 +89,7 @@ Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang 
 | `GET /members` | `?branchId&role&status&q&cursor` | `member.read` (lọc theo phạm vi) | — |
 | `GET /members/{id}` | — | `member.read` | — |
 | `POST /invitations` | `{ email, roles: [{role, branchId?}] }` | `member.invite` + FR-010 | `invitation.sent` |
-| `POST /members/username-accounts` | `{ displayName, username?, roles: [...] }` | `member.create_username` + FR-010 | `member.username_created`. Response trả `{ username, activationCode, expiresAt }` **một lần** |
+| `POST /members/username-accounts` | `{ displayName, roles: [...] }` (tên đăng nhập do hệ thống sinh; trường `username` nếu gửi sẽ bị bỏ qua; giới hạn 30 lần/10 phút/người tạo → `429`) | `member.create_username` + FR-010 | `member.username_created`. Response trả `{ username, activationCode, expiresAt }` **một lần** |
 | `POST /invitations/{id}/resend` | — | `member.invite` | `invitation.resent` (lời mời cũ bị thu hồi) |
 | `DELETE /invitations/{id}` | — | `member.invite` | `invitation.revoked` |
 | `POST /members/{id}/roles` 🔐 | `{ role, branchId? }` | `member.assign_role` + FR-010/010a. Gán `parent` **không** cấp quyền xem trẻ (FR-008a) | `role.granted` |
@@ -103,7 +103,7 @@ Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang 
 |---|---|---|---|
 | `POST /recovery-requests` 🔐 | `{ memberId, scope: password\|mfa\|both, method: in_person, idDocumentType, note }` | `recovery.org_assist`. Chỉ khi tài khoản **chỉ thuộc** tổ chức hiện hành **và** không có vai trò bắt buộc MFA; người xác minh ≠ chủ tài khoản. Trường hợp khác → `403 recovery_not_eligible` | `recovery.verified`; trả `{ resetCode, expiresAt }` (24 giờ) **một lần** để trao ngay cho người dùng; thông báo bảo mật tới chủ tài khoản |
 | `POST /auth/recovery/complete` | `{ identifier, resetCode, newPassword?, resetMfa?: boolean }` | Công khai, có rate limit theo định danh (FR-018) | `recovery.completed`; thu hồi phiên (FR-013d) |
-| `POST /members/{id}/replace` 🔐 | `{ reason, newAccount: { email } \| { displayName, username? } }` → vô hiệu tư cách cũ, thu hồi mọi session cũ, tạo lời mời/tài khoản tên đăng nhập mới **không có vai trò** (gán lại vai trò bằng `POST /members/{id}/roles` sau xác minh; vai trò owner chỉ do một Chủ TT khác gán) | `member.replace_account` (FR-013c(b)); người thực hiện ≠ chủ tài khoản cũ | `member.account_replaced` (liên kết cũ – mới) |
+| `POST /members/{id}/replace` 🔐 | `{ reason, newAccount: { email } \| { displayName } }` → vô hiệu tư cách cũ, thu hồi mọi session cũ, tạo lời mời/tài khoản tên đăng nhập mới **không có vai trò** (gán lại vai trò bằng `POST /members/{id}/roles` sau xác minh; vai trò owner chỉ do một Chủ TT khác gán) | `member.replace_account` (FR-013c(b)); người thực hiện ≠ chủ tài khoản cũ | `member.account_replaced` (liên kết cũ – mới) |
 
 Không có endpoint khôi phục C3 (cờ `recovery_c3` tắt). QT SaaS không có endpoint đặt lại thông tin xác thực.
 

@@ -39,6 +39,8 @@ export interface AuthState {
   mfaPending: boolean;
   /** Recovery methods still missing for this account (FR-013c(a)); empty when compliant or not required. */
   recoveryMissing: ("recovery_codes" | "email_or_second_device")[];
+  /** Unused MFA recovery codes when MFA is on (CHK015: reminder at ≤ 2), otherwise null. */
+  mfaCodesRemaining: number | null;
   accountCodesRemaining: number | null;
 }
 
@@ -116,6 +118,7 @@ export async function loadAuthState(deps: Pick<ServiceDeps, "db">, session: Sess
       mfaPending: mfaSetupRequired || mfaVerifyRequired,
       recoveryMissing,
       accountCodesRemaining: accountCodes,
+      mfaCodesRemaining: u.mfa_enabled ? mfaCodes : null,
     };
   });
 }

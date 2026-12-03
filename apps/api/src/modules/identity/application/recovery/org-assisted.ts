@@ -5,7 +5,7 @@ import { RateLimitedError, ValidationError } from "../../../../shared/errors.ts"
 import type { ServiceDeps } from "../../../../shared/deps.ts";
 import { recordAudit } from "../../../audit/index.ts";
 import { checkPasswordPolicy, hashPassword, PASSWORD_MESSAGES } from "../../domain/password.ts";
-import { isLocked, onPairFailure } from "../../domain/throttle.ts";
+import { onPairFailure } from "../../domain/throttle.ts";
 import { hashToken } from "../../domain/tokens.ts";
 import { normalizeCode } from "../../domain/totp.ts";
 import { ThrottleStore } from "../../infra/throttle.ts";
@@ -31,8 +31,8 @@ export async function completeOrgAssistedRecovery(
   const id = input.identifier.trim().toLowerCase();
   const store = new ThrottleStore(deps.db);
   const key = ThrottleStore.key("c2", id);
-  const rec = await store.get(key);
-  if (isLocked(rec, now)) throw RateLimitedError();
+  // H1: the attempt is charged atomically before the secret is checked.
+  if ((await store.reserve(key, "code", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
   const generic = () =>
     ValidationError([{ path: "resetCode", message: "Thông tin khôi phục chưa đúng hoặc mã đã hết hạn" }]);
 
@@ -51,10 +51,7 @@ export async function completeOrgAssistedRecovery(
     !!r &&
     r.expires_at.getTime() > now.getTime() &&
     timingSafeEqual(hashToken(normalizeCode(input.resetCode)), r.reset_code_hash);
-  if (!ok) {
-    await store.put(key, "code", onPairFailure(rec, now));
-    throw generic();
-  }
+  if (!ok) throw generic();
   const wantsPassword = r.scope !== "mfa";
   const wantsMfa = r.scope !== "password" || !!input.resetMfa;
   if (wantsPassword) {

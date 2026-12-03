@@ -16,8 +16,9 @@ import { canManageMember, type RoleRef } from "../domain/role-policy.ts";
 import { hashToken as tenancyHash, newToken } from "../tokens.ts";
 import { INVITATION_TTL_MS } from "./organizations.ts";
 import { activeRoles } from "./members.ts";
-import { USERNAME_ACTIVATION_TTL_MS } from "./invitations.ts";
+import { USERNAME_ACTIVATION_TTL_MS, usernameCreationLimit } from "./invitations.ts";
 import { assertCan, inTenant, LastOwnerError } from "./tx.ts";
+import { generateUsername, USERNAME_ATTEMPTS } from "../domain/username.ts";
 
 /** C2 organization-assisted recovery (T091, FR-013b) and account replacement (T092, FR-013c(b)). */
 type Deps = Pick<ServiceDeps, "db" | "clock" | "jobs">;
@@ -103,12 +104,13 @@ export async function replaceAccount(
   memberId: string,
   input: {
     reason: string;
-    newAccount: { email: string } | { displayName: string; username?: string | undefined };
+    newAccount: { email: string } | { displayName: string };
   },
   meta: Meta,
 ) {
   assertCan(ctx, "member.replace_account");
   const now = deps.clock.now();
+  if (!("email" in input.newAccount)) await usernameCreationLimit(deps, ctx.userId, now);
   const replacementId = newId();
   const result = await inTenant(
     deps,
@@ -188,27 +190,33 @@ export async function replaceAccount(
       } else {
         const userId = newId();
         newMembershipId = newId();
-        username = (
-          input.newAccount.username?.trim().toLowerCase() || `tk${userId.slice(-10).replace(/-/g, "")}`
-        ).slice(0, 32);
         activationCode = newOneTimeCode();
-        try {
-          await trx
-            .insertInto("users")
-            .values({
-              id: userId,
-              email: null,
-              username,
-              display_name: input.newAccount.displayName.trim(),
-              password_hash: null,
-              password_changed_at: null,
-              email_verified_at: null,
-            })
-            .execute();
-        } catch (e) {
-          if ((e as { code?: string }).code === "23505")
-            throw ValidationError([{ path: "username", message: "Tên đăng nhập này đã có người dùng" }]);
-          throw e;
+        // Generated username (CHK007); a collision with any account is retried inside a savepoint.
+        for (let attempt = 0; ; attempt++) {
+          if (attempt >= USERNAME_ATTEMPTS)
+            throw new AppError(409, "conflict", "Chưa tạo được tên đăng nhập, vui lòng thử lại");
+          const candidate = generateUsername(refs[0]?.role, attempt);
+          await sql`savepoint new_username`.execute(trx);
+          try {
+            await trx
+              .insertInto("users")
+              .values({
+                id: userId,
+                email: null,
+                username: candidate,
+                display_name: input.newAccount.displayName.trim(),
+                password_hash: null,
+                password_changed_at: null,
+                email_verified_at: null,
+              })
+              .execute();
+            await sql`release savepoint new_username`.execute(trx);
+            username = candidate;
+            break;
+          } catch (e) {
+            await sql`rollback to savepoint new_username`.execute(trx);
+            if ((e as { code?: string }).code !== "23505") throw e;
+          }
         }
         await trx
           .insertInto("memberships")

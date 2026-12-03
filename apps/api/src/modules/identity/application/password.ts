@@ -28,11 +28,18 @@ export async function requestPasswordReset(deps: Deps, email: string, meta: Meta
   const store = new ThrottleStore(deps.db);
   const sourceKey = ThrottleStore.key("forgot-source", sourceBlock(meta.ip));
   const accountKey = ThrottleStore.key("forgot-account", email.trim().toLowerCase());
-  const [source, account] = [await store.get(sourceKey), await store.get(accountKey)];
-  if (isLocked(source, now)) throw RateLimitedError();
-  await store.put(sourceKey, "source", onWindowedAttempt(source, now, 60, 10, 60));
-  if (isLocked(account, now)) return;
-  await store.put(accountKey, "account", onWindowedAttempt(account, now, 60, 3, 60));
+  const gate = await store.atomic([sourceKey, accountKey], (get, put) => {
+    if (isLocked(get(sourceKey), now)) return "source_locked" as const;
+    const source = onWindowedAttempt(get(sourceKey), now, 60, 10, 60);
+    put(sourceKey, "source", source);
+    if (isLocked(source, now)) return "source_locked" as const;
+    if (isLocked(get(accountKey), now)) return "account_locked" as const;
+    const account = onWindowedAttempt(get(accountKey), now, 60, 3, 60);
+    put(accountKey, "account", account);
+    return isLocked(account, now) ? ("account_locked" as const) : ("ok" as const);
+  });
+  if (gate === "source_locked") throw RateLimitedError();
+  if (gate === "account_locked") return;
   const user = (
     await sql<{ id: string }>`select id from auth_user_by_email(${email.trim()})`.execute(deps.db)
   ).rows[0];
@@ -180,8 +187,8 @@ export async function reauthenticate(
   const now = deps.clock.now();
   const store = new ThrottleStore(deps.db);
   const key = ThrottleStore.key("reauth", auth.user.id);
-  const rec = await store.get(key);
-  if (isLocked(rec, now)) throw RateLimitedError();
+  // H1: the attempt is charged atomically before the secret is checked.
+  if ((await store.reserve(key, "pair", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
   const ok = await withDbContext(deps.db, { organizationId: null, userId: auth.user.id }, async (trx) => {
     const u = await trx
       .selectFrom("users")
@@ -210,11 +217,13 @@ export async function reauthenticate(
         }))
         .find((x) => x.step !== null);
       if (!hit) return false;
-      await trx
+      const used = await trx
         .updateTable("mfa_factors")
         .set({ last_used_step: String(hit.step), last_used_at: now })
         .where("id", "=", hit.f.id)
-        .execute();
+        .where((eb) => eb.or([eb("last_used_step", "is", null), eb("last_used_step", "<", String(hit.step))]))
+        .executeTakeFirst();
+      if (Number(used.numUpdatedRows) !== 1) return false;
     }
     await trx
       .updateTable("sessions")
@@ -224,7 +233,6 @@ export async function reauthenticate(
     return true;
   });
   if (!ok) {
-    await store.put(key, "pair", onPairFailure(rec, now));
     await recordAuditDetached(deps.db, {
       organizationId: null,
       actorType: "user",

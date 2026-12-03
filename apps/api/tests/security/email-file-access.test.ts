@@ -80,9 +80,11 @@ describe("e-mail change", () => {
   it("a verification token only changes its own account and is single-use; e-mail stays unique", async () => {
     const t = await signIn(admin, new Browser(env.app), env.clock, a.teacherAUserId);
     const next = `doi-${Date.now()}@example.test`;
+    const previousAddress = await emailOf(a.teacherAUserId);
     await t.post("/api/v1/me/email", { email: next });
     await env.drain();
     const token = linkToken(env.email.outbox, next);
+    const toOldBefore = env.email.outbox.filter((x) => x.to === previousAddress).length;
     // Used from a completely different (anonymous) browser: still affects only the requester.
     const anon = new Browser(env.app);
     await anon.get("/api/v1/auth/csrf");
@@ -91,6 +93,14 @@ describe("e-mail change", () => {
     expect(await emailOf(a.managerAUserId)).not.toBe(next);
     expect((await anon.post("/api/v1/auth/email/verify", { token })).statusCode).toBe(400);
     expect(await actions(a.teacherAUserId)).toContain("user.email_changed");
+    // L2: the previous address is told the change happened (no link, no new address in the text).
+    await env.drain();
+    const toOld = env.email.outbox.filter((x) => x.to === previousAddress).slice(toOldBefore);
+    expect(toOld).toHaveLength(1);
+    expect(toOld[0]!.subject).toContain("Thông báo bảo mật");
+    expect(toOld[0]!.text).not.toContain(next);
+    expect(toOld[0]!.text).not.toContain("token=");
+    expect(env.email.outbox.some((x) => x.to === next && x.subject.includes("Thông báo bảo mật"))).toBe(true);
     // The new address works for sign-in; the old one no longer does.
     expect((await new Browser(env.app).login(next, PASSWORD)).statusCode).toBe(200);
     // Another account asking for the same address: same answer, nothing sent, nothing changed.

@@ -10,6 +10,7 @@ export {
 } from "./domain/password.ts";
 export { computeSessionPolicy, ACCESS_TOKEN_TTL, type ComputedPolicy } from "./domain/session-policy.ts";
 export { hotp, stepAt, decryptSecret, base32Decode, type MfaKeyRing } from "./domain/totp.ts";
+export { mfaKeyUsage, reencryptMfaSecrets } from "./application/mfa/rotate.ts";
 export {
   authenticate,
   login,

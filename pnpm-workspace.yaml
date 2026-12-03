@@ -5,3 +5,9 @@ onlyBuiltDependencies:
   - "@node-rs/argon2"
   - "sharp"
   - "esbuild"
+# Security patches for transitive dependencies (see specs/001-foundation-auth-tenancy/pr-feature-001.md §6):
+# exceljs 4.4.0 pins uuid 8 (GHSA-w5hq-g745-h8pq); testcontainers pins archiver 7 → glob/minimatch advisories.
+overrides:
+  "exceljs>uuid": "11.1.1"
+  "testcontainers>archiver": "8.0.0"
+  "readdir-glob>minimatch": "11.0.10"

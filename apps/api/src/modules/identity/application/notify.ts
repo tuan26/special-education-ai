@@ -51,25 +51,27 @@ export async function notifySecurityEvent(
   deps: Pick<ServiceDeps, "db" | "jobs" | "clock">,
   userId: string,
   event: SecurityEvent,
+  opts: { alsoTo?: string } = {},
 ): Promise<void> {
   const now = deps.clock.now();
   const id = await withDbContext(deps.db, { organizationId: null, userId }, (trx) =>
     insertNotification(trx, userId, event, now),
   );
-  await queueNotificationEmail(deps, userId, id);
+  await queueNotificationEmail(deps, userId, id, opts.alsoTo);
 }
 
 export async function queueNotificationEmail(
   deps: Pick<ServiceDeps, "jobs">,
   userId: string,
   notificationId: string,
+  alsoTo?: string,
 ): Promise<void> {
   await enqueuePlatformJob(
     deps.jobs.queue,
     deps.jobs.ring,
     "identity",
     "security_notice.email",
-    { userId, notificationId },
+    { userId, notificationId, ...(alsoTo ? { alsoTo } : {}) },
     { idempotencyKey: `sn:${notificationId}` },
   );
 }

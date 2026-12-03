@@ -80,7 +80,7 @@ export async function confirmEmailChange(deps: Deps, token: string, meta: { ip: 
       .set({ email: row.target_email, email_verified_at: now })
       .where("id", "=", t.user_id)
       .execute();
-    return !!before.email;
+    return before.email;
   });
   await recordAuditDetached(deps.db, {
     organizationId: null,
@@ -91,5 +91,11 @@ export async function confirmEmailChange(deps: Deps, token: string, meta: { ip: 
     ipAddress: meta.ip,
     requestId: meta.requestId,
   });
-  await notifySecurityEvent(deps, t.user_id, hadEmail ? "email_changed" : "email_added");
+  // L2: the previous address is told too, so a takeover that changes the e-mail cannot go unnoticed.
+  await notifySecurityEvent(
+    deps,
+    t.user_id,
+    hadEmail ? "email_changed" : "email_added",
+    hadEmail ? { alsoTo: hadEmail } : {},
+  );
 }

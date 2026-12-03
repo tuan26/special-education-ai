@@ -37,7 +37,10 @@ export function sharedDbs() {
 export async function createTestApp(
   db: Kysely<DB>,
   start = new Date("2026-12-02T01:00:00Z"),
-  opts: { logDestination?: NodeJS.WritableStream } = {},
+  opts: {
+    logDestination?: NodeJS.WritableStream;
+    mfaRing?: { current: number; keys: Record<number, string> };
+  } = {},
 ) {
   const clock = fixedClock(start);
   const { platformDb, jobDb } = sharedDbs();
@@ -55,7 +58,7 @@ export async function createTestApp(
     db,
     platformDb,
     jobs: { queue, ring: TEST_JOB_RING },
-    mfaRing: TEST_MFA_RING,
+    mfaRing: opts.mfaRing ?? TEST_MFA_RING,
     files: { storage, signingKey: "test-file-signing-key-0123456789abcdef" },
     config: { APP_ORIGIN: ORIGIN, APP_ENV: "test" },
     clock,

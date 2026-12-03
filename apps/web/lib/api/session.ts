@@ -51,6 +51,9 @@ export const SessionView = z.object({
     missing: z.array(z.enum(["recovery_codes", "email_or_second_device"])),
     accountCodesRemaining: z.number().nullable(),
     accountCodesLow: z.boolean(),
+    /** CHK015: unused MFA recovery codes (null when MFA is off); reminder at ≤ 2. */
+    mfaCodesRemaining: z.number().nullable().default(null),
+    mfaCodesLow: z.boolean().default(false),
   }),
 });
 export type SessionView = z.infer<typeof SessionView>;

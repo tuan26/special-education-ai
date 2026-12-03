@@ -65,7 +65,7 @@ describe("synthetic seed", () => {
   it("a seeded teacher can sign in with the demo password", async () => {
     const { app } = await createTestApp(appDb);
     const b = new Browser(app);
-    expect((await b.login("co.lan", DEMO_PASSWORD)).statusCode).toBe(200);
+    expect((await b.login("GV.Demo01", DEMO_PASSWORD)).statusCode).toBe(200);
     expect((await b.get("/api/v1/session")).json()).toMatchObject({ activeRole: "teacher" });
   });
 });

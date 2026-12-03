@@ -8,7 +8,7 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit } from "../../audit/index.ts";
 import { checkPasswordPolicy, hashPassword, PASSWORD_MESSAGES, verifyPassword } from "../domain/password.ts";
-import { isLocked, onPairFailure } from "../domain/throttle.ts";
+import { onPairFailure } from "../domain/throttle.ts";
 import { hashToken } from "../domain/tokens.ts";
 import { normalizeCode } from "../domain/totp.ts";
 import { ThrottleStore } from "../infra/throttle.ts";
@@ -236,8 +236,8 @@ export async function activateWithCode(
   const username = input.username.trim().toLowerCase();
   const store = new ThrottleStore(deps.db);
   const key = ThrottleStore.key("activation", username);
-  const rec = await store.get(key);
-  if (isLocked(rec, now)) throw RateLimitedError();
+  // H1: the attempt is charged atomically before the code is checked.
+  if ((await store.reserve(key, "code", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
 
   const act = (
     await sql<{
@@ -253,18 +253,19 @@ export async function activateWithCode(
   const given = hashToken(normalizeCode(input.activationCode));
   const match = !!act && act.expires_at.getTime() > now.getTime() && timingSafeEqual(given, act.token_hash);
   if (!match) {
-    const next = onPairFailure(rec, now);
     // Total failures are tracked separately: the code is invalidated only after 20 (FR-018), never earlier.
     const totalKey = ThrottleStore.key("activation-total", username);
-    const total = ((await store.get(totalKey))?.failureCount ?? 0) + 1;
-    await store.put(totalKey, "code", {
-      failureCount: total,
-      targetHashes: [],
-      windowStartedAt: now,
-      lockedUntil: null,
-      lockLevel: 0,
+    const total = await store.atomic([totalKey], (get, put) => {
+      const n = (get(totalKey)?.failureCount ?? 0) + 1;
+      put(totalKey, "code", {
+        failureCount: n,
+        targetHashes: [],
+        windowStartedAt: now,
+        lockedUntil: null,
+        lockLevel: 0,
+      });
+      return n;
     });
-    await store.put(key, "code", next);
     if (act && total >= MAX_CODE_FAILURES) {
       await withDbContext(deps.db, { organizationId: act.organization_id, userId: null }, (trx) =>
         trx.updateTable("invitations").set({ revoked_at: now }).where("id", "=", act.invitation_id).execute(),

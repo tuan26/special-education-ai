@@ -15,9 +15,13 @@ export async function sendUnlockLink(deps: Deps, userId: string): Promise<void> 
   const now = deps.clock.now();
   const store = new ThrottleStore(deps.db);
   const key = ThrottleStore.key("unlock-mail", userId);
-  const rec = await store.get(key);
-  if (isLocked(rec, now)) return;
-  await store.put(key, "code", onWindowedAttempt(rec, now, 24 * 60, 4, 24 * 60));
+  const allowed = await store.atomic([key], (get, put) => {
+    if (isLocked(get(key), now)) return false;
+    const next = onWindowedAttempt(get(key), now, 24 * 60, 4, 24 * 60);
+    put(key, "code", next);
+    return !isLocked(next, now) || next.failureCount <= 5;
+  });
+  if (!allowed) return;
   await enqueuePlatformJob(
     deps.jobs.queue,
     deps.jobs.ring,

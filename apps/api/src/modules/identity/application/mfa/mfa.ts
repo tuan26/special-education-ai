@@ -194,8 +194,16 @@ export async function verifySecondFactor(
   const store = new ThrottleStore(deps.db);
   const sessionKey = ThrottleStore.key("mfa-session", auth.session.id);
   const accountKey = ThrottleStore.key("mfa-account", auth.user.id);
-  const accountRec = await store.get(accountKey);
-  if (isLocked(accountRec, now)) throw RateLimitedError();
+  // H1: both counters are charged atomically BEFORE the code is checked, so parallel requests cannot exceed
+  // 5 attempts per session or 10 per account per hour.
+  const pre = await store.atomic([sessionKey, accountKey], (get, put) => {
+    if (isLocked(get(accountKey), now) || isLocked(get(sessionKey), now)) return null;
+    const sessionRec = onPairFailure(get(sessionKey), now);
+    put(sessionKey, "code", sessionRec);
+    put(accountKey, "code", onWindowedAttempt(get(accountKey), now, 60, 9, 60));
+    return sessionRec;
+  });
+  if (!pre) throw RateLimitedError();
 
   const ok = await userCtx(deps, auth.user.id, async (trx) => {
     if (input.code) {
@@ -207,12 +215,15 @@ export async function verifySecondFactor(
           f.last_used_step === null ? null : Number(f.last_used_step),
         );
         if (step !== null) {
-          await trx
+          // L1: the step is consumed only if no parallel request consumed it (or a later one) first.
+          const used = await trx
             .updateTable("mfa_factors")
             .set({ last_used_step: String(step), last_used_at: now })
             .where("id", "=", f.id)
-            .execute();
-          return "code" as const;
+            .where((eb) => eb.or([eb("last_used_step", "is", null), eb("last_used_step", "<", String(step))]))
+            .executeTakeFirst();
+          if (Number(used.numUpdatedRows) === 1) return "code" as const;
+          return null;
         }
       }
       return null;
@@ -227,8 +238,13 @@ export async function verifySecondFactor(
         .execute();
       for (const c of codes) {
         if (await verifyPassword(c.code_hash, wanted)) {
-          await trx.updateTable("mfa_recovery_codes").set({ used_at: now }).where("id", "=", c.id).execute();
-          return "recovery" as const;
+          const used = await trx
+            .updateTable("mfa_recovery_codes")
+            .set({ used_at: now })
+            .where("id", "=", c.id)
+            .where("used_at", "is", null)
+            .executeTakeFirst();
+          return Number(used.numUpdatedRows) === 1 ? ("recovery" as const) : null;
         }
       }
     }
@@ -236,9 +252,7 @@ export async function verifySecondFactor(
   });
 
   if (!ok) {
-    const sessionRec = onPairFailure(await store.get(sessionKey), now);
-    await store.put(sessionKey, "code", sessionRec);
-    await store.put(accountKey, "code", onWindowedAttempt(accountRec, now, 60, 9, 60));
+    const sessionRec = pre;
     await recordAuditDetached(deps.db, {
       organizationId: null,
       actorType: "user",
@@ -258,6 +272,7 @@ export async function verifySecondFactor(
   }
 
   await store.clear(sessionKey);
+  await store.undo(accountKey, "code", 9);
   await userCtx(deps, auth.user.id, (trx) =>
     trx
       .updateTable("sessions")

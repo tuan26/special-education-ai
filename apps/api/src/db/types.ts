@@ -52,6 +52,7 @@ export interface RefreshTokensTable {
   expires_at: Timestamp;
   used_at: NullableTimestamp;
   replaced_by_id: string | null;
+  used_device_hash: Buffer | null;
 }
 
 export interface OrganizationsTable {

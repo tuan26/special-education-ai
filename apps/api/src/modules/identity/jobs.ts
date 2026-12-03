@@ -190,7 +190,8 @@ export function registerIdentityJobs(deps: {
     name: "security_notice.email",
     tenantScoped: false,
     systemActors: ["identity"],
-    payload: z.object({ userId: z.uuid(), notificationId: z.uuid() }),
+    /** `alsoTo`: the previous address when the account e-mail was changed (security review L2). */
+    payload: z.object({ userId: z.uuid(), notificationId: z.uuid(), alsoTo: z.email().optional() }),
     async handler(ctx, p) {
       await setUserContext(ctx.trx, p.userId);
       const n = await ctx.trx
@@ -209,10 +210,9 @@ export function registerIdentityJobs(deps: {
         title: "Thay đổi bảo mật",
         body: "Tài khoản của bạn vừa có thay đổi liên quan đến bảo mật.",
       };
-      await deps.email.send({
-        to: u.email,
-        ...templates.securityNotice({ ...text, link: `${deps.appOrigin}/ca-nhan` }),
-      });
+      const message = templates.securityNotice({ ...text, link: `${deps.appOrigin}/ca-nhan` });
+      await deps.email.send({ to: u.email, ...message });
+      if (p.alsoTo && p.alsoTo !== u.email) await deps.email.send({ to: p.alsoTo, ...message });
       await ctx.trx
         .updateTable("security_notifications")
         .set({ email_sent_at: deps.now() })

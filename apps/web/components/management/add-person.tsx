@@ -31,7 +31,6 @@ export function AddPerson() {
   const [kind, setKind] = useState<Kind>(canEmail ? "email" : "username");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [username, setUsername] = useState("");
   const roleOptions = assignableRoles(actor, kind === "email" ? "invite" : "username");
   const [drafts, setDrafts] = useState<RoleDraft[]>([emptyRoleDraft(roleOptions)]);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -66,7 +65,6 @@ export function AddPerson() {
   function reset() {
     setEmail("");
     setDisplayName("");
-    setUsername("");
     setDrafts([emptyRoleDraft(roleOptions)]);
     setInvited(null);
     setSheet(null);
@@ -109,7 +107,6 @@ export function AddPerson() {
         const out = await api.post("/members/username-accounts", {
           body: {
             displayName: displayName.trim(),
-            ...(username.trim() ? { username: username.trim() } : {}),
             roles,
           },
           schema: UsernameAccountResult,
@@ -125,7 +122,7 @@ export function AddPerson() {
       }
     } catch (e) {
       const apiError = toApiError(e);
-      const known = ["email", "displayName", "username", ...resolved.map((_, i) => `roles.${i}`)];
+      const known = ["email", "displayName", ...resolved.map((_, i) => `roles.${i}`)];
       const { fields, form } = splitApiError(apiError, known);
       setErrors(fields);
       setFormError(apiError.status === 409 && kind === "email" ? apiError.message : form);
@@ -229,16 +226,7 @@ export function AddPerson() {
               error={errors.displayName}
               maxLength={120}
             />
-            <TextField
-              label={t.username}
-              hint={t.usernameHint}
-              autoCapitalize="none"
-              spellCheck={false}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              error={errors.username}
-              maxLength={32}
-            />
+            <p className="text-sm text-ink-muted">{t.usernameNote}</p>
           </>
         )}
 

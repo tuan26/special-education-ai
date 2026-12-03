@@ -12,7 +12,7 @@ import {
   PASSWORD_MESSAGES,
   verifyPassword,
 } from "../../domain/password.ts";
-import { isLocked, onPairFailure } from "../../domain/throttle.ts";
+import { onPairFailure } from "../../domain/throttle.ts";
 import { newOneTimeCode, normalizeCode } from "../../domain/totp.ts";
 import { ThrottleStore } from "../../infra/throttle.ts";
 import type { AuthState } from "../guard.ts";
@@ -99,8 +99,8 @@ export async function recoverWithAccountCode(
   const username = input.username.trim().toLowerCase();
   const store = new ThrottleStore(deps.db);
   const key = ThrottleStore.key("account-code", username);
-  const rec = await store.get(key);
-  if (isLocked(rec, now)) throw RateLimitedError();
+  // H1: the attempt is charged atomically before the secret is checked.
+  if ((await store.reserve(key, "code", (r) => onPairFailure(r, now), now)).blocked) throw RateLimitedError();
   const generic = () =>
     ValidationError([{ path: "recoveryCode", message: "Tên đăng nhập hoặc mã khôi phục chưa đúng" }]);
 
@@ -120,15 +120,20 @@ export async function recoverWithAccountCode(
         return null;
       })
     : (await verifyPassword(await getDummyHash(), wanted), null);
-  if (!user || !matched) {
-    await store.put(key, "code", onPairFailure(rec, now));
-    throw generic();
-  }
+  if (!user || !matched) throw generic();
+  await store.clear(key);
   const problems = checkPasswordPolicy(input.newPassword, { username });
   if (problems.length)
     throw ValidationError(problems.map((p) => ({ path: "newPassword", message: PASSWORD_MESSAGES[p] })));
   const remaining = await withDbContext(deps.db, { organizationId: null, userId: user.id }, async (trx) => {
-    await trx.updateTable("account_recovery_codes").set({ used_at: now }).where("id", "=", matched).execute();
+    // L1: a code consumed by a parallel request cannot be used a second time.
+    const used = await trx
+      .updateTable("account_recovery_codes")
+      .set({ used_at: now })
+      .where("id", "=", matched)
+      .where("used_at", "is", null)
+      .executeTakeFirst();
+    if (Number(used.numUpdatedRows) !== 1) throw generic();
     await trx
       .updateTable("users")
       .set({ password_hash: await hashPassword(input.newPassword), password_changed_at: now })

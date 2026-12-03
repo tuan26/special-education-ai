@@ -29,7 +29,7 @@ const ActivateBody = z.union([
     acceptPrivacyNotice: z.literal(true),
   }),
   z.object({
-    username: z.string().trim().min(4).max(32),
+    username: z.string().trim().min(6).max(32),
     activationCode: z.string().trim().min(8).max(20),
     newPassword: z.string().max(1024),
     acceptPrivacyNotice: z.literal(true),

@@ -17,7 +17,12 @@ const Env = z.object({
   DB_APP_PLATFORM_PASSWORD: z.string().min(12),
   DB_MIGRATOR_PASSWORD: z.string().min(12).optional(),
   MFA_ENC_KEY_V1: z.string().min(32),
+  /** Rotation (FR-035b): add the next version, switch CURRENT, re-encrypt, then remove the old key. */
+  MFA_ENC_KEY_V2: z.string().min(32).optional(),
+  MFA_ENC_KEY_CURRENT: z.coerce.number().int().min(1).max(2).default(1),
   JOB_SIGNING_KEY_V1: z.string().min(32),
+  JOB_SIGNING_KEY_V2: z.string().min(32).optional(),
+  JOB_SIGNING_KEY_CURRENT: z.enum(["v1", "v2"]).default("v1"),
   FILE_SIGNING_KEY_V1: z.string().min(32),
   FILE_STORAGE_DIR: z.string().default("./var/files"),
   /** Operator mailbox for error alerts (FR-035). */

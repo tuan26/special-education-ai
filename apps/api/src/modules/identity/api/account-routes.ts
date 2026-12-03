@@ -128,25 +128,23 @@ export function accountRoutes(app: FastifyInstance, deps: ServiceDeps) {
     return reply.code(204).send();
   });
 
-  app.get("/api/v1/me/sessions", async (req) =>
-    listSessions(deps, await requireAuth(deps, req, { allowMfaPending: true })),
-  );
+  app.get("/api/v1/me/sessions", async (req) => listSessions(deps, await requireAuth(deps, req)));
 
   app.delete("/api/v1/me/sessions/:id", async (req, reply) => {
-    const auth = await requireAuth(deps, req, { allowMfaPending: true });
+    const auth = await requireAuth(deps, req);
     await revokeOwnSessions(deps, auth, { id: z.object({ id: z.uuid() }).parse(req.params).id }, meta(req));
     return reply.code(204).send();
   });
 
   app.delete("/api/v1/me/sessions", async (req, reply) => {
-    const auth = await requireAuth(deps, req, { allowMfaPending: true });
+    const auth = await requireAuth(deps, req);
     z.object({ others: z.literal("true") }).parse(req.query);
     await revokeOwnSessions(deps, auth, { others: true }, meta(req));
     return reply.code(204).send();
   });
 
   app.get("/api/v1/me/security-notifications", async (req) => {
-    const auth = await requireAuth(deps, req, { allowMfaPending: true });
+    const auth = await requireAuth(deps, req);
     const q = z
       .object({ cursor: z.uuid().optional(), limit: z.coerce.number().int().min(1).max(100).default(20) })
       .parse(req.query);
@@ -154,7 +152,7 @@ export function accountRoutes(app: FastifyInstance, deps: ServiceDeps) {
   });
 
   app.post("/api/v1/me/security-notifications/:id/read", async (req, reply) => {
-    const auth = await requireAuth(deps, req, { allowMfaPending: true });
+    const auth = await requireAuth(deps, req);
     await markNotificationRead(deps, auth, z.object({ id: z.uuid() }).parse(req.params).id);
     return reply.code(204).send();
   });

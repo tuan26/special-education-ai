@@ -243,10 +243,10 @@ export async function seedSynthetic(
       { role: "specialist", branchId: A.branches[1]! },
     ]);
     add("specialist", cg, nameA);
-    const gv = await user("gv", "Cô Lan", { username: "co.lan" });
+    const gv = await user("gv", "Cô Lan", { username: "gv.demo01" });
     await member(A.orgId, gv.id, [{ role: "teacher", branchId: A.branches[0]! }]);
     add("teacher", gv, nameA);
-    const ph = await user("ph", "Phụ huynh bé An", { username: "phuhuynh.an" });
+    const ph = await user("ph", "Phụ huynh bé An", { username: "ph.demo01" });
     await member(A.orgId, ph.id, [{ role: "parent", branchId: A.branches[0]! }]);
     add("parent", ph, nameA);
     const hc = await user("hc", "Hành chính Thảo", { email: "hanhchinh.thao@example.test" });

@@ -177,6 +177,8 @@ export async function sessionView(deps: Deps, auth: AuthState) {
       missing: auth.recoveryMissing,
       accountCodesRemaining: auth.accountCodesRemaining,
       accountCodesLow: auth.accountCodesRemaining !== null && auth.accountCodesRemaining <= 2,
+      mfaCodesRemaining: auth.mfaCodesRemaining,
+      mfaCodesLow: auth.mfaCodesRemaining !== null && auth.mfaCodesRemaining <= 2,
     },
   };
 }

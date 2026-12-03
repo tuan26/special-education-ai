@@ -18,8 +18,9 @@ export function RecoveryBanner({
   session: SessionView;
   onProfile?: boolean;
 }) {
-  const { missing, accountCodesLow, accountCodesRemaining } = session.recovery;
-  if (!missing.length && !accountCodesLow) return null;
+  const { missing, accountCodesLow, accountCodesRemaining, mfaCodesLow, mfaCodesRemaining } =
+    session.recovery;
+  if (!missing.length && !accountCodesLow && !mfaCodesLow) return null;
   return (
     <div className="flex flex-col gap-3">
       {missing.length ? (
@@ -46,6 +47,19 @@ export function RecoveryBanner({
           {onProfile ? null : (
             <Link
               href="/ca-nhan#account-codes"
+              className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand underline"
+            >
+              {t.codesLowAction}
+            </Link>
+          )}
+        </Alert>
+      ) : null}
+      {mfaCodesLow ? (
+        <Alert tone="warning" title={t.mfaCodesLowTitle}>
+          <p>{format(t.mfaCodesLowBody, { n: mfaCodesRemaining ?? 0 })}</p>
+          {onProfile ? null : (
+            <Link
+              href="/ca-nhan#security"
               className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand underline"
             >
               {t.codesLowAction}

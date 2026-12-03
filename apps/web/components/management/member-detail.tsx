@@ -569,7 +569,6 @@ function ReplaceAccount({
   const [kind, setKind] = useState<"email" | "username">(member.email ? "email" : "username");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState(member.displayName);
-  const [username, setUsername] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -596,10 +595,7 @@ function ReplaceAccount({
     if (Object.values(next).some(Boolean)) return focusFirstInvalid(formRef);
     setBusy(true);
     try {
-      const newAccount =
-        kind === "email"
-          ? { email: email.trim() }
-          : { displayName: displayName.trim(), ...(username.trim() ? { username: username.trim() } : {}) };
+      const newAccount = kind === "email" ? { email: email.trim() } : { displayName: displayName.trim() };
       const out = await withReauth(() =>
         api.post(`/members/${encodeURIComponent(member.id)}/replace`, {
           body: { reason: reason.trim(), newAccount },
@@ -623,7 +619,7 @@ function ReplaceAccount({
       });
     } catch (e) {
       if (isReauthCancelled(e)) return;
-      const { fields, form } = splitApiError(toApiError(e), ["reason", "email", "displayName", "username"]);
+      const { fields, form } = splitApiError(toApiError(e), ["reason", "email", "displayName"]);
       setErrors(fields);
       setFormError(form);
     } finally {
@@ -697,16 +693,7 @@ function ReplaceAccount({
             error={errors.displayName}
             maxLength={120}
           />
-          <TextField
-            label={rp.username}
-            hint={rp.usernameHint}
-            autoCapitalize="none"
-            spellCheck={false}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            error={errors.username}
-            maxLength={32}
-          />
+          <p className="text-sm text-ink-muted">{rp.usernameNote}</p>
         </>
       )}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

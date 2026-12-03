@@ -528,6 +528,9 @@ export const vi = {
     codesLowTitle: "Sắp hết mã khôi phục tài khoản",
     codesLowBody: "Bạn chỉ còn {n} mã khôi phục tài khoản. Hãy tạo bộ mã mới.",
     codesLowAction: "Tạo bộ mã mới",
+    mfaCodesLowTitle: "Sắp hết mã khôi phục xác thực hai bước",
+    mfaCodesLowBody:
+      "Bạn chỉ còn {n} mã khôi phục xác thực hai bước. Hãy tạo bộ mã mới (cần mật khẩu và mã từ ứng dụng xác thực); các mã cũ sẽ hết hiệu lực.",
   },
 
   emailSettings: {
@@ -750,8 +753,7 @@ export const vi = {
     kindUsername: "Tạo tên đăng nhập (không cần email)",
     email: "Email mới",
     displayName: "Họ và tên",
-    username: "Tên đăng nhập (không bắt buộc)",
-    usernameHint: "Để trống để hệ thống tự tạo.",
+    usernameNote: "Tên đăng nhập do hệ thống tự tạo (ví dụ ph.482731) và in trên phiếu kích hoạt.",
     submit: "Thay thế tài khoản",
     submitting: "Đang thay thế…",
     emailDone:
@@ -773,8 +775,7 @@ export const vi = {
     email: "Email",
     displayName: "Họ và tên",
     displayNameHint: "Ví dụ: Cô Lan (giả lập)",
-    username: "Tên đăng nhập (không bắt buộc)",
-    usernameHint: "Để trống để hệ thống tự tạo.",
+    usernameNote: "Tên đăng nhập do hệ thống tự tạo (ví dụ ph.482731) và in trên phiếu kích hoạt.",
     rolesTitle: "Vai trò",
     roleN: "Vai trò {n}",
     addAnotherRole: "Thêm vai trò khác",

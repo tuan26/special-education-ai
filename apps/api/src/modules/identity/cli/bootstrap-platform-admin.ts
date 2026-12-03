@@ -10,6 +10,7 @@ import pg from "pg";
 import { createMigratorDb } from "../../../db/migrator.ts";
 import type { DB } from "../../../db/types.ts";
 import { newId } from "../../../shared/ids.ts";
+import { operatorName } from "./operator.ts";
 import { hashToken, newToken } from "../domain/tokens.ts";
 
 const { values } = parseArgs({
@@ -17,7 +18,12 @@ const { values } = parseArgs({
   args: process.argv.slice(2).filter((a) => a !== "--"),
   options: { email: { type: "string" }, name: { type: "string" } },
 });
-if (!values.email || !values.name) {
+if (
+  !values.email ||
+  !values.name ||
+  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()) ||
+  values.name.trim().length < 2
+) {
   console.error("Usage: --email <email> --name <display name>");
   process.exit(2);
 }
@@ -77,7 +83,7 @@ try {
       .execute();
     return id;
   });
-  await sql`select audit_append(${newId()}::uuid, null, null, 'platform_admin', ${userId}::uuid, 'platform.admin_added', 'user', ${userId}::uuid, 'success', null, null, 'cli_bootstrap', null, null, null)`.execute(
+  await sql`select audit_append(${newId()}::uuid, null, null, 'platform_admin', null, 'platform.admin_added', 'user', ${userId}::uuid, 'success', null, ${JSON.stringify({ operator: operatorName() })}::jsonb, 'cli_bootstrap', null, 'cli', null)`.execute(
     platform,
   );
   console.log(`Đã cấp quyền Quản trị viên hệ thống cho ${email}.`);

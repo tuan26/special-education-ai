@@ -10,6 +10,6 @@ export { requireTenantContext, requirePlatformContext } from "./api/require-tena
 export { platformRoutes } from "./api/platform-routes.ts";
 export { registerTenancyJobs } from "./jobs.ts";
 export { tenancyTenantRoutes, TENANT_ROUTES } from "./api/tenant-routes.ts";
-export { suggestUsername } from "./application/invitations.ts";
+export { generateUsername, normalizeUsername, USERNAME_PATTERN } from "./domain/username.ts";
 export { registerTenancyExporter } from "./export.ts";
 export { registerModule, assertModuleEnabled, moduleCatalog } from "./application/org-settings.ts";

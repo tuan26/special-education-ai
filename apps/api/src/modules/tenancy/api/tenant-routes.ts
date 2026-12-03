@@ -217,7 +217,7 @@ export function tenancyTenantRoutes(
           reason: Text(500).min(3),
           newAccount: z.union([
             z.object({ email: z.email().max(254) }),
-            z.object({ displayName: Text(120).min(1), username: Text(32).optional() }),
+            z.object({ displayName: Text(120).min(1) }),
           ]),
         })
         .parse(req.body);
@@ -232,7 +232,6 @@ export function tenancyTenantRoutes(
       const body = z
         .object({
           displayName: Text(120).min(1),
-          username: Text(32).optional(),
           roles: z.array(RoleInput).min(1).max(10),
         })
         .parse(req.body);

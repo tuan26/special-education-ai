@@ -99,7 +99,7 @@ describe("username accounts (FR-011, TC-27)", () => {
     });
     expect(res.statusCode).toBe(201);
     const { username, activationCode, memberId } = res.json();
-    expect(username).toMatch(/^[a-z0-9._-]{4,32}$/);
+    expect(username).toMatch(/^ph\.\d{6}$/);
     expect(activationCode).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     expect(JSON.stringify((await manager.get(`/api/v1/members/${memberId}`)).json())).not.toContain(
       activationCode,
@@ -136,7 +136,6 @@ describe("username accounts (FR-011, TC-27)", () => {
     const res = (
       await owner.post("/api/v1/members/username-accounts", {
         displayName: "Giáo viên Hòa (giả lập)",
-        username: `gv.hoa${Date.now() % 10000}`,
         roles: [{ role: "teacher", branchId: org.branchA }],
       })
     ).json();
@@ -188,7 +187,7 @@ describe("username accounts (FR-011, TC-27)", () => {
     ).toBe(200);
   });
 
-  it("managers cannot create specialist username accounts; usernames are unique system-wide", async () => {
+  it("managers cannot create specialist username accounts", async () => {
     expect(
       (
         await owner.post("/api/v1/members/username-accounts", {
@@ -197,22 +196,6 @@ describe("username accounts (FR-011, TC-27)", () => {
         })
       ).statusCode,
     ).toBe(400);
-    const name = `trung.ten${Date.now() % 100000}`;
-    expect(
-      (
-        await owner.post("/api/v1/members/username-accounts", {
-          displayName: "A",
-          username: name,
-          roles: [{ role: "teacher", branchId: org.branchA }],
-        })
-      ).statusCode,
-    ).toBe(201);
-    const dup = await owner.post("/api/v1/members/username-accounts", {
-      displayName: "B",
-      username: name,
-      roles: [{ role: "teacher", branchId: org.branchA }],
-    });
-    expect(dup.json().errors[0].path).toBe("username");
   });
 });
 

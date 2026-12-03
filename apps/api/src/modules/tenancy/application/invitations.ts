@@ -1,13 +1,21 @@
 import { type Transaction, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
-import { AppError, NotFoundError, ValidationError } from "../../../shared/errors.ts";
+import { AppError, NotFoundError, RateLimitedError, ValidationError } from "../../../shared/errors.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit } from "../../audit/index.ts";
 import { branchFilter, type TenantContext } from "../../authz/index.ts";
-import { issueAccountCodes, newOneTimeCode, normalizeCode } from "../../identity/index.ts";
+import {
+  isLocked,
+  issueAccountCodes,
+  newOneTimeCode,
+  normalizeCode,
+  onWindowedAttempt,
+  ThrottleStore,
+} from "../../identity/index.ts";
 import { enqueueTenantJob } from "../../platform/index.ts";
 import { canAssign, type RoleRef, USERNAME_ROLES } from "../domain/role-policy.ts";
+import { generateUsername, USERNAME_ATTEMPTS } from "../domain/username.ts";
 import { hashToken, newToken } from "../tokens.ts";
 import { INVITATION_TTL_MS } from "./organizations.ts";
 import { assertCan, inTenant } from "./tx.ts";
@@ -253,43 +261,18 @@ export async function revokeInvitation(deps: Deps, ctx: TenantContext, id: strin
   });
 }
 
-/** Lower-case ASCII username from a Vietnamese display name, e.g. "Nguyễn Thị Lan" → "lan.nguyen". */
-export function suggestUsername(displayName: string): string {
-  const parts = displayName
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean);
-  const base = parts.length >= 2 ? `${parts[parts.length - 1]}.${parts[0]}` : (parts[0] ?? "nguoidung");
-  return base.slice(0, 24).padEnd(4, "0");
-}
-
 export async function createUsernameAccount(
   deps: Deps,
   ctx: TenantContext,
-  input: { displayName: string; username?: string | undefined; roles: RoleRef[] },
+  input: { displayName: string; roles: RoleRef[] },
   meta: Meta,
 ) {
   assertCan(ctx, "member.create_username");
   checkRoles(ctx, input.roles, USERNAME_ROLES);
   const now = deps.clock.now();
-  const wanted = input.username?.trim().toLowerCase();
-  if (wanted && !/^[a-z0-9._-]{4,32}$/.test(wanted))
-    throw ValidationError([
-      { path: "username", message: "Tên đăng nhập gồm 4–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch" },
-    ]);
-  const base = wanted ?? suggestUsername(input.displayName);
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const username =
-      attempt === 0 && wanted
-        ? wanted
-        : attempt === 0
-          ? base
-          : `${base}${Math.floor(100 + Math.random() * 900)}`;
+  await usernameCreationLimit(deps, ctx.userId, now);
+  for (let attempt = 0; attempt < USERNAME_ATTEMPTS; attempt++) {
+    const username = generateUsername(input.roles[0]?.role, attempt);
     const code = newOneTimeCode();
     const userId = newId();
     const membershipId = newId();
@@ -382,17 +365,28 @@ export async function createUsernameAccount(
         expiresAt: new Date(now.getTime() + USERNAME_ACTIVATION_TTL_MS),
       };
     } catch (e) {
-      if ((e as { code?: string; constraint?: string }).code === "23505") {
-        if (wanted)
-          throw ValidationError([
-            { path: "username", message: "Tên đăng nhập này đã có người dùng, hãy chọn tên khác" },
-          ]);
-        continue;
-      }
+      // Collision with any existing username (any organization): silently try another generated name.
+      if ((e as { code?: string; constraint?: string }).code === "23505") continue;
       throw e;
     }
   }
-  throw new AppError(409, "conflict", "Chưa tạo được tên đăng nhập, vui lòng nhập tên khác");
+  throw new AppError(409, "conflict", "Chưa tạo được tên đăng nhập, vui lòng thử lại");
+}
+
+/**
+ * Rate limit for creating accounts with generated usernames (CHK007): 30 per 10 minutes per manager, then a
+ * 10-minute pause. Shared by new username accounts and account replacement.
+ */
+export async function usernameCreationLimit(deps: Deps, actorUserId: string, now: Date): Promise<void> {
+  const store = new ThrottleStore(deps.db);
+  const key = ThrottleStore.key("username-create", actorUserId);
+  const allowed = await store.atomic([key], (get, put) => {
+    if (isLocked(get(key), now)) return false;
+    const next = onWindowedAttempt(get(key), now, 10, 30, 10);
+    put(key, "source", next);
+    return !isLocked(next, now);
+  });
+  if (!allowed) throw RateLimitedError();
 }
 
 export type { sql };

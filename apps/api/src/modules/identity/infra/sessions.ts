@@ -172,12 +172,22 @@ export async function rotateRefreshToken(
         .forUpdate()
         .executeTakeFirst()) as SessionRow | undefined;
       if (!s || sessionExpired(s, now) || s.refresh_family_id !== t.family_id) return { kind: "invalid" };
+      // Security review M2: re-read the token under the session lock. A parallel refresh that won the lock
+      // has committed by now, so the loser sees used_at and is classified as race (same device) or reuse.
+      const cur = await trx
+        .selectFrom("refresh_tokens")
+        .select(["used_at", "expires_at", "used_device_hash"])
+        .where("id", "=", t.token_id)
+        .executeTakeFirst();
+      if (!cur) return { kind: "invalid" };
+      t.used_at = cur.used_at;
+      t.expires_at = cur.expires_at;
 
       const claimed =
         t.used_at === null && t.expires_at.getTime() > now.getTime()
           ? await trx
               .updateTable("refresh_tokens")
-              .set({ used_at: now })
+              .set({ used_at: now, used_device_hash: deviceIdHash })
               .where("id", "=", t.token_id)
               .where("used_at", "is", null)
               .returning("id")
@@ -185,7 +195,13 @@ export async function rotateRefreshToken(
           : undefined;
       if (!claimed) {
         if (t.used_at === null) return { kind: "invalid" }; // expired, never used
-        const sameDevice = !!deviceIdHash && !!s.device_id_hash && s.device_id_hash.equals(deviceIdHash);
+        // A race only when this request AND the one that consumed the token both come from the session's device.
+        const sameDevice =
+          !!deviceIdHash &&
+          !!s.device_id_hash &&
+          s.device_id_hash.equals(deviceIdHash) &&
+          !!cur.used_device_hash &&
+          cur.used_device_hash.equals(deviceIdHash);
         if (sameDevice && now.getTime() - t.used_at.getTime() <= REFRESH_RACE_WINDOW_MS)
           return { kind: "race" };
         return { kind: "reuse", userId: t.user_id, sessionId: s.id };
@@ -272,7 +288,8 @@ export async function reissueSessionTokens(
     .execute();
   await trx
     .updateTable("refresh_tokens")
-    .set({ used_at: now, replaced_by_id: tokenId })
+    // Consumed by the session itself (authenticated request), so a tab refreshing right after still counts as a race.
+    .set({ used_at: now, replaced_by_id: tokenId, used_device_hash: s.device_id_hash })
     .where("session_id", "=", s.id)
     .where("used_at", "is", null)
     .where("id", "!=", tokenId)
