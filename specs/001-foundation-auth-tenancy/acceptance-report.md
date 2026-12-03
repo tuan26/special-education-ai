@@ -95,6 +95,30 @@ ghi rõ là chưa chạy.
 | L8 | Low | Trạng thái `disabled_global` chưa được kiểm tra (hiện chưa có đường code nào đặt trạng thái này) | **Còn lại**. Xử lý khi có chức năng vô hiệu hóa toàn hệ thống | — |
 | I1–I6 | Info | Mã C1 trả cho người quản lý tạo tài khoản; job không có hạn/nonce; cấu hình `TRUST_PROXY`… | Ghi nhận. I5 (`TRUST_PROXY`) phải kiểm khi dựng staging | — |
 
+### 4.1. Ba mục Low còn lại
+
+| | L3 — Mã C2 còn hiệu lực sau khi điều kiện thay đổi | L6 — `password_hash` đọc được ở tầng DB | L8 — `disabled_global` chưa được thực thi |
+|---|---|---|---|
+| Nội dung | Hoàn tất C2 chỉ kiểm mã và thời hạn. Không kiểm lại điều kiện (không vai trò MFA, đúng 1 tổ chức, không phải QT SaaS). Yêu cầu C2 không bị hủy khi người dùng tự đổi/đặt lại mật khẩu | Role `app_user` có quyền SELECT mọi cột của `users`, gồm `password_hash`, với thành viên cùng tổ chức (RLS) | `authenticate`, refresh và `loadAuthState` không kiểm `users.status`; chỉ đăng nhập kiểm |
+| Điều kiện phát sinh | Trong 24 giờ hiệu lực của mã: người dùng được cấp vai trò quản lý, gia nhập tổ chức thứ hai, hoặc đã tự khôi phục. **Và** người xác minh (quản lý đã gặp trực tiếp) cố ý dùng lại mã | Chỉ khi xuất hiện thêm một lỗi khác: SQL injection hoặc truy vấn `selectAll` trả về API. Hiện mọi truy vấn chỉ chọn cột cần thiết | Vận hành đặt `disabled_global` thủ công trong DB. Hiện không có chức năng nào đặt giá trị này |
+| Ảnh hưởng | Người xác minh đặt lại được mật khẩu và MFA của người dùng đó. Cần người trong tổ chức có quyền và có ý đồ xấu | Lộ hash argon2id (không phải mật khẩu); bẻ khóa ngoại tuyến rất tốn kém | Phiên đang mở tiếp tục hoạt động cho tới khi hết hạn (tối đa 12 giờ, hoặc 30 ngày nếu ghi nhớ thiết bị) |
+| Giảm thiểu hiện tại | Mã một lần, 24 giờ, giới hạn lượt thử; người xác minh phải khác chủ tài khoản; audit `recovery.completed`; người dùng nhận thông báo bảo mật và mọi phiên bị thu hồi | API không bao giờ trả cột này (test `leak-scan`); argon2id m=19 MiB; RLS giới hạn trong một tổ chức | Có thể dùng `ops:revoke-sessions --user` để thu hồi mọi phiên ngay (có test) |
+| Lý do chưa xử lý | Founder yêu cầu không mở rộng Feature 001 nếu không có vấn đề quan trọng; mức Low, cần người nội bộ cố ý | Cần đổi quyền theo cột và thêm hàm definer cho đổi mật khẩu/xác thực lại; phạm vi thay đổi DB rộng hơn lợi ích hiện tại | Chưa có chức năng dùng trạng thái này |
+| Thời điểm xử lý | Trước pilot (T122) | Đợt hardening trước khi có dữ liệu thật (T123) | Khi xây chức năng vô hiệu hóa toàn hệ thống, hoặc trước pilot nếu runbook vận hành cần (T124) |
+| Chặn merge? | Không | Không | Không |
+| Chặn pilot dữ liệu thật? | **Có** | **Có** (hardening bắt buộc trước dữ liệu thật) | Không, nếu runbook dùng `ops:revoke-sessions` |
+
+### 4.2. Override dependency
+
+| Override | Lý do | Tương thích | Kế hoạch gỡ |
+|---|---|---|---|
+| `exceljs>uuid: 11.1.1` (thay 8.3.2) | Advisory GHSA-w5hq-g745-h8pq | exceljs chỉ dùng `const {v4} = require('uuid')`; uuid 11 vẫn xuất `v4` qua CommonJS. Test xuất XLSX (`platform/export`, E2E) chạy xanh | Gỡ khi exceljs phát hành bản dùng uuid ≥ 11.1.1 (kiểm lại mỗi lần nâng exceljs, hiện đang dùng 4.4.0) |
+| `testcontainers>archiver: 8.0.0` (thay 7.x) | Bỏ nhánh archiver-utils → glob 10 → minimatch 9 có advisory | archiver 8 giữ API `archiver('tar')` mà testcontainers dùng để chép tệp vào container. Toàn bộ test Testcontainers xanh | Gỡ khi testcontainers nâng archiver |
+| `readdir-glob>minimatch: 11.0.10` | Advisory GHSA-c859-jr93-m5j4 trên minimatch 10.2.6 | readdir-glob dùng lớp `Minimatch` (named export, có trong minimatch 11) | Gỡ cùng override archiver |
+
+Hai override sau chỉ ảnh hưởng môi trường test, không có trong image production. Mỗi lần nâng phiên bản thư viện gốc:
+gỡ override, chạy `pnpm audit` và toàn bộ test. Nếu sạch thì bỏ hẳn.
+
 ## 5. Thống kê mã nguồn (2026-12-03)
 
 | Hạng mục | Số tệp | Dòng (không tính dòng trống) |

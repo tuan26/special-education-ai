@@ -264,6 +264,7 @@ description: "Task list — 001 foundation auth & tenancy"
 - [X] T121 Vá advisory dependency (override), gỡ gói không dùng, vá OS và gỡ npm khỏi image runtime (Trivy xanh)
 - [ ] T122 [US7] Thu hồi yêu cầu C2 đang chờ khi người dùng tự đổi mật khẩu hoặc MFA (review L3) — trước pilot
 - [ ] T123 Cấp quyền theo cột cho `users.password_hash` (review L6) — đợt hardening
+- [ ] T124 Kiểm `users.status` khi xác thực và refresh (review L8) — khi có chức năng vô hiệu hóa toàn hệ thống
 
 ---
 
