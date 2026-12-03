@@ -19,7 +19,7 @@ const ownerInvite = (orgId: string) => {
   return {
     id,
     organization_id: orgId,
-    kind: "email_invite",
+    kind: "email_invite" as const,
     email: `owner-${id.slice(-8)}@example.test`,
     user_id: null,
     intended_roles: JSON.stringify([{ role: "owner", branchId: null }]),
