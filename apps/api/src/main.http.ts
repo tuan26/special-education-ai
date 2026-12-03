@@ -57,4 +57,4 @@ const shutdown = async () => {
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
-await app.listen({ host: "127.0.0.1", port: config.HTTP_PORT });
+await app.listen({ host: config.HTTP_HOST, port: config.HTTP_PORT });

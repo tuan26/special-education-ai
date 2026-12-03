@@ -7,6 +7,8 @@ const Env = z.object({
   APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   APP_ORIGIN: z.url().default("http://localhost:3000"),
   HTTP_PORT: z.coerce.number().int().default(3001),
+  /** Loopback by default for local runs; the container image sets 0.0.0.0 so the web container can reach it. */
+  HTTP_HOST: z.string().default("127.0.0.1"),
   /** proxy-addr trust setting for X-Forwarded-For (e.g. "loopback" behind the Next.js proxy). */
   TRUST_PROXY: z.string().optional(),
   DATABASE_HOST: z.string().default("127.0.0.1"),

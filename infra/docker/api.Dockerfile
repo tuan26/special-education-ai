@@ -24,7 +24,7 @@ COPY apps/api ./apps/api
 RUN groupadd -r app && useradd -r -g app app && mkdir -p /var/lib/sea/files && chown app:app /var/lib/sea/files
 USER app
 WORKDIR /app/apps/api
-ENV FILE_STORAGE_DIR=/var/lib/sea/files
+ENV FILE_STORAGE_DIR=/var/lib/sea/files HTTP_HOST=0.0.0.0
 EXPOSE 3001
 # TypeScript runs through tsx (the code uses constructor parameter properties, not plain type stripping).
 CMD ["node", "--import", "tsx", "src/main.http.ts"]
