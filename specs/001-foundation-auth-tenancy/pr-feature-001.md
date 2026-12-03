@@ -21,7 +21,7 @@
   - FR-016a được ghi theo quy tắc thiết bị đầu tiên founder đã duyệt.
   - data-model bổ sung `mfa_factors.confirmed_at` và `credential_tokens.target_email`.
   - tasks.md trỏ đúng các file test hiện có.
-- Có 10 migration (0001–0010). Danh mục thật nằm ở `data-model.md` §5. quickstart và runbook đã thống nhất con số 10.
+- Có 13 migration (0001–0013). Danh mục thật nằm ở `data-model.md` §5. quickstart và runbook đã thống nhất con số 13.
 
 ## 2. Báo cáo test cuối cùng
 

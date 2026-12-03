@@ -254,6 +254,17 @@ description: "Task list — 001 foundation auth & tenancy"
 - [ ] T114 Buổi kiểm thử UX có kịch bản với dữ liệu giả lập (Chủ TT kích hoạt, thiết lập 7 chi nhánh, giáo viên/phụ huynh đăng nhập lần đầu), ghi kết quả ở `docs/operations/ux-test-001.md` (SC-001, SC-002, SC-006)
 - [ ] T115 Chạy toàn bộ quickstart.md, báo cáo kết quả test **thực tế** (kể cả thất bại), demo US1–US3 cho founder bằng dữ liệu giả lập (DoD 3, 10)
 
+**Bổ sung theo quyết định founder 2026-12-03** (xem `acceptance-report.md`):
+
+- [X] T116 [US2] Tên đăng nhập 6–32 ký tự, hệ thống tự sinh, trùng thì thử lại âm thầm, giới hạn 30/10 phút (CHK005, CHK007; migration 0011) — `tests/integration/tenancy/username.test.ts`
+- [X] T117 [US7] Mã khôi phục MFA: nhắc khi còn ≤ 2, hết mã thì tạo bộ mới sau khi xác thực lại (CHK015) — `tests/integration/identity/mfa-recovery-codes.test.ts`
+- [X] T118 Audit CLI đặc quyền kèm danh tính người vận hành, kiểm tra đầu vào (CHK037) — `tests/security/privileged-cli.test.ts`
+- [X] T119 Vòng khóa MFA/job có phiên bản, CLI `ops:reencrypt-mfa`, diễn tập xoay khóa bằng khóa giả lập (CHK043) — `tests/security/key-rotation.test.ts`
+- [X] T120 Sửa các phát hiện của review bảo mật độc lập H1, M1, M2, L1, L2, L4, L5, L7 (migration 0012, 0013) — `tests/security/{throttle-concurrency,mfa-pending-routes,refresh-race,review-hardening}.test.ts`
+- [X] T121 Vá advisory dependency (override), gỡ gói không dùng, vá OS và gỡ npm khỏi image runtime (Trivy xanh)
+- [ ] T122 [US7] Thu hồi yêu cầu C2 đang chờ khi người dùng tự đổi mật khẩu hoặc MFA (review L3) — trước pilot
+- [ ] T123 Cấp quyền theo cột cho `users.password_hash` (review L6) — đợt hardening
+
 ---
 
 ## Dependencies & Execution Order

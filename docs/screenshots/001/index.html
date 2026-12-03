@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giao diện Feature 001</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1f2328;--muted:#5b616b;--line:#e3e3df;--accent:#2f6f5e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181b;--card:#1f2226;--ink:#e8e8e6;--muted:#a3a8ae;--line:#2e3237;--accent:#6fc2a8}}
+:root[data-theme="dark"]{--bg:#16181b;--card:#1f2226;--ink:#e8e8e6;--muted:#a3a8ae;--line:#2e3237;--accent:#6fc2a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 64px}h1{font-size:24px;margin:0 0 4px}p.lead{color:var(--muted);margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}nav a{color:var(--accent);text-decoration:none;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 20px}.card h2{font-size:17px;margin:0 0 12px}
+.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:16px;align-items:start}
+figure{margin:0}img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}figcaption{color:var(--muted);font-size:13px;margin-top:4px}
+.note{background:var(--card);border-left:3px solid var(--accent);padding:10px 14px;margin:0 0 16px;color:var(--muted)}
+@media (max-width:640px){.pair{grid-template-columns:1fr}.m{max-width:240px}}
+</style></head><body><main>
+<h1>Giao diện Feature 001 — Nền tảng, xác thực, đa tổ chức</h1>
+<p class="lead">32 ảnh (16 màn hình × desktop 1280 px và điện thoại 360 px), chụp ngày 2026-12-02 bằng dữ liệu giả lập. Bấm vào ảnh để xem cỡ gốc.</p>
+<p class="note">* Ảnh “Thêm người” và “Hồ sơ nhân sự” chụp trước thay đổi CHK005/CHK007 (2026-12-03). Bản hiện tại không còn ô “Tên đăng nhập”: hệ thống tự tạo tên (ví dụ <code>ph.482731</code>) và hiển thị dòng ghi chú thay cho ô nhập.</p>
+<nav><a href="#s01">01. Đăng nhập</a><a href="#s02">02. Giáo viên — Hôm nay</a><a href="#s03">03. Cá nhân (phiên, MFA, thông báo bảo mật)</a><a href="#s04">04. Phụ huynh — trang chính</a><a href="#s05">05. Chọn tổ chức / vai trò</a><a href="#s06">06. Chủ trung tâm — Tổng quan</a><a href="#s07">07. Chi nhánh</a><a href="#s08">08. Nhân sự</a><a href="#s09">09. Thêm người *</a><a href="#s10">10. Cài đặt tổ chức, module</a><a href="#s11">11. Nhật ký kiểm toán</a><a href="#s12">12. Xuất dữ liệu</a><a href="#s13">13. Hồ sơ nhân sự *</a><a href="#s14">14. Khôi phục tài khoản</a><a href="#s15">15. Kích hoạt bằng mã</a><a href="#s16">16. QT SaaS — Danh sách tổ chức</a></nav>
+<section class="card" id="s01"><h2>01. Đăng nhập</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-01-dang-nhap.png"><img loading="lazy" src="desktop-1280-01-dang-nhap.png" alt="Đăng nhập — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-01-dang-nhap.png"><img loading="lazy" src="mobile-360-01-dang-nhap.png" alt="Đăng nhập — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s02"><h2>02. Giáo viên — Hôm nay</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-02-giao-vien-hom-nay.png"><img loading="lazy" src="desktop-1280-02-giao-vien-hom-nay.png" alt="Giáo viên — Hôm nay — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-02-giao-vien-hom-nay.png"><img loading="lazy" src="mobile-360-02-giao-vien-hom-nay.png" alt="Giáo viên — Hôm nay — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s03"><h2>03. Cá nhân (phiên, MFA, thông báo bảo mật)</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-03-ca-nhan.png"><img loading="lazy" src="desktop-1280-03-ca-nhan.png" alt="Cá nhân (phiên, MFA, thông báo bảo mật) — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-03-ca-nhan.png"><img loading="lazy" src="mobile-360-03-ca-nhan.png" alt="Cá nhân (phiên, MFA, thông báo bảo mật) — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s04"><h2>04. Phụ huynh — trang chính</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-04-phu-huynh.png"><img loading="lazy" src="desktop-1280-04-phu-huynh.png" alt="Phụ huynh — trang chính — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-04-phu-huynh.png"><img loading="lazy" src="mobile-360-04-phu-huynh.png" alt="Phụ huynh — trang chính — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s05"><h2>05. Chọn tổ chức / vai trò</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-05-chon-vai-tro.png"><img loading="lazy" src="desktop-1280-05-chon-vai-tro.png" alt="Chọn tổ chức / vai trò — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-05-chon-vai-tro.png"><img loading="lazy" src="mobile-360-05-chon-vai-tro.png" alt="Chọn tổ chức / vai trò — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s06"><h2>06. Chủ trung tâm — Tổng quan</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-06-chu-tt-tong-quan.png"><img loading="lazy" src="desktop-1280-06-chu-tt-tong-quan.png" alt="Chủ trung tâm — Tổng quan — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-06-chu-tt-tong-quan.png"><img loading="lazy" src="mobile-360-06-chu-tt-tong-quan.png" alt="Chủ trung tâm — Tổng quan — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s07"><h2>07. Chi nhánh</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-07-chi-nhanh.png"><img loading="lazy" src="desktop-1280-07-chi-nhanh.png" alt="Chi nhánh — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-07-chi-nhanh.png"><img loading="lazy" src="mobile-360-07-chi-nhanh.png" alt="Chi nhánh — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s08"><h2>08. Nhân sự</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-08-nhan-su.png"><img loading="lazy" src="desktop-1280-08-nhan-su.png" alt="Nhân sự — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-08-nhan-su.png"><img loading="lazy" src="mobile-360-08-nhan-su.png" alt="Nhân sự — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s09"><h2>09. Thêm người *</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-09-them-nguoi.png"><img loading="lazy" src="desktop-1280-09-them-nguoi.png" alt="Thêm người * — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-09-them-nguoi.png"><img loading="lazy" src="mobile-360-09-them-nguoi.png" alt="Thêm người * — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s10"><h2>10. Cài đặt tổ chức, module</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-10-cai-dat.png"><img loading="lazy" src="desktop-1280-10-cai-dat.png" alt="Cài đặt tổ chức, module — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-10-cai-dat.png"><img loading="lazy" src="mobile-360-10-cai-dat.png" alt="Cài đặt tổ chức, module — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s11"><h2>11. Nhật ký kiểm toán</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-11-nhat-ky.png"><img loading="lazy" src="desktop-1280-11-nhat-ky.png" alt="Nhật ký kiểm toán — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-11-nhat-ky.png"><img loading="lazy" src="mobile-360-11-nhat-ky.png" alt="Nhật ký kiểm toán — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s12"><h2>12. Xuất dữ liệu</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-12-xuat-du-lieu.png"><img loading="lazy" src="desktop-1280-12-xuat-du-lieu.png" alt="Xuất dữ liệu — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-12-xuat-du-lieu.png"><img loading="lazy" src="mobile-360-12-xuat-du-lieu.png" alt="Xuất dữ liệu — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s13"><h2>13. Hồ sơ nhân sự *</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-13-ho-so-nhan-su.png"><img loading="lazy" src="desktop-1280-13-ho-so-nhan-su.png" alt="Hồ sơ nhân sự * — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-13-ho-so-nhan-su.png"><img loading="lazy" src="mobile-360-13-ho-so-nhan-su.png" alt="Hồ sơ nhân sự * — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s14"><h2>14. Khôi phục tài khoản</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-14-khoi-phuc.png"><img loading="lazy" src="desktop-1280-14-khoi-phuc.png" alt="Khôi phục tài khoản — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-14-khoi-phuc.png"><img loading="lazy" src="mobile-360-14-khoi-phuc.png" alt="Khôi phục tài khoản — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s15"><h2>15. Kích hoạt bằng mã</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-15-kich-hoat-bang-ma.png"><img loading="lazy" src="desktop-1280-15-kich-hoat-bang-ma.png" alt="Kích hoạt bằng mã — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-15-kich-hoat-bang-ma.png"><img loading="lazy" src="mobile-360-15-kich-hoat-bang-ma.png" alt="Kích hoạt bằng mã — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+<section class="card" id="s16"><h2>16. QT SaaS — Danh sách tổ chức</h2><div class="pair">
+<figure class="d"><a href="desktop-1280-16-qt-saas-to-chuc.png"><img loading="lazy" src="desktop-1280-16-qt-saas-to-chuc.png" alt="QT SaaS — Danh sách tổ chức — desktop 1280"></a><figcaption>Desktop 1280</figcaption></figure>
+<figure class="m"><a href="mobile-360-16-qt-saas-to-chuc.png"><img loading="lazy" src="mobile-360-16-qt-saas-to-chuc.png" alt="QT SaaS — Danh sách tổ chức — điện thoại 360"></a><figcaption>Điện thoại 360</figcaption></figure>
+</div></section>
+</main></body></html>

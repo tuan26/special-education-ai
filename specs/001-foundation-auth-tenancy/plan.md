@@ -170,7 +170,7 @@ infra/
 Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII):
 
 1. **Khung dự án:** monorepo, CI (lint/typecheck/depcruise/gitleaks), compose dev, config có kiểm tra.
-2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005 (thực tế cuối cùng: 0001–0010, xem data-model §5), RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
+2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005 (thực tế cuối cùng: 0001–0013, xem data-model §5), RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
 3. **Authz:** policy từ `permissions.md`. **Viết test ma trận trước** (TC-03, TC-11, TC-41).
 4. **Identity:**
    - Các phần: mật khẩu, đăng nhập, throttle (R-16), session + access/refresh token + "ghi nhớ thiết bị" (R-05), MFA tối đa 2 thiết bị + mã khôi phục (R-06), kích hoạt email/tên đăng nhập, khôi phục C1/C2 + thay thế tài khoản (R-28), thông báo bảo mật, thiết bị mới.
@@ -237,4 +237,6 @@ Không có vi phạm Hiến chương cần biện minh. Ghi chú về độ ph�
 | Thư viện `sharp` (native) + `file-type` | FR-031a: xác định định dạng theo nội dung và mã hóa lại ảnh để loại metadata | Chỉ kiểm tra đuôi tệp không đạt FR-031a |
 | `exceljs` | FR-039 xuất XLSX | Chỉ CSV không đáp ứng yêu cầu XLSX |
 | Harness E2E toàn hệ thống (Docker: PostgreSQL + Mailpit, API + worker thật) | Founder yêu cầu E2E với hệ thống thật, phân biệt với E2E giả lập | Chỉ E2E giả lập không kiểm chứng được email, job, cookie qua proxy |
+| Throttle nguyên tử (`pg_advisory_xact_lock` theo khóa + trừ lượt trước khi kiểm tra bí mật) | Review độc lập phát hiện có thể thử song song vượt giới hạn MFA/mã khôi phục | Đọc-rồi-ghi không khóa để lọt hàng chục lượt thử trong một đợt song song |
+| Vòng khóa có phiên bản (`MFA_ENC_KEY_V1/V2/CURRENT`, `JOB_SIGNING_KEY_*`) + CLI mã hóa lại | CHK043: xoay khóa không bắt người dùng thiết lập lại MFA | Một khóa duy nhất thì phải thiết lập lại MFA cho mọi người khi xoay |
 

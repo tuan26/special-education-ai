@@ -15,6 +15,9 @@ Script chạy hoàn toàn trong container với dữ liệu giả lập: ghi d�
 → xóa dữ liệu → khôi phục vào ổ trống → phát lại WAL → đối chiếu số dòng → in RTO.
 
 **Kết quả gần nhất (2026-12-02, máy phát triển, dữ liệu nhỏ):** ĐẠT, không mất dòng nào, RTO 2 giây.
+**RTO 2 giây chỉ là kết quả kiểm thử local với dữ liệu rất nhỏ, KHÔNG phải SLA production.** Mục tiêu chính thức vẫn
+là RTO ≤ 4 giờ, RPO ≤ 15 phút (SC-008). Mục tiêu này chỉ được coi là kiểm chứng sau khi diễn tập trên staging
+(CHK060, CHK069 vẫn CHƯA kiểm chứng).
 **Giới hạn:** bản diễn tập local dùng `pg_basebackup` + lưu trữ WAL gốc của PostgreSQL, vì môi trường phát triển không
 cài được pgBackRest. Diễn tập với pgBackRest, kho mã hóa và kho ở nơi khác **phải chạy lại trên hạ tầng staging**
 trước khi dùng dữ liệu thật (điều kiện G3).

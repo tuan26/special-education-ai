@@ -119,7 +119,7 @@ infra/scripts/restore-drill.sh
 | `test:e2e:full` | **E2E toàn hệ thống**: web + API + worker + PostgreSQL + Mailpit thật (cần Docker; API chạy cổng 3001) |
 | `test:perf` | Trang đăng nhập và trang chủ vai trò < 3 giây trên khung Android tầm trung, 4G, CPU chậm 4× |
 | `restore-drill.sh` | Sao lưu nền + WAL → xóa dữ liệu → khôi phục → đối chiếu, đo RTO (dữ liệu giả lập) |
-| `pnpm --filter @sea/api db:migrate:roundtrip` | 10 migration (0001–0010) up → down → up (TC-26) |
+| `pnpm --filter @sea/api db:migrate:roundtrip` | 13 migration (0001–0013) up → down → up (TC-26) |
 
 Kết quả được báo cáo đúng như thực tế. Test nào chưa chạy hoặc thất bại phải ghi rõ trong báo cáo hoàn thành.
 

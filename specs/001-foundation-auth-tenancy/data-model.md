@@ -312,7 +312,7 @@ Mọi bảng tenant/user/platform: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có po
 
 ## 5. Migration
 
-Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. **Danh mục thực tế (10 migration, 2026-12-02):**
+Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. **Danh mục thực tế (13 migration, 2026-12-03):**
 
 | # | Migration | Nội dung |
 |---|---|---|
@@ -326,6 +326,9 @@ Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. *
 | 8 | `0008_audit_integrity` | Liệt kê chuỗi, ghi anchor hằng ngày, đối chiếu anchor (FR-028a) |
 | 9 | `0009_recovery` | Hàm khôi phục C2: điều kiện một tổ chức, ghi biên bản, tra cứu và hoàn tất (FR-013b) |
 | 10 | `0010_email_change` | `credential_tokens.target_email`, kiểm tra email trùng không lộ tài khoản (POST /me/email) |
+| 11 | `0011_username_rules` | `users.username` 6–32 ký tự `[a-z0-9._-]` (CHK005/CHK007) |
+| 12 | `0012_refresh_device` | `refresh_tokens.used_device_hash`: chỉ coi là tranh chấp khi cùng thiết bị (chống chiếm phiên khi refresh song song) |
+| 13 | `0013_review_hardening` | `platform_org_has_active_owner`: chặn mời owner khi tổ chức đã có owner; thu hồi phiên thành viên bỏ qua phiên nền tảng |
 
 CI chạy up → down → up trên DB trống (TC-26).
 

@@ -26,11 +26,11 @@ chưa kiểm chứng.
 
 - [x] CHK004 - Yêu cầu cho hai loại định danh (email và tên đăng nhập do quản lý cấp) có nhất quán về quy tắc mật khẩu, khóa tài khoản và khôi phục không? [Consistency, Spec §FR-011, §FR-012, §FR-013]
   > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-011, FR-012, FR-013a, FR-018 áp dụng chung cho email và tên đăng nhập
-- [ ] CHK005 - Độ dài **tối đa** của mật khẩu và quy tắc định dạng tên đăng nhập có nằm trong spec, hay chỉ nằm trong research/data-model? [Gap, Spec §FR-012, §FR-011]
-  > G2 ❌ 2026-12-02 — Chưa đạt (cần founder quyết định bổ sung spec): độ dài tối đa mật khẩu có trong FR-012; quy tắc định dạng tên đăng nhập `^[a-z0-9._-]{4,32}$` mới nằm ở data-model/contract và CHECK trong DB (đã có test `branches-staff`), chưa có trong spec
+- [X] CHK005 - Độ dài **tối đa** của mật khẩu và quy tắc định dạng tên đăng nhập có nằm trong spec, hay chỉ nằm trong research/data-model? [Gap, Spec §FR-012, §FR-011]
+  > G2 ✅ 2026-12-03 — founder quyết định (CHK005): tên đăng nhập 6–32 ký tự `[a-z0-9._-]`, không phân biệt hoa thường, không khoảng trắng, không chứa thông tin của trẻ. Đã ghi vào FR-011, migration 0011 (CHECK DB), validation API. Test: `integration/tenancy/username` (định dạng, hoa thường khi kích hoạt/đăng nhập, DB từ chối < 6 ký tự/chữ hoa/khoảng trắng); độ dài tối đa mật khẩu: FR-012
 - [ ] CHK006 - "Danh sách mật khẩu phổ biến/đã lộ" có xác định nguồn và cách cập nhật không? Việc dùng danh sách cục bộ thay cho dịch vụ ngoài có được chấp nhận rõ ràng không? [Clarity, Spec §FR-012, Research R-04]
-- [ ] CHK007 - Có yêu cầu chống dò tìm tài khoản (enumeration) cho **mọi** luồng: đăng nhập, quên mật khẩu, kích hoạt bằng mã, mời lại, kiểm tra tên đăng nhập trùng khi tạo tài khoản không? [Coverage, Spec §FR-013, SR-3, Gap]
-  > G2 ❌ 2026-12-02 — Chưa đạt hoàn toàn: đăng nhập, quên mật khẩu, kích hoạt bằng mã, khôi phục, đổi email đều trả lời giống nhau (test `auth-flow`, `account-lifecycle`, `recovery`, `email-file-access`); nhưng khi quản lý tạo tài khoản với tên đăng nhập đã có ở **tổ chức khác**, hệ thống báo trùng (vì FR-011 yêu cầu duy nhất toàn hệ thống) → lộ sự tồn tại của tên đăng nhập. Cần founder chọn: chấp nhận rủi ro, hoặc chỉ tự sinh tên (không cho nhập tay) + giới hạn tần suất
+- [X] CHK007 - Có yêu cầu chống dò tìm tài khoản (enumeration) cho **mọi** luồng: đăng nhập, quên mật khẩu, kích hoạt bằng mã, mời lại, kiểm tra tên đăng nhập trùng khi tạo tài khoản không? [Coverage, Spec §FR-013, SR-3, Gap]
+  > G2 ✅ 2026-12-03 — founder quyết định (CHK007): hệ thống tự sinh tên đăng nhập (`ph/gv/nv/tk` + 6 chữ số, sau 4 lần trùng dùng 8 chữ số), client không gửi được tên; không có API kiểm tra tên tồn tại; trùng với tổ chức khác được thử lại âm thầm, phản hồi không lộ gì; giới hạn 30 tài khoản/10 phút/người quản lý. Đã kiểm tác động lên kích hoạt, đăng nhập, lời mời, khôi phục (thay thế tài khoản cũng tự sinh). Các luồng khác vẫn trả lời giống nhau. Test: `integration/tenancy/username` (6 test), `auth-flow`, `account-lifecycle`, `recovery`, `email-file-access`, E2E `stub-staff`
 - [X] CHK008 - Giới hạn số lần thử **mã kích hoạt** và **mã đặt lại** do quản lý cấp có được định lượng không? FR-018 hiện chỉ nêu đăng nhập, khôi phục, gửi lời mời. [Gap, Spec §FR-018, §FR-011]
   > G2 ✅ 2026-12-02 — bằng chứng: FR-018 dòng 'Mã kích hoạt, mã đặt lại C2, mã khôi phục tài khoản': 5 lần sai → chờ tăng dần; mã chỉ vô hiệu sau 20 lần. Test: `branches-staff` (mã kích hoạt), `recovery` (mã khôi phục, C2)
 - [X] CHK009 - Ngưỡng giới hạn tần suất và mức khóa tăng dần có được định lượng trong spec không? Hiện chỉ có trong research R-16. [Clarity, Spec §FR-018]
@@ -48,8 +48,8 @@ chưa kiểm chứng.
 - [x] CHK014 - Quy trình "xác minh danh tính" trước khi QT SaaS hoặc người có thẩm quyền đặt lại mật khẩu/MFA đã đủ cụ thể chưa: ai đối chiếu, bằng chứng gì, lưu bằng chứng ở đâu? [Ambiguity, Spec §FR-010a, §FR-014]
   > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-013b (C2 gặp trực tiếp, biên bản không lưu giấy tờ), FR-013c (C3 chưa kích hoạt). Mẫu biên bản thuộc G3 (NB-03)
   > Ghi chú 2026-12-02: luồng "QT SaaS đặt lại mật khẩu/MFA" đã bị loại. Thay bằng C2/C3 (FR-013b, FR-013c, mã chia đôi). Đánh giá mục này theo thiết kế mới.
-- [ ] CHK015 - Có yêu cầu về số mã khôi phục, cách hiển thị một lần, và hành vi khi đã dùng hết mã không? [Completeness, Spec §FR-014, Contracts §1]
-  > G2 ❌ 2026-12-02 — Chưa đạt (cần bổ sung spec): số mã (10 MFA, 5 tài khoản) có trong FR-013a; hiển thị một lần có trong contract; hành vi khi **dùng hết** mã MFA (chỉ tạo lại được khi còn đăng nhập/thiết bị) chưa được viết thành yêu cầu trong spec. Hành vi hiện tại có test `mfa`, `recovery`
+- [X] CHK015 - Có yêu cầu về số mã khôi phục, cách hiển thị một lần, và hành vi khi đã dùng hết mã không? [Completeness, Spec §FR-014, Contracts §1]
+  > G2 ✅ 2026-12-03 — founder quyết định (CHK015), ghi ở FR-013a(c): nhắc khi còn ≤ 2 mã; hết mã nhưng thiết bị xác thực còn dùng được → xác thực lại (mật khẩu + mã thiết bị) để tạo bộ mới, mọi mã cũ bị vô hiệu; mất mọi phương thức → D-24 (khôi phục có tổ chức hỗ trợ); không bỏ qua MFA; có audit và thông báo bảo mật. Test: `integration/identity/mfa-recovery-codes` (nhắc khi ≤ 2; hết mã vẫn đăng nhập bằng thiết bị; tạo bộ mới cần mật khẩu + mã), `mfa`, `recovery`; giao diện: cảnh báo trên banner
 - [x] CHK016 - Chính sách đặt lại MFA có ngăn được việc **một quản trị viên đặt lại MFA cho chính mình** hoặc cho người ngang/cao quyền hơn không? [Coverage, Spec §FR-010, §FR-010a]
   > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-013b (người xác minh ≠ chủ tài khoản), FR-013c(b) (người thực hiện ≠ chủ tài khoản), FR-010
 
@@ -110,7 +110,7 @@ chưa kiểm chứng.
 ## H. Nhật ký kiểm toán
 
 - [X] CHK037 - Danh sách hành động phải ghi nhật ký (FR-026) có bao phủ mọi endpoint 🔐 và mọi thao tác của QT SaaS trong `contracts/api-v1.md` không? [Coverage, Spec §FR-026, Contracts]
-  > G2 ✅ 2026-12-02 — bằng chứng: FR-026 + contracts. Danh mục FR-026 kiểm bằng một kịch bản API đầy đủ gồm mọi endpoint 🔐 và thao tác QT SaaS (tạo/tạm ngừng tổ chức, bật/tắt module); truy cập bị từ chối được ghi `access.denied`. Test: `audit/action-catalog`
+  > G2 ✅ 2026-12-02 — bằng chứng: FR-026 + contracts. Danh mục FR-026 kiểm bằng một kịch bản API đầy đủ gồm mọi endpoint 🔐 và thao tác QT SaaS (tạo/tạm ngừng tổ chức, bật/tắt module); truy cập bị từ chối được ghi `access.denied`. Test: `audit/action-catalog`. Bổ sung 2026-12-03 (CHK037): CLI đặc quyền ghi audit kèm danh tính người vận hành (`platform.admin_added`, `ops.sessions_revoked`, `ops.mfa_keys_reencrypted`), không in mật khẩu mặc định, kiểm tra đầu vào, chuỗi audit nền tảng còn nguyên. Test: `security/privileged-cli` (5 test)
 - [ ] CHK038 - Yêu cầu "append-only, không ai sửa/xóa" có áp dụng cả với quản trị hệ thống và quy trình xóa dữ liệu (014) không? Ngoại lệ nào được phép? [Clarity, Spec §FR-028, Assumption]
 - [ ] CHK039 - Thời hạn lưu nhật ký (≥ 2 năm) và thời hạn lưu IP (90 ngày cho phiên, theo data-model) có nhất quán với nhau, và đã được đánh dấu là giả định chờ pháp lý không? [Consistency, Spec §Assumptions, Data model §6]
 
@@ -123,9 +123,9 @@ chưa kiểm chứng.
 - [X] CHK042 - Có yêu cầu chống chèn công thức (formula injection) trong tệp CSV/XLSX xuất ra không? [Gap, Spec §FR-039]
   > G2 ✅ 2026-12-02 — bằng chứng: FR-039: vô hiệu ký tự đầu = + - @ tab CR. Test: `platform/export` (`'=HYPERLINK`)
 - [X] CHK043 - Có yêu cầu quản lý vòng đời bí mật hệ thống (tạo, lưu, xoay vòng khóa mã hóa MFA, thu hồi khi lộ) không? [Gap, Spec SR-4]
-  > G2 ✅ 2026-12-02 — bằng chứng: FR-035b + runbook `infra/runbooks/secrets-rotation.md`; khóa có phiên bản (`config/keys.ts`), mã hóa MFA AES-256-GCM theo phiên bản. Test: `unit/identity/totp` (khóa nhiều phiên bản)
+  > G2 ✅ 2026-12-02 — bằng chứng: FR-035b + runbook `infra/runbooks/secrets-rotation.md`; khóa có phiên bản (`config/keys.ts`), mã hóa MFA AES-256-GCM theo phiên bản. Test: `unit/identity/totp` (khóa nhiều phiên bản). Bổ sung 2026-12-03 (CHK043): đã **diễn tập xoay khóa bằng khóa giả lập**, gồm dữ liệu cũ đọc được sau khi đổi khóa, dữ liệu mới ghi bằng khóa 2, mã hóa lại toàn bộ (`ops:reencrypt-mfa`), quay lui về khóa 1, cấu hình thiếu khóa bị từ chối, không lộ khóa trong log CLI/API. Test: `security/key-rotation` (5 test). Diễn tập trên staging với khóa thật vẫn phải làm trước G3
 - [X] CHK044 - Có yêu cầu đo được cho cập nhật lỗ hổng thư viện (ví dụ thời hạn vá lỗ hổng mức cao) không? [Clarity, Spec SR-5]
-  > G2 ✅ 2026-12-02 — bằng chứng: FR-035c: critical ≤ 7 ngày, high ≤ 30 ngày; CI chạy `pnpm audit` và Trivy. Bằng chứng (chạy lại 2026-12-03): `pnpm audit --prod` 0 high/critical, 1 moderate (`uuid` qua `exceljs`, nhánh mã không được gọi); toàn repo thêm 3 moderate trong `testcontainers` (chỉ dùng khi test). Moderate không có hạn bắt buộc theo FR-035c
+  > G2 ✅ 2026-12-02 — bằng chứng: FR-035c: critical ≤ 7 ngày, high ≤ 30 ngày; CI chạy `pnpm audit` và Trivy. Bằng chứng (chạy lại 2026-12-03): `pnpm audit --prod` 0 high/critical, 1 moderate (`uuid` qua `exceljs`, nhánh mã không được gọi); toàn repo thêm 3 moderate trong `testcontainers` (chỉ dùng khi test). Moderate không có hạn bắt buộc theo FR-035c. Cập nhật 2026-12-03: đã vá cả 4 advisory moderate bằng override phiên bản (`uuid` 11.1.1, `archiver` 8.0.0, `minimatch` 11.0.10); `pnpm audit` lúc chạy báo 0 lỗ hổng đã biết (không có nghĩa là không còn lỗ hổng). Trivy image: 0 HIGH/CRITICAL đã có bản vá (CI run 47018489052). Chi tiết: `acceptance-report.md` §3
 - [X] CHK045 - Có yêu cầu về header bảo mật trình duyệt (chống nhúng trang, chính sách nội dung) ở mức spec, hay chỉ nằm trong kiến trúc? [Gap]
   > G2 ✅ 2026-12-02 — bằng chứng: FR-035c (chống nhúng trang, giới hạn nguồn). Test: `security/headers` (API), E2E `auth.spec` (CSP nonce, frame-ancestors, X-Frame-Options)
 
@@ -176,7 +176,7 @@ chưa kiểm chứng.
 - [x] CHK068 - Mô hình phiên có định nghĩa đầy đủ access/refresh (xoay vòng), idle, absolute, "ghi nhớ thiết bị", thu hồi, xác thực lại cho **từng vai trò**, và nằm trong giới hạn D-17 đã duyệt không? [Completeness, Spec §FR-017, Dependency D-17c]
   > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: FR-017 (session/access/refresh; idle/absolute; ghi nhớ; thu hồi; xác thực lại; lưu trữ an toàn). Test TC-29, TC-51 thuộc G2
 - [ ] CHK069 - Yêu cầu sao lưu/khôi phục có bảo đảm tách biệt tenant (không ghép dữ liệu giữa tổ chức khi khôi phục) và có RTO/RPO đo được không? [Coverage, Spec §FR-021a(11), §FR-033]
-  > G2 ❌ 2026-12-02 — BLOCKED / NOT VERIFIED: diễn tập khôi phục local đạt (không mất dữ liệu, RTO 2 giây) nhưng dùng công cụ gốc PostgreSQL; diễn tập bằng pgBackRest + kho mã hóa ở nơi khác phải chạy trên staging
+  > G2 ❌ 2026-12-02 — BLOCKED / NOT VERIFIED: diễn tập khôi phục local đạt (không mất dữ liệu, RTO 2 giây) nhưng dùng công cụ gốc PostgreSQL; diễn tập bằng pgBackRest + kho mã hóa ở nơi khác phải chạy trên staging. RTO 2 giây chỉ là kết quả local, **không phải SLA production**
 - [x] CHK070 - Các yêu cầu bảo mật có truy vết về mối đe dọa trong `threat-model.md` không? [Traceability, Spec §FR-035d]
   > G1 ✅ founder duyệt định hướng/thiết kế 2026-12-02; bằng chứng: threat-model.md ánh xạ mỗi mối đe dọa → FR → TC
 
@@ -279,7 +279,7 @@ Loại xử lý:
 - 30 High.
 - 20 Medium.
 - 4 Low.
-- Tổng cộng 70 mục, chưa mục nào được đánh dấu đạt.
+- Tổng cộng 70 mục. Cập nhật 2026-12-03: 56 mục đã đánh dấu (G1 31/31; G2 25/27, còn CHK060 và CHK069 BLOCKED chờ staging; G3 0/12).
 - Các mục cần luật sư/chuyên gia: CHK003, 006, 011, 014, 038, 039, 047, 048, 050, 051, 058, 066.
 
 ## Phân loại theo cổng G1/G2/G3 (2026-12-02, theo phản hồi founder lần 3)
