@@ -74,6 +74,8 @@ ghi chú tài nguyên ở R2-09.
   dùng trong cùng transaction. `app_student_levels` thêm `S3` khi có phiên hợp lệ cho đúng trẻ, đúng người dùng, vai
   trò đang chọn thuộc {owner, branch_manager, specialist-tư vấn} và vai trò đó vẫn có mức `S3M` với trẻ. Rời hồ sơ:
   client gọi `DELETE /sensitive-access/current`; không gọi thì hết hạn 30 phút. Audit `student.s3.access_opened`.
+  Founder FQ-2 (2026-12-03): lý do **không tạo quyền** — policy INSERT của bảng cần `S3M` với trẻ và vai trò/phân công
+  phù hợp; người thiếu grant gửi lý do bị từ chối ở API (404) và DB; test âm TC-29.
 - **Lý do:** thời hạn thực thi ở DB (không chỉ client); một phiên/người giúp nhật ký rõ ràng.
 - **Đã cân nhắc:** token có thời hạn trong cookie — không kiểm tra được ở RLS.
 
@@ -99,8 +101,11 @@ ghi chú tài nguyên ở R2-09.
     ảnh trẻ.
   - Rút đồng ý: tạo bản ghi `withdrawal`, tạo mục sổ yêu cầu loại `withdrawal_followup` (hạn mặc định 30 ngày) và
     khuyến nghị chia sẻ liên quan bị thu hồi. Dữ liệu thuộc mục đích bị ẩn bằng chính `app_student_levels` (gỡ `S2/S2F`
-    khi M1 rút, `S3M/S3` khi M2 rút), trừ vai trò owner và người xử lý mục follow-up. Ngoại lệ lưu ý an toàn (FQ-4):
-    mục `safety_note` không bị gỡ, chỉ gắn cờ cần rà soát.
+    khi M1 rút, `S3M/S3` khi M2 rút), trừ vai trò owner và người xử lý mục follow-up. Ngoại lệ (founder FQ-4/6, lần 3):
+    chỉ mục `essential_safety` đã được người chịu trách nhiệm xác nhận căn cứ (`basis_confirmed`) còn đọc được, tối thiểu,
+    như nhau cho M1 và M2; mục khác ẩn; không xóa tự động (FR-018c).
+  - Kiểm tra lại trong job (FR-017b): `openConsentCheckpoint` đọc trạng thái mới nhất mỗi lần `assertStillAllowed()`
+    (không cache); job đang chờ dừng ngay khi bắt đầu, job đang chạy dừng ở điểm kiểm tra kế tiếp.
 - **Lý do:** 9 điểm D-02; tính khi đọc đơn giản, đúng tuyệt đối với lịch sử; quy mô nhỏ.
 - **Đã cân nhắc:** bảng trạng thái hiện hành cập nhật bằng trigger — nhanh hơn nhưng thêm nguồn sai lệch; dùng hồ sơ
   đồng ý của bên thứ ba — trái D-05/Hiến chương II.
@@ -149,21 +154,34 @@ ghi chú tài nguyên ở R2-09.
   trường chẩn đoán đầu ra).
 - **Lý do:** FR-031 → FR-037, FR-033c; tách bảng để RLS theo dòng đủ thực thi S3.
 
-## R2-09 · Quét mã độc tệp tải lên (FR-051, FR-056a)
+## R2-09 · Quét mã độc tệp tải lên (FR-051, FR-051a, FR-056a)
 
 - **Quyết định:** **ClamAV** chạy trong hạ tầng (container chính thức `clamav/clamav`, giấy phép GPL-2.0, chi phí 0),
   dịch vụ `clamd` trong `infra/compose/dev.yml` và `prod.yml` (mạng nội bộ, không mở cổng ra ngoài). Module `platform`
   thêm interface `MalwareScanner { scan(stream): Promise<'clean'|'infected'|'error'> }`, adapter `ClamdScanner` tự viết
   (giao thức `INSTREAM` qua TCP, ~80 dòng, không thêm thư viện) và `FakeScanner` cho unit test (nhận mẫu EICAR).
-  Luồng: tải lên → `file_objects.scan_status = pending` → job tenant `files.scan` (idempotent theo `file_id`, retry 5 lần)
-  → `clean`/`infected`/`error`. Tệp `pending|error` không cấp liên kết tải cho ai; `infected` → xóa nội dung khỏi kho,
+  Luồng (cập nhật theo founder FQ-5, 2026-12-03): tải lên → lưu vào **vùng cách ly** (`org/{orgId}/quarantine/{uuid}`),
+  `file_objects.scan_status = pending` → **hàng đợi** `files.scan` (pg-boss, idempotent theo `file_id`, số job đồng thời
+  `CLAMD_MAX_CONCURRENCY` mặc định 1, timeout mỗi tệp, retry có giới hạn) → `clean` (rời vùng cách ly) / `infected` /
+  `failed` (lỗi hoặc timeout — "chưa xác nhận an toàn", không bao giờ coi là sạch). Chỉ `clean` được đọc nội dung, cấp liên
+  kết tải, xử lý ảnh, nhập (`readFileContent` chặn tập trung). Không có cấu hình bỏ qua quét ở production; `infected` → xóa nội dung khỏi kho,
   giữ dòng metadata, audit `file.malware_detected` + cảnh báo vận hành (FR-055). `freshclam` cập nhật chữ ký trong container.
   CI: một test tích hợp dùng container ClamAV thật với EICAR (chạy trong job riêng, có thể bỏ qua khi thiếu Docker,
   báo rõ là đã bỏ qua); các test khác dùng `FakeScanner`.
-- **Tài nguyên:** `clamd` cần khoảng **1,2–1,6 GB RAM** khi nạp chữ ký. Nếu VM pilot không đủ RAM, phải nâng cấu hình
-  (ước tính +100–250 nghìn đồng/tháng, tùy nhà cung cấp) → **câu hỏi founder FQ-5** (ngân sách). Phương án dự phòng chi
-  phí 0: chạy `clamscan` theo lô trong job (không daemon, chậm 20–40 giây/lần do nạp chữ ký) — chấp nhận được với lưu
-  lượng pilot, tệp chờ "Đang kiểm tra" lâu hơn.
+- **Tài nguyên (ước tính, chưa đo):** `clamd` cần khoảng **1,2–1,6 GB RAM** khi nạp chữ ký. Phương án chi phí 0:
+  `clamscan` theo lô trong job (không daemon, chậm 20–40 giây/lần do nạp chữ ký).
+- **Quyết định founder FQ-5 (2026-12-03): tối ưu chi phí trước.** Không nâng RAM VM khi chưa có benchmark và founder duyệt;
+  không phát sinh chi phí trước khi duyệt.
+- **Benchmark (task T176, kết quả ghi `specs/002-student-profile/validation/clamav-benchmark.md`):**
+  - Cấu hình: VM pilot hiện tại (hoặc container giới hạn đúng RAM/CPU của VM), stack đầy đủ (API, worker, PostgreSQL, ClamAV),
+    dữ liệu giả lập; tệp mẫu PDF/JPEG/HEIC/XLSX 0,1–20 MB và EICAR.
+  - Hai chế độ: `clamd` thường trú; `clamscan` theo lô. Với mỗi chế độ, `CLAMD_MAX_CONCURRENCY` = 1 và 2.
+  - Đo: RAM đỉnh/nền của ClamAV và toàn VM (gồm lúc `freshclam` nạp lại chữ ký), CPU, thời gian quét p50/p95 theo kích
+    thước, độ dài hàng đợi khi tải 10 tệp/lần, **ảnh hưởng đến ứng dụng** (API p95 và thời gian thẻ trẻ SC-012 khi đang quét),
+    có xảy ra OOM/swap không.
+  - Kết luận: chọn chế độ đáp ứng FR-051a mà không vượt RAM VM; nếu cả hai không đạt, lập đề xuất nâng cấu hình (số đo,
+    chi phí/tháng) để founder duyệt — không tự nâng.
+  - Kết quả là số đo thật; chưa chạy thì ghi "chưa đo".
 - **Đã cân nhắc:** dịch vụ quét đám mây (VirusTotal…) — gửi tệp trẻ ra ngoài, trái Hiến chương II; không quét —
   trái 001/FR-031a.
 
@@ -212,8 +230,11 @@ ghi chú tài nguyên ở R2-09.
 - **Hoàn tác 48 giờ:** chỉ xóa hồ sơ do lô tạo **chưa có dữ liệu phát sinh** (kiểm tra qua interface `students`
   `listDependentsOf(studentIds)`); trường đã bổ sung trả về trống **chỉ khi giá trị hiện tại vẫn bằng giá trị đã nhập**;
   còn lại liệt kê xử lý tay (FR-063).
-- **Cột S2 và đồng ý M1 (FQ-3, mặc định thận trọng):** cột điểm mạnh/sở thích/nhu cầu hỗ trợ chỉ áp vào trẻ đã có M1
-  hiệu lực; còn lại bỏ qua, dòng "Cảnh báo".
+- **Cột S2 và đồng ý M1 (founder FQ-3, 2026-12-03):** cột điểm mạnh/sở thích/nhu cầu hỗ trợ chỉ áp vào trẻ có M1 hiệu
+  lực tại lúc áp dụng (`validate` và lại trong `apply`). Trường bị từ chối: loại khỏi `raw`/`normalized` **trước** khi ghi
+  staging; chỉ lưu `rejected_fields [{column, field, code}]`; hiện ở xem trước, báo cáo kết quả, báo cáo lỗi (không giá
+  trị); log chỉ ghi số lượng. Nhập lại sau khi có M1: chế độ "bổ sung trường trống", bỏ qua mục trùng (trẻ + `kind` + nội
+  dung đã chuẩn hóa) → idempotent.
 - **Xuất báo cáo lỗi / mẫu tệp:** dùng `neutralize()` của platform (chống formula injection: tiền tố `'` cho giá trị bắt đầu
   bằng `= + - @ \t \r`), báo cáo lỗi chỉ chứa số dòng, cột, lý do, giá trị ô lỗi.
 - **Đã cân nhắc:** nhập đồng bộ trong request — vượt thời gian, không phục hồi được; SheetJS bản npm cũ — có advisory.
@@ -330,5 +351,6 @@ ghi chú tài nguyên ở R2-09.
 
 ## Kết luận
 
-Không còn mục NEEDS CLARIFICATION chặn plan. Các mặc định chờ founder: FQ-1, FQ-2 (Clarification lần 2), FQ-3 (cột S2
-khi nhập), FQ-4 (lưu ý an toàn khi rút M2), FQ-5 (RAM cho ClamAV). Pháp lý (NB-03) không chặn phát triển với dữ liệu giả lập.
+Không còn mục NEEDS CLARIFICATION chặn plan. Founder đã trả lời FQ-1 → FQ-7 ngày 2026-12-03 (spec Clarifications lần 3;
+D-33). FQ-5 còn một việc kỹ thuật: benchmark ClamAV (T176) trước khi đề xuất chi phí hạ tầng. Pháp lý (NB-03) không chặn
+phát triển với dữ liệu giả lập.

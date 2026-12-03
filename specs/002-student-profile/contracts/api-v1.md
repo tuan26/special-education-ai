@@ -87,12 +87,12 @@
 | `POST /external-assessments/{eid}/unverifiable` | `{ note }` | | `s3.verify` | `student.s3.unverifiable` |
 | `POST /external-assessments/{eid}/corrections` | `{ reason, content… }` | bản đính chính `unverified`; khuyến nghị chia sẻ tự thu hồi | `s3.create` + S3 | `student.s3.corrected` |
 | `POST /students/{id}/external-assessments` với `supersedesId` | | bản cũ → `superseded` | `s3.create` | `student.s3.superseded` |
-| `POST /students/{id}/sensitive-access` | `{ reasonCode, note(10–200), dataRequestId? }` | `{ sessionId, expiresAt }`; phiên cũ kết thúc | `sensitive_access.open` | `student.s3.access_opened` |
+| `POST /students/{id}/sensitive-access` | `{ reasonCode, note(10–200), dataRequestId? }` | `{ sessionId, expiresAt }`; phiên cũ kết thúc. Người không có grant phù hợp với trẻ (FQ-2) → `404` như ngoài phạm vi, dù gửi lý do hợp lệ; DB `WITH CHECK` cũng chặn | `sensitive_access.open` + `S3M` với trẻ | `student.s3.access_opened`; từ chối → `access.denied` |
 | `DELETE /sensitive-access/current` | — | `204` | đăng nhập | `student.s3.access_closed` |
 | `GET /sensitive-access` | `?from&to&userId&studentId` | các lần mở toàn tổ chức | `sensitive_access.list_all` | — |
-| `POST /external-assessments/{eid}/shared-recommendation` | `{ text(≤1000) }` | `201`; nguồn chưa xác minh → `422` | `s3.share_recommendation` | `student.recommendation.shared` |
-| `PATCH /shared-recommendations/{sid}` · `POST …/{sid}/revoke` | `{ text, version }` · `{ reason }` | có lịch sử | `s3.share_recommendation` | `.updated` / `.revoked` |
-| `GET /students/{id}/shared-recommendations` | — | `[{ text, facilityName, examinedOn }]` | `shared_recommendation.read` | gộp |
+| `POST /external-assessments/{eid}/shared-recommendation` | `{ text(≤1000), sourceVersion, confirmFaithful: true }` | `201`; nguồn chưa xác minh → `422`; thiếu xác nhận → `422 confirmation_required`; `sourceVersion` lệch → `409 source_changed` (FQ-7) | `s3.share_recommendation` | `student.recommendation.shared` |
+| `PATCH /shared-recommendations/{sid}` · `POST …/{sid}/revoke` | `{ text, version, confirmFaithful: true }` · `{ reason }` | có lịch sử | `s3.share_recommendation` | `.updated` / `.revoked` |
+| `GET /students/{id}/shared-recommendations` | — | `[{ text, facilityName, examinedOn, source?: { assessmentId, sourceVersion } }]` — `source` chỉ trả cho người có `S3M` | `shared_recommendation.read` | gộp |
 
 ## 6. Hồ sơ phát triển và mục có cấu trúc (students/records)
 
@@ -104,6 +104,9 @@
 | `POST /students/{id}/profile-items` | `{ kind, content, category?, domainCode?, details?, sourceCode, recordedOn?, occurredOn? }` | `201`; GV chỉ `kind` nhanh + nguồn `N3_TEACHER_OBSERVATION` mặc định | `profile.add_quick_items` / `profile.edit_items` + M1 (+M2 sức khỏe) | `student.profile.item_added` |
 | `PATCH /profile-items/{pid}` · `POST /profile-items/{pid}/end` | `{ …, version }` | phiên bản mới | như trên | `.item_updated` / `.item_ended` |
 | `POST /profile-items/{pid}/share-with-teachers` | `{ shared: boolean }` | chỉ `family_priority` | `profile.share_family_priority` | `student.profile.family_priority_shared` |
+| `POST /profile-items/{pid}/essential-safety` | `{ essential: boolean, reasonNote(10–300), version }` | chỉ `safety_note` (FR-018c) | `profile.mark_essential_safety` | `student.profile.essential_safety_set` |
+| `POST /profile-items/{pid}/consent-review` | `{ decision: "confirm_basis" \| "hide", basisNote?(10–300), version }` | chỉ mục `needs_review`; `confirm_basis` chỉ khi `essential_safety` | `consent_review.decide` | `student.profile.consent_review_decided` |
+| `GET /students/{id}/specialist-overview` | — | một màn hình tổng hợp (FR-083b) từ `getPlanningProfile` + siêu dữ liệu S3 + mong muốn gia đình + phương pháp đã áp dụng | `profile.read` (CG được phân công, QL, Chủ TT) | gộp |
 | `PUT /students/{id}/profile-sections/{sectionCode}` | `{ state }` | FR-043 | `profile.edit_items` | `student.profile.section_state_set` |
 | `GET /students/{id}/revisions` | `?targetType&targetId` | lịch sử + diff | mức của đối tượng | — |
 | `GET/POST /students/{id}/prior-assessments`, `POST /prior-assessments/{pid}/corrections` | FR-038a | | `profile.read` / `prior_assessment.create` + M1 | `student.prior_assessment.created` |
@@ -116,7 +119,7 @@
 | `GET /students/{id}/timeline` | `?types&from&to&domainCode&cursor` | sự kiện người xem có quyền; ẩn hoàn toàn phần không quyền (không đếm) | `timeline.read` | — |
 | `POST /students/{id}/documents` (multipart ≤ 10 tệp, ≤ 20 MB) | `docType`, tệp | `201 [{ id, scanStatus: "pending" }]` | `document.upload` + gate theo loại | `student.document.uploaded` |
 | `GET /students/{id}/documents` | `?docType` | danh sách theo mức | `document.read` | gộp |
-| `GET /student-documents/{did}/download` | — | `302` liên kết ≤ 5 phút; `pending`/`infected` → `409 file_not_ready` | `document.read` | `student.document.downloaded` (mỗi lần) |
+| `GET /student-documents/{did}/download` | — | `302` liên kết ≤ 5 phút; khác `clean` (`pending`/`failed`/`infected`) → `409 file_not_ready` (FR-051a) | `document.read` | `student.document.downloaded` (mỗi lần) |
 | `DELETE /student-documents/{did}` | `{ reason }` | xóa mềm; căn cứ hồ sơ khám hiệu lực → `409` | `document.delete` | `student.document.deleted` |
 | `PUT /students/{id}/photo` (multipart) | ảnh | M3 bắt buộc | `student.update_basic` + M3 | `student.photo_set` |
 | `POST /students/{id}/transfers` | `{ toBranchId, effectiveOn, reasonCode, reasonNote?, keepAssignmentIds? }` | `201 pending` hoặc áp dụng trực tiếp (owner/QL cả hai CN) | `transfer.request` | `transfer.requested` / `.applied` |
@@ -134,14 +137,15 @@
 | `GET /imports` · `GET /imports/{bid}` | | lô của mình (owner: tất cả) + `counts` + `status` | `import.run` | — |
 | `GET /imports/{bid}/sheets` · `POST /imports/{bid}/sheet` | `{ sheetName, csvEncoding?, csvDelimiter? }` | | `import.run` | — |
 | `GET /imports/{bid}/mapping-suggestion` · `POST /imports/{bid}/mapping` | `{ mapping, dateFormat, s2SourceCodes, templateId?, saveAsTemplate? }` | `202` (job validate) | `import.run` | `import.mapping_confirmed` |
-| `GET /imports/{bid}/rows` | `?status&cursor` | dòng staging + lỗi tiếng Việt | `import.run` | — |
+| `GET /imports/{bid}/rows` | `?status&cursor` | dòng staging + lỗi tiếng Việt + `rejectedFields: [{ column, field, reason }]` (không giá trị, FQ-3) | `import.run` | — |
+| `GET /imports/{bid}/result` | — | báo cáo kết quả: số dòng tạo/bổ sung/bỏ qua/lỗi + số trường bị từ chối và vị trí dòng/cột để nhập lại | `import.run` | — |
 | `PATCH /imports/{bid}/rows/{rowNumber}` | `{ values }` | kiểm tra lại dòng | `import.run` | `import.row_edited` |
 | `POST /imports/{bid}/rows/{rowNumber}/decision` | `{ decision: skip\|fill_empty\|create_new, targetStudentId? }` | | `import.run` | — |
 | `POST /imports/{bid}/replace-file` | tệp | kiểm tra lại cả lô | `import.run` | `import.file_replaced` |
 | `POST /imports/{bid}/confirm` | `{ version }` | `202 importing`; chi nhánh đang có lô khác → `409 branch_locked` | `import.run` | `import.confirmed` |
 | `POST /imports/{bid}/cancel` | — | trước `importing`: không tạo dữ liệu, xóa tệp; khi `importing`: dừng sau dòng hiện tại | `import.run` | `import.cancelled` |
 | `POST /imports/{bid}/undo` 🔐 | — | `202`; > 48 giờ → `409 undo_expired` | `import.undo` | `import.undone` |
-| `GET /imports/{bid}/error-report` | — | CSV 24 giờ, chống formula injection | `import.run` | `import.error_report_downloaded` |
+| `GET /imports/{bid}/error-report` | — | CSV 24 giờ, chống formula injection; trường bị từ chối do thiếu căn cứ xử lý chỉ có dòng/cột/mã lý do | `import.run` | `import.error_report_downloaded` |
 | `GET/POST/DELETE /import-mapping-templates` | | mẫu ánh xạ theo tổ chức | `import.run` | — |
 
 ## 9. Xuất dữ liệu (dùng khung `/exports` của 001)
@@ -157,7 +161,7 @@
 `student.assignment.{started,ended}`, `guardian.{updated,relationship.created,relationship.updated,relationship.unverified,relationship.verified,relationship.restricted,relationship.ended,link.created,link.verified,link.rejected,link.revoked}`,
 `consent.{recorded,withdrawn,form_version_created,gate.denied,settings_updated}`, `dsr.{created,updated,closed}`,
 `student.s3.{meta_viewed,content_viewed,created,verified,unverifiable,corrected,superseded,access_opened,access_closed}`,
-`student.recommendation.{shared,updated,revoked}`, `student.profile.{domain_updated,item_added,item_updated,item_ended,family_priority_shared,section_state_set}`,
+`student.recommendation.{shared,updated,revoked}`, `student.profile.{domain_updated,item_added,item_updated,item_ended,family_priority_shared,section_state_set,essential_safety_set,consent_review_decided}`,
 `student.prior_assessment.created`, `student.document.{uploaded,downloaded,deleted}`, `file.malware_detected`,
 `import.{batch_created,mapping_confirmed,row_edited,file_replaced,confirmed,cancelled,completed,undone,error_report_downloaded}`,
 `transfer.{requested,accepted,rejected,cancelled,expired,applied}`, `export.student_bundle_requested`,

@@ -42,19 +42,21 @@ có action nào dưới đây (001/FR-025).
 | `dsr.record` | O | B | — | — | — | B | |
 | `dsr.process` | O | B | — | — | — | — | giao, đổi trạng thái, đóng |
 | `profile.read` (S2) | O | B | PC | PC | — | — | |
-| `profile.read_family` (S2F) | O | B | PC | — | — | — | FR-025a (FQ-1) |
+| `profile.read_family` (S2F) | O | B | PC | — | — | — | FR-025a (FQ-1, founder xác nhận) |
 | `profile.edit_domains` | — | — | PCL | — | — | — | mô tả lĩnh vực, mong muốn gia đình (FR-044) |
 | `profile.add_quick_items` | — | — | PC | PC | — | — | sở thích, điểm mạnh, động lực, cách hỗ trợ hữu ích, mốc |
 | `profile.edit_items` | — | — | PC | — | — | — | nhu cầu hỗ trợ, lưu ý an toàn, phương pháp đã áp dụng, yếu tố môi trường; M2 với nội dung sức khỏe |
 | `profile.share_family_priority` | O | B | PCL | — | — | — | cờ "chia sẻ với giáo viên" |
+| `profile.mark_essential_safety` | O | B | PCL | — | — | — | chỉ `safety_note`; lý do bắt buộc (FR-018c, FQ-4/6) |
+| `consent_review.decide` | O | B | — | — | — | — | người chịu trách nhiệm xem xét; xác nhận căn cứ chỉ cho mục `essential_safety` (FR-018c) |
 | `prior_assessment.create` | — | — | PCL | — | — | — | FR-038a: người có quyền sửa hồ sơ phát triển (Chuyên gia phụ trách) |
 | `s3.read_meta` (S3M) | O | B | PC | — | — | — | |
-| `s3.read_content` (S3) | R | R | PCL; PCT+R | — | — | — | FQ-2 |
+| `s3.read_content` (S3) | R | R | PCL; PCT+R | — | — | — | FQ-2 (founder xác nhận 2026-12-03) |
 | `s3.create` | O | B | PC | — | — | — | M2; ghi được khi chỉ có S3M nhưng không đọc lại nội dung (data-model §3.2); loại `diagnosis` chỉ nguồn `guardian` |
 | `s3.verify` | R | — | PCL; PCT+R | — | — | — | người thứ hai (FR-035) |
-| `s3.share_recommendation` | — | — | PCL | — | — | — | nguồn đã xác minh (FR-033c) |
+| `s3.share_recommendation` | — | — | PCL | — | — | — | nguồn đã xác minh; xác nhận không sai lệch + lưu nguồn/phiên bản gốc (FR-033c, FQ-7) |
 | `shared_recommendation.read` | O | B | PC | PC | — | — | |
-| `sensitive_access.open` | O | B | PCT | — | — | — | lý do + ghi chú, 30 phút |
+| `sensitive_access.open` | O | B | PCT | — | — | — | lý do + ghi chú, 30 phút; cần grant với **trẻ đó** (O; B = CN hiện tại của trẻ; PCT = phân công tư vấn hiệu lực). Lý do không tạo quyền (FQ-2): thiếu grant → từ chối ở API và `WITH CHECK` (data-model §2.5) |
 | `sensitive_access.list_all` | O | — | — | — | — | — | |
 | `document.upload` | O | B | PC | — | — | B | loại theo mức: HC chỉ S1; S3 cần quyền `s3.create` + M2; ảnh cần M3 |
 | `document.read` | theo mức | | | | | | mức của `doc_type` (data-model §2.8) |
@@ -91,7 +93,7 @@ có action nào dưới đây (001/FR-025).
 | parent | liên kết `pending/rejected/revoked`, quan hệ `restricted/ended/unverified` | — | — | — | — | — | — | — |
 | bất kỳ | trẻ `withdrawn`: GV/CG mất mọi mức; PH mất P0 | | | | | | | |
 
-Gỡ mức khi rút đồng ý: xem data-model §3.1. "R" = chỉ khi có phiên mở có lý do hợp lệ (trẻ đó, người đó, ≤ 30 phút).
+Gỡ mức khi rút đồng ý: xem data-model §3.1 (ngoại lệ duy nhất: mục `essential_safety` đã xác nhận căn cứ — FR-018c). "R" = chỉ khi có phiên mở có lý do hợp lệ (trẻ đó, người đó, ≤ 30 phút).
 Thay đổi so với ma trận R0 của 001: Chuyên gia phạm vi chi nhánh chỉ thấy S0 của trẻ không được phân công (spec 002,
 Assumptions) — 001 `permissions.md` §5 cho phép feature bổ sung; ma trận R0 không bị nới rộng.
 
@@ -99,8 +101,8 @@ Assumptions) — 001 `permissions.md` §5 cho phép feature bổ sung; ma trận
 
 | Mục đích thiếu/rút | Thao tác bị chặn (tầng nghiệp vụ) |
 |---|---|
-| M1 | ghi S2/S2F, mốc, `prior_assessment.create`, phân công chuyên môn mới (`lead_specialist`/`consulting_specialist`), `student.set_status → active` |
+| M1 | ghi S2/S2F, mốc, `prior_assessment.create`, phân công chuyên môn mới (`lead_specialist`/`consulting_specialist`), `student.set_status → active`, áp dụng trường S2 của lô nhập (kiểm tra lại trong job — FR-017b) |
 | M2 | `s3.create`, tải tài liệu S3, tạo `safety_note` có `hasHealthContent` |
-| M3 | đặt ảnh đại diện |
+| M3 | đặt ảnh đại diện; job xử lý ảnh trẻ (kiểm tra lại trong job — FR-017b) |
 | M4 | (009) chia sẻ trực tuyến cho người giám hộ — 002 chỉ trả trạng thái |
-| M5 | (006/010) mọi xử lý AI; còn chặn khi khóa dữ liệu thật tắt và trẻ không giả lập (FR-017a) |
+| M5 | (006/010) mọi xử lý AI; còn chặn khi khóa dữ liệu thật tắt và trẻ không giả lập (FR-017a); job AI PHẢI dùng `openConsentCheckpoint` (FR-017b) |

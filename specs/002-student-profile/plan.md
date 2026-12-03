@@ -2,9 +2,9 @@
 
 **Branch**: `002-student-profile` (thư mục spec; chưa tạo nhánh git) | **Date**: 2026-12-03 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/002-student-profile/spec.md` (quyết định founder Q1–Q3 2026-12-03 + Clarifications lần 2)
+**Input**: Feature specification from `specs/002-student-profile/spec.md` (quyết định founder Q1–Q3 + Clarifications lần 2 + FQ-1 → FQ-7 lần 3, 2026-12-03)
 
-**Trạng thái**: Chờ founder duyệt plan (kèm thay đổi contract 001 ở §"Thay đổi contract 001" và câu hỏi FQ-1 → FQ-5; FQ-6, FQ-7 phát sinh từ `/speckit-analyze` — xem `analysis-report.md`).
+**Trạng thái**: Founder đã trả lời FQ-1 → FQ-7 và đồng ý định hướng thay đổi contract 001 (2026-12-03, lần 3; D-33, D-34). Plan cập nhật theo các quyết định này; không thay đổi quan trọng nào khác.
 **Chưa được chạy `/speckit-implement`.**
 
 ## Summary
@@ -43,7 +43,7 @@ hiệu lực ở request kế tiếp (SC-004 ≤ 1 phút trên mọi thiết b�
 
 **Constraints**: không dữ liệu thật (FR-069 khóa mặc định tắt); không gọi dịch vụ ngoài/AI; không gửi tệp ra ngoài để quét;
 dữ liệu trẻ không vào URL/log/thông báo (FR-072); chỉ thêm bảng của 002 (Hiến chương XII); hạ tầng pilot ≤ 3,5 triệu
-đồng/tháng (ClamAV có thể cần thêm RAM — FQ-5).
+đồng/tháng (ClamAV: hàng đợi + giới hạn đồng thời; chỉ đề xuất thêm RAM khi benchmark T176 chứng minh cần và founder duyệt — FQ-5).
 
 **Scale/Scope**: 1 tổ chức pilot, 7 chi nhánh, ~150–1.400 trẻ (≤ 200/CN), ~100–300 người dùng; ~22 màn hình mới
 (danh sách/tạo/chi tiết 7 tab, thẻ trẻ, nháp, giám hộ/xác minh, đồng ý, yêu cầu dữ liệu, hồ sơ khám, mở có lý do, nhập
@@ -53,11 +53,11 @@ platform + 3 global.
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.* Đối chiếu Hiến chương **v1.2.0**. Kết quả trước
-và sau thiết kế: **ĐẠT**, với điều kiện founder duyệt các thay đổi contract 001 (§ dưới) và các mặc định FQ-1 → FQ-4.
+và sau thiết kế: **ĐẠT** (founder đã trả lời FQ-1 → FQ-7 và đồng ý định hướng contract 001, 2026-12-03).
 
 | # | Nguyên tắc | Cách plan đáp ứng | Kết quả |
 |---|---|---|---|
-| I | An toàn của trẻ | Hồ sơ khám chép **nguyên văn**, nhãn "Theo [cơ sở], ngày", không trường/đường nào tạo hay suy diễn chẩn đoán (TC-09, R2-08); hồ sơ lấy trẻ làm trung tâm (9 lĩnh vực, điểm mạnh, sở thích, động lực); trạng thái "Chưa biết/Chưa đánh giá/Chưa có dữ liệu"; lưu ý an toàn nổi bật và không tự ẩn khi rút M2 (FQ-4) | Đạt |
+| I | An toàn của trẻ | Hồ sơ khám chép **nguyên văn**, nhãn "Theo [cơ sở], ngày", không trường/đường nào tạo hay suy diễn chẩn đoán (TC-09, R2-08); hồ sơ lấy trẻ làm trung tâm (9 lĩnh vực, điểm mạnh, sở thích, động lực); trạng thái "Chưa biết/Chưa đánh giá/Chưa có dữ liệu"; lưu ý an toàn nổi bật; khi rút đồng ý, lưu ý `essential_safety` không bị tự xóa, chỉ tiếp tục hiển thị tối thiểu khi căn cứ đã xác nhận (FR-018c, FQ-4/6) | Đạt |
 | II | Privacy by Design | Đánh giá dữ liệu cá nhân data-model §6; S-level là thuộc tính kiến trúc (tách bảng + hàm DB); tối thiểu hóa (bằng chứng xác minh chỉ lưu loại; staging xóa sau 7 ngày; nháp thiết bị S0–S2); đồng ý theo mục đích trước xử lý; không dữ liệu thật (FR-069 trigger DB); bí danh hóa ghi rõ "không phải ẩn danh"; quét mã độc cục bộ | Đạt |
 | III | Con người phê duyệt AI | Không AI trong 002; consent gate chặn M5; nguồn N6 khóa; "góc nhìn tối thiểu cho AI" chỉ trả khi gate cho phép | Đạt (không áp dụng xử lý AI) |
 | IV | Bằng chứng | 002 không có nội dung chuyên môn; chỉ lưu **tên** công cụ đánh giá, không bộ câu hỏi/thang điểm có bản quyền; không đánh giá hiệu quả phương pháp | Đạt |
@@ -66,11 +66,11 @@ và sau thiết kế: **ĐẠT**, với điều kiện founder duyệt các thay
 | VII | Test-first | Thứ tự tasks: test quyền theo trẻ, parity, RLS, consent gate, chuyển chi nhánh, nhập viết **trước** triển khai; TC-01 → TC-28 | Đạt |
 | VIII | Đơn giản | Modular monolith, **3 module** (không vòng phụ thuộc nhờ cổng `ConsentSubjectDirectory`); một bảng mục có cấu trúc + một bảng phiên bản; trạng thái đồng ý tính khi đọc; không Redis/search engine/pg_trgm; ClamAV là hạ tầng duy nhất thêm, có lý do (Complexity Tracking) | Đạt |
 | IX | Truy vết | Audit append-only của 001 với danh mục action 002 (api-v1 §10); xem S3/tải tệp ghi từng lần; S1–S2 gộp 15 phút; phiên bản cho hồ sơ phát triển/mục/khuyến nghị; hồ sơ khám đã xác minh bất biến; lịch sử truy cập theo trẻ | Đạt |
-| X | Chi phí, không khóa nhà cung cấp | Không dịch vụ trả phí; thư viện mã nguồn mở; `MalwareScanner`, `SpreadsheetReader`, `FileStorage` qua interface; ClamAV có thể cần thêm RAM (FQ-5, ước tính +100–250 nghìn đồng/tháng) | Đạt — chờ FQ-5 cho chi phí hạ tầng |
+| X | Chi phí, không khóa nhà cung cấp | Không dịch vụ trả phí; thư viện mã nguồn mở; `MalwareScanner`, `SpreadsheetReader`, `FileStorage` qua interface; ClamAV qua hàng đợi, giới hạn đồng thời; nâng RAM chỉ sau benchmark T176 + founder duyệt (FQ-5) | Đạt |
 | XI | Không dữ liệu giả mạo | Seed 140 trẻ giả lập có cờ, chặn production; tệp nhập/hồ sơ khám/tệp mẫu đánh dấu GIẢ LẬP; hệ thống không tự điền/suy đoán (FR-043) | Đạt |
 | XII | Tăng dần | Chỉ tạo bảng của 002; điểm mở rộng 003–010 là interface/loại sự kiện, không bảng/màn hình của feature khác; lát cắt US1 → US11 dùng/kiểm thử độc lập | Đạt |
 | XIII | Xuất dữ liệu | Exporter `students.*` vào khung 001; trọn bộ một trẻ (JSON+CSV+PDF+tệp gốc); xác thực lại, audit, 24 giờ, chống formula injection | Đạt |
-| — | Ưu tiên sản phẩm (M-2) | Các mặc định thận trọng (FQ-1 → FQ-4) chọn phương án an toàn/riêng tư hơn khi chưa có quyết định; UX được tối ưu trong phạm vi đó | Đạt |
+| — | Ưu tiên sản phẩm (M-2) | Quyết định FQ-1 → FQ-7 của founder; UX ưu tiên trải nghiệm hơn CRUD (FR-009a, FR-081a, FR-083, FR-083b) trong giới hạn quyền | Đạt |
 
 ### Tách biệt tenant theo kênh (Hiến chương VI)
 
@@ -88,18 +88,24 @@ và sau thiết kế: **ĐẠT**, với điều kiện founder duyệt các thay
 | (10) Log và nhật ký | Log đã lọc (không tên/ngày sinh/nội dung/tên tệp — leak-scan); audit theo tổ chức, `branch_id` tại thời điểm sự kiện |
 | (11) Sao lưu/khôi phục | Theo 001 (toàn hệ thống, không ghép giữa tổ chức); tệp ClamAV không lưu dữ liệu trẻ |
 
-## Thay đổi contract 001 (cần founder duyệt cùng plan — CLAUDE.md "thay đổi contract chung cần plan được duyệt")
+## Thay đổi contract 001
 
-1. `withDbContext` thêm `activeRole` → `app.active_role`; hàm `app_current_role()` (R2-03). Cộng thêm, tương thích ngược.
-2. `authz`: thêm loại grant `PC/PCL/PCT/LK/R`, action 002 vào ma trận; `permissions.md` 001 §5 đã cho phép.
-3. `platform/files`: `registerFilePurpose` có `canRead` + `scan`; `file_objects.scan_status`; `MalwareScanner`; `storeUpload`
-   chung cho PDF/ảnh/HEIC (thay `sanitizeImage` chỉ cho logo — logo giữ nguyên hành vi).
-4. `platform/export`: `registerBundleExporter` (ZIP).
-5. `platform`: `in_app_notifications` + `notifyUser`.
-6. `audit`: thêm index `(organization_id, target_type, target_id, created_at DESC)`; không đổi bảng.
-7. Danh sách trắng tác nhân job `system:*` mới.
+Founder **đồng ý định hướng** 7 thay đổi ngày 2026-12-03 (D-34). Quy tắc: bổ sung tương thích ngược đúng phạm vi bảng dưới →
+triển khai không cần hỏi lại; **breaking change hoặc đổi chính sách bảo mật đã duyệt → dừng, trình founder**. Không dòng nào
+dưới đây là breaking change. Regression test chạy trong T039 (và lại ở T164) trước khi mở lane.
 
-Mỗi thay đổi có test hồi quy của 001 chạy lại (bộ isolation + security + E2E 001) trước khi merge.
+| # | Contract cũ (001) | Contract mới | Lý do | Module ảnh hưởng | Tương thích ngược | Regression test |
+|---|---|---|---|---|---|---|
+| 1 | `withDbContext(db, { organizationId, userId }, fn)`; RLS chỉ biết tổ chức + người dùng | Thêm `activeRole?` → `app.active_role`; hàm `app_current_role()`; payload job tenant thêm `activeRole` (ký HMAC khi có) | Người nhiều vai trò; RLS theo trẻ cần vai trò đang chọn (R2-03) | `db`, `platform/jobs`, mọi route tenant | Có: tham số tùy chọn; thiếu → NULL, policy 001 không đọc biến này; job cũ không có `activeRole` vẫn hợp lệ | `apps/api/tests/integration/tenant-context.test.ts`, `apps/api/tests/integration/jobs-tenant.test.ts`, `apps/api/tests/isolation/forged-context.test.ts`, `apps/api/tests/isolation/rls-fail-closed.test.ts` |
+| 2 | `Grant = "O" \| "B" \| "self" \| null`; ma trận action 001 | Thêm grant `PC/PCL/PCT/LK/R`, action 002, quy tắc MFA cho action 002 (`contracts/permissions.md` §2) | Quyền theo từng trẻ (FR-022, FR-033) | `authz`, `students`, `consent`, `imports` | Có: chỉ thêm; mọi ô của 001 giữ nguyên; ma trận R0 không bị nới (Chuyên gia CN chỉ S0 là thu hẹp trong 002) | `apps/api/tests/unit/authz/policy-matrix.test.ts`, `apps/api/tests/unit/authz/subject-access.test.ts`, `apps/api/tests/isolation/route-matrix.test.ts`, `apps/api/tests/security/mfa-pending-routes.test.ts` |
+| 3 | `platform/files`: `sanitizeImage` chỉ cho logo; quyền tải `if/else` theo `purpose` trong `download.ts` | `registerFilePurpose` (`canRead`, `scan`), `storeUpload` chung (PDF/ảnh/HEIC), `file_objects.scan_status` (`not_required\|pending\|clean\|infected\|failed`, mặc định `not_required`), `MalwareScanner`, vùng cách ly, hàng đợi quét giới hạn đồng thời (FR-051a) | Tài liệu y tế, ảnh trẻ, tệp nhập phải quét mã độc (FR-051, FR-056a) | `platform/files`, `tenancy` (logo), `students`, `imports` | Có: logo giữ nguyên hành vi (`not_required`); mục đích 001 không bị quét/chặn thêm | `apps/api/tests/security/email-file-access.test.ts`, `apps/api/tests/integration/tenancy/org-settings.test.ts`, `apps/api/tests/isolation/channels.test.ts` |
+| 4 | `platform/export`: exporter một tệp CSV/XLSX | Thêm `registerBundleExporter` (ZIP, job, 24 giờ, chỉ người yêu cầu tải) | Xuất trọn bộ một trẻ (FR-066, Hiến chương XIII) | `platform/export`, `students/export` | Có: exporter cũ không đổi | `apps/api/tests/integration/platform/export.test.ts`, `apps/web/tests/e2e/stub-export.spec.ts` |
+| 5 | Không có thông báo trong ứng dụng | Bảng `in_app_notifications` + `notifyUser` (INSERT/SELECT tách, data-model §2.11) | FR-030, FR-060, nhắc yêu cầu dữ liệu | `platform`, `students`, `consent`, `imports` | Có: bảng mới, không đổi bảng cũ | `apps/api/tests/isolation/catalog.test.ts`, `apps/api/tests/isolation/rls-fail-closed.test.ts` |
+| 6 | `audit_events` và danh mục action 001 | Thêm index `(organization_id, target_type, target_id, created_at DESC)`; thêm action 002 (api-v1 §10) | Lịch sử truy cập theo trẻ (FR-077) | `audit` | Có: không đổi cột, append-only giữ nguyên | `apps/api/tests/integration/audit/audit-integrity.test.ts`, `apps/api/tests/integration/audit/action-catalog.test.ts`, `apps/api/tests/integration/audit/audit-view.test.ts` |
+| 7 | Danh sách trắng tác nhân job `system:*` của 001 | Thêm `system:students-maintenance`, `system:imports-maintenance`, `system:consent-reminders`; mỗi tác nhân chỉ gọi hàm `SECURITY DEFINER` hẹp (data-model §3.3) | Job bảo trì 002 không có vai trò (D2) | `platform/jobs`, `students`, `imports`, `consent` | Có: tác nhân cũ giữ nguyên; không BYPASSRLS | `apps/api/tests/integration/jobs-tenant.test.ts`, `apps/api/tests/isolation/rls-fail-closed.test.ts`, `apps/api/tests/isolation/catalog.test.ts` |
+
+Kiểm tra cuối: toàn bộ test 001 (unit, integration, isolation, security, E2E) chạy lại ở T039; kết quả thật ghi vào
+`acceptance-report.md` mục "Hồi quy 001". Nếu một dòng phải đổi theo hướng không tương thích → dừng và trình founder.
 
 ## Project Structure
 
@@ -107,7 +113,7 @@ Mỗi thay đổi có test hồi quy của 001 chạy lại (bộ isolation + se
 
 ```text
 specs/002-student-profile/
-├── spec.md              # đã cập nhật Clarifications lần 2
+├── spec.md              # đã cập nhật Clarifications lần 2 và lần 3 (FQ)
 ├── plan.md              # file này
 ├── research.md          # R2-01 → R2-22
 ├── data-model.md        # bảng, hàm, migration 0014–0020, đánh giá dữ liệu cá nhân
@@ -208,6 +214,22 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
   hẹp chỉ `app_job` gọi được (data-model §3.3), theo mẫu `record_audit` của 001; không BYPASSRLS, không policy mở cho `app_job`.
 - Hồ sơ khám loại `diagnosis` chỉ nhận nguồn `guardian` (CHECK, Hiến chương I).
 - Sự kiện dòng thời gian của 002 được đăng ký sẵn ở Phase 2 (T033); mỗi lane tự phát sự kiện trong dịch vụ của mình.
+- (Lần 3, FQ-4/6) `consent` cung cấp `openConsentCheckpoint(ctx, studentId, purposes)` → `assertStillAllowed()`; job
+  `imports.apply` gọi lúc bắt đầu, trước mỗi khối 100 dòng và trước khi ghi từng trẻ (M1 cho trường S2); `files.normalize_image`
+  với ảnh trẻ gọi trước khi ghi (M3); vi phạm → không ghi phần thuộc mục đích đó (`rejected_fields` code `consent_withdrawn`,
+  ảnh: `stopped_consent`), audit `consent.gate.denied`. Job khác đọc dữ liệu trẻ chịu RLS theo mức ở từng truy vấn.
+- (Lần 3, FQ-4/6) `student_profile_items.essential_safety` chỉ cho `kind = safety_note`; trạng thái rà soát
+  `consent_review_status` (`none|needs_review|basis_confirmed|closed_hidden`) thay cờ `needs_consent_review`; policy bổ
+  sung chỉ mở mục `essential_safety AND consent_review_status = 'basis_confirmed'` khi M1/M2 bị rút (data-model §3.1).
+- (Lần 3, FQ-2) Policy INSERT `sensitive_access_sessions` cần `S3M` với trẻ và vai trò đang chọn ∈ {owner, branch_manager,
+  specialist có phân công `consulting_specialist`}; `app_student_levels` chỉ cộng `S3` khi điều kiện nền vẫn đúng.
+- (Lần 3, FQ-7) `shared_recommendations` lưu `source_assessment_id`, `source_version`, `source_recommendations_sha256`,
+  `confirmed_faithful_at`; API nhận `sourceVersion` + `confirmFaithful: true`, lệch phiên bản → `409 source_changed`.
+- (Lần 3, FQ-3) Ở bước kiểm tra lô, trường S2 của dòng thiếu M1 bị loại khỏi `raw`/`normalized` trước khi ghi staging;
+  `import_rows.rejected_fields` chỉ lưu `[{column, field, code}]`. Idempotent khi nhập lại: bỏ qua mục S2 trùng
+  (trẻ + `kind` + nội dung đã chuẩn hóa).
+- (Lần 3, FQ-5) Tệp mới lưu khóa `org/{orgId}/quarantine/{uuid}`; `clean` → chuyển sang khóa chính thức; `scan_status`
+  dùng `failed` (thay `error`); `files.scan` có timeout (mặc định 60 giây/tệp) và `CLAMD_MAX_CONCURRENCY` (mặc định 1).
 
 ## Rủi ro và cách giảm thiểu
 
@@ -217,20 +239,23 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 | Hiệu năng RLS theo dòng gọi hàm `SECURITY DEFINER` | Trung bình | Đo SC-012 với seed 1.400 trẻ; index phân công/liên kết; lọc phạm vi trong truy vấn ứng dụng; tối ưu sau đo, không đoán |
 | Tệp độc hại / ZIP bomb qua nhập Excel hoặc tài liệu | Cao | Quét ClamAV trước khi đọc; tiền kiểm ZIP (yauzl) + bộ đếm byte; chỉ `.xlsx/.csv`; worker giới hạn thời gian; không thực thi công thức |
 | `exceljs` ít bảo trì, phụ thuộc cũ | Trung bình | `pnpm audit` CI; interface `SpreadsheetReader` để thay thư viện; tiền kiểm độc lập |
-| ClamAV tốn RAM, vượt cấu hình VM pilot | Trung bình | FQ-5; phương án `clamscan` theo lô (chậm hơn, chi phí 0) |
-| Mặc định thận trọng FQ-1/FQ-2 làm giáo viên/chuyên gia tư vấn thiếu thông tin | Trung bình | Kiểm chứng 7 chi nhánh; đổi được bằng ma trận (permissions.md §3) không đổi schema |
-| Mâu thuẫn nhập S2 × đồng ý M1 (FQ-3) giảm giá trị nhập ban đầu | Thấp | Cảnh báo rõ theo dòng; nhập lại cột S2 sau khi ghi đồng ý (chế độ "bổ sung trường trống") |
+| ClamAV tốn RAM, vượt cấu hình VM pilot | Trung bình | Hàng đợi + `CLAMD_MAX_CONCURRENCY` (mặc định 1); benchmark T176 (RAM, CPU, thời gian, p95 API); so `clamd` với `clamscan` theo lô; không nâng RAM khi chưa có số đo và founder duyệt |
+| Phạm vi FQ-1/FQ-2 làm giáo viên/chuyên gia tư vấn thiếu thông tin | Thấp | Kiểm chứng 7 chi nhánh; đổi được bằng ma trận (permissions.md §3) không đổi schema, cần founder duyệt |
+| Job đang chạy tiếp tục ghi sau khi rút đồng ý | Cao | `ConsentCheckpoint` kiểm tra tại đầu job, trước mỗi khối, trước bước ghi cuối (FR-017b); test T175 |
+| Lưu ý an toàn thiết yếu bị ẩn lúc chờ rà soát | Trung bình | Mục "Cần rà soát" đứng đầu danh sách việc QL; người chịu trách nhiệm ghi sẵn; quy tắc pháp lý chờ NB-03 trước G3 |
+| Nhập S2 × đồng ý M1 (FQ-3) giảm giá trị nhập ban đầu | Thấp | Trường bị từ chối hiện rõ ở xem trước + báo cáo kết quả (không lưu giá trị); nhập lại sau khi có đồng ý, idempotent |
 | Quy trình xác minh giám hộ/đồng ý chưa được pháp lý xác nhận | Cao (trước G3) | Chỉ dữ liệu giả lập; khóa dữ liệu thật ở DB; V2/hàng loạt khóa; runbook đánh dấu "chờ NB-03" |
 | Nhiều agent sửa cùng module `students` | Trung bình | Lane theo thư mục con, contract nội bộ chốt ở Phase 2; integration + isolation khi ghép |
 | Thay đổi contract 001 làm hỏng 001 | Trung bình | Thay đổi cộng thêm; chạy lại toàn bộ test 001 |
 
 ## Điều kiện trước `/speckit-implement`
 
-1. Founder duyệt spec 002 (toàn văn, gồm Clarifications lần 2) và plan này, gồm §"Thay đổi contract 001".
-2. Founder trả lời hoặc chấp nhận mặc định FQ-1 → FQ-5.
-3. 001 đã merge vào main; bộ test 001 đạt trên main.
-4. `/speckit-analyze` không còn vấn đề CRITICAL/HIGH.
-5. Contracts 002 (`contracts/`) merge trước khi các lane chạy song song (feature-dependencies §5).
+1. ✅ Founder đã trả lời FQ-1 → FQ-7, UX 002 và đồng ý định hướng 7 thay đổi contract 001 (2026-12-03, D-33/D-34); không
+   cần duyệt lại toàn bộ plan vì không có thay đổi quan trọng ngoài các quyết định đó.
+2. ✅ 001 đã merge vào `main` (commit `bb6e44f`, PR #1). Bộ test 001 chạy lại ở T039 trước khi mở lane (ghi kết quả thật).
+3. ✅ `/speckit-analyze` lần 3 (sau FQ): không còn CRITICAL/HIGH chặn (analysis-report.md "Lần 3").
+4. Contracts 002 (`contracts/`) merge trước khi các lane chạy song song (feature-dependencies §5).
+5. Thay đổi contract 001 nào trở thành breaking change hoặc đổi chính sách bảo mật đã duyệt → dừng, trình founder.
 
 ## Complexity Tracking
 
