@@ -41,6 +41,12 @@ export interface JobDefinition<P> {
   payload: z.ZodType<P>;
   /** System actors allowed to create this job without a user (allow-list). */
   systemActors?: readonly string[];
+  /**
+   * 002 R2-03: reject the job (`role_revoked`) when the actor no longer holds the signed `activeRole`.
+   * Without it (001 jobs) the handler still runs, but with NO role in the database context (fail closed for
+   * per-child RLS) and re-checks its own permission, as before (e.g. export → `not_allowed`).
+   */
+  requireActiveRole?: boolean;
   handler(ctx: JobRunContext, payload: P): Promise<void>;
 }
 
@@ -200,6 +206,7 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
 
   const orgId = env.organizationId;
   const actorUserId = env.actor?.kind === "user" ? env.actor.id : null;
+  let roleHeld = true;
   if (orgId) {
     const check = await withDbContext(deps.db, { organizationId: orgId, userId: null }, async (trx) => {
       const org = await trx
@@ -221,10 +228,13 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
             .selectFrom("role_assignments")
             .select("id")
             .where("membership_id", "=", m.id)
-            .where("role", "=", env.activeRole)
+            .where("role", "=", env.activeRole as OrgRole)
             .where("revoked_at", "is", null)
             .executeTakeFirst();
-          if (!role) return "role_revoked" as const;
+          if (!role) {
+            if (def.requireActiveRole) return "role_revoked" as const;
+            roleHeld = false;
+          }
         }
       }
       return null;
@@ -243,7 +253,7 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
       return { status: "rejected", reason: check };
     }
   }
-  const activeRole = actorUserId && env.activeRole ? env.activeRole : null;
+  const activeRole = actorUserId && env.activeRole && roleHeld ? env.activeRole : null;
   await withDbContext(
     deps.db,
     { organizationId: orgId, userId: actorUserId, activeRole: activeRole as OrgRole | null },

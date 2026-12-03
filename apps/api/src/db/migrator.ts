@@ -14,6 +14,13 @@ import * as m0010 from "./migrations/0010_email_change.ts";
 import * as m0011 from "./migrations/0011_username_rules.ts";
 import * as m0012 from "./migrations/0012_refresh_device.ts";
 import * as m0013 from "./migrations/0013_review_hardening.ts";
+import * as m0014 from "./migrations/0014_platform_student_extensions.ts";
+import * as m0015 from "./migrations/0015_students_core.ts";
+import * as m0016 from "./migrations/0016_guardians.ts";
+import * as m0017 from "./migrations/0017_consent.ts";
+import * as m0018 from "./migrations/0018_student_records.ts";
+import * as m0019 from "./migrations/0019_student_access_policies.ts";
+import * as m0020 from "./migrations/0020_imports.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -29,6 +36,13 @@ export const migrations: Record<string, Migration> = {
   "0011_username_rules": m0011,
   "0012_refresh_device": m0012,
   "0013_review_hardening": m0013,
+  "0014_platform_student_extensions": m0014,
+  "0015_students_core": m0015,
+  "0016_guardians": m0016,
+  "0017_consent": m0017,
+  "0018_student_records": m0018,
+  "0019_student_access_policies": m0019,
+  "0020_imports": m0020,
 };
 
 /**

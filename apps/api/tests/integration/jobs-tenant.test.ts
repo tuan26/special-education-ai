@@ -249,6 +249,7 @@ describe("tenant jobs carry the signed active role (002)", () => {
     registerJob({
       name: "test.read_role",
       tenantScoped: true,
+      requireActiveRole: true,
       payload: z.object({}),
       async handler(ctx) {
         const r = await sql<{ role: string | null }>`select app_current_role() as role`.execute(ctx.trx);
@@ -278,7 +279,10 @@ describe("tenant jobs carry the signed active role (002)", () => {
     });
     const { activeRole: _drop, ...noRole } = env;
     void _drop;
-    expect(await runJob({ db: appJob, ring }, noRole)).toEqual({ status: "rejected", reason: "bad_signature" });
+    expect(await runJob({ db: appJob, ring }, noRole)).toEqual({
+      status: "rejected",
+      reason: "bad_signature",
+    });
     expect(roles).toEqual([]);
   });
 
@@ -286,12 +290,30 @@ describe("tenant jobs carry the signed active role (002)", () => {
     const user = await createUser(admin, "jobrole");
     await addMember(admin, a.orgId, user, [{ role: "teacher", branchId: a.branchA }]);
     const q = new MemoryQueue();
-    await enqueueTenantJob(q, ring, { ...ctxFor(a, user), activeRole: "teacher" }, "test.read_role", {}, {
-      idempotencyKey: "r3",
+    await enqueueTenantJob(
+      q,
+      ring,
+      { ...ctxFor(a, user), activeRole: "teacher" },
+      "test.read_role",
+      {},
+      {
+        idempotencyKey: "r3",
+      },
+    );
+    const m = await admin
+      .selectFrom("memberships")
+      .select("id")
+      .where("user_id", "=", user)
+      .executeTakeFirstOrThrow();
+    await admin
+      .updateTable("role_assignments")
+      .set({ revoked_at: new Date() })
+      .where("membership_id", "=", m.id)
+      .execute();
+    expect(await runJob({ db: appJob, ring }, q.sent[0])).toEqual({
+      status: "rejected",
+      reason: "role_revoked",
     });
-    const m = await admin.selectFrom("memberships").select("id").where("user_id", "=", user).executeTakeFirstOrThrow();
-    await admin.updateTable("role_assignments").set({ revoked_at: new Date() }).where("membership_id", "=", m.id).execute();
-    expect(await runJob({ db: appJob, ring }, q.sent[0])).toEqual({ status: "rejected", reason: "role_revoked" });
     expect(roles).toEqual([]);
   });
 

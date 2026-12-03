@@ -45,13 +45,25 @@ const POLICIES: PolicySpec[] = [
     update: `${ORG} AND ${lv("S1", "id")} AND app_acting_in_branch(current_branch_id, ${MANAGE})`,
     grants: "SELECT, INSERT, UPDATE",
   },
-  { table: "student_details", select: `${ORG} AND ${lv("S1")}`, insert: `${ORG} AND ${lv("S1")}`, update: `${ORG} AND ${lv("S1")}`, grants: "SELECT, INSERT, UPDATE" },
+  {
+    table: "student_details",
+    select: `${ORG} AND ${lv("S1")}`,
+    insert: `${ORG} AND ${lv("S1")}`,
+    update: `${ORG} AND ${lv("S1")}`,
+    grants: "SELECT, INSERT, UPDATE",
+  },
   {
     table: "student_profile_drafts",
     all: `${ORG} AND created_by = app_current_user()`,
     grants: "SELECT, INSERT, UPDATE, DELETE",
   },
-  { table: "enrollments", select: `${ORG} AND ${lv("S1")}`, insert: `${ORG} AND ${lv("S1")}`, update: `${ORG} AND ${lv("S1")}`, grants: "SELECT, INSERT, UPDATE" },
+  {
+    table: "enrollments",
+    select: `${ORG} AND ${lv("S1")}`,
+    insert: `${ORG} AND ${lv("S1")}`,
+    update: `${ORG} AND ${lv("S1")}`,
+    grants: "SELECT, INSERT, UPDATE",
+  },
   {
     // The destination branch manager decides a transfer of a child they cannot see yet (FR-079): the transfer row
     // (not the child's data) is visible to them.
@@ -142,7 +154,13 @@ const POLICIES: PolicySpec[] = [
     all: `${ORG} AND user_id = app_current_user()`,
     grants: "SELECT, INSERT, UPDATE",
   },
-  { table: "development_profile_domains", select: `${ORG} AND ${lv("S2")}`, insert: `${ORG} AND ${lv("S2")}`, update: `${ORG} AND ${lv("S2")}`, grants: "SELECT, INSERT, UPDATE" },
+  {
+    table: "development_profile_domains",
+    select: `${ORG} AND ${lv("S2")}`,
+    insert: `${ORG} AND ${lv("S2")}`,
+    update: `${ORG} AND ${lv("S2")}`,
+    grants: "SELECT, INSERT, UPDATE",
+  },
   {
     // FR-018c (FQ-4/6): the ONLY exception to consent-based hiding — an essential safety note whose processing basis
     // was confirmed stays readable at S2 for people who still have the base assignment/scope.
@@ -160,7 +178,12 @@ const POLICIES: PolicySpec[] = [
     update: `${ORG} AND sensitivity = ANY (app_student_levels(student_id))`,
     grants: "SELECT, INSERT, UPDATE",
   },
-  { table: "prior_educational_assessments", select: `${ORG} AND ${lv("S2")}`, insert: `${ORG} AND ${lv("S2")}`, grants: "SELECT, INSERT" },
+  {
+    table: "prior_educational_assessments",
+    select: `${ORG} AND ${lv("S2")}`,
+    insert: `${ORG} AND ${lv("S2")}`,
+    grants: "SELECT, INSERT",
+  },
   {
     table: "record_revisions",
     select: `${ORG} AND sensitivity = ANY (app_student_levels(student_id))`,
@@ -221,11 +244,18 @@ const POLICIES: PolicySpec[] = [
 function createPolicies(p: PolicySpec): string {
   const out: string[] = [];
   const roles = "app_user, app_job";
-  if (p.all) out.push(`CREATE POLICY own_rows ON ${p.table} FOR ALL TO ${roles} USING (${p.all}) WITH CHECK (${p.all});`);
-  if (p.select) out.push(`CREATE POLICY child_read ON ${p.table} FOR SELECT TO ${roles} USING (${p.select});`);
-  if (p.insert) out.push(`CREATE POLICY child_insert ON ${p.table} FOR INSERT TO ${roles} WITH CHECK (${p.insert});`);
+  if (p.all)
+    out.push(
+      `CREATE POLICY own_rows ON ${p.table} FOR ALL TO ${roles} USING (${p.all}) WITH CHECK (${p.all});`,
+    );
+  if (p.select)
+    out.push(`CREATE POLICY child_read ON ${p.table} FOR SELECT TO ${roles} USING (${p.select});`);
+  if (p.insert)
+    out.push(`CREATE POLICY child_insert ON ${p.table} FOR INSERT TO ${roles} WITH CHECK (${p.insert});`);
   if (p.update)
-    out.push(`CREATE POLICY child_update ON ${p.table} FOR UPDATE TO ${roles} USING (${p.update}) WITH CHECK (${p.update});`);
+    out.push(
+      `CREATE POLICY child_update ON ${p.table} FOR UPDATE TO ${roles} USING (${p.update}) WITH CHECK (${p.update});`,
+    );
   out.push(`GRANT ${p.grants} ON ${p.table} TO ${roles};`);
   return out.join("\n");
 }
@@ -233,7 +263,9 @@ function createPolicies(p: PolicySpec): string {
 function dropPolicies(p: PolicySpec): string {
   return [
     `REVOKE ALL ON ${p.table} FROM app_user, app_job;`,
-    ...["own_rows", "child_read", "child_insert", "child_update"].map((n) => `DROP POLICY IF EXISTS ${n} ON ${p.table};`),
+    ...["own_rows", "child_read", "child_insert", "child_update"].map(
+      (n) => `DROP POLICY IF EXISTS ${n} ON ${p.table};`,
+    ),
   ].join("\n");
 }
 
@@ -273,7 +305,7 @@ const FUNCTIONS = `
 
     IF v_role IN ('owner', 'branch_manager') THEN
       v_levels := ARRAY['S0', 'S1', 'S2', 'S2F', 'S3M'];
-      IF v_session THEN v_levels := v_levels || 'S3'; END IF;
+      IF v_session THEN v_levels := array_append(v_levels, 'S3'); END IF;
     ELSIF v_role = 'specialist' THEN
       IF v_status = 'withdrawn' THEN RETURN '{}'; END IF;
       SELECT array_agg(a.care_role::text) INTO v_care FROM student_assignments a
@@ -283,7 +315,7 @@ const FUNCTIONS = `
         v_levels := ARRAY['S0', 'S1', 'S2', 'S2F', 'S3M', 'S3'];
       ELSIF 'consulting_specialist' = ANY (coalesce(v_care, '{}')) THEN
         v_levels := ARRAY['S0', 'S1', 'S2', 'S2F', 'S3M'];
-        IF v_session THEN v_levels := v_levels || 'S3'; END IF;
+        IF v_session THEN v_levels := array_append(v_levels, 'S3'); END IF;
       ELSE
         v_levels := ARRAY['S0'];
       END IF;
@@ -485,7 +517,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   await sql.raw(FUNCTIONS).execute(db);
   for (const p of POLICIES) await sql.raw(createPolicies(p)).execute(db);
   // Only ended_at/end_reason of an access-with-reason session may change (the window is fixed at creation).
-  await sql`GRANT UPDATE (ended_at, end_reason) ON sensitive_access_sessions TO app_user, app_job`.execute(db);
+  await sql`GRANT UPDATE (ended_at, end_reason) ON sensitive_access_sessions TO app_user, app_job`.execute(
+    db,
+  );
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
