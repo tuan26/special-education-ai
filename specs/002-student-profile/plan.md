@@ -231,6 +231,35 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 - (Lần 3, FQ-5) Tệp mới lưu khóa `org/{orgId}/quarantine/{uuid}`; `clean` → chuyển sang khóa chính thức; `scan_status`
   dùng `failed` (thay `error`); `files.scan` có timeout (mặc định 60 giây/tệp) và `CLAMD_MAX_CONCURRENCY` (mặc định 1).
 
+- (Triển khai Phase 1–2A, 2026-12-03) Các quyết định chi tiết khi viết migration 0014–0020 và T019:
+  - Hàm mức truy cập: `app_student_levels_compute(student, apply_consent)` (definer, không cấp quyền) + hai vỏ
+    `app_student_levels` (có rút đồng ý) và `app_student_base_levels` (mức nền, không trừ theo đồng ý — dùng cho ngoại lệ
+    FR-018c, `students_teacher_contact`, `consent_purpose_state`, `students_relationship_can_consent`); trạng thái đồng ý tính
+    bằng `consent_state_internal` (không cấp quyền cho role ứng dụng). Hàm phụ trợ policy: `app_acting_as`,
+    `app_acting_in_branch`, `app_has_care_role`, `app_guardian_visible`, `app_is_own_parent_link`,
+    `app_student_purpose_blocked` — đều kiểm tra lại membership + role đang giữ.
+  - Trạng thái đồng ý tạm tính trên quan hệ có quyền đồng ý và `status <> 'ended'` (chờ T012 chốt bằng test).
+  - Miễn trừ khi rút đồng ý (Chủ TT + người xử lý yêu cầu `withdrawal_followup`) áp dụng cho cả M1 (S2/S2F) và M2 (S3M/S3).
+  - INSERT `students`/`guardians` không thể kiểm tra theo mức (dòng mới chưa thấy được) → `students`: vai trò
+    owner/branch_manager/admin_staff phủ chi nhánh đích; `guardians`: vai trò owner/branch_manager/admin_staff. Service
+    KHÔNG dùng `RETURNING` khi chèn `students`, `guardians` và các bảng S3.
+  - `students` SELECT cho `S0` hoặc `P0` (trang tối thiểu của phụ huynh); `branch_transfers` đọc/duyệt được bởi QL chi nhánh
+    đích (FR-079) dù chưa thấy dữ liệu trẻ; `section_states` nhóm `environment_factors`, `family_priorities` là S2F.
+  - `external_assessment_documents` thêm `organization_id`, `student_id` để policy theo trẻ không cần join.
+  - `import_batches` thêm cột `purged_at`; `undo_deadline` do trigger đặt (= `completed_at + 48h`; biểu thức timestamptz
+    không immutable nên không dùng cột sinh). `imports_job_purge()` trả `(batch_id, source_file_id)` để job xóa nội dung tệp.
+  - Kiểm tra dữ liệu thật: trigger `students_real_data_guard` (ERRCODE P0021 `real_data_locked`); `consent_records_guard`
+    kiểm tra quan hệ trực tiếp (không gọi hàm có kiểm tra `session_user`) để cả seed quản trị cũng bị ràng buộc.
+  - `guardian_relationship_reverify` tách thành trigger BEFORE (đặt lại xác minh) + AFTER definer (hạ liên kết tài khoản).
+  - Trigger chỉ-thêm (`append_only_guard`) chặn mọi UPDATE/DELETE; xóa theo FR-064 ở lane A phải qua hàm definer riêng.
+  - Thu hồi `shared_recommendations` tự động khi rút M2 cần hàm definer (lane B/C); hiện policy SELECT đã ẩn ngay.
+  - Job tenant (R2-03): `JobDefinition.requireActiveRole` (mặc định false). Job 002 bật cờ → actor mất vai trò đã ký thì
+    từ chối `role_revoked` (có audit). Job 001 (không bật) vẫn chạy nhưng **không** có vai trò trong ngữ cảnh DB (fail-closed
+    với RLS theo trẻ) và tự kiểm tra quyền như trước (export → `not_allowed`) — giữ tương thích hợp đồng 001.
+  - Test danh mục: policy chỉ-INSERT chỉ có `WITH CHECK`; test giả mạo org ở tầng DB áp cho bảng theo trẻ (bảng chỉ-tenant
+    dựa vào kiểm tra ngữ cảnh API của 001); phần "route 002 từ chối ngữ cảnh giả mạo" của T008 chuyển sang T035 (chưa có route).
+  - `archiver@8` không có default export → dùng `ZipArchive`. `pdfkit` ghim 0.20.2 (0.21.0 phát hành < 2 tuần).
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |
