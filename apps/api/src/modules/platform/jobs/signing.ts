@@ -16,6 +16,8 @@ export interface SignedFields {
   actor: { kind: "user" | "system"; id: string } | null;
   idempotencyKey: string;
   payload: unknown;
+  /** 002 R2-03: role of the creating user. Absent in 001 envelopes, which keep their original signature. */
+  activeRole?: string | null;
 }
 
 function canonical(value: unknown): string {
@@ -28,7 +30,11 @@ function canonical(value: unknown): string {
 function material(f: SignedFields): string {
   const payloadHash = createHash("sha256").update(canonical(f.payload)).digest("hex");
   const actor = f.actor ? `${f.actor.kind}:${f.actor.id}` : "-";
-  return [f.name, f.organizationId ?? "-", actor, f.idempotencyKey, payloadHash].join("|");
+  const parts = [f.name, f.organizationId ?? "-", actor, f.idempotencyKey, payloadHash];
+  // Appended only when present, so envelopes signed before 002 still verify; adding, removing or changing
+  // the role of a signed envelope changes the material and fails verification.
+  if (f.activeRole) parts.push(`role:${f.activeRole}`);
+  return parts.join("|");
 }
 
 export function signEnvelope(ring: JobKeyRing, f: SignedFields): { kid: string; sig: string } {

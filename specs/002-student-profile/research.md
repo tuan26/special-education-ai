@@ -209,6 +209,14 @@ ghi chú tài nguyên ở R2-09.
   không thực thi, dòng có công thức → "Cảnh báo"; bỏ qua hyperlink; (4) chạy trong worker (`app_job`), giới hạn thời gian
   job 120 giây; (5) `pnpm audit` trong CI (đã có) theo dõi advisory mới; nếu exceljs có lỗ hổng không vá, thay bằng
   bộ đọc SheetJS CE qua cùng interface `SpreadsheetReader` (ghi trong Complexity Tracking).
+- **Kết quả kiểm tra phụ thuộc khi triển khai (T001, chạy thật ngày 2026-12-03):** thêm phụ thuộc trực tiếp phiên bản chính
+  xác vào `apps/api/package.json`: `yauzl` 3.4.0 (MIT, phát hành 2026-06-07), `heic-decode` 2.1.0 (ISC, 2025-07-04; kéo
+  `libheif-js` 1.23.5 — **LGPL-3.0**, 2026-10-04, dùng phía máy chủ, chờ NB-04), `pdfkit` 0.20.2 (MIT, 2026-08-30; **không**
+  dùng 0.21.0 vì phát hành 2026-11-20, chưa đủ 2 tuần), `archiver` 8.0.0 (MIT, 2026-05-08); dev: `@types/yauzl` 3.4.0,
+  `@types/pdfkit` 0.17.7, `@types/archiver` 8.0.0. Mọi gói mới trong lockfile (24 gói gồm phụ thuộc bắc cầu) có ngày phát hành
+  ≤ 2026-10-22 (≥ 2 tuần). `pnpm audit --prod` → **"No known vulnerabilities found"**; `pnpm audit --prod --audit-level high`
+  → mã thoát 0. Ghi nhận ngoài phạm vi 002: `sharp` 0.35.6 (phụ thuộc có sẵn của 001) có gói nhị phân `@img/*` phát hành
+  2026-11-28, chưa đủ 2 tuần theo quy tắc — báo người điều phối, không đổi trong 002.
 - **CSV:** tự xử lý (không thêm thư viện): phát hiện BOM; thử giải mã UTF-8 nghiêm ngặt (`TextDecoder('utf-8', { fatal: true })`),
   lỗi → `windows-1258` (Node 22 có ICU đầy đủ), người dùng chọn lại được; đoán dấu phân cách `,` `;` tab theo dòng đầu;
   parser RFC 4180 tối giản (ngoặc kép, xuống dòng trong ô) có unit test.

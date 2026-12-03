@@ -21,22 +21,38 @@ services:
   api:
     build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
     env_file: [/opt/sea/.env.production]
-    environment: { DATABASE_HOST: postgres, TRUST_PROXY: "uniquelocal", HTTP_PORT: "3001" }
+    environment:
+      {
+        DATABASE_HOST: postgres,
+        TRUST_PROXY: "uniquelocal",
+        HTTP_PORT: "3001",
+        MALWARE_SCANNER: clamd,
+        CLAMD_HOST: clamav,
+        CLAMD_PORT: "3310",
+      }
     command: ["node", "--import", "tsx", "src/main.http.ts"]
     read_only: true
     tmpfs: ["/tmp"]
     volumes: ["files:/var/lib/sea/files"]
-    depends_on: [postgres]
+    depends_on: [postgres, clamav]
     restart: unless-stopped
   worker:
     build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
     env_file: [/opt/sea/.env.production]
-    environment: { DATABASE_HOST: postgres }
+    environment: { DATABASE_HOST: postgres, MALWARE_SCANNER: clamd, CLAMD_HOST: clamav, CLAMD_PORT: "3310" }
     command: ["node", "--import", "tsx", "src/main.worker.ts"]
     read_only: true
     tmpfs: ["/tmp"]
     volumes: ["files:/var/lib/sea/files"]
-    depends_on: [postgres]
+    depends_on: [postgres, clamav]
+    restart: unless-stopped
+  # Malware scanner (002 R2-09, FR-051, FR-051a): internal network only — no `ports:`, reachable as clamav:3310 from
+  # api/worker. Concurrency is limited on the worker side (CLAMD_MAX_CONCURRENCY, default 1). Memory limit and the
+  # clamd vs clamscan choice are decided by the T176 benchmark; no VM upgrade without founder approval (FQ-5).
+  clamav:
+    image: clamav/clamav:1.4.3
+    expose: ["3310"]
+    volumes: ["clamavdb:/var/lib/clamav"]
     restart: unless-stopped
   postgres:
     build: { context: ../.., dockerfile: infra/docker/postgres.Dockerfile }
@@ -47,5 +63,6 @@ services:
 volumes:
   pgdata: {}
   files: {}
+  clamavdb: {}
   caddy_data: {}
   caddy_config: {}
