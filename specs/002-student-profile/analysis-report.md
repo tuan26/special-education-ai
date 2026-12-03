@@ -9,7 +9,7 @@ founder ngày 2026-12-03 (Q1–Q3, mục III–VIII) và nền 001 (plan, data-m
   `FEATURE_DIR = specs/002-student-profile`, có đủ spec/plan/tasks + research, data-model, contracts, quickstart.
 - `.specify/extensions.yml`: không có → không có hook trước/sau.
 - Lần 1 chỉ đọc. Các sửa đổi được làm **sau** lần 1 theo chỉ đạo (sửa CRITICAL/HIGH và MEDIUM sửa nhanh, không đổi quyết
-  định founder, không mở rộng phạm vi). Kết quả lần 2 ở cuối báo cáo.
+  định founder, không mở rộng phạm vi). Kết quả lần 2 và lần 3 (sau quyết định FQ) ở cuối báo cáo.
 
 ## Lần 1 (trước sửa)
 
@@ -285,3 +285,58 @@ Còn mở: **I2** (HIGH → FQ-6) và **G1** (MEDIUM → FQ-7) chờ founder; **
 Không phát hiện ràng buộc trong task mâu thuẫn với data-model (đã so `shared_recommendations.text` ≤ 1.000,
 `sensitive_access_sessions.note` 10–200, `consent_org_settings.dsr_due_days` 1–90, `import_batches.row_count` ≤ 5.000,
 mã học sinh `HS` + 5 chữ số, giới hạn ZIP/tệp nhập với R2-11).
+
+## Lần 3 (sau quyết định FQ)
+
+Ngày 2026-12-03, sau khi cập nhật tài liệu theo quyết định founder lần 2 (FQ-1 → FQ-7, contract 001, UX 002 — D-33, D-34).
+Lệnh: `.specify/scripts/bash/check-prerequisites.sh --json --require-spec --require-tasks --include-tasks` →
+`FEATURE_DIR = specs/002-student-profile`, đủ research, data-model, contracts, quickstart, tasks. Không có `.specify/extensions.yml`.
+Bao phủ FR/SC và tham chiếu TC kiểm bằng script (gồm khoảng "FR-a → FR-b"), phần còn lại rà thủ công.
+
+### Trạng thái các mục còn mở từ lần 2
+
+| ID | Mức cũ | Kết quả lần 3 |
+|---|---|---|
+| I2 | HIGH | ✅ Đóng theo FQ-4/6: một quy tắc cho M1 và M2 — chỉ mục `essential_safety` đã xác nhận căn cứ còn hiển thị tối thiểu, "Cần rà soát", không tự xóa (spec FR-018c, data-model §3.1, T025, T070, T178–T180) |
+| G1 | MEDIUM | ✅ Đóng theo FQ-7: chia sẻ sau khi Chuyên gia phụ trách xác nhận; lưu nguồn + phiên bản gốc (FR-033c, data-model §2.7, api-v1 §5, T089, T093, T097) |
+| L9 | LOW | ✅ Đóng theo FQ-2 (founder xác nhận; thêm điều kiện "lý do không tạo quyền", TC-29, T177) |
+| L5–L8 | LOW | ⏳ Giữ nguyên, chấp nhận như lần 2 |
+
+### Phát hiện mới (lần 3) và xử lý
+
+| ID | Category | Severity | Location(s) | Summary | Xử lý |
+|----|----------|----------|-------------|---------|-------|
+| N1 | Inconsistency | HIGH | spec FR-017 ("căn cứ duy nhất là đồng ý") ↔ FR-018c (xác nhận căn cứ cho lưu ý thiết yếu) | Hai FR mâu thuẫn về căn cứ xử lý sau khi rút | ✅ FR-017 ghi rõ ngoại lệ duy nhất FR-018c; danh mục căn cứ chờ NB-03 |
+| N2 | Inconsistency | MEDIUM | spec FR-018 ("ẩn khỏi mọi người dùng") ↔ FR-018c nhóm 1 | Câu tuyệt đối | ✅ FR-018 tham chiếu ngoại lệ nhóm 1 |
+| N3 | Inconsistency | MEDIUM | spec "Ma trận quyền 002" ↔ permissions.md (`profile.mark_essential_safety`, `consent_review.decide`) | Ma trận spec thiếu 2 action mới | ✅ Thêm 2 dòng vào ma trận spec |
+| N4 | Inconsistency | MEDIUM | spec FR-083b ↔ FR-083a (7 tab); T181 tạo route trang riêng | Có thể thành tab thứ 8 | ✅ FR-083b = nội dung tab Tổng quan theo vai trò; T181 là thành phần gắn vào T055 |
+| N5 | Privacy (FR-076) | MEDIUM | data-model `essential_safety` "lý do (audit)" | Văn bản tự do có thể vào audit | ✅ Cột `essential_safety_note` (10–300), audit chỉ action + ID; T024 |
+| N6 | Underspecification | MEDIUM | spec FR-017b, plan, TC-30 ("gói xuất") | Gói xuất không gắn mục đích đồng ý cụ thể | ✅ FR-017b chỉ áp cho job theo mục đích (lô nhập M1, ảnh trẻ M3, AI M5); job khác chịu RLS theo mức ở mỗi truy vấn |
+| N7 | Lane | MEDIUM | tasks T183–T189 (một tệp ảnh chụp chung) | Nhiều lane sửa cùng tệp | ✅ Mỗi nhóm một tệp `screenshots/002-<nhóm>.spec.ts` + thư mục con |
+| L10 | Security | LOW | data-model §3.1 (hiển thị tối thiểu mục thiết yếu) | RLS mở cả dòng; bỏ `details` chỉ ở service | ⏳ Chấp nhận (mức S2 vẫn hai lớp); đưa vào rà soát NB-04 (T172) |
+| L11 | Ambiguity | LOW | plan "Ghi chú triển khai" (timeout quét 60 giây, đồng thời 1) | Giá trị chưa đo | ⏳ Chốt bằng benchmark T176 |
+| L12 | Phạm vi | LOW | spec FR-029 "Con của tôi" ↔ UX founder "không xây cổng phụ huynh trong 002" | Có thể hiểu là cổng phụ huynh | ⏳ Spec ghi rõ là trang tối thiểu xác nhận liên kết, không thêm chức năng; nếu founder muốn bỏ hẳn → thu hẹp phạm vi, không chặn |
+
+Không phát hiện: vi phạm Hiến chương v1.2.0 (I: rà soát an toàn do con người, không tự xóa; II: không lưu giá trị S2 bị từ chối,
+vùng cách ly; VI: policy INSERT phiên mở có lý do, job vẫn qua RLS/hàm hẹp; X: không phát sinh chi phí trước benchmark + duyệt);
+thay đổi contract 001 không tương thích ngược (bảng plan §"Thay đổi contract 001", 7/7 "Có"); placeholder hay FR trùng lặp.
+
+### Metrics (lần 3)
+
+| Chỉ số | Giá trị |
+|---|---|
+| Tổng yêu cầu | 128 (112 FR + 16 SC); mới: FR-009a, FR-017b, FR-018c, FR-051a, FR-081a, FR-083b, SC-016 |
+| Tổng task | 189 (T001–T189; mới T175–T189); 8 [HUMAN], T166 đã đánh dấu [X] |
+| Bao phủ có ≥ 1 task | **128/128 = 100%** (112/112 FR, 16/16 SC) |
+| Test case spec được task tham chiếu | 33/33 (TC-01 → TC-33) |
+| Trường có ràng buộc mới thiếu trích dẫn | 0 (`essential_safety*`, `consent_review_*`, `safety_basis_*`, `shared_recommendations.source_*`, `file_objects.scan_status/scan_attempts/quarantined`, `import_rows.rejected_fields`) |
+| Vi phạm Hiến chương | 0 |
+| Phát hiện mới trước sửa (CRITICAL / HIGH / MEDIUM / LOW) | 0 / 1 / 6 / 3 |
+| **Còn mở sau sửa (CRITICAL / HIGH / MEDIUM / LOW)** | **0 / 0 / 0 / 7** (L5–L8, L10–L12) |
+
+### Kết luận lần 3
+
+- **Không còn Blocker/CRITICAL/HIGH chặn `/speckit-implement`.** 7 mục LOW đã chấp nhận, không chặn.
+- Điều kiện plan §"Điều kiện trước `/speckit-implement`": FQ đã trả lời (D-33, D-34); 001 đã merge (`bb6e44f` trên `main`);
+  analyze lần 3 sạch CRITICAL/HIGH. Việc còn phải làm trong implement, không chặn bắt đầu: T039 chạy lại toàn bộ test 001 trước
+  khi mở lane; T176 benchmark ClamAV trước khi đề xuất chi phí hạ tầng; NB-03 xác nhận quy tắc pháp lý rút đồng ý trước G3.

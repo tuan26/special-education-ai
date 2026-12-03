@@ -292,7 +292,8 @@ Hiệu lực khi `ended_at IS NULL AND now() < expires_at`.
 | status | text | `active\|ended` (không xóa cứng, FR-041) |
 | occurred_on | date | milestone: ngày xảy ra; khác `created_at` khi nhập bù (US8-4) |
 | recorded_on | date | |
-| essential_safety | boolean | mặc định false; chỉ được true khi `kind = 'safety_note'` (CHECK); đặt/bỏ bởi Chuyên gia phụ trách, QL chi nhánh, Chủ TT kèm lý do (audit) — FR-018c nhóm 1 |
+| essential_safety | boolean | mặc định false; chỉ được true khi `kind = 'safety_note'` (CHECK); đặt/bỏ bởi Chuyên gia phụ trách, QL chi nhánh, Chủ TT — FR-018c nhóm 1 |
+| essential_safety_note | text | 10–300 ký tự, bắt buộc khi `essential_safety`; lý do đánh dấu, không chứa nội dung hồ sơ; **không** đưa vào audit (audit chỉ ghi action + ID, FR-076) |
 | consent_review_status | text | `none\|needs_review\|basis_confirmed\|closed_hidden` (mặc định `none`); thay cờ `needs_consent_review` cũ. Đặt `needs_review` khi mục đích liên quan bị rút (FR-018c) |
 | consent_review_owner_id | uuid | người chịu trách nhiệm xem xét (mặc định QL chi nhánh của trẻ); NOT NULL khi `needs_review`/`basis_confirmed` |
 | safety_basis_confirmed_by, safety_basis_confirmed_at | uuid, timestamptz | người xác nhận căn cứ xử lý; NOT NULL khi `basis_confirmed` |
@@ -525,7 +526,7 @@ Không role nào có `BYPASSRLS`; không policy chung nào mở bảng 002 cho `
 | `sensitive_access_sessions.note` | 10–200 ký tự | FR-033a |
 | `shared_recommendations.text` | 1–1.000; nguồn đã xác minh | FR-033c |
 | `shared_recommendations.source_version` | bằng `external_assessments.version` hiện tại khi lưu; lệch → `409 source_changed` | FR-033c (FQ-7) |
-| `student_profile_items.essential_safety` | chỉ `kind = safety_note` | FR-018c |
+| `student_profile_items.essential_safety` | chỉ `kind = safety_note`; `essential_safety_note` 10–300 bắt buộc khi true | FR-018c |
 | `student_profile_items.safety_basis_note` | 10–300; bắt buộc khi `basis_confirmed` | FR-018c |
 | `import_rows.rejected_fields` | chỉ `{column, field, code}`; không giá trị | FR-056 (FQ-3) |
 | Tệp tài liệu | PDF/JPEG/PNG/HEIC theo nội dung; ≤ 20 MB; ≤ 10 tệp/lần | FR-051 |
