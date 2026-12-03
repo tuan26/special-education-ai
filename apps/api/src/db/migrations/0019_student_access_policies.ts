@@ -485,13 +485,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   await sql.raw(FUNCTIONS).execute(db);
   for (const p of POLICIES) await sql.raw(createPolicies(p)).execute(db);
   // Only ended_at/end_reason of an access-with-reason session may change (the window is fixed at creation).
-  await sql
-    .raw(
-      `CREATE POLICY child_update ON sensitive_access_sessions FOR UPDATE TO app_user, app_job
-         USING (${ORG} AND user_id = app_current_user()) WITH CHECK (${ORG} AND user_id = app_current_user());
-       GRANT UPDATE (ended_at, end_reason) ON sensitive_access_sessions TO app_user, app_job;`,
-    )
-    .execute(db);
+  await sql`GRANT UPDATE (ended_at, end_reason) ON sensitive_access_sessions TO app_user, app_job`.execute(db);
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
