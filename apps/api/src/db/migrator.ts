@@ -1,0 +1,57 @@
+import { Kysely, PostgresDialect } from "kysely";
+import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
+import pg from "pg";
+import * as m0001 from "./migrations/0001_roles_and_extensions.ts";
+import * as m0002 from "./migrations/0002_identity.ts";
+import * as m0003 from "./migrations/0003_tenancy.ts";
+import * as m0004 from "./migrations/0004_audit.ts";
+import * as m0005 from "./migrations/0005_platform.ts";
+import * as m0006 from "./migrations/0006_account_lifecycle.ts";
+import * as m0007 from "./migrations/0007_owner_invariant.ts";
+import * as m0008 from "./migrations/0008_audit_integrity.ts";
+import * as m0009 from "./migrations/0009_recovery.ts";
+import * as m0010 from "./migrations/0010_email_change.ts";
+import * as m0011 from "./migrations/0011_username_rules.ts";
+import * as m0012 from "./migrations/0012_refresh_device.ts";
+import * as m0013 from "./migrations/0013_review_hardening.ts";
+
+export const migrations: Record<string, Migration> = {
+  "0001_roles_and_extensions": m0001,
+  "0002_identity": m0002,
+  "0003_tenancy": m0003,
+  "0004_audit": m0004,
+  "0005_platform": m0005,
+  "0006_account_lifecycle": m0006,
+  "0007_owner_invariant": m0007,
+  "0008_audit_integrity": m0008,
+  "0009_recovery": m0009,
+  "0010_email_change": m0010,
+  "0011_username_rules": m0011,
+  "0012_refresh_device": m0012,
+  "0013_review_hardening": m0013,
+};
+
+/**
+ * Migrations run as app_migrator and immediately `SET ROLE app_owner`, so every object is owned by
+ * the NOLOGIN owner role and never by a login role (FR-022a).
+ */
+export function createMigratorDb(connection: pg.PoolConfig): Kysely<unknown> {
+  const pool = new pg.Pool({ ...connection, max: 1 });
+  pool.on("connect", (client) => {
+    void client.query("SET ROLE app_owner");
+  });
+  return new Kysely<unknown>({ dialect: new PostgresDialect({ pool }) });
+}
+
+export function createMigrator(db: Kysely<unknown>): Migrator {
+  return new Migrator({ db, provider: { getMigrations: async () => migrations } });
+}
+
+export function assertMigrationResult(result: MigrationResultSet): void {
+  if (result.error) {
+    const failed = result.results?.find((r) => r.status === "Error");
+    throw new Error(
+      `Migration failed${failed ? ` at ${failed.migrationName}` : ""}: ${String(result.error)}`,
+    );
+  }
+}

@@ -18,15 +18,29 @@ khai. Chi tiết xem [data-model.md](./data-model.md), [contracts/](./contracts/
 cp .env.example .env
 ```
 
+Điền giá trị **giả lập** cho mọi biến trong `.env` (mật khẩu role DB ≥ 12 ký tự; các khóa `*_KEY_V1` ≥ 32 ký tự;
+`APP_ORIGIN=http://localhost:3000`; `TRUST_PROXY=loopback`; `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`).
+Không dùng giá trị của môi trường thật.
+
 ```bash
-docker compose -f infra/compose/dev.yml up -d
+docker compose --env-file .env -f infra/compose/dev.yml up -d
 ```
 
-Lệnh trên chạy các dịch vụ: postgres, minio, mailpit.
+Lệnh trên chạy các dịch vụ: postgres, minio (dành cho adapter S3 sau này), mailpit.
 
 ```bash
 pnpm install
 ```
+
+```bash
+set -a; . ./.env; set +a
+```
+
+```bash
+pnpm db:bootstrap
+```
+
+Lệnh trên tạo các role DB (chạy một lần, dùng tài khoản quản trị Postgres chỉ cho bước này).
 
 ```bash
 pnpm db:migrate
@@ -36,53 +50,76 @@ pnpm db:migrate
 pnpm db:seed:synthetic
 ```
 
+Lệnh seed in ra bảng tài khoản demo (mật khẩu chung, khóa MFA để nhập vào ứng dụng xác thực).
+
 ```bash
-pnpm dev
+pnpm --filter @sea/api dev
+```
+
+```bash
+pnpm --filter @sea/api dev:worker
+```
+
+```bash
+pnpm --filter @sea/web dev
 ```
 
 - Web: `http://localhost:3000`.
 - Email kiểm thử (Mailpit): `http://localhost:8025`.
-- Tài khoản giả lập được in ra sau bước seed (2 tổ chức có cờ `is_synthetic`, đủ vai trò, mỗi tổ chức 2–3 chi nhánh).
+- Thêm Quản trị viên hệ thống thật cho môi trường (không có tài khoản mặc định):
+  `pnpm --filter @sea/api platform:add-admin -- --email <email> --name "<tên>"` → in liên kết đặt mật khẩu một lần.
 
 ## 3. Chạy kiểm thử
 
 ```bash
-pnpm test:unit
+pnpm lint
 ```
 
 ```bash
-pnpm test:integration
+pnpm typecheck
 ```
 
 ```bash
-pnpm test:isolation
+pnpm depcruise
 ```
 
 ```bash
-pnpm test:e2e -- --trace off
+pnpm --filter @sea/api exec vitest run
 ```
 
 ```bash
-pnpm db:migrate:roundtrip
+pnpm --filter @sea/web test:unit
 ```
 
 ```bash
-pnpm test:security
+pnpm --filter @sea/web build
 ```
 
 ```bash
-pnpm drill:restore
+pnpm --filter @sea/web test:e2e -- --trace off
+```
+
+```bash
+pnpm --filter @sea/web test:e2e:full -- --trace off
+```
+
+```bash
+pnpm --filter @sea/web test:perf
+```
+
+```bash
+infra/scripts/restore-drill.sh
 ```
 
 | Lệnh | Bao phủ |
 |---|---|
-| `test:unit` | Ma trận quyền sinh từ contract, quy tắc mật khẩu, thời hạn phiên (TC-03, TC-11, TC-38, TC-41, TC-46) |
-| `test:integration` | API + PostgreSQL thật qua Testcontainers, RLS bật (TC-06 → TC-10, TC-14, TC-16, TC-24, TC-25, TC-28 → TC-36, TC-40, TC-47 → TC-51) |
-| `test:isolation` | Ma trận truy cập chéo tổ chức/chi nhánh sinh từ registry route; ngữ cảnh thiếu/sai/giả mạo; kiểm tra danh mục DB (TC-04, TC-05, TC-17, TC-18, TC-20, TC-23, TC-30, TC-42 → TC-45, TC-58, TC-59) |
-| `test:e2e` | Playwright 360 px và 1280 px, kiểm tra accessibility bằng axe (TC-01, TC-02, TC-15, TC-19, TC-21, TC-22, TC-27, TC-35, TC-37) |
-| `db:migrate:roundtrip` | Migration up → down → up (TC-26) |
-| `test:security` | Giới hạn tần suất, tệp tải lên, liên kết tải, chuỗi hash nhật ký, quét log, quét bí mật/lỗ hổng/header (TC-12, TC-39, TC-50, TC-52 → TC-54, TC-56, TC-57) |
-| `drill:restore` + biên bản diễn tập sự cố | Diễn tập khôi phục đo RTO/RPO, tabletop sự cố (TC-13, TC-55) |
+| `vitest run` (API) | 4 nhóm: `unit` (ma trận quyền sinh từ contract, mật khẩu, phiên, TOTP, chính sách gán vai trò), `integration` (API + PostgreSQL thật qua Testcontainers), `isolation` (danh mục DB, RLS fail-closed, ma trận route sinh tự động, giả mạo ngữ cảnh, kênh, QT SaaS), `security` (CSRF, header, tenant guard, quét rò rỉ). Cần Docker |
+| `test:unit` (web) | Client API (làm mới token dùng chung, không dùng storage), định tuyến phiên, menu, định dạng |
+| `test:e2e` | **E2E giả lập API** (`page.route`): giao diện 360 px và 1280 px, axe WCAG 2.2 AA, không cuộn ngang |
+| `test:e2e:full` | **E2E toàn hệ thống**: web + API + worker + PostgreSQL + Mailpit thật (cần Docker; API chạy cổng 3001) |
+| `test:perf` | Trang đăng nhập và trang chủ vai trò < 3 giây trên khung Android tầm trung, 4G, CPU chậm 4× |
+| `restore-drill.sh` | Sao lưu nền + WAL → xóa dữ liệu → khôi phục → đối chiếu, đo RTO (dữ liệu giả lập) |
+| `pnpm --filter @sea/api db:migrate:roundtrip` | 13 migration (0001–0013) up → down → up (TC-26) |
 
 Kết quả được báo cáo đúng như thực tế. Test nào chưa chạy hoặc thất bại phải ghi rõ trong báo cáo hoàn thành.
 

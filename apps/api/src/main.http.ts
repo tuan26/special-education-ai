@@ -1,0 +1,60 @@
+import { Kysely, PostgresDialect } from "kysely";
+import pg from "pg";
+import { buildApp } from "./app.ts";
+import { connectionFor, loadConfig } from "./config/index.ts";
+import type { DB } from "./db/types.ts";
+import { registerIdentityJobs } from "./modules/identity/index.ts";
+import {
+  createDbErrorReporter,
+  createPgBoss,
+  ensureQueue,
+  localFileStorage,
+  pgBossQueue,
+  registerAuditExporter,
+  registerAuditJobs,
+  registerExportJobs,
+  registeredJobNames,
+} from "./modules/platform/index.ts";
+import { registerTenancyExporter, registerTenancyJobs } from "./modules/tenancy/index.ts";
+import { keyRings } from "./config/keys.ts";
+
+/** HTTP entry point. Connects as app_user (tenant/user requests) and app_platform (platform admin) only. */
+const config = loadConfig();
+const pool = (role: "app_user" | "app_platform", max: number) =>
+  new Kysely<DB>({
+    dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, role), max }) }),
+  });
+const db = pool("app_user", 10);
+const platformDb = pool("app_platform", 3);
+const boss = createPgBoss(connectionFor(config, "app_user"));
+await boss.start();
+// The API only enqueues; definitions are registered so payloads are validated before sending.
+registerIdentityJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerTenancyJobs({ email: null, appOrigin: config.APP_ORIGIN, now: () => new Date() });
+registerExportJobs({ storage: null, now: () => new Date() });
+registerAuditJobs({ now: () => new Date() });
+registerTenancyExporter();
+registerAuditExporter();
+const storage = localFileStorage(config.FILE_STORAGE_DIR);
+for (const name of registeredJobNames()) await ensureQueue(boss, name);
+const rings = keyRings(config);
+const app = buildApp({
+  db,
+  platformDb,
+  jobs: { queue: pgBossQueue(boss), ring: rings.job },
+  mfaRing: rings.mfa,
+  files: { storage, signingKey: rings.fileSigning },
+  config,
+  reporter: createDbErrorReporter(db),
+});
+
+const shutdown = async () => {
+  await app.close();
+  await boss.stop({ graceful: true });
+  await Promise.all([db.destroy(), platformDb.destroy()]);
+  process.exit(0);
+};
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
+
+await app.listen({ host: config.HTTP_HOST, port: config.HTTP_PORT });

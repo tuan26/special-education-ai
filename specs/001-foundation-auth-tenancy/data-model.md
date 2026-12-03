@@ -84,7 +84,7 @@ Chuyển trạng thái: `active → inactive` (Chủ TT); `inactive → active` 
 |---|---|---|
 | id | uuid | PK |
 | email | citext | UNIQUE, nullable |
-| username | citext | UNIQUE, nullable; `^[a-z0-9._-]{4,32}$` |
+| username | citext | UNIQUE, nullable; `^[a-z0-9._-]{6,32}$` (migration 0011); do hệ thống sinh, dạng `ph.482731` |
 | display_name | text | 1–120 ký tự |
 | password_hash | text | nullable cho tới khi kích hoạt; chứa tham số argon2id |
 | password_changed_at | timestamptz | |
@@ -153,11 +153,11 @@ Chỉ lời mời mới nhất còn hiệu lực cho mỗi `(organization_id, em
 
 ### 2.8 `credential_tokens` (identity)
 
-Token dùng một lần: `id, user_id, kind (email_reset|email_unlock|email_verify), token_hash, issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút), used_at`. Mã đặt lại C2 nằm ở `recovery_requests.reset_code_hash` (24 giờ), không ở bảng này. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
+Token dùng một lần: `id, user_id, kind (email_reset|email_unlock|email_verify), token_hash, target_email (chỉ cho `email_verify`: địa chỉ mới chờ xác nhận, chữ thường), issued_in_organization_id (nullable, chỉ để truy vết; bảng thuộc loại **user**, không phải tenant), created_by, expires_at (30 phút), used_at`. Mã đặt lại C2 nằm ở `recovery_requests.reset_code_hash` (24 giờ), không ở bảng này. Dùng một lần. Mọi token còn hạn bị vô hiệu khi đổi mật khẩu.
 
 ### 2.9a `mfa_factors` (identity)
 
-`id, user_id, label (1–40 ký tự), secret_enc (AES-256-GCM), key_version, last_used_step, created_at, last_used_at, deleted_at`. Tối đa 2 dòng chưa xóa cho mỗi `user_id` (kiểm tra trong service + unique một phần theo vị trí).
+`id, user_id, label (1–40 ký tự), secret_enc (AES-256-GCM), key_version, last_used_step, created_at, last_used_at, deleted_at, confirmed_at` (`confirmed_at` NULL = đang thiết lập, chưa dùng được; chỉ thiết bị đã xác nhận bằng mã hợp lệ mới tính). Tối đa 2 dòng chưa xóa cho mỗi `user_id` (kiểm tra trong service + unique một phần theo vị trí).
 
 ### 2.9 `mfa_recovery_codes` (identity)
 
@@ -312,13 +312,23 @@ Mọi bảng tenant/user/platform: `ENABLE` + `FORCE ROW LEVEL SECURITY`, có po
 
 ## 5. Migration
 
-Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. Thứ tự dự kiến:
+Thư mục `apps/api/src/db/migrations/`. Mỗi migration có `up` và `down`. **Danh mục thực tế (13 migration, 2026-12-03):**
 
-1. `0001_roles_and_extensions`: citext; role `app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`.
-2. `0002_identity`: users, platform_admins, credential_tokens, mfa_factors, mfa_recovery_codes, account_recovery_codes, sessions, refresh_tokens, known_devices, auth_throttles, recovery_requests, recovery_verifications, security_notifications; hàm `SECURITY DEFINER`.
-3. `0003_tenancy`: organizations, branches, memberships, role_assignments, invitations, module_settings, account_replacements; policy RLS.
-4. `0004_audit`: audit_events (chuỗi hash), audit_anchors, hàm ghi audit, trigger append-only.
-5. `0005_platform`: file_objects, data_exports, ops_error_events, view thống kê.
+| # | Migration | Nội dung |
+|---|---|---|
+| 1 | `0001_roles_and_extensions` | Hàm ngữ cảnh `app_current_org()`/`app_current_user()`, trigger `updated_at` (role tạo bằng `pnpm db:bootstrap`; không dùng `citext`, email ép chữ thường bằng CHECK) |
+| 2 | `0002_identity` | users, platform_admins, credential_tokens, mfa_factors, mfa_recovery_codes, account_recovery_codes, sessions, refresh_tokens, known_devices, auth_throttles, recovery_requests, recovery_verifications, security_notifications; hàm `SECURITY DEFINER` tra cứu trước xác thực |
+| 3 | `0003_tenancy` | organizations, branches, memberships, role_assignments, invitations, module_settings, account_replacements; policy RLS |
+| 4 | `0004_audit` | audit_events (chuỗi hash), audit_anchors, `audit_append`, `audit_verify_chain`, trigger append-only |
+| 5 | `0005_platform` | file_objects, data_exports, ops_error_events, view `v_org_admin_stats`, schema hàng đợi `pgboss` |
+| 6 | `0006_account_lifecycle` | `mfa_factors.confirmed_at`; policy tạo user; tra cứu lời mời/kích hoạt/token; QT SaaS chỉ được tạo lời mời Chủ TT; thu hồi phiên theo tổ chức/thành viên; thông báo cho thành viên |
+| 7 | `0007_owner_invariant` | Trigger ràng buộc trì hoãn giữ ≥ 1 Chủ TT đang hoạt động (FR-020) |
+| 8 | `0008_audit_integrity` | Liệt kê chuỗi, ghi anchor hằng ngày, đối chiếu anchor (FR-028a) |
+| 9 | `0009_recovery` | Hàm khôi phục C2: điều kiện một tổ chức, ghi biên bản, tra cứu và hoàn tất (FR-013b) |
+| 10 | `0010_email_change` | `credential_tokens.target_email`, kiểm tra email trùng không lộ tài khoản (POST /me/email) |
+| 11 | `0011_username_rules` | `users.username` 6–32 ký tự `[a-z0-9._-]` (CHK005/CHK007) |
+| 12 | `0012_refresh_device` | `refresh_tokens.used_device_hash`: chỉ coi là tranh chấp khi cùng thiết bị (chống chiếm phiên khi refresh song song) |
+| 13 | `0013_review_hardening` | `platform_org_has_active_owner`: chặn mời owner khi tổ chức đã có owner; thu hồi phiên thành viên bỏ qua phiên nền tảng |
 
 CI chạy up → down → up trên DB trống (TC-26).
 

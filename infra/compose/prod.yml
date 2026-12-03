@@ -1,0 +1,51 @@
+# Production topology (T103, R-18, FR-030, FR-033). NOT deployed by the agents (founder approval required).
+# Secrets: provide /opt/sea/.env.production on the server (never committed). Disks must be encrypted at the
+# provider level; the object storage bucket for pgBackRest must be in another region/provider.
+name: sea-prod
+services:
+  caddy:
+    image: caddy:2.8.4
+    ports: ["80:80", "443:443"]
+    environment: { APP_DOMAIN: "${APP_DOMAIN:?set APP_DOMAIN}" }
+    volumes: ["../caddy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data", "caddy_config:/config"]
+    depends_on: [web]
+    restart: unless-stopped
+  web:
+    build:
+      { context: ../.., dockerfile: infra/docker/web.Dockerfile, args: { API_ORIGIN: "http://api:3001" } }
+    environment: { APP_ENV: production }
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on: [api]
+    restart: unless-stopped
+  api:
+    build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
+    env_file: [/opt/sea/.env.production]
+    environment: { DATABASE_HOST: postgres, TRUST_PROXY: "uniquelocal", HTTP_PORT: "3001" }
+    command: ["node", "--import", "tsx", "src/main.http.ts"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    volumes: ["files:/var/lib/sea/files"]
+    depends_on: [postgres]
+    restart: unless-stopped
+  worker:
+    build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
+    env_file: [/opt/sea/.env.production]
+    environment: { DATABASE_HOST: postgres }
+    command: ["node", "--import", "tsx", "src/main.worker.ts"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    volumes: ["files:/var/lib/sea/files"]
+    depends_on: [postgres]
+    restart: unless-stopped
+  postgres:
+    build: { context: ../.., dockerfile: infra/docker/postgres.Dockerfile }
+    env_file: [/opt/sea/.env.production]
+    command: ["postgres", "-c", "include=/etc/postgresql/backup.conf", "-c", "ssl=off"]
+    volumes: ["pgdata:/var/lib/postgresql/data", "/etc/pgbackrest:/etc/pgbackrest:ro"]
+    restart: unless-stopped
+volumes:
+  pgdata: {}
+  files: {}
+  caddy_data: {}
+  caddy_config: {}

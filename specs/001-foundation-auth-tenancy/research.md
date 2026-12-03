@@ -37,16 +37,29 @@ registry ngày 2026-12-01. Bản vá cụ thể sẽ được ghim trong lockfil
   - Chặn mật khẩu phổ biến bằng **danh sách cục bộ** (danh sách công khai các mật khẩu phổ biến nhất, kèm biến thể tiếng Việt thông dụng). Đây là cách hiện thực "mật khẩu phổ biến/đã lộ" của FR-012.
 - **Lý do:** Không gọi dịch vụ kiểm tra mật khẩu lộ ở nước ngoài (giảm luồng dữ liệu xuyên biên giới).
 - **Đã cân nhắc:** API kiểm tra k-anonymity của dịch vụ ngoài — có thể bật sau nếu pháp lý cho phép.
+- **So sánh bổ sung (2026-12-03, theo yêu cầu founder; CHƯA tích hợp, chờ duyệt):**
+
+  | Tiêu chí | (1) Danh sách offline (đang dùng) | (2) HIBP Pwned Passwords, k-anonymity |
+  |---|---|---|
+  | Bảo mật | Chỉ chặn mật khẩu phổ biến có trong danh sách; bỏ sót mật khẩu đã lộ nhưng ít gặp | Phủ hơn 900 triệu mật khẩu đã lộ thực tế; phát hiện tốt hơn nhiều |
+  | Quyền riêng tư | Không có dữ liệu nào rời hệ thống | Chỉ gửi 5 ký tự đầu của SHA-1; không gửi mật khẩu hay hash đầy đủ. Bật padding để che kích thước phản hồi. Vẫn tạo luồng dữ liệu (siêu dữ liệu, IP máy chủ) ra nước ngoài và cần ghi vào hồ sơ đánh giá tác động theo Nghị định 13 |
+  | Chi phí | 0 | API mật khẩu miễn phí, không cần khóa (khác với API tra e-mail, vốn trả phí) |
+  | Độ tin cậy | Không phụ thuộc mạng | Phụ thuộc mạng và dịch vụ bên thứ ba. Cần timeout ngắn (≤ 1 s) và chính sách khi lỗi: cho qua nhưng vẫn áp danh sách offline |
+  | Phụ thuộc ngoài | Không | Có; phải thêm host vào danh sách cho phép và theo dõi thay đổi điều khoản |
+  | Phương án lai | — | Tải bộ dữ liệu hash về và tra cục bộ: không có luồng dữ liệu, nhưng tốn khoảng 40 GB lưu trữ và phải cập nhật định kỳ |
+
+  **Đề xuất:** giữ (1) cho Release 1. Nếu founder duyệt, bật (2) trước pilot (theo cờ cấu hình, mặc định tắt) sau khi
+  ghi nhận luồng dữ liệu xuyên biên giới. Phương án lai chỉ đáng làm khi có hạ tầng lưu trữ riêng.
 
 ## R-05 · Session, access token, refresh token, CSRF (FR-017 — D-17c ✅)
 
 - **Quyết định:**
   - **Session** (bảng `sessions`) là nguồn sự thật: người dùng, ngữ cảnh, idle/absolute, `remember_device`, trạng thái thu hồi, `refresh_family_id`.
   - **Access token:** chuỗi ngẫu nhiên 256-bit, sống **15 phút**, nằm trong cookie `__Host-at` (`HttpOnly; Secure; SameSite=Lax; Path=/`). DB lưu SHA-256. Mỗi request tra access token → session, nên thu hồi có hiệu lực ngay. Không dùng JWT, để không có token "còn hạn nhưng đã bị thu hồi".
-  - **Refresh token:** chuỗi ngẫu nhiên 256-bit, **dùng một lần**, nằm trong cookie `__Host-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`).
+  - **Refresh token:** chuỗi ngẫu nhiên 256-bit, **dùng một lần**, nằm trong cookie `__Secure-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`). Tiền tố `__Host-` bắt buộc `Path=/` nên không dùng được cho cookie giới hạn đường dẫn; `__Secure-` vẫn bắt buộc `Secure` và HTTPS.
     - Mỗi lần gọi `/auth/refresh`: refresh token cũ bị đánh dấu đã dùng, sinh cặp access + refresh mới cùng `refresh_family_id`. Bảng `refresh_tokens` lưu hash, trạng thái và token cha.
     - Dùng lại refresh token đã dùng → thu hồi session (`token_reuse`) + thông báo bảo mật.
-    - Hai request làm mới song song: chấp nhận token vừa bị thay trong **10 giây** nếu cùng thiết bị (cookie thiết bị) và trả lại đúng cặp token đã cấp, không sinh nhánh mới. Đây là xử lý race condition, không phải ân hạn để dùng lại.
+    - Hai request làm mới song song: chấp nhận token vừa bị thay trong **10 giây** nếu cùng thiết bị (cookie thiết bị) và trả lại đúng cặp token đã cấp, không sinh nhánh mới. Đây là xử lý race condition, không phải ân hạn để dùng lại. *(Triển khai: DB chỉ lưu hash nên không trả lại được cặp token đã cấp; request thua trả `409 conflict`, không thu hồi phiên, không sinh nhánh mới; tab kia đã có cookie mới nên client chỉ cần thử lại request gốc.)*
   - **Client:** fetch wrapper tự gọi `/auth/refresh` khi nhận `401 access_token_expired`, rồi thử lại request một lần. Người dùng không nhận thấy việc làm mới.
   - **Không lưu token** trong localStorage, sessionStorage, IndexedDB hay Cache Storage của service worker. Service worker không cache response của `/api/*` có xác thực.
   - **Thời hạn** theo bảng FR-017, lấy mức chặt nhất của các vai trò ở tổ chức đang chọn. Idle tính từ `last_seen_at`. Refresh token hết hạn tại `min(now + idle, absolute_expires_at)`.

@@ -170,7 +170,7 @@ infra/
 Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII):
 
 1. **Khung dự án:** monorepo, CI (lint/typecheck/depcruise/gitleaks), compose dev, config có kiểm tra.
-2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005, RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
+2. **DB nền:** role (`app_owner`, `app_migrator`, `app_user`, `app_job`, `app_platform`), migration 0001–0005 (thực tế cuối cùng: 0001–0013, xem data-model §5), RLS FORCE. **Viết trước** test isolation, RLS fail-closed, kiểm tra danh mục và ngữ cảnh thiếu/sai/giả mạo (TC-04, TC-05, TC-42 → TC-45).
 3. **Authz:** policy từ `permissions.md`. **Viết test ma trận trước** (TC-03, TC-11, TC-41).
 4. **Identity:**
    - Các phần: mật khẩu, đăng nhập, throttle (R-16), session + access/refresh token + "ghi nhớ thiết bị" (R-05), MFA tối đa 2 thiết bị + mã khôi phục (R-06), kích hoạt email/tên đăng nhập, khôi phục C1/C2 + thay thế tài khoản (R-28), thông báo bảo mật, thiết bị mới.
@@ -181,6 +181,24 @@ Thứ tự đảm bảo test-first cho luồng quan trọng (Hiến chương VII
 8. **Web:** khung PWA, điều hướng 4 nhóm vai trò, các màn hình 001, accessibility.
 9. **Vận hành:** prod compose, pgBackRest, các runbook (backup/restore, deploy/rollback, sự cố, xoay vòng bí mật, khôi phục tài khoản), diễn tập khôi phục đo RTO và diễn tập sự cố (TC-13, TC-26, TC-55, TC-56).
 10. **Seed giả lập, quickstart, demo, báo cáo test thực tế** (DoD).
+
+## Ghi chú triển khai (quyết định chi tiết do agent tự quyết)
+
+- **Cookie refresh:** `__Secure-rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/refresh`) thay cho `__Host-rt`, vì trình duyệt từ chối cookie `__Host-` có `Path` khác `/`. Thuộc tính bảo mật giữ nguyên.
+- **Cookie thiết bị:** `__Host-did` (HttpOnly, 400 ngày), dùng cho thiết bị đã biết (FR-016a, R-16) và cửa sổ race refresh. Thiết bị đầu tiên của tài khoản không sinh cảnh báo "thiết bị mới".
+- **Race refresh:** request thua trong 10 giây cùng thiết bị nhận `409 conflict`, không thu hồi phiên (xem R-05).
+- **CSRF:** double-submit không ký (`__Host-csrf` không thể bị subdomain ghi đè) + so khớp `Origin` chính xác; thiếu `Origin` bị từ chối. Bỏ biến `CSRF_SECRET` vì không dùng.
+- **Khóa toàn tài khoản:** khi đang khóa, phản hồi `429` giống nhau dù mật khẩu đúng hay sai (không lộ mật khẩu đúng); chỉ cookie thiết bị đã biết được đi tiếp.
+- **Chính sách phiên lúc đăng nhập:** tính theo mọi vai trò đang hoạt động của người dùng (chưa chọn tổ chức). Ghi đè của tổ chức (`session_policy`) áp dụng khi chọn ngữ cảnh (`POST /session/context`, US1).
+- **`GET /session` tối thiểu:** trả `user`, `mfaPending`, `activeOrg`, `activeRole`, `roles` (rỗng khi chưa hoàn tất MFA). Các trường còn lại của contract bổ sung ở US1.
+- **Không dùng `citext`:** email được ép chữ thường bằng CHECK + unique index, đủ cho tra cứu không phân biệt hoa thường.
+- **Không dùng `fastify-type-provider-zod` và `@fastify/csrf-protection`:** handler parse body bằng schema Zod (lỗi → `400 validation_failed`); OpenAPI sinh từ `packages/contracts`. CSRF tự triển khai như trên.
+- **`@fastify/rate-limit`:** lớp chắn thô 600 request/phút/IP (bộ nhớ trong tiến trình); giới hạn chính xác cho đăng nhập nằm ở DB (R-16).
+- **Component web:** viết theo phong cách shadcn/ui trên Radix + Tailwind token (`apps/web/app/globals.css`), không dùng CLI shadcn.
+- **Menu theo vai trò:** chỉ hiện mục có module đã bật (`module: null` = luôn có), để không hiện chức năng chưa xây. Trước khi có `POST /session/context` (US1), menu hiển thị theo vai trò đầu tiên; API vẫn chỉ tin ngữ cảnh phía máy chủ.
+- **Render động ở root layout** (`connection()`): bắt buộc để Next.js gắn nonce CSP theo từng request.
+- **CI** chỉ chạy khi có pull request hoặc chạy tay, để không tốn phút GitHub Actions cho mỗi lần push.
+- **`withDbContext`** chuyển sang `apps/api/src/db/context.ts` (hạ tầng dùng chung) để module audit không phải import nội bộ module tenancy.
 
 ## Rủi ro và cách giảm thiểu
 
@@ -212,3 +230,13 @@ Không có vi phạm Hiến chương cần biện minh. Ghi chú về độ ph�
 | Xác thực tự xây (mỏng) | Yêu cầu D-11, D-16, D-17 và RLS ngữ cảnh đặc thù | Thư viện có sẵn phải tùy biến sâu, dễ sai hơn; dịch vụ ngoài trái ưu tiên D-05 |
 | Chuỗi hash cho nhật ký kiểm toán | Phát hiện sửa đổi kể cả bởi người có quyền DB (FR-028a) | Chỉ dùng quyền + trigger thì không phát hiện được người có quyền chủ sở hữu |
 | Bảng `refresh_tokens` riêng (refresh token dùng một lần) | Founder yêu cầu tách access/refresh/session; phát hiện token reuse (D-17c) | Một token phiên duy nhất không tách được access/refresh |
+| Trigger ràng buộc trì hoãn giữ ≥ 1 Chủ TT (migration 0007) | Lớp bảo vệ thứ hai cho FR-020 khi kiểm tra ở ứng dụng bị bỏ qua | Chỉ kiểm tra ở ứng dụng thì một lỗi code có thể làm tổ chức mất chủ |
+| Hàm `SECURITY DEFINER` hẹp cho tra cứu trước xác thực và khôi phục (0006, 0009, 0010) | Đọc đúng một dòng cần thiết khi chưa có ngữ cảnh, giữ RLS FORCE cho mọi bảng | Mở quyền đọc bảng cho `app_user` làm mất tác dụng RLS |
+| Token liên kết (mời, đặt lại, mở khóa, xác nhận email) sinh **trong job** | Token gốc không bao giờ nằm trong bảng hàng đợi | Sinh ở API rồi đưa vào payload job sẽ để lộ token trong DB |
+| Liên kết tải ký 5 phút **kèm** kiểm tra phiên + quyền mỗi lượt tải | FR-031(a): thu hồi quyền có hiệu lực ngay kể cả với liên kết đã cấp | Liên kết ký đơn thuần là bearer token, không thu hồi được |
+| Thư viện `sharp` (native) + `file-type` | FR-031a: xác định định dạng theo nội dung và mã hóa lại ảnh để loại metadata | Chỉ kiểm tra đuôi tệp không đạt FR-031a |
+| `exceljs` | FR-039 xuất XLSX | Chỉ CSV không đáp ứng yêu cầu XLSX |
+| Harness E2E toàn hệ thống (Docker: PostgreSQL + Mailpit, API + worker thật) | Founder yêu cầu E2E với hệ thống thật, phân biệt với E2E giả lập | Chỉ E2E giả lập không kiểm chứng được email, job, cookie qua proxy |
+| Throttle nguyên tử (`pg_advisory_xact_lock` theo khóa + trừ lượt trước khi kiểm tra bí mật) | Review độc lập phát hiện có thể thử song song vượt giới hạn MFA/mã khôi phục | Đọc-rồi-ghi không khóa để lọt hàng chục lượt thử trong một đợt song song |
+| Vòng khóa có phiên bản (`MFA_ENC_KEY_V1/V2/CURRENT`, `JOB_SIGNING_KEY_*`) + CLI mã hóa lại | CHK043: xoay khóa không bắt người dùng thiết lập lại MFA | Một khóa duy nhất thì phải thiết lập lại MFA cho mọi người khi xoay |
+

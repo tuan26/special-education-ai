@@ -1,6 +1,6 @@
 # Quyết định của Founder — Đã duyệt & Đang chờ (Pending)
 
-**Cập nhật:** 2026-12-02 (sau phản hồi lần 3 của founder)
+**Cập nhật:** 2026-12-03 (quyết định founder cho Feature 002: D-02, D-31, D-32)
 Quy ước trạng thái: ✅ **Đã duyệt** · ⏳ **Pending** (chưa được duyệt, không được coi là quyết định).
 Cách trả lời nhanh: "D-02: đồng ý; D-07: phương án B; …".
 
@@ -35,6 +35,9 @@ trúc, bảo mật và quyền riêng tư, đề xuất giáo dục, tích hợp
 | ✅ **D-23** | Hiến chương v1.2.0 — **phê chuẩn chính thức** (2026-12-02), kèm làm rõ: quy định về dữ liệu thật của trẻ áp dụng cho dev/test/benchmark và hoạt động chưa qua G3, không phải lệnh cấm vĩnh viễn trong production; kèm M-1 (áp dụng D-25), M-2 (an toàn trẻ, bảo mật, quyền riêng tư là điều kiện bắt buộc; thứ tự ưu tiên chỉ áp dụng giữa các phương án đã đạt), M-3 (hết quota AI không làm gián đoạn chức năng không phụ thuộc AI) | Đã phê chuẩn 2026-12-02 | `.specify/memory/constitution.md` |
 | ✅ **D-24a** | Số lượng Chủ TT: trước mắt **khuyến nghị + cảnh báo**; có cấu hình bắt buộc ≥ 2 Chủ TT hoặc 2 người có thẩm quyền phù hợp cho tương lai, mặc định tắt (2026-12-02) | Không cản trở đăng ký của trung tâm nhỏ | Spec FR-013e |
 | ✅ **D-22** | Bảo vệ nhánh `main` — **đồng ý về nguyên tắc** (2026-12-02): không push trực tiếp vào main; merge qua PR; bắt buộc CI xanh; không merge khi còn lỗi bảo mật nghiêm trọng; kiểm tra gói GitHub có hỗ trợ không | **Không tự ý thay đổi cấu hình repository từ xa** khi founder chưa cho phép | Quy trình làm việc |
+| ✅ **D-02** | Quyền dữ liệu: **phương án A có bổ sung** (2026-12-03). 002 (R1) PHẢI có: (1) đồng ý theo từng mục đích; (2) phiên bản nội dung đồng ý; (3) người đồng ý, người ghi nhận, thời điểm; (4) ghi nhận rút đồng ý; (5) kiểm tra căn cứ xử lý trước tác vụ cần đồng ý; (6) chặn xử lý AI khi chưa đủ điều kiện; (7) audit trail; (8) quy trình tiếp nhận yêu cầu truy cập/chỉnh sửa/xuất/xóa; (9) runbook thủ công cho phần chưa tự động hóa. **Feature 014** (R3) làm phần nâng cao: vòng đời dữ liệu, lưu giữ, tự phục vụ, xử lý yêu cầu nâng cao | Không dời nghĩa vụ bảo vệ dữ liệu sang 014. Nội dung pháp lý, thời hạn, cơ sở xử lý phải xác nhận trước G3 (NB-03); không tự kết luận tuân thủ pháp luật | Spec 002 Clarifications, FR-015 → FR-018b |
+| ✅ **D-31** | Quyền xem hồ sơ khám (S3) — **phương án A có giới hạn** (2026-12-03): Chuyên gia được phân công xem đầy đủ theo nhiệm vụ; Chủ TT/QL chi nhánh chỉ xem đầy đủ khi có quyền phù hợp và mục đích nghiệp vụ cần thiết; Giáo viên mặc định chỉ xem khuyến nghị, nhu cầu hỗ trợ, lưu ý an toàn, điểm mạnh, sở thích; Hành chính/Kế toán chỉ thông tin hành chính; Phụ huynh chỉ trẻ có quan hệ đã xác minh, trong phạm vi chia sẻ; QT SaaS không mặc định có quyền | Thực thi ở backend **và** database, không chỉ UI. Mọi truy cập hồ sơ nhạy cảm có audit. AI dùng dữ liệu tối thiểu; bí danh hóa không gọi là ẩn danh | Spec 002 FR-033 → FR-033b, ma trận quyền 002 |
+| ✅ **D-32** | Xác minh quan hệ giám hộ — **phương án A có hỗ trợ import hàng loạt** (2026-12-03): nhập trẻ, người giám hộ, quan hệ từ Excel; quan hệ nhập mặc định chưa xác minh; QL chi nhánh hoặc Chủ TT xác minh; nhiều người giám hộ ↔ nhiều trẻ; có thu hồi và xử lý thay đổi quan hệ | Không cấp quyền tự động vì trùng email/SĐT/tên. Không lưu bản sao giấy tờ định danh không cần thiết. Xác minh dựa trên hồ sơ nhập học cũ hoặc hàng loạt chỉ dùng sau khi kiểm chứng với 7 chi nhánh và chuyên gia pháp lý, trước dữ liệu thật. Bổ sung cho D-27 | Spec 002 FR-027 → FR-028, FR-056 |
 | ✅ **D-24 (bổ sung)** | Thay thế tài khoản đặc quyền (2026-12-02): không mất audit; không tự động chuyển quyền; cấp quyền mới phải xác minh và phê duyệt; thu hồi toàn bộ session cũ; giữ liên kết lịch sử; không ai tự chiếm quyền sở hữu tổ chức. Tổ chức chỉ có 1 Chủ TT mất toàn bộ phương thức: không có cơ chế chuyển quyền thiếu kiểm soát | — | Spec FR-013c(b) |
 
 8 nguyên tắc bổ sung của founder đã được đưa vào **Hiến chương v1.1.0** (founder đồng ý định hướng 2026-12-02; bản nháp 1.2.0 thêm yêu cầu ngày 2026-12-02): Privacy by Design, Tenant
@@ -64,7 +67,6 @@ Usability first.
 | D-19 | Giám sát lỗi | Adapter nội bộ (`ops_error_events`) trước; dịch vụ ngoài khi pháp lý cho phép | 001 | Trước pilot | Không |
 | D-13b | Con số phân bổ ngân sách | Theo `docs/business/budget-allocation.md`; chờ chi phí AI coding thực tế | Toàn dự án | Khi founder cung cấp chi phí | Không |
 | D-14 | Thời gian founder | Toàn thời gian / bán thời gian | Lộ trình | Khi lập kế hoạch release | Không |
-| D-02 | Feature 014 quyền dữ liệu (R3) | Feature riêng ở R3 | 002, 009, 014 | Trước `/speckit-specify` 002 | Không |
 | D-06 | QT SaaS đọc dữ liệu để hỗ trợ (có thời hạn) | Chủ TT cấp quyền ≤ 72 giờ, có audit (013) | 013 | Trước spec 013 | Không (001 khóa mặc định) |
 | D-07 | Lịch học tối thiểu trong R1 | Lịch lặp tối thiểu ở 005 | 005, 011 | Trước spec 005 | Không |
 | D-09 | Người biên soạn/kiểm định thư viện | Chuyên gia chi nhánh + 1 người kiểm định | 003 | Trước spec 003 (nên bắt đầu sớm) | Không |
@@ -73,14 +75,6 @@ Usability first.
 | D-18 | Thang mức hỗ trợ dùng chung | Thang 5 mức, cấu hình được | 004, 005 | Trước spec 004 | Không |
 
 Chi tiết phương án, chi phí, rủi ro của các mục cũ giữ nguyên ở các mục dưới đây.
-
-### ⏳ D-02 · Thêm feature 014-privacy-data-rights (Release 3)
-
-- **Nội dung:** feature riêng cho rút đồng ý, yêu cầu truy cập/xuất/xóa dữ liệu, chính sách lưu trữ, hồ sơ bên xử lý dữ liệu. Phần lõi (ghi nhận đồng ý, chặn xử lý khi chưa đồng ý) vẫn ở 002 (R1).
-- **Phương án:** (A) Feature 014 riêng ở R3 — *đề xuất*. (B) Gộp toàn bộ vào 002 (R1). (C) Để sau R5.
-- **Ưu/nhược:** A tách rõ, R1 gọn, nhưng giai đoạn R1–R2 xử lý yêu cầu xuất/xóa thủ công theo runbook. B đầy đủ sớm, nhưng 002 dài thêm ~2 tuần. C rủi ro pháp lý khi pilot có phụ huynh.
-- **Chi phí:** A ~3 tuần công ở R3. B dời ~2 tuần sang R1. Không phát sinh chi phí tiền mặt.
-- **Rủi ro:** luật sư (NB-03) có thể yêu cầu chức năng tự phục vụ sớm hơn, khi đó chuyển sang B.
 
 ### ⏳ D-06 · Quyền của Quản trị viên SaaS với dữ liệu trẻ
 

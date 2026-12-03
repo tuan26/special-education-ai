@@ -1,0 +1,136 @@
+# CI (T011, FR-035b, FR-035c). Synthetic data only; no secrets are needed: test passwords are throwaway values.
+# Runs on pull requests and on demand only, to stay within the free Actions minutes.
+name: ci
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  static:
+    name: Lint, typecheck, boundaries, secrets, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm depcruise
+      - name: Secret scan (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.2 git /repo --redact --no-banner
+      - name: Dependency audit (high and above)
+        run: pnpm audit --audit-level high --prod
+
+  api-tests:
+    name: API unit, integration, isolation, security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:unit
+      # Testcontainers starts a real PostgreSQL 16 with the production role model for these suites.
+      - run: pnpm test:integration
+      - run: pnpm test:isolation
+      - run: pnpm test:security
+
+  migrations:
+    name: Migration roundtrip (up → down → up)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: ci-admin-password, POSTGRES_DB: sea }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: sea
+      POSTGRES_SUPERUSER: postgres
+      POSTGRES_SUPERUSER_PASSWORD: ci-admin-password
+      DB_MIGRATOR_PASSWORD: ci-migrator-password
+      DB_APP_USER_PASSWORD: ci-app-user-password
+      DB_APP_JOB_PASSWORD: ci-app-job-password
+      DB_APP_PLATFORM_PASSWORD: ci-app-platform-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:bootstrap
+      - run: pnpm db:migrate:roundtrip
+
+  e2e:
+    name: Web build + E2E (360 px, 1280 px, axe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sea/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @sea/web build
+      - run: pnpm --filter @sea/web test:e2e -- --trace off
+
+  images:
+    name: Container images + vulnerability scan + secret scan (TC-56)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API and web images
+        run: |
+          docker build -t sea-api:ci -f infra/docker/api.Dockerfile .
+          docker build -t sea-web:ci -f infra/docker/web.Dockerfile .
+      - name: Vulnerability scan (HIGH, CRITICAL)
+        run: |
+          rc=0
+          for img in sea-api:ci sea-web:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --scanners vuln "$img" || rc=1
+          done
+          exit $rc
+      - name: Start containers (API, worker, web) and check health
+        run: infra/scripts/image-smoke.sh
+      - name: Secret scan inside images
+        run: |
+          for img in sea-api:ci sea-web:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --scanners secret --exit-code 1 "$img"
+          done
+
+  e2e-full:
+    name: Full-stack E2E (real web + API + worker + PostgreSQL + Mailpit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sea/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @sea/web build
+      - run: pnpm --filter @sea/web test:e2e:full -- --trace off
+
+  restore-drill:
+    name: Backup/restore drill (synthetic data)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: infra/scripts/restore-drill.sh

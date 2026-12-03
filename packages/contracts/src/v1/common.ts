@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+/** RFC 9457 problem details returned by every error response (contracts/api-v1.md). */
+export const ProblemDetail = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  code: z.string(),
+  errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+});
+export type ProblemDetail = z.infer<typeof ProblemDetail>;
+
+/** Stable machine-readable error codes (contracts/api-v1.md §Quy ước chung). */
+export const ErrorCode = z.enum([
+  "validation_failed",
+  "unauthenticated",
+  "access_token_expired",
+  "not_found",
+  "mfa_required",
+  "reauth_required",
+  "module_disabled",
+  "tenant_context_required",
+  "tenant_context_mismatch",
+  "conflict",
+  "last_owner",
+  "rate_limited",
+  "csrf_failed",
+  "recovery_not_eligible",
+  "recovery_setup_required",
+  "internal_error",
+]);
+export type ErrorCode = z.infer<typeof ErrorCode>;
+
+export const Uuid = z.uuid();
+
+export const CursorPage = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item), nextCursor: z.string().nullable() });
+
+export const OrgRole = z.enum(["owner", "branch_manager", "specialist", "teacher", "parent", "admin_staff"]);
+export type OrgRole = z.infer<typeof OrgRole>;
