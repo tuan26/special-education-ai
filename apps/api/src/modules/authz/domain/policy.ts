@@ -182,7 +182,11 @@ export function requiresMfa(action: Action): boolean {
 }
 
 /** 002 actions marked 🔐: recent re-authentication (≤ 15 minutes) required (permissions.md §2). */
-const REAUTH_ACTIONS_002: ReadonlySet<string> = new Set(["student.merge", "student.delete_mistaken", "import.undo"]);
+const REAUTH_ACTIONS_002: ReadonlySet<string> = new Set([
+  "student.merge",
+  "student.delete_mistaken",
+  "import.undo",
+]);
 export function requiresRecentAuth(action: Action): boolean {
   return REAUTH_ACTIONS_002.has(action);
 }

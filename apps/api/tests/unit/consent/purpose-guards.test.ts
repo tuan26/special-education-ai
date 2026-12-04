@@ -35,7 +35,9 @@ describe("PURPOSE_GUARDS (permissions.md §4)", () => {
     expect(PURPOSE_GUARDS.M2_HEALTH_RECORD).toEqual(
       expect.arrayContaining(["s3.create", "document.upload_s3", "profile.safety_note_health"]),
     );
-    expect(PURPOSE_GUARDS.M3_CHILD_PHOTO).toEqual(expect.arrayContaining(["student.photo_set", "files.normalize_child_photo"]));
+    expect(PURPOSE_GUARDS.M3_CHILD_PHOTO).toEqual(
+      expect.arrayContaining(["student.photo_set", "files.normalize_child_photo"]),
+    );
     expect(PURPOSE_GUARDS.M5_AI_PROCESSING).toEqual(["ai.processing"]);
   });
   it("purposesGuarding() finds the purposes for an operation; unknown operations are guarded by nothing", () => {

@@ -32,7 +32,12 @@ const header = section
 const tableLines = section
   .split("\n")
   .filter((l) => l.startsWith("| ") && !l.startsWith("| Vai trò") && !l.startsWith("|---"))
-  .map((l) => l.split("|").map((c) => c.trim()).slice(1, -1));
+  .map((l) =>
+    l
+      .split("|")
+      .map((c) => c.trim())
+      .slice(1, -1),
+  );
 
 type Cell = "yes" | "reason" | "no";
 const baseRows = new Map<RelationKey, Record<AccessLevel, Cell>>();
@@ -40,7 +45,8 @@ for (const cells of tableLines) {
   const [role, relation, ...levelCells] = cells;
   if (role === "bất kỳ") continue; // withdrawn footnote row — encoded as a rule below
   const keys = TABLE_ROWS[`${role}|${relation}`];
-  if (!keys) throw new Error(`§3 row not mapped in tests/support/student-levels-scenarios.ts: ${role} | ${relation}`);
+  if (!keys)
+    throw new Error(`§3 row not mapped in tests/support/student-levels-scenarios.ts: ${role} | ${relation}`);
   const row = Object.fromEntries(
     header.map((lvl, i) => [lvl, levelCells[i] === "✔" ? "yes" : levelCells[i] === "R" ? "reason" : "no"]),
   ) as Record<AccessLevel, Cell>;
@@ -62,8 +68,10 @@ function expected(s: Scenario): Set<AccessLevel> {
   // Consent withdrawal (FR-018c): M1 → S2, S2F; M2 → S3M, S3; except owner and the follow-up handler.
   const handler = s.child.handler === s.relation;
   if (role !== "owner" && !handler) {
-    if (["withdrawn", "conflict"].includes(s.child.consent.M1)) ["S2", "S2F"].forEach((l) => out.delete(l as AccessLevel));
-    if (["withdrawn", "conflict"].includes(s.child.consent.M2)) ["S3M", "S3"].forEach((l) => out.delete(l as AccessLevel));
+    if (["withdrawn", "conflict"].includes(s.child.consent.M1))
+      ["S2", "S2F"].forEach((l) => out.delete(l as AccessLevel));
+    if (["withdrawn", "conflict"].includes(s.child.consent.M2))
+      ["S3M", "S3"].forEach((l) => out.delete(l as AccessLevel));
   }
   return out;
 }
@@ -107,20 +115,36 @@ describe("computeStudentLevels — edge rules", () => {
 
   it("care roles of the other role family do not count (teacher assignment does not help a specialist)", () => {
     expect(sorted(computeStudentLevels({ ...base, careRoles: ["lead_teacher"] }))).toEqual(["S0"]);
-    expect(computeStudentLevels({ ...base, activeRole: "teacher", careRoles: ["lead_specialist"] }).size).toBe(0);
+    expect(
+      computeStudentLevels({ ...base, activeRole: "teacher", careRoles: ["lead_specialist"] }).size,
+    ).toBe(0);
   });
 
   it("a reason session never adds S3 for teacher, admin staff, parent or an unassigned specialist (FQ-2)", () => {
     for (const k of ["t_lead", "hc_in", "parent_ok", "sp_none"] as const) {
-      const f = factsOf({ relation: k, child: { key: "x", status: "active", consent: { M1: "granted", M2: "granted" }, handler: null }, session: true });
+      const f = factsOf({
+        relation: k,
+        child: { key: "x", status: "active", consent: { M1: "granted", M2: "granted" }, handler: null },
+        session: true,
+      });
       expect(computeStudentLevels(f).has("S3"), k).toBe(false);
     }
   });
 
   it("applyConsent=false returns the base levels (FR-018c exception, consent state functions)", () => {
-    const f = { ...base, consent: { M1_EDUCATION_RECORD: "withdrawn", M2_HEALTH_RECORD: "conflict" } } as const;
+    const f = {
+      ...base,
+      consent: { M1_EDUCATION_RECORD: "withdrawn", M2_HEALTH_RECORD: "conflict" },
+    } as const;
     expect(sorted(computeStudentLevels(f))).toEqual(["S0", "S1"]);
-    expect(sorted(computeStudentLevels(f, { applyConsent: false }))).toEqual(["S0", "S1", "S2", "S2F", "S3", "S3M"]);
+    expect(sorted(computeStudentLevels(f, { applyConsent: false }))).toEqual([
+      "S0",
+      "S1",
+      "S2",
+      "S2F",
+      "S3",
+      "S3M",
+    ]);
   });
 
   it("refused / none consent does not hide existing data (only withdrawn or conflict does)", () => {

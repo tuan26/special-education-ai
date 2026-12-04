@@ -147,15 +147,32 @@ async function buildChild(c: ChildCondition, formVersionId: string, mergeTarget:
   await assign(admin, org, sid, users.sp_lead.membershipId, "lead_specialist");
   await assign(admin, org, sid, users.t_lead.membershipId, "lead_teacher");
   await assign(admin, org, sid, users.t_assigned.membershipId, "teacher");
-  for (const k of ["sp_consult", "sp_consult_deactivated", "sp_consult_role_revoked", "sp_consult_other_branch"] as const)
+  for (const k of [
+    "sp_consult",
+    "sp_consult_deactivated",
+    "sp_consult_role_revoked",
+    "sp_consult_other_branch",
+  ] as const)
     await assign(admin, org, sid, users[k].membershipId, "consulting_specialist");
-  const ended = await assign(admin, org, sid, users.sp_assignment_ended.membershipId, "consulting_specialist");
+  const ended = await assign(
+    admin,
+    org,
+    sid,
+    users.sp_assignment_ended.membershipId,
+    "consulting_specialist",
+  );
   await admin
     .updateTable("student_assignments")
     .set({ ends_on: sql`current_date - 1`, end_reason_code: "manual" })
     .where("id", "=", ended)
     .execute();
-  const future = await assign(admin, org, sid, users.sp_assignment_future.membershipId, "consulting_specialist");
+  const future = await assign(
+    admin,
+    org,
+    sid,
+    users.sp_assignment_future.membershipId,
+    "consulting_specialist",
+  );
   await admin
     .updateTable("student_assignments")
     .set({ starts_on: sql`current_date + 3` })
@@ -201,7 +218,11 @@ async function buildChild(c: ChildCondition, formVersionId: string, mergeTarget:
   // Parent relationships/links, including states the triggers would normally prevent (defence in depth).
   await admin.transaction().execute(async (trx) => {
     await sql`set local session_replication_role = replica`.execute(trx);
-    const parents: [RelationKey, { status?: "active" | "restricted" | "ended"; verified?: boolean }, string][] = [
+    const parents: [
+      RelationKey,
+      { status?: "active" | "restricted" | "ended"; verified?: boolean },
+      string,
+    ][] = [
       ["parent_ok", {}, "verified"],
       ["parent_pending", {}, "pending"],
       ["parent_rejected", {}, "rejected"],
@@ -273,7 +294,13 @@ beforeAll(async () => {
   users.bm_in = { userId: org.managerAUserId, membershipId: await membershipOf(org.managerAUserId) };
   users.t_lead = { userId: org.teacherAUserId, membershipId: await membershipOf(org.teacherAUserId) };
   await staff("bm_out", "branch_manager", org.branchB);
-  for (const k of ["sp_lead", "sp_consult", "sp_none", "sp_assignment_ended", "sp_assignment_future"] as const)
+  for (const k of [
+    "sp_lead",
+    "sp_consult",
+    "sp_none",
+    "sp_assignment_ended",
+    "sp_assignment_future",
+  ] as const)
     await staff(k, "specialist", org.branchA);
   await staff("sp_consult_deactivated", "specialist", org.branchA);
   await admin
@@ -369,7 +396,9 @@ describe("app_student_levels ↔ computeStudentLevels parity (T010)", () => {
           const dbCtx = { organizationId: org.orgId, userId: u.userId, activeRole: role };
           const { levels, base } = await withDbContext(appUser, dbCtx, async (trx) => {
             const r = await sql<{ levels: string[]; base: string[] }>`
-              select app_student_levels(${sid}::uuid) as levels, app_student_base_levels(${sid}::uuid) as base`.execute(trx);
+              select app_student_levels(${sid}::uuid) as levels, app_student_base_levels(${sid}::uuid) as base`.execute(
+              trx,
+            );
             return r.rows[0]!;
           });
           const ts = computeStudentLevels(factsOf(s));
@@ -385,7 +414,11 @@ describe("app_student_levels ↔ computeStudentLevels parity (T010)", () => {
           } as unknown as TenantContext;
           const loaded = await getStudentLevels(appUser, tenant, sid);
           compared++;
-          if (sorted(levels) !== sorted(ts) || sorted(base) !== sorted(tsBase) || sorted(loaded) !== sorted(ts))
+          if (
+            sorted(levels) !== sorted(ts) ||
+            sorted(base) !== sorted(tsBase) ||
+            sorted(loaded) !== sorted(ts)
+          )
             mismatches.push(
               `${relation} session=${session}: sql=[${levels}] ts=[${[...ts]}] loaded=[${[...loaded] as AccessLevel[]}] sqlBase=[${base}] tsBase=[${[...tsBase]}]`,
             );
@@ -398,7 +431,7 @@ describe("app_student_levels ↔ computeStudentLevels parity (T010)", () => {
   }
 });
 
-describe("assertStudentLevel / SubjectAccessProvider \"student\" (T028, FR-022, FR-025)", () => {
+describe('assertStudentLevel / SubjectAccessProvider "student" (T028, FR-022, FR-025)', () => {
   const tenantOf = (k: RelationKey): TenantContext =>
     ({
       userId: users[k].userId,
@@ -415,7 +448,9 @@ describe("assertStudentLevel / SubjectAccessProvider \"student\" (T028, FR-022, 
     await expect(assertStudentLevel(appUser, tenantOf("t_lead"), sid, "S2")).resolves.toBeUndefined();
     const err = await assertStudentLevel(appUser, tenantOf("t_lead"), sid, "S1").catch((e: unknown) => e);
     expect(err).toMatchObject({ status: 404, code: "not_found", audited: true });
-    const missing = await assertStudentLevel(appUser, tenantOf("t_lead"), uuidv7(), "S0").catch((e: unknown) => e);
+    const missing = await assertStudentLevel(appUser, tenantOf("t_lead"), uuidv7(), "S0").catch(
+      (e: unknown) => e,
+    );
     expect(missing).toMatchObject({ status: 404, code: "not_found" });
     const audit = await admin
       .selectFrom("audit_events")
@@ -423,7 +458,13 @@ describe("assertStudentLevel / SubjectAccessProvider \"student\" (T028, FR-022, 
       .where("target_id", "=", sid)
       .execute();
     expect(audit).toEqual([
-      { action: "access.denied", outcome: "denied", reason: "student_level:S1", target_type: "student", actor_user_id: users.t_lead.userId },
+      {
+        action: "access.denied",
+        outcome: "denied",
+        reason: "student_level:S1",
+        target_type: "student",
+        actor_user_id: users.t_lead.userId,
+      },
     ]);
   });
 
@@ -436,10 +477,12 @@ describe("assertStudentLevel / SubjectAccessProvider \"student\" (T028, FR-022, 
       .where("student_id", "=", sid)
       .where("membership_id", "=", users.t_assigned.membershipId)
       .execute();
-    await expect(assertStudentLevel(appUser, tenantOf("t_assigned"), sid, "S2")).rejects.toMatchObject({ status: 404 });
+    await expect(assertStudentLevel(appUser, tenantOf("t_assigned"), sid, "S2")).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
-  it("provider answers \"student:<level>\" actions and denies anything else", async () => {
+  it('provider answers "student:<level>" actions and denies anything else', async () => {
     const sid = children.get("status-active")!;
     const p = studentSubjectAccessProvider(appUser);
     expect(p.subjectType).toBe("student");

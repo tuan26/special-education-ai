@@ -56,13 +56,20 @@ beforeAll(async () => {
 });
 afterAll(async () => Promise.all([admin.destroy(), appUser.destroy(), platform.destroy()]));
 
-const asOwner = (orgId: string, userId: string) => ({ organizationId: orgId, userId, activeRole: "owner" as const });
+const asOwner = (orgId: string, userId: string) => ({
+  organizationId: orgId,
+  userId,
+  activeRole: "owner" as const,
+});
 
 describe("students_real_data_guard (TC-20, FR-069)", () => {
   it("rejects a child in a non-synthetic organization when there is no org_data_controls row (fail closed)", async () => {
     await expect(
       withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) =>
-        trx.insertInto("students").values(studentValues(realOrgId, realBranch, realOwner, true)).execute(),
+        trx
+          .insertInto("students")
+          .values(studentValues(realOrgId, realBranch, realOwner, true))
+          .execute(),
       ),
     ).rejects.toThrow(/real_data_locked/);
   });
@@ -74,11 +81,18 @@ describe("students_real_data_guard (TC-20, FR-069)", () => {
     for (const isSynthetic of [true, false]) {
       await expect(
         withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) =>
-          trx.insertInto("students").values(studentValues(realOrgId, realBranch, realOwner, isSynthetic)).execute(),
+          trx
+            .insertInto("students")
+            .values(studentValues(realOrgId, realBranch, realOwner, isSynthetic))
+            .execute(),
         ),
       ).rejects.toThrow(/real_data_locked/);
     }
-    const n = await admin.selectFrom("students").select("id").where("organization_id", "=", realOrgId).execute();
+    const n = await admin
+      .selectFrom("students")
+      .select("id")
+      .where("organization_id", "=", realOrgId)
+      .execute();
     expect(n).toHaveLength(0);
   });
 
@@ -87,18 +101,29 @@ describe("students_real_data_guard (TC-20, FR-069)", () => {
     await withDbContext(appUser, asOwner(synthetic.orgId, synthetic.ownerUserId), (trx) =>
       trx.insertInto("students").values(values).execute(),
     );
-    const row = await admin.selectFrom("students").select("is_synthetic").where("id", "=", values.id).executeTakeFirstOrThrow();
+    const row = await admin
+      .selectFrom("students")
+      .select("is_synthetic")
+      .where("id", "=", values.id)
+      .executeTakeFirstOrThrow();
     expect(row.is_synthetic).toBe(true);
     await withDbContext(appUser, asOwner(synthetic.orgId, synthetic.ownerUserId), (trx) =>
       trx.updateTable("students").set({ is_synthetic: false }).where("id", "=", values.id).execute(),
     );
-    const after = await admin.selectFrom("students").select("is_synthetic").where("id", "=", values.id).executeTakeFirstOrThrow();
+    const after = await admin
+      .selectFrom("students")
+      .select("is_synthetic")
+      .where("id", "=", values.id)
+      .executeTakeFirstOrThrow();
     expect(after.is_synthetic).toBe(true);
   });
 
   it("the guard also applies to privileged writers (it is a trigger, not only a policy)", async () => {
     await expect(
-      admin.insertInto("students").values(studentValues(realOrgId, realBranch, realOwner, false)).execute(),
+      admin
+        .insertInto("students")
+        .values(studentValues(realOrgId, realBranch, realOwner, false))
+        .execute(),
     ).rejects.toThrow(/real_data_locked/);
   });
 
@@ -110,11 +135,15 @@ describe("students_real_data_guard (TC-20, FR-069)", () => {
     ).rejects.toThrow(/permission denied/);
     await expect(
       withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) =>
-        sql`select platform_set_data_controls(${realOrgId}::uuid, true, false, false, ${"x"}, null)`.execute(trx),
+        sql`select platform_set_data_controls(${realOrgId}::uuid, true, false, false, ${"x"}, null)`.execute(
+          trx,
+        ),
       ),
     ).rejects.toThrow(/permission denied/);
     await expect(
-      sql`select platform_set_data_controls(${realOrgId}::uuid, true, false, false, ${""}, null)`.execute(platform),
+      sql`select platform_set_data_controls(${realOrgId}::uuid, true, false, false, ${""}, null)`.execute(
+        platform,
+      ),
     ).rejects.toThrow(/reason/);
     const visible = await withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) =>
       trx.selectFrom("org_data_controls").select(["real_data_enabled", "organization_id"]).execute(),
@@ -127,8 +156,14 @@ describe("students_real_data_guard (TC-20, FR-069)", () => {
       platform,
     );
     const values = studentValues(realOrgId, realBranch, realOwner, false);
-    await withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) => trx.insertInto("students").values(values).execute());
-    const row = await admin.selectFrom("students").select("is_synthetic").where("id", "=", values.id).executeTakeFirstOrThrow();
+    await withDbContext(appUser, asOwner(realOrgId, realOwner), (trx) =>
+      trx.insertInto("students").values(values).execute(),
+    );
+    const row = await admin
+      .selectFrom("students")
+      .select("is_synthetic")
+      .where("id", "=", values.id)
+      .executeTakeFirstOrThrow();
     expect(row.is_synthetic).toBe(false);
     // Clean up: this test database must not keep a non-synthetic child row around for other suites.
     await admin.deleteFrom("students").where("id", "=", values.id).execute();
