@@ -21,7 +21,14 @@ import { PrototypeNotice } from "../prototype-notice";
 import { validateChild, validateGuardian, type ChildForm, type GuardianForm } from "./validation";
 
 const t = vi.students.create;
-const RELATIONS: RelationType[] = ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"];
+const RELATIONS: RelationType[] = [
+  "mother",
+  "father",
+  "grandparent",
+  "sibling",
+  "legal_guardian",
+  "other_caregiver",
+];
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -52,10 +59,13 @@ export function CreateWizard() {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    data.listBranches().then((b) => {
-      setBranches(b);
-      if (b.length === 1) setChild((c) => ({ ...c, branchId: c.branchId || b[0]!.id }));
-    }, () => setBranches([]));
+    data.listBranches().then(
+      (b) => {
+        setBranches(b);
+        if (b.length === 1) setChild((c) => ({ ...c, branchId: c.branchId || b[0]!.id }));
+      },
+      () => setBranches([]),
+    );
   }, [data]);
 
   useEffect(() => {
@@ -114,7 +124,10 @@ export function CreateWizard() {
     setSubmitting(true);
     setFormError(null);
     try {
-      const result = await data.createStudent({ ...payload(), ...(acknowledged ? { duplicateAcknowledged: true } : {}) });
+      const result = await data.createStudent({
+        ...payload(),
+        ...(acknowledged ? { duplicateAcknowledged: true } : {}),
+      });
       if (result.kind === "possible_duplicate") {
         setDuplicate(result.candidates[0] ?? null);
         return;
@@ -167,7 +180,11 @@ export function CreateWizard() {
       <PrototypeNotice />
 
       {step === 0 ? (
-        <form noValidate onSubmit={next} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+        <form
+          noValidate
+          onSubmit={next}
+          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6"
+        >
           <p className="text-ink-muted">{t.intro}</p>
           <TextField
             label={`${t.fullName} (${vi.common.required})`}
@@ -189,7 +206,9 @@ export function CreateWizard() {
           <CheckboxField
             label={t.dobMonthOnly}
             checked={child.monthOnly}
-            onChange={(e) => setChild({ ...child, monthOnly: e.target.checked, dateOfBirth: child.dateOfBirth.slice(0, 7) })}
+            onChange={(e) =>
+              setChild({ ...child, monthOnly: e.target.checked, dateOfBirth: child.dateOfBirth.slice(0, 7) })
+            }
           />
           <SelectField
             label={`${t.branch} (${vi.common.required})`}
@@ -197,7 +216,10 @@ export function CreateWizard() {
             onChange={(e) => setChild({ ...child, branchId: e.target.value })}
             onBlur={saveDraft}
             error={errors.branchId}
-            options={[{ value: "", label: vi.students.list.branch }, ...branches.map((b) => ({ value: b.id, label: b.name }))]}
+            options={[
+              { value: "", label: vi.students.list.branch },
+              ...branches.map((b) => ({ value: b.id, label: b.name })),
+            ]}
           />
           <TextField
             label={`${t.startsOn} (${vi.common.required})`}
@@ -208,7 +230,9 @@ export function CreateWizard() {
             error={errors.startsOn}
           />
           <details className="rounded-control border border-line p-3">
-            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{t.moreFields}</summary>
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+              {t.moreFields}
+            </summary>
             <TextField
               className="mt-2"
               label={`${t.preferredName} (${vi.common.optional})`}
@@ -224,7 +248,11 @@ export function CreateWizard() {
       ) : null}
 
       {step === 1 ? (
-        <form noValidate onSubmit={next} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+        <form
+          noValidate
+          onSubmit={next}
+          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6"
+        >
           <p className="text-ink-muted">{t.guardianIntro}</p>
           <TextField
             label={t.guardianName}
@@ -249,7 +277,10 @@ export function CreateWizard() {
             value={guardian.relationType}
             onChange={(e) => setGuardian({ ...guardian, relationType: e.target.value as RelationType | "" })}
             error={errors.relationType}
-            options={[{ value: "", label: t.chooseRelation }, ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] }))]}
+            options={[
+              { value: "", label: t.chooseRelation },
+              ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] })),
+            ]}
           />
           <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="button" variant="ghost" onClick={() => setStep(0)}>
@@ -279,7 +310,11 @@ export function CreateWizard() {
             {child.preferredName ? <ReviewRow label={t.preferredName} value={child.preferredName} /> : null}
             <ReviewRow
               label={t.dateOfBirth}
-              value={child.monthOnly ? child.dateOfBirth.slice(0, 7).split("-").reverse().join("/") : child.dateOfBirth.split("-").reverse().join("/")}
+              value={
+                child.monthOnly
+                  ? child.dateOfBirth.slice(0, 7).split("-").reverse().join("/")
+                  : child.dateOfBirth.split("-").reverse().join("/")
+              }
             />
             <ReviewRow label={t.branch} value={branchName} />
             <ReviewRow label={t.startsOn} value={child.startsOn.split("-").reverse().join("/")} />
@@ -313,7 +348,12 @@ export function CreateWizard() {
               {vi.common.back}
             </Button>
             {!duplicate ? (
-              <Button type="button" onClick={() => submit(false)} loading={submitting} loadingText={t.submitting}>
+              <Button
+                type="button"
+                onClick={() => submit(false)}
+                loading={submitting}
+                loadingText={t.submitting}
+              >
                 {t.submit}
               </Button>
             ) : null}
@@ -351,7 +391,11 @@ function WizardFooter({
   children: React.ReactNode;
 }) {
   const time = draft
-    ? new Date(draft.savedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" })
+    ? new Date(draft.savedAt).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
     : "";
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
@@ -359,7 +403,13 @@ function WizardFooter({
         {draft ? format(t.draftSaved, { time }) : ""}
       </p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
-        <Button type="button" variant="ghost" onClick={onDraft} loading={savingDraft} loadingText={vi.common.saving}>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onDraft}
+          loading={savingDraft}
+          loadingText={vi.common.saving}
+        >
           <Save className="size-5" aria-hidden />
           {t.saveDraft}
         </Button>

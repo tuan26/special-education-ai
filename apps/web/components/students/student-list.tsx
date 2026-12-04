@@ -10,12 +10,7 @@ import { SelectField } from "@/components/ui/field";
 import { toApiError } from "@/lib/forms";
 import { cn } from "@/lib/cn";
 import { SEARCH_MIN_CHARS } from "@/lib/students/search";
-import type {
-  BranchOption,
-  EnrollmentStatus,
-  StudentFlag,
-  StudentListItem,
-} from "@/lib/students/types";
+import type { BranchOption, EnrollmentStatus, StudentFlag, StudentListItem } from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
 import { CompletenessMeter } from "./completeness-meter";
@@ -32,7 +27,10 @@ const QUICK_FLAGS: { flag: StudentFlag; label: string }[] = [
   { flag: "guardian_unverified", label: t.flagGuardianUnverified },
 ];
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; items: StudentListItem[] };
+type Load =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; items: StudentListItem[] };
 
 /**
  * "Học sinh" (T053 + FR-009a prototype). Managers: one screen with quick search, filters, record status and the
@@ -61,7 +59,10 @@ export function StudentList() {
     if (isCarer) return;
     data.listBranches().then(setBranches, () => setBranches([]));
     // Unfiltered list feeds the shortcut counters.
-    data.search({}).then((r) => setAll(r.items), () => setAll([]));
+    data.search({}).then(
+      (r) => setAll(r.items),
+      () => setAll([]),
+    );
   }, [data, isCarer, nonce]);
 
   useEffect(() => {
@@ -164,7 +165,10 @@ export function StudentList() {
             {t.searchHint}
           </p>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-3.5 size-5 text-ink-muted" aria-hidden />
+            <Search
+              className="pointer-events-none absolute left-3 top-3.5 size-5 text-ink-muted"
+              aria-hidden
+            />
             <input
               id="student-search"
               type="search"
@@ -185,7 +189,10 @@ export function StudentList() {
                   label={t.branch}
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  options={[{ value: "", label: t.allBranches }, ...branches.map((b) => ({ value: b.id, label: b.name }))]}
+                  options={[
+                    { value: "", label: t.allBranches },
+                    ...branches.map((b) => ({ value: b.id, label: b.name })),
+                  ]}
                 />
               ) : null}
               <SelectField
@@ -202,7 +209,12 @@ export function StudentList() {
               <legend className="mb-1 text-sm font-semibold">{t.quickFilters}</legend>
               <div className="flex flex-wrap gap-2">
                 {QUICK_FLAGS.map(({ flag, label }) => (
-                  <ShortcutButton key={flag} pressed={flags.includes(flag)} onClick={() => toggleFlag(flag)} label={label} />
+                  <ShortcutButton
+                    key={flag}
+                    pressed={flags.includes(flag)}
+                    onClick={() => toggleFlag(flag)}
+                    label={label}
+                  />
                 ))}
               </div>
             </fieldset>
@@ -258,7 +270,15 @@ export function StudentList() {
   );
 }
 
-function ShortcutButton({ pressed, onClick, label }: { pressed: boolean; onClick: () => void; label: string }) {
+function ShortcutButton({
+  pressed,
+  onClick,
+  label,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
@@ -266,7 +286,9 @@ function ShortcutButton({ pressed, onClick, label }: { pressed: boolean; onClick
       onClick={onClick}
       className={cn(
         "inline-flex min-h-12 items-center rounded-full border px-4 text-sm font-medium",
-        pressed ? "border-brand bg-brand-soft text-brand" : "border-line-strong bg-surface text-ink hover:bg-canvas",
+        pressed
+          ? "border-brand bg-brand-soft text-brand"
+          : "border-line-strong bg-surface text-ink hover:bg-canvas",
       )}
     >
       {label}

@@ -38,7 +38,9 @@ export function StudentChip({
   const name = (
     <Name className={nameClass}>
       {student.fullName}
-      {student.preferredName ? <span className="font-normal text-ink-muted"> ({student.preferredName})</span> : null}
+      {student.preferredName ? (
+        <span className="font-normal text-ink-muted"> ({student.preferredName})</span>
+      ) : null}
     </Name>
   );
   return (

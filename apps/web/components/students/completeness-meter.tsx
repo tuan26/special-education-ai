@@ -19,7 +19,9 @@ export function CompletenessMeter({
   const label = full ? vi.students.completeness.full : format(vi.students.completeness.label, value);
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <span className={cn("text-sm", full ? "text-success font-medium" : "text-ink-muted", compact && "text-xs")}>
+      <span
+        className={cn("text-sm", full ? "text-success font-medium" : "text-ink-muted", compact && "text-xs")}
+      >
         {label}
       </span>
       <span aria-hidden className="block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-line">

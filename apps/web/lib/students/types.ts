@@ -41,12 +41,7 @@ export type DomainCode = (typeof DOMAIN_CODES)[number];
 
 /** `POST /students/search` flags (FR-009). */
 export type StudentFlag =
-  | "no_assignee"
-  | "no_consent"
-  | "s3_unverified"
-  | "incomplete"
-  | "guardian_unverified"
-  | "open_dsr";
+  "no_assignee" | "no_consent" | "s3_unverified" | "incomplete" | "guardian_unverified" | "open_dsr";
 
 /** FR-043a: the 8 fixed completeness groups. */
 export type CompletenessGroup =
@@ -106,13 +101,7 @@ export interface StudentSearchResult {
 }
 
 export type StudentTab =
-  | "overview"
-  | "guardians"
-  | "external_records"
-  | "development"
-  | "strengths_needs"
-  | "history"
-  | "documents";
+  "overview" | "guardians" | "external_records" | "development" | "strengths_needs" | "history" | "documents";
 
 export interface StudentWarning {
   code: "no_consent_authority_guardian" | "restricted_guardian" | "s3_unverified" | "needs_consent_review";
@@ -265,12 +254,7 @@ export interface SpecialistOverview {
 }
 
 export type RelationType =
-  | "mother"
-  | "father"
-  | "grandparent"
-  | "sibling"
-  | "legal_guardian"
-  | "other_caregiver";
+  "mother" | "father" | "grandparent" | "sibling" | "legal_guardian" | "other_caregiver";
 
 export interface GuardianRelationship {
   id: string;
@@ -283,7 +267,11 @@ export interface GuardianRelationship {
   verificationStatus: "unverified" | "verified";
   verifiedAt?: string;
   verifiedByName?: string;
-  accountLinks: { id: string; status: "pending" | "verified" | "rejected" | "revoked"; accountName: string }[];
+  accountLinks: {
+    id: string;
+    status: "pending" | "verified" | "rejected" | "revoked";
+    accountName: string;
+  }[];
 }
 
 export interface StudentAssignment {

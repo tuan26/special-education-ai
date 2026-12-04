@@ -18,7 +18,11 @@ export function ageLabel(birthMonth: string, today: Date = new Date()): string {
 
 /** Initials for the avatar: last two words of the Vietnamese name ("Trần Gia Bảo" → "GB"). */
 export function initials(fullName: string): string {
-  const words = fullName.replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean);
+  const words = fullName
+    .replace(/\(.*?\)/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   return words
     .slice(-2)
     .map((w) => w[0]!.toUpperCase())

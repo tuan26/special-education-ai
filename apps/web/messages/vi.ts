@@ -1017,6 +1017,7 @@ export const vi = {
     prototypeNotice: "Bản thử giao diện với dữ liệu giả lập. Chưa kết nối dữ liệu thật của trung tâm.",
     age: "{age}",
     code: "Mã {code}",
+    codeLabel: "Mã học sinh",
     enrollment: {
       intake: "Đang tiếp nhận",
       active: "Đang học",
@@ -1146,7 +1147,8 @@ export const vi = {
       openCreated: "Mở hồ sơ",
       createAnother: "Tạo hồ sơ khác",
       duplicateTitle: "Có thể trẻ này đã có hồ sơ",
-      duplicateBody: "Đã có hồ sơ cùng tên và ngày sinh ở {branch} (mã {code}). Hãy kiểm tra trước khi tạo thêm.",
+      duplicateBody:
+        "Đã có hồ sơ cùng tên và ngày sinh ở {branch} (mã {code}). Hãy kiểm tra trước khi tạo thêm.",
       duplicateOpen: "Xem hồ sơ đã có",
       duplicateConfirm: "Đây là trẻ khác, vẫn tạo",
       required: "Vui lòng nhập {field}.",
@@ -1166,8 +1168,10 @@ export const vi = {
       },
       back: "Danh sách học sinh",
       warnings: {
-        no_consent_authority_guardian: "Trẻ đang học nhưng chưa có người giám hộ có quyền đồng ý đã xác minh.",
-        restricted_guardian: "Có người giám hộ ở trạng thái “Hạn chế”: không cung cấp thông tin cho người này.",
+        no_consent_authority_guardian:
+          "Trẻ đang học nhưng chưa có người giám hộ có quyền đồng ý đã xác minh.",
+        restricted_guardian:
+          "Có người giám hộ ở trạng thái “Hạn chế”: không cung cấp thông tin cho người này.",
         s3_unverified: "Có hồ sơ khám chờ xác minh.",
         needs_consent_review: "Có mục cần rà soát sau khi gia đình rút đồng ý.",
       },
@@ -1249,7 +1253,8 @@ export const vi = {
     },
     assignments: {
       title: "Phân công phụ trách",
-      intro: "Chọn giáo viên và chuyên gia phụ trách trẻ. Chỉ hiện người có vai trò phù hợp ở chi nhánh của trẻ.",
+      intro:
+        "Chọn giáo viên và chuyên gia phụ trách trẻ. Chỉ hiện người có vai trò phù hợp ở chi nhánh của trẻ.",
       current: "Đang phụ trách",
       none: "Chưa có ai phụ trách",
       history: "Đã kết thúc",

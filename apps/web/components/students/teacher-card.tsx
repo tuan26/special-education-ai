@@ -1,4 +1,13 @@
-import { HandHeart, Heart, LifeBuoy, ShieldAlert, Sparkles, Star, Users, type LucideIcon } from "lucide-react";
+import {
+  HandHeart,
+  Heart,
+  LifeBuoy,
+  ShieldAlert,
+  Sparkles,
+  Star,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -68,7 +77,10 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
                 <li key={r.text}>
                   <p>{r.text}</p>
                   <p className="text-xs text-ink-muted">
-                    {format(c.recommendationFrom, { facility: r.facilityName, date: formatDate(r.examinedOn) })}
+                    {format(c.recommendationFrom, {
+                      facility: r.facilityName,
+                      date: formatDate(r.examinedOn),
+                    })}
                   </p>
                 </li>
               ))}
@@ -81,7 +93,11 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
 }
 
 /** Safety notes: always first, red outline + icon + words; "Không có lưu ý" differs from "Chưa có thông tin". */
-export function SafetyPanel({ card }: { card: Pick<TeacherCard, "safetyNotes" | "safetyState" | "hasRestrictedGuardian"> }) {
+export function SafetyPanel({
+  card,
+}: {
+  card: Pick<TeacherCard, "safetyNotes" | "safetyState" | "hasRestrictedGuardian">;
+}) {
   return (
     <section
       aria-labelledby="safety-title"
@@ -107,10 +123,14 @@ export function SafetyPanel({ card }: { card: Pick<TeacherCard, "safetyNotes" | 
           ))}
         </ul>
       ) : (
-        <p className="mt-1 text-sm text-ink">{card.safetyState === "none_confirmed" ? c.safetyNone : c.safetyNoData}</p>
+        <p className="mt-1 text-sm text-ink">
+          {card.safetyState === "none_confirmed" ? c.safetyNone : c.safetyNoData}
+        </p>
       )}
       {card.hasRestrictedGuardian ? (
-        <p className="mt-2 border-t border-danger/30 pt-2 text-sm font-medium text-ink">{c.restrictedContact}</p>
+        <p className="mt-2 border-t border-danger/30 pt-2 text-sm font-medium text-ink">
+          {c.restrictedContact}
+        </p>
       ) : null}
     </section>
   );

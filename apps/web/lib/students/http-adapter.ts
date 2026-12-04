@@ -35,8 +35,8 @@ export const httpStudentData: StudentDataSource = {
   getSpecialistOverview: (id) =>
     api.get(`/students/${id}/specialist-overview`, { schema: body<SpecialistOverview>() }),
   listGuardians: (id) => api.get(`/students/${id}/guardians`, { schema: body<GuardianRelationship[]>() }),
-  listAssignments: (id) =>
-    api.get(`/students/${id}/assignments`, { schema: body<StudentAssignment[]>() }),
+  listAssignments: (id) => api.get(`/students/${id}/assignments`, { schema: body<StudentAssignment[]>() }),
+  // Not in contracts/api-v1.md yet: lane A decides between this route and 001 `GET /members?role&branchId`.
   listAssignable: (id, careRole) =>
     api.get(`/students/${id}/assignable-members`, {
       query: { careRole },

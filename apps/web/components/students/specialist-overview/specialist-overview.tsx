@@ -147,7 +147,10 @@ export function SpecialistOverviewView({ data }: { data: SpecialistOverview }) {
                   <li key={a.id} className="flex flex-col gap-0.5">
                     <span className="font-medium">{a.content}</span>
                     <span className="text-ink-muted">
-                      {[place ? t.place[place] : null, typeof a.details?.period === "string" ? a.details.period : null]
+                      {[
+                        place ? t.place[place] : null,
+                        typeof a.details?.period === "string" ? a.details.period : null,
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>

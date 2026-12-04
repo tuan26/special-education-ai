@@ -1,4 +1,13 @@
-import { Bot, Building2, ClipboardList, Eye, Home, Settings, Stethoscope, type LucideIcon } from "lucide-react";
+import {
+  Bot,
+  Building2,
+  ClipboardList,
+  Eye,
+  Home,
+  Settings,
+  Stethoscope,
+  type LucideIcon,
+} from "lucide-react";
 import type { SourceCode } from "@/lib/students/types";
 import { vi } from "@/messages/vi";
 

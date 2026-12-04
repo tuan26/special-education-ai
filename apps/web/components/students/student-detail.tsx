@@ -113,7 +113,15 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
   );
 }
 
-function OverviewTab({ student, role, manager }: { student: StudentDetail; role: string | null; manager: boolean }) {
+function OverviewTab({
+  student,
+  role,
+  manager,
+}: {
+  student: StudentDetail;
+  role: string | null;
+  manager: boolean;
+}) {
   const data = useStudentData();
   const [card, setCard] = useState<TeacherCard | null>(null);
   const [overview, setOverview] = useState<SpecialistOverview | null>(null);
@@ -183,7 +191,7 @@ function ManagementSummary({ student: s }: { student: StudentDetail }) {
         ) : null}
       </div>
       <dl className="grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1 text-sm">
-        <dt className="text-ink-muted">{vi.students.code.replace(" {code}", "")}</dt>
+        <dt className="text-ink-muted">{vi.students.codeLabel}</dt>
         <dd className="font-medium">{s.studentCode}</dd>
         <dt className="text-ink-muted">{d.branchLabel}</dt>
         <dd>{s.branchName}</dd>

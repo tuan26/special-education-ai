@@ -11,7 +11,13 @@ export type StatusBadgeProps =
   | { kind: "relation"; value: GuardianRelationship["status"] };
 
 const TONES: { [K in StatusBadgeProps["kind"]]: Record<string, Tone> } = {
-  enrollment: { intake: "info", active: "success", paused: "warning", withdrawn: "neutral", merged: "neutral" },
+  enrollment: {
+    intake: "info",
+    active: "success",
+    paused: "warning",
+    withdrawn: "neutral",
+    merged: "neutral",
+  },
   verification: { unverified: "warning", verified: "success", superseded: "neutral", unverifiable: "danger" },
   link: { pending: "warning", verified: "success", rejected: "neutral", revoked: "neutral" },
   relation: { active: "success", restricted: "danger", ended: "neutral" },

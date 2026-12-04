@@ -15,15 +15,14 @@ export const STUDENT_DATA_KIND = chooseDataSourceKind({
   NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
 });
 
-
 /** Wraps the synthetic adapter so its module (and fixtures) load only on first use, never in production. */
 function lazyMock(viewer: MockViewer): StudentDataSource {
   let loaded: Promise<StudentDataSource> | null = null;
   const get = () => (loaded ??= import("./mock-adapter").then((m) => m.createMockStudentData(viewer)));
   const call =
-    <K extends Exclude<keyof StudentDataSource, "kind">>(key: K) =>
-    (...args: Parameters<StudentDataSource[K]>) =>
-      get().then((src) => (src[key] as (...a: typeof args) => ReturnType<StudentDataSource[K]>)(...args));
+    (key: Exclude<keyof StudentDataSource, "kind">) =>
+    (...args: unknown[]) =>
+      get().then((src) => (src[key] as (...a: unknown[]) => Promise<unknown>)(...args));
   return {
     kind: "mock",
     search: call("search"),
@@ -42,7 +41,7 @@ function lazyMock(viewer: MockViewer): StudentDataSource {
     uploadImport: call("uploadImport"),
     getMappingSuggestion: call("getMappingSuggestion"),
     confirmMapping: call("confirmMapping"),
-  } as StudentDataSource;
+  } as unknown as StudentDataSource;
 }
 
 /** The data source for the signed-in viewer. Components use only this hook, never an adapter directly. */

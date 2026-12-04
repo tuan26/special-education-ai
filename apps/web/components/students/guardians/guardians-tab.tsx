@@ -64,7 +64,10 @@ function GuardianCard({ r }: { r: GuardianRelationship }) {
       </div>
 
       {restricted ? (
-        <p role="note" className="flex items-start gap-2 rounded-control bg-danger-soft p-3 text-sm font-semibold text-danger">
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-control bg-danger-soft p-3 text-sm font-semibold text-danger"
+        >
           <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
           {g.restrictedWarning}
         </p>
