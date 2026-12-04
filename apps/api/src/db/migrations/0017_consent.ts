@@ -211,15 +211,20 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     -- consent_purpose_state() and app_student_levels(); never granted to application roles.
     -- Latest decision of each relationship that holds consent authority and is not ended:
     -- any withdrawn → withdrawn; granted and refused → conflict; only granted → granted; only refused → refused; none → none.
+    -- (T012, Phase 2B) A GRANT counts only while its relationship is still active AND verified (FR-016, fail closed);
+    -- a refusal/withdrawal counts as long as the relationship is not ended. TS twin: consent/domain/state.ts.
     CREATE FUNCTION consent_state_internal(p_student uuid, p_purpose text) RETURNS text
     LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
       WITH latest AS (
-        SELECT DISTINCT ON (r.guardian_relationship_id) i.decision
+        SELECT DISTINCT ON (r.guardian_relationship_id) i.decision,
+          (g.status = 'active' AND g.verification_status = 'verified') AS grant_counts
         FROM consent_records r
         JOIN consent_record_items i ON i.record_id = r.id AND i.purpose_code = p_purpose
         JOIN guardian_relationships g ON g.id = r.guardian_relationship_id
         WHERE r.student_id = p_student AND g.has_consent_authority AND g.status <> 'ended'
         ORDER BY r.guardian_relationship_id, r.created_at DESC, r.id DESC
+      ), counted AS (
+        SELECT decision FROM latest WHERE decision <> 'granted' OR grant_counts
       )
       SELECT CASE
         WHEN bool_or(decision = 'withdrawn') THEN 'withdrawn'
@@ -227,7 +232,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
         WHEN bool_or(decision = 'granted') THEN 'granted'
         WHEN bool_or(decision = 'refused') THEN 'refused'
         ELSE 'none' END
-      FROM latest $$;
+      FROM counted $$;
     REVOKE ALL ON FUNCTION consent_state_internal(uuid, text) FROM PUBLIC;
 
     -- Public state function: 'none' when the caller has no level at all for the child (fail closed, data-model §3).
@@ -243,6 +248,29 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     END $$;
     REVOKE ALL ON FUNCTION consent_purpose_state(uuid, text) FROM PUBLIC;
     GRANT EXECUTE ON FUNCTION consent_purpose_state(uuid, text) TO app_user, app_job;
+
+    -- Raw decision facts for the TypeScript twin (consent gate, T029; added in Phase 2B): every decision of the purpose
+    -- with the CURRENT state of its relationship — no names or content. Same caller check as consent_purpose_state;
+    -- the gate computes the state in TS and denies when it disagrees with consent_purpose_state (fail closed).
+    CREATE FUNCTION consent_decision_facts(p_student uuid, p_purpose text)
+    RETURNS TABLE (record_id uuid, relationship_id uuid, recorded_at timestamptz, decision text, form_version_id uuid,
+      relationship_status text, has_consent_authority boolean, relationship_verified boolean)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+    BEGIN
+      IF session_user NOT IN ('app_user', 'app_job') OR app_current_org() IS NULL
+         OR NOT EXISTS (SELECT 1 FROM students WHERE id = p_student AND organization_id = app_current_org())
+         OR cardinality(app_student_base_levels(p_student)) = 0 THEN
+        RETURN;
+      END IF;
+      RETURN QUERY SELECT r.id, r.guardian_relationship_id, r.created_at, i.decision, r.form_version_id, g.status,
+          g.has_consent_authority, g.verification_status = 'verified'
+        FROM consent_records r
+        JOIN consent_record_items i ON i.record_id = r.id AND i.purpose_code = p_purpose
+        JOIN guardian_relationships g ON g.id = r.guardian_relationship_id
+        WHERE r.student_id = p_student AND r.organization_id = app_current_org();
+    END $$;
+    REVOKE ALL ON FUNCTION consent_decision_facts(uuid, text) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION consent_decision_facts(uuid, text) TO app_user, app_job;
 
     -- Handler of the open "withdrawal follow-up" request for (child, purpose): keeps access to process it (FR-018).
     CREATE FUNCTION consent_withdrawal_handler(p_student uuid, p_purpose text) RETURNS uuid
@@ -272,6 +300,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 export async function down(db: Kysely<unknown>): Promise<void> {
   await sql`
     DROP FUNCTION IF EXISTS consent_withdrawal_handler(uuid, text);
+    DROP FUNCTION IF EXISTS consent_decision_facts(uuid, text);
     DROP FUNCTION IF EXISTS consent_purpose_state(uuid, text);
     DROP FUNCTION IF EXISTS consent_state_internal(uuid, text);
     DROP FUNCTION IF EXISTS platform_set_data_controls(uuid, boolean, boolean, boolean, text, uuid);

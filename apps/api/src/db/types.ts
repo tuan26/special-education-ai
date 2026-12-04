@@ -298,7 +298,7 @@ export interface DataExportsTable {
   organization_id: string;
   requested_by: string;
   export_key: string;
-  format: "csv" | "xlsx";
+  format: "csv" | "xlsx" | "zip";
   status: "queued" | "running" | "ready" | "failed" | "expired";
   file_object_id: string | null;
   error_code: string | null;

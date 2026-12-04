@@ -30,10 +30,23 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | Đợt | Task | Trạng thái | Commit / checkpoint | Test thật |
 |---|---|---|---|---|
 | 1 — Setup + nền schema | T001–T007, T014–T016, T019–T026, T174 | Xong | `d9768e0` trên nhánh tích hợp | unit 60, integration 132, isolation 51, security 49; roundtrip OK |
-| 2a — quyền theo trẻ + consent gate | T009–T013, T027–T029 | Đang làm (làm lại sau khi container khởi động lại) | `agent/002-permissions-consent` | — |
-| 2b — tệp/ClamAV, thông báo, export, timeline | T017, T018, T030–T033 | Đang làm (làm lại) | `agent/002-files-notifications` | — |
+| 2a — quyền theo trẻ + consent gate | T009–T013, T027–T029 | Xong | tích hợp cùng 2b (xem commit tích hợp) | xem dòng 2a+2b |
+| 2b — tệp/ClamAV, thông báo, export, timeline | T017, T018, T030–T033 | Xong | checkpoint `agent/002-files-notifications` | — |
+| 2a+2b tích hợp | | Xong | nhánh tích hợp | unit 143, integration 162, isolation 77 (parity 26), security 60, web 43; typecheck, lint, depcruise đạt |
 | 2c — audit, route nền, schema chung, seed 140, UI chung, T008 phần route, T175, hồi quy 001, benchmark | T008, T034–T039, T175, T176 | Chờ 2a + 2b | — | — |
 | Lane A/B rồi C/D/E | US1 → US11 | Chờ Phase 2 | — | — |
+
+## Việc nối còn treo (làm ở đợt 2c)
+
+- Đăng ký lúc khởi động: `registerStudentAccessProvider(db)`, `ConsentSubjectDirectory` thật (chưa nối → gate từ chối mọi thứ, fail-closed).
+- `main.worker.ts`: `registerFileJobs` (ClamdScanner, `CLAMD_*`) và `registerBundleJobs` (chưa nối → tệp ở `pending`).
+- `ErrorCode` trong `packages/contracts`: thêm `consent_required`, `real_data_locked`, `file_not_ready` (T036).
+- `student_photo` đăng ký `openConsentCheckpoint` M3 (T175 kiểm tra).
+- `tenant-routes` `onError`: bỏ qua lỗi có cờ `audited` để không ghi `access.denied` hai lần (T035).
+- `students/index.ts` re-export timeline; `queryTimeline` chuyển sang `getStudentLevels`.
+- Backoff cho lần quét lại (JobQueue chưa hỗ trợ `startAfter`).
+- HEIC chưa thử với ảnh thật (không có bộ mã hóa HEIC trong môi trường); thử trước pilot.
+- Subagent bị bộ lọc quyền chặn chạy script checkpoint; agent chính chạy checkpoint thay.
 
 ## Sự cố đã ghi nhận
 

@@ -260,6 +260,67 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     dựa vào kiểm tra ngữ cảnh API của 001); phần "route 002 từ chối ngữ cảnh giả mạo" của T008 chuyển sang T035 (chưa có route).
   - `archiver@8` không có default export → dùng `ZipArchive`. `pdfkit` ghim 0.20.2 (0.21.0 phát hành < 2 tuần).
 
+- (Triển khai Phase 2 đợt B2 — T017, T018, T030–T033, 2026-12-04):
+  - **Ảnh chỉ đọc được sau khi đã chuẩn hóa (an toàn hơn):** `files.scan` với kết luận sạch cho ảnh của mục đích có
+    `normalizeImages` giữ `scan_status = pending` + ghi `scanned_at` (đã có kết luận sạch) và vẫn cách ly; chỉ
+    `files.normalize_image` (mã hóa lại, bỏ EXIF/GPS, HEIC → JPEG) mới chuyển sang `clean` và rời vùng cách ly. Nhờ vậy ảnh
+    gốc có GPS không bao giờ đọc được, CHECK `file_objects_quarantine_state` giữ nguyên. Job chuẩn hóa chỉ chạy khi đã có kết
+    luận sạch (`scanned_at` khác NULL) — tương đương "chỉ sau clean".
+  - Lỗi/timeout quét → `failed` (vẫn cách ly), thử lại tối đa 3 lần qua job mới `files.scan` (khóa `fileId:attempt`), hết
+    lượt → thông báo người tải lên; không bao giờ `clean`. Giới hạn đồng thời: `limitScanner(CLAMD_MAX_CONCURRENCY)` trong
+    tiến trình + timeout mỗi tệp; worker nên chạy hàng đợi `files.scan` với cùng `localConcurrency`.
+  - `infected` → xóa nội dung, giữ dòng, audit `file.malware_detected`, thông báo người tải lên `file.malware_detected`,
+    hook `onMalware` cho cảnh báo vận hành.
+  - Ảnh trẻ: `registerFilePurpose(..., openImageConsentCheckpoint)` — module `students` cài đặt bằng
+    `consent.openConsentCheckpoint(ctx, studentId, ["M3_CHILD_PHOTO"])` (platform không import consent để tránh vòng phụ
+    thuộc). Mở trước khi đọc, `assertStillAllowed()` ngay trước khi ghi; dừng → `failed`, xóa nội dung cách ly, thông báo
+    `file.processing_stopped` (`stopped_consent`). Việc gọi hàm thật được kiểm ở T175.
+  - Tải lên: đuôi tên tệp khai báo phải khớp định dạng nhận diện theo nội dung (đuôi thuộc danh sách đã biết) — từ chối khi
+    lệch. `storeUploads` kiểm tra hết ≤ 10 tệp trước khi lưu tệp nào. `canRead(trx, ctx, file, { now })` nhận đồng hồ dịch vụ
+    (thêm tham số thứ tư so với contract để giữ hành vi 001 dùng đồng hồ tiêm được).
+  - `FileNotReadyError` = 409 mã `conflict` + `errors[0].message = "file_not_ready"` vì `ErrorCode` (packages/contracts)
+    chưa có `file_not_ready` — cần bổ sung mã này ở contract chung (ngoài lane).
+  - Logo 001 và `data_export` đăng ký vào registry với đúng quy tắc cũ (`not_required`, không quét, không đổi quyền).
+  - Gói xuất: job tên chung `export.bundle` (thay `export.student_bundle` trong bảng job) vì platform không biết `students`;
+    `requireActiveRole: true`; `data_exports.format` thêm `zip` — sửa migration 0014 (thiếu sót: mục đích
+    `student_bundle_export` đã có nhưng định dạng `zip` chưa có), không tạo migration mới. Tham số job chỉ là mã/ID.
+  - Dòng thời gian: tài liệu dùng 3 loại theo nhóm mức (`student.document.added` S1, `student.work.added` S2,
+    `student.health_document.added` S3M) để sự kiện không lộ hơn siêu dữ liệu tài liệu; thêm `student.profile.family_updated`
+    (S2F) và `student.milestone.revised`. `queryTimeline` lấy mức bằng `app_student_levels` (TODO chuyển sang
+    `getStudentLevels` của access khi T028 chốt) + RLS; không trả tổng số.
+
+- (Triển khai Phase 2B — B1, 2026-12-04: T009–T013, T027–T029)
+  - **Grant 002 (T027):** ô ma trận có nhiều phương án ("PC; B (chỉ S0)", "PCL; PCT+R") lưu đủ trong `grantRuleFor()`
+    (`GrantCell` = các phương án, mỗi phương án là tích các grant + qualifier `s0_only|own_child|source_branch|target_branch`);
+    `grantFor()` của 001 giữ chữ ký, trả grant đầu tiên ("theo mức" của `document.read` → `PC`). `can()` cho
+    `PC/PCL/PCT/LK/R` qua ở mức vai trò; quyết định theo trẻ ở `assertStudentLevel` + RLS. Thêm `requiresRecentAuth()` (🔐) và
+    MFA cho `student.merge`, `student.delete_mistaken`, `guardian.verify_relationship`, `guardian_link.decide`. `ACTIONS` có
+    thêm action 002 → danh sách `permissions` của phiên dài thêm (cộng thêm, không breaking).
+  - **Bộ nạp sự kiện quyền (T028):** role ứng dụng không đọc được `students`/phân công/đồng ý trước khi biết mức (RLS theo trẻ)
+    → thêm hàm `app_student_access_facts(student)` (definer, chỉ trả sự kiện thô của **người gọi** + trạng thái trẻ, không tên/nội
+    dung; không thêm gì khi vai trò không phủ chi nhánh của trẻ) vào **migration 0019** (sửa migration đã có, không tạo mới).
+    Quy tắc tính mức chạy độc lập trong TS. `assertStudentLevel(db, ctx, studentId, level)` nhận `db` (Kysely) vì cần
+    transaction riêng + audit tách rời; lỗi khi nạp → từ chối (404) + audit `access.denied` (target = trẻ); lỗi ném có cờ
+    `audited: true` để hook `onError` của route (lane route, T035) bỏ qua, tránh ghi trùng.
+  - **Đăng ký lúc khởi động** (`registerStudentAccessProvider(db)`, `registerConsentSubjectDirectory`) chưa nối vào
+    `students/index.ts`/composition root (ngoài phạm vi thư mục của đợt B1) — làm ở T033/lane B. Không có directory → gate từ chối mọi thứ.
+  - **Trạng thái đồng ý (T012, chọn phương án an toàn hơn):** quyết định mới nhất của từng quan hệ có thẩm quyền chưa
+    `ended`; **"granted" chỉ được tính khi quan hệ hiện vẫn `active` + `verified`** (quan hệ chuyển `restricted` hoặc bị đưa về
+    chưa xác minh do đổi loại quan hệ → đồng ý cũ không còn cho phép xử lý); từ chối/rút vẫn được tính. Quan hệ `ended` bị
+    bỏ hẳn (để người giám hộ còn lại có thể ghi đồng ý mới). `formVersionId` = phiên bản của lần đồng ý được tính mới nhất
+    (FR-019: đồng ý cũ giữ hiệu lực). Sửa `consent_state_internal` trong **migration 0017** cho khớp, và thêm
+    `consent_decision_facts(student, purpose)` (definer, kiểm tra người gọi như `consent_purpose_state`) để TS tự tính.
+  - **Consent gate (T029):** TS tính trạng thái từ `consent_decision_facts` và đối chiếu với `consent_purpose_state` (SQL);
+    lệch → `unknown` (fail-closed). Không cache; `openConsentCheckpoint` đọc lại mỗi lần. M5: `real_data_locked` khi khóa dữ liệu
+    thật tắt và trẻ không giả lập (kiểm trước trạng thái đồng ý); trẻ giả lập có M5 `granted` → cho phép (đúng FR-017a).
+    Mã lỗi `consent_required`/`real_data_locked` chưa có trong `ErrorCode` của `@sea/contracts` → ép kiểu tạm trong
+    `consent/domain/errors.ts`, T036 bổ sung vào enum. `getConsentStates` chỉ kiểm tra `consent.read_state` ở mức vai trò;
+    grant theo trẻ (PC/LK/B) do route gọi `assertStudentLevel` trước (consent không được import students).
+  - **Mã thao tác PURPOSE_GUARDS:** `profile.write_s2`, `profile.write_s2f`, `milestone.add`, `prior_assessment.create`,
+    `assignment.specialist_start`, `student.set_status_active`, `import.apply_s2_fields` (M1); `s3.create`,
+    `document.upload_s3`, `profile.safety_note_health` (M2); `student.photo_set`, `files.normalize_child_photo` (M3);
+    `guardian.online_sharing` (M4); `ai.processing` (M5).
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |
