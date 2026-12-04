@@ -196,6 +196,21 @@ ghi chú tài nguyên ở R2-09.
   `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`. Giới hạn 20 MB/tệp, 10 tệp/lần (stream có
   giới hạn, `@fastify/multipart` đã có).
 - **Đã cân nhắc:** từ chối HEIC — trái FR-051; `libheif` tự biên dịch cho `sharp` — phức tạp triển khai.
+- **Ghi nhận phụ thuộc và giấy phép (T030/T032, kiểm tra thật trong `node_modules` ngày 2026-12-04; founder yêu cầu):**
+
+  | Gói (phiên bản ghim) | Giấy phép | Lý do dùng | Phụ thuộc gián tiếp (phiên bản, giấy phép) |
+  |---|---|---|---|
+  | `heic-decode` 2.1.0 | ISC | Giải mã HEIC/HEIF → điểm ảnh trong job `files.normalize_image` (sharp bản dựng sẵn không giải mã HEVC) | `libheif-js` 1.23.5 — **LGPL-3.0** (bản wasm đóng gói `libheif` + `libde265`, cũng LGPL-3.0 theo dự án gốc) |
+  | `pdfkit` 0.20.2 | MIT | PDF tóm tắt trong gói xuất trọn bộ (R2-14); không kết xuất PDF người dùng tải lên | `fontkit` 2.0.4 MIT, `linebreak` 1.1.0 MIT, `png-js` 2.0.0 MIT (tệp LICENSE), `fflate` 0.8.3 MIT, `@noble/ciphers` 1.3.0 MIT, `@noble/hashes` 1.8.0 MIT |
+  | `archiver` 8.0.0 | MIT | ZIP gói xuất (`registerBundleExporter`) | (đã có trong cây qua exceljs) |
+
+  **LGPL-3.0 (`libheif-js`) — nghĩa vụ cần xác minh, không phải kết luận cấm:** dùng phía máy chủ trong SaaS, không phân phối
+  bản nhị phân cho người dùng; LGPL-3.0 không có điều khoản mạng như AGPL. Nghĩa vụ cần NB-04 (rà soát pháp lý phụ thuộc)
+  xác minh: (1) nếu sau này phân phối phần mềm (bản cài đặt tại chỗ, ảnh container giao cho khách) thì phải kèm thông báo
+  giấy phép, mã nguồn (hoặc đề nghị cung cấp) của thư viện LGPL và cho phép thay thế/liên kết lại thư viện; (2) giữ nguyên
+  thông báo bản quyền; (3) ghi danh mục giấy phép bên thứ ba. Thư viện được dùng qua interface `decodeHeic` thay được
+  (file-jobs.ts), nên có thể thay bằng bộ giải mã khác nếu NB-04 yêu cầu. Trên iOS trình duyệt tự chuyển HEIC → JPEG nên
+  đường HEIC chỉ là dự phòng.
 
 ## R2-11 · Nhập Excel/CSV (FR-056 → FR-063a)
 

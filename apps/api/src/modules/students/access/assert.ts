@@ -90,7 +90,7 @@ export async function assertStudentLevel(
   studentId: string,
   level: AccessLevel,
 ): Promise<void> {
-  let ok = false;
+  let ok: boolean;
   try {
     ok = ACCESS_LEVELS.includes(level) && (await getStudentLevels(db, ctx, studentId)).has(level);
   } catch {

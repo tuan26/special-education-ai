@@ -260,6 +260,35 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     dựa vào kiểm tra ngữ cảnh API của 001); phần "route 002 từ chối ngữ cảnh giả mạo" của T008 chuyển sang T035 (chưa có route).
   - `archiver@8` không có default export → dùng `ZipArchive`. `pdfkit` ghim 0.20.2 (0.21.0 phát hành < 2 tuần).
 
+- (Triển khai Phase 2 đợt B2 — T017, T018, T030–T033, 2026-12-04):
+  - **Ảnh chỉ đọc được sau khi đã chuẩn hóa (an toàn hơn):** `files.scan` với kết luận sạch cho ảnh của mục đích có
+    `normalizeImages` giữ `scan_status = pending` + ghi `scanned_at` (đã có kết luận sạch) và vẫn cách ly; chỉ
+    `files.normalize_image` (mã hóa lại, bỏ EXIF/GPS, HEIC → JPEG) mới chuyển sang `clean` và rời vùng cách ly. Nhờ vậy ảnh
+    gốc có GPS không bao giờ đọc được, CHECK `file_objects_quarantine_state` giữ nguyên. Job chuẩn hóa chỉ chạy khi đã có kết
+    luận sạch (`scanned_at` khác NULL) — tương đương "chỉ sau clean".
+  - Lỗi/timeout quét → `failed` (vẫn cách ly), thử lại tối đa 3 lần qua job mới `files.scan` (khóa `fileId:attempt`), hết
+    lượt → thông báo người tải lên; không bao giờ `clean`. Giới hạn đồng thời: `limitScanner(CLAMD_MAX_CONCURRENCY)` trong
+    tiến trình + timeout mỗi tệp; worker nên chạy hàng đợi `files.scan` với cùng `localConcurrency`.
+  - `infected` → xóa nội dung, giữ dòng, audit `file.malware_detected`, thông báo người tải lên `file.malware_detected`,
+    hook `onMalware` cho cảnh báo vận hành.
+  - Ảnh trẻ: `registerFilePurpose(..., openImageConsentCheckpoint)` — module `students` cài đặt bằng
+    `consent.openConsentCheckpoint(ctx, studentId, ["M3_CHILD_PHOTO"])` (platform không import consent để tránh vòng phụ
+    thuộc). Mở trước khi đọc, `assertStillAllowed()` ngay trước khi ghi; dừng → `failed`, xóa nội dung cách ly, thông báo
+    `file.processing_stopped` (`stopped_consent`). Việc gọi hàm thật được kiểm ở T175.
+  - Tải lên: đuôi tên tệp khai báo phải khớp định dạng nhận diện theo nội dung (đuôi thuộc danh sách đã biết) — từ chối khi
+    lệch. `storeUploads` kiểm tra hết ≤ 10 tệp trước khi lưu tệp nào. `canRead(trx, ctx, file, { now })` nhận đồng hồ dịch vụ
+    (thêm tham số thứ tư so với contract để giữ hành vi 001 dùng đồng hồ tiêm được).
+  - `FileNotReadyError` = 409 mã `conflict` + `errors[0].message = "file_not_ready"` vì `ErrorCode` (packages/contracts)
+    chưa có `file_not_ready` — cần bổ sung mã này ở contract chung (ngoài lane).
+  - Logo 001 và `data_export` đăng ký vào registry với đúng quy tắc cũ (`not_required`, không quét, không đổi quyền).
+  - Gói xuất: job tên chung `export.bundle` (thay `export.student_bundle` trong bảng job) vì platform không biết `students`;
+    `requireActiveRole: true`; `data_exports.format` thêm `zip` — sửa migration 0014 (thiếu sót: mục đích
+    `student_bundle_export` đã có nhưng định dạng `zip` chưa có), không tạo migration mới. Tham số job chỉ là mã/ID.
+  - Dòng thời gian: tài liệu dùng 3 loại theo nhóm mức (`student.document.added` S1, `student.work.added` S2,
+    `student.health_document.added` S3M) để sự kiện không lộ hơn siêu dữ liệu tài liệu; thêm `student.profile.family_updated`
+    (S2F) và `student.milestone.revised`. `queryTimeline` lấy mức bằng `app_student_levels` (TODO chuyển sang
+    `getStudentLevels` của access khi T028 chốt) + RLS; không trả tổng số.
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |
