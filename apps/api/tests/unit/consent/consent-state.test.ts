@@ -30,15 +30,20 @@ function d(
 describe("computeConsentState — one guardian with authority", () => {
   it("none without decisions", () => expect(computeConsentState([])).toEqual({ state: "none" }));
   it("granted, with the form version of that decision", () =>
-    expect(computeConsentState([d("A", "granted", 1)])).toEqual({ state: "granted", formVersionId: "form-1" }));
+    expect(computeConsentState([d("A", "granted", 1)])).toEqual({
+      state: "granted",
+      formVersionId: "form-1",
+    }));
   it("refused", () => expect(computeConsentState([d("A", "refused", 1)]).state).toBe("refused"));
   it("granted then withdrawn → withdrawn", () =>
     expect(computeConsentState([d("A", "granted", 1), d("A", "withdrawn", 2)]).state).toBe("withdrawn"));
   it("withdrawn then granted again (new record) → granted with the newest form version", () =>
-    expect(computeConsentState([d("A", "granted", 1), d("A", "withdrawn", 2), d("A", "granted", 3)])).toEqual({
-      state: "granted",
-      formVersionId: "form-3",
-    }));
+    expect(computeConsentState([d("A", "granted", 1), d("A", "withdrawn", 2), d("A", "granted", 3)])).toEqual(
+      {
+        state: "granted",
+        formVersionId: "form-3",
+      },
+    ));
   it("refused then granted → granted; granted then refused → refused (latest decision wins)", () => {
     expect(computeConsentState([d("A", "refused", 1), d("A", "granted", 2)]).state).toBe("granted");
     expect(computeConsentState([d("A", "granted", 1), d("A", "refused", 2)]).state).toBe("refused");
@@ -59,38 +64,44 @@ describe("computeConsentState — several guardians (FR-020)", () => {
   it("one granted, the other refused → conflict (treated as not consented)", () =>
     expect(computeConsentState([d("A", "granted", 1), d("B", "refused", 2)]).state).toBe("conflict"));
   it("any withdrawal wins over the other's grant", () =>
-    expect(computeConsentState([d("A", "granted", 1), d("B", "granted", 2), d("B", "withdrawn", 3)]).state).toBe(
-      "withdrawn",
-    ));
+    expect(
+      computeConsentState([d("A", "granted", 1), d("B", "granted", 2), d("B", "withdrawn", 3)]).state,
+    ).toBe("withdrawn"));
   it("both refused → refused", () =>
     expect(computeConsentState([d("A", "refused", 1), d("B", "refused", 2)]).state).toBe("refused"));
 });
 
 describe("computeConsentState — which relationships count", () => {
   it("ignores relationships without consent authority", () =>
-    expect(computeConsentState([d("A", "granted", 1), d("B", "refused", 2, { hasConsentAuthority: false })]).state).toBe(
-      "granted",
-    ));
+    expect(
+      computeConsentState([d("A", "granted", 1), d("B", "refused", 2, { hasConsentAuthority: false })]).state,
+    ).toBe("granted"));
   it("ignores ended relationships entirely (their grant and their refusal)", () => {
     expect(computeConsentState([d("A", "granted", 1, { relationshipStatus: "ended" })]).state).toBe("none");
     expect(
-      computeConsentState([d("A", "granted", 1), d("B", "withdrawn", 2, { relationshipStatus: "ended" })]).state,
+      computeConsentState([d("A", "granted", 1), d("B", "withdrawn", 2, { relationshipStatus: "ended" })])
+        .state,
     ).toBe("granted");
   });
   it("a grant from a relationship that is now restricted or unverified no longer counts (fail closed)", () => {
-    expect(computeConsentState([d("A", "granted", 1, { relationshipStatus: "restricted" })]).state).toBe("none");
+    expect(computeConsentState([d("A", "granted", 1, { relationshipStatus: "restricted" })]).state).toBe(
+      "none",
+    );
     expect(computeConsentState([d("A", "granted", 1, { relationshipVerified: false })]).state).toBe("none");
   });
   it("…but its refusal or withdrawal still counts", () => {
     expect(
-      computeConsentState([d("A", "granted", 1), d("B", "refused", 2, { relationshipStatus: "restricted" })]).state,
+      computeConsentState([d("A", "granted", 1), d("B", "refused", 2, { relationshipStatus: "restricted" })])
+        .state,
     ).toBe("conflict");
     expect(
-      computeConsentState([d("A", "granted", 1), d("B", "withdrawn", 2, { relationshipVerified: false })]).state,
+      computeConsentState([d("A", "granted", 1), d("B", "withdrawn", 2, { relationshipVerified: false })])
+        .state,
     ).toBe("withdrawn");
   });
   it("an older grant of a relationship is superseded by its newer, non-counting decision", () =>
     expect(
-      computeConsentState([d("A", "granted", 1), d("A", "granted", 2, { relationshipVerified: false })]).state,
+      computeConsentState([d("A", "granted", 1), d("A", "granted", 2, { relationshipVerified: false })])
+        .state,
     ).toBe("none"));
 });

@@ -161,12 +161,19 @@ describe("can() with per-child grants (T011)", () => {
     expect(can(ctx({ activeRole: "teacher", scopes: b1 }), "profile.read").allowed).toBe(true);
     expect(can(ctx({ activeRole: "specialist", scopes: b1 }), "profile.edit_domains").allowed).toBe(true);
     expect(can(ctx({ activeRole: "parent" }), "guardian.read_my_children").allowed).toBe(true);
-    expect(can(ctx({ activeRole: "owner", scopes: [{ kind: "org" }] }), "s3.read_content").allowed).toBe(true);
+    expect(can(ctx({ activeRole: "owner", scopes: [{ kind: "org" }] }), "s3.read_content").allowed).toBe(
+      true,
+    );
     expect(can(ctx({ activeRole: "specialist", scopes: b1 }), "s3.read_content").allowed).toBe(true);
   });
   it("— denies: teacher cannot read S2F, open sensitive access, or read S3 content; parent cannot read S0", () => {
     const t = ctx({ activeRole: "teacher", scopes: b1 });
-    for (const a of ["profile.read_family", "sensitive_access.open", "s3.read_content", "student.read_admin"] as const)
+    for (const a of [
+      "profile.read_family",
+      "sensitive_access.open",
+      "s3.read_content",
+      "student.read_admin",
+    ] as const)
       expect(can(t, a), a).toEqual({ allowed: false, reason: "no_permission" });
     expect(can(ctx({ activeRole: "parent" }), "student.read_minimal")).toEqual({
       allowed: false,
@@ -184,7 +191,12 @@ describe("can() with per-child grants (T011)", () => {
   });
   it("002 MFA actions require a verified second factor", () => {
     const o = ctx({ activeRole: "owner", scopes: [{ kind: "org" }], mfaVerified: false });
-    for (const a of ["student.merge", "guardian.verify_relationship", "guardian_link.decide", "export.student_bundle"] as const)
+    for (const a of [
+      "student.merge",
+      "guardian.verify_relationship",
+      "guardian_link.decide",
+      "export.student_bundle",
+    ] as const)
       expect(can(o, a), a).toEqual({ allowed: false, reason: "mfa_required" });
   });
   it("self grants (import.undo by the importer) still compare the owner", () => {

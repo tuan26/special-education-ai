@@ -79,7 +79,9 @@ describe("database catalog (TC-45)", () => {
     for (const [t, cls] of Object.entries(expected)) expect(TABLE_REGISTRY[t], t).toBe(cls);
     const { rows } = await sql<{ relname: string }>`
       select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'public' and c.relkind = 'r' and c.relname = any(${Object.keys(expected)})`.execute(admin);
+      where n.nspname = 'public' and c.relkind = 'r' and c.relname = any(${Object.keys(expected)})`.execute(
+      admin,
+    );
     expect(rows.map((r) => r.relname).sort()).toEqual(Object.keys(expected).sort());
   });
 
@@ -154,9 +156,13 @@ describe("database catalog (TC-45)", () => {
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and p.prosecdef`.execute(admin);
     expect(rows.length).toBeGreaterThan(0);
-    const unpinned = rows.filter((r) => !(r.config ?? []).some((c) => c.startsWith("search_path="))).map((r) => r.proname);
+    const unpinned = rows
+      .filter((r) => !(r.config ?? []).some((c) => c.startsWith("search_path=")))
+      .map((r) => r.proname);
     expect(unpinned).toEqual([]);
-    const studentFns = rows.filter((r) => /^(app_student|students_|consent_|imports_|guardians_|platform_set)/.test(r.proname));
+    const studentFns = rows.filter((r) =>
+      /^(app_student|students_|consent_|imports_|guardians_|platform_set)/.test(r.proname),
+    );
     expect(studentFns.length).toBeGreaterThan(5);
     expect(studentFns.filter((r) => r.public_exec).map((r) => r.proname)).toEqual([]);
   });

@@ -44,8 +44,7 @@ describe("plan (pure, deterministic)", () => {
     for (const seed of [1, 2026, 99]) {
       const p = planStudentsSynthetic(seed);
       expect(p.branchCounts).toHaveLength(7);
-      for (const n of p.branchCounts)
-        (expect(n).toBeGreaterThanOrEqual(15), expect(n).toBeLessThanOrEqual(25));
+      for (const n of p.branchCounts) expect(n >= 15 && n <= 25, String(n)).toBe(true);
       expect(p.children.length).toBeGreaterThanOrEqual(140);
       for (const c of p.children) {
         expect(c.ageMonths).toBeGreaterThanOrEqual(18);
@@ -103,7 +102,7 @@ describe("seedStudentsSynthetic", () => {
       ),
     );
     expect(perBranch).toHaveLength(7);
-    for (const n of perBranch) (expect(n).toBeGreaterThanOrEqual(15), expect(n).toBeLessThanOrEqual(25));
+    for (const n of perBranch) expect(n >= 15 && n <= 25, String(n)).toBe(true);
     const ages = await sql<{ min: number; max: number }>`
       select min(age_months) as min, max(age_months) as max from (
         select (extract(year from age(${REFERENCE_DATE}::date, d.date_of_birth)) * 12

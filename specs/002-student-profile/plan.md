@@ -321,6 +321,35 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `document.upload_s3`, `profile.safety_note_health` (M2); `student.photo_set`, `files.normalize_child_photo` (M3);
     `guardian.online_sharing` (M4); `ai.processing` (M5).
 
+- (Triển khai Phase 2 đợt 2c — nối khởi động, T034–T037, T008 route, T175, 2026-12-04)
+  - **Nối khởi động:** `registerFeature002` (`apps/api/src/startup.ts`) gọi từ cả `main.http.ts` và `main.worker.ts`:
+    `registerStudentsModule` (provider "student", `ConsentSubjectDirectory` thật, mục đích `student_photo`), `registerFileJobs`
+    (`ClamdScanner` từ `CLAMD_*`; `MALWARE_SCANNER=fake` chỉ nhận ở development/test — staging cũng từ chối), `registerBundleJobs`.
+    API đăng ký cùng định nghĩa job để kiểm payload khi đưa vào hàng đợi; chỉ worker chạy handler. Worker chạy hàng đợi
+    `files.scan` với `localConcurrency = CLAMD_MAX_CONCURRENCY`. `registerStudentsModule` gọi lần hai là no-op.
+  - **`ConsentSubjectDirectory` thật** (`students/guardians/consent-directory.ts`): "trong phạm vi" = dòng `students` thấy được
+    qua RLS trong transaction của gate (không chép lại quy tắc quyền); `relationshipCanConsent` = hàm
+    `students_relationship_can_consent` **và** quan hệ thuộc đúng trẻ. `onPurposeWithdrawn` **ném lỗi** cho tới khi T075/T093/T179
+    cài phần xử lý sau rút (an toàn hơn no-op: ghi rút đồng ý không thể âm thầm bỏ qua bước thu hồi). Lane B thay thế khi làm T075.
+  - **`student_photo`** đăng ký tạm ở `students/documents/photo-purpose.ts` (T094 có thể siết, không nới): quét + chuẩn hóa,
+    20 MB, chỉ ảnh; checkpoint M3 lấy ngữ cảnh từ cài đặt DB của job (`app_current_org/user/role` do `runJob` đặt từ phong bì đã
+    ký), không lấy từ dòng tệp; trẻ sở hữu ảnh = `students.photo_file_id` hoặc `student_documents` loại `student_photo` thấy được
+    qua RLS; `canRead` = thấy trẻ qua RLS **và** M3 đang `granted`. Gate mở transaction riêng trên kết nối của tiến trình
+    (đọc trạng thái mới nhất, không dùng snapshot của job).
+  - **Route 002 (T035):** route khai báo `config.resource` (`res("student" | "file" | "notification" | "export")`); hook
+    `onRoute` làm hỏng khởi động nếu route thuộc tiền tố 002 (`ROUTE_PREFIXES_002`) không khai báo. `TENANT_ROUTES` ghi thêm
+    `resource` (cộng thêm, không breaking). Route matrix điền tham số bằng tài nguyên cùng loại của tổ chức khác
+    (`crossOrgResources`); route 001 (`branches`, `members`, `invitations`, `org`) giữ nguyên contract. Hook `onError` tách thành
+    `auditRefusedAccess` và bỏ qua lỗi có `audited: true`.
+  - **T036:** `ErrorCode` thêm cuối danh sách `consent_required`, `real_data_locked`, `file_not_ready` (test hồi quy giữ nguyên thứ
+    tự mã 001); `FileNotReadyError` dùng mã `file_not_ready` (giữ `errors[0].message` cũ); `ErrorCode` vào `openapi.json`.
+    Web chưa có thông điệp tiếng Việt cho 3 mã mới (rơi về thông điệp chung) — việc của agent web.
+  - **T034:** khóa chứa "code" luôn bị module audit loại (`NEVER`), nên danh sách trắng dùng `reason`, `domain`, `purpose`…;
+    `recordStudentView` dùng UPSERT có điều kiện với đồng hồ truyền vào (không `now()` của DB) để test được 15 phút.
+  - **T037:** seed trẻ ở tổ chức giả lập riêng "Trung tâm Sao Mai (giả lập)" (không đổi seed 001); id tất định (UUID v8 từ
+    sha256(seed, khóa)); chạy trong `db:seed:synthetic`.
+  - **T175:** phần `imports.apply` chưa có job — lane D (T126/T132) dùng cùng `openConsentCheckpoint`.
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |

@@ -5,9 +5,18 @@ import { NotFoundError } from "../../../shared/errors.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
 import { type TenantContext, can } from "../../authz/index.ts";
 import { consentSubjectDirectory } from "../domain/directory.ts";
-import { ConsentRequiredError, ConsentWithdrawnDuringJobError, type ConsentDenyReason } from "../domain/errors.ts";
+import {
+  ConsentRequiredError,
+  ConsentWithdrawnDuringJobError,
+  type ConsentDenyReason,
+} from "../domain/errors.ts";
 import { PURPOSE_CODES, type PurposeCode, isPurposeCode } from "../domain/purposes.ts";
-import { type ConsentDecisionFact, type ConsentState, type ConsentStateResult, computeConsentState } from "../domain/state.ts";
+import {
+  type ConsentDecisionFact,
+  type ConsentState,
+  type ConsentStateResult,
+  computeConsentState,
+} from "../domain/state.ts";
 
 /**
  * Shared consent gate (T029, FR-017, FR-017a, FR-017b, R2-05). Every feature calls it before processing a child's
@@ -15,7 +24,8 @@ import { type ConsentDecisionFact, type ConsentState, type ConsentStateResult, c
  * disagreement on the state → { allowed: false, reason: "unknown" }. Never cached: each call reads the database.
  * 002 calls no AI service; M5 is additionally blocked while real data is locked and the child is not synthetic.
  */
-export type GateDecision = { allowed: true; formVersionId: string } | { allowed: false; reason: ConsentDenyReason };
+export type GateDecision =
+  { allowed: true; formVersionId: string } | { allowed: false; reason: ConsentDenyReason };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATES: readonly ConsentState[] = ["granted", "refused", "withdrawn", "conflict", "none"];
@@ -37,9 +47,14 @@ interface FactRow {
 }
 
 /** TS state cross-checked with the SQL state; null when they disagree (caller denies). */
-async function readPurposeState(trx: Kysely<DB>, studentId: string, purpose: PurposeCode): Promise<ConsentStateResult | null> {
-  const rows = (await sql<FactRow>`select * from consent_decision_facts(${studentId}::uuid, ${purpose})`.execute(trx))
-    .rows;
+async function readPurposeState(
+  trx: Kysely<DB>,
+  studentId: string,
+  purpose: PurposeCode,
+): Promise<ConsentStateResult | null> {
+  const rows = (
+    await sql<FactRow>`select * from consent_decision_facts(${studentId}::uuid, ${purpose})`.execute(trx)
+  ).rows;
   const sqlState = (
     await sql<{ s: string }>`select consent_purpose_state(${studentId}::uuid, ${purpose}) as s`.execute(trx)
   ).rows[0]?.s;
@@ -109,7 +124,8 @@ export async function checkProcessing(
       if (!r) return unknown;
       if (purpose === "M5_AI_PROCESSING") {
         const controls = await readDataControls(trx, ctx.organizationId);
-        if (!controls.realDataEnabled && subject.isSynthetic !== true) return { allowed: false, reason: "real_data_locked" };
+        if (!controls.realDataEnabled && subject.isSynthetic !== true)
+          return { allowed: false, reason: "real_data_locked" };
       }
       if (r.state !== "granted") return { allowed: false, reason: DENY[r.state] };
       return r.formVersionId ? { allowed: true, formVersionId: r.formVersionId } : unknown;
@@ -119,7 +135,14 @@ export async function checkProcessing(
   }
 }
 
-async function auditDenied(db: Kysely<DB>, ctx: TenantContext, studentId: string, purpose: string, reason: string, inJob: boolean) {
+async function auditDenied(
+  db: Kysely<DB>,
+  ctx: TenantContext,
+  studentId: string,
+  purpose: string,
+  reason: string,
+  inJob: boolean,
+) {
   await recordAuditDetached(db, {
     organizationId: ctx.organizationId,
     actorType: "user",
@@ -153,7 +176,11 @@ export type ConsentStates = Record<PurposeCode, { state: ConsentState; formVersi
  * grant (PC / LK / B) is checked by the caller with assertStudentLevel before calling (consent cannot import
  * students). A TS/SQL disagreement shows "none" (never reports a consent that is not certain).
  */
-export async function getConsentStates(db: Kysely<DB>, ctx: TenantContext, studentId: string): Promise<ConsentStates> {
+export async function getConsentStates(
+  db: Kysely<DB>,
+  ctx: TenantContext,
+  studentId: string,
+): Promise<ConsentStates> {
   if (!can(ctx, "consent.read_state").allowed || !UUID.test(studentId)) throw NotFoundError();
   const directory = consentSubjectDirectory();
   if (!directory) throw NotFoundError();
