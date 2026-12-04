@@ -33,7 +33,9 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | 2a — quyền theo trẻ + consent gate | T009–T013, T027–T029 | Xong | tích hợp cùng 2b (xem commit tích hợp) | xem dòng 2a+2b |
 | 2b — tệp/ClamAV, thông báo, export, timeline | T017, T018, T030–T033 | Xong | checkpoint `agent/002-files-notifications` | — |
 | 2a+2b tích hợp | | Xong | nhánh tích hợp | unit 143, integration 162, isolation 77 (parity 26), security 60, web 43; typecheck, lint, depcruise đạt |
-| 2c — audit, route nền, schema chung, seed 140, UI chung, T008 phần route, T175, hồi quy 001, benchmark | T008, T034–T039, T175, T176 | Chờ 2a + 2b | — | — |
+| 2c-backend — nối còn treo, audit, route nền, schema chung, seed 140, T008 route, T175, hồi quy 001 | T008, T034–T037, T039, T175 | Đang làm | worktree `/home/user/wt/foundation`, nhánh `agent/002-foundation-wiring` | — |
+| 2c-web — UI chung + prototype màn hình (dữ liệu giả lập) + ảnh | T038, phần web US1/US2, T183–T189 | Đang làm | worktree `/home/user/wt/web`, nhánh `agent/002-web-components` | — |
+| Benchmark ClamAV | T176 | Sau 2c-backend | — | — |
 | Lane A/B rồi C/D/E | US1 → US11 | Chờ Phase 2 | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
