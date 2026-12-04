@@ -1,0 +1,346 @@
+/**
+ * Web-side types for the Feature 002 student API, written to match specs/002-student-profile/contracts/api-v1.md
+ * and data-model.md field names exactly. `packages/contracts/src/v1/students` is still an empty skeleton (T036);
+ * when lane A publishes the Zod schemas there, these types become `z.infer<…>` re-exports and components keep
+ * compiling unchanged.
+ *
+ * Rule (contracts §Quy ước): a field the caller has no access to is ABSENT (optional here), never a fake `null`.
+ */
+
+export type EnrollmentStatus = "intake" | "active" | "paused" | "withdrawn" | "merged";
+export type CareRole = "lead_teacher" | "teacher" | "lead_specialist" | "consulting_specialist";
+export type DobPrecision = "day" | "month";
+export type Gender = "female" | "male" | "other" | "unspecified";
+
+/** FR-042 source catalogue (stable codes). `N6_AI_SUGGESTED` is locked in 002, `SYSTEM` is never chosen by hand. */
+export type SourceCode =
+  | "N1_EXTERNAL_PROFESSIONAL"
+  | "N2_EDUCATIONAL_ASSESSMENT"
+  | "N3_TEACHER_OBSERVATION"
+  | "N4_PARENT_REPORTED"
+  | "N5_SPECIALIST_JUDGEMENT"
+  | "N6_AI_SUGGESTED"
+  | "SYSTEM";
+
+/** FR-043 explicit data state of a group/domain. */
+export type DataState = "has_data" | "unknown" | "not_assessed" | "no_data";
+
+/** FR-038 stable domain codes. */
+export const DOMAIN_CODES = [
+  "COMMUNICATION",
+  "SOCIAL_INTERACTION",
+  "PLAY_ENGAGEMENT",
+  "SELF_CARE",
+  "MOTOR",
+  "LEARNING_SKILLS",
+  "EMOTION_REGULATION",
+  "ADAPTIVE",
+  "SENSORY",
+] as const;
+export type DomainCode = (typeof DOMAIN_CODES)[number];
+
+/** `POST /students/search` flags (FR-009). */
+export type StudentFlag =
+  "no_assignee" | "no_consent" | "s3_unverified" | "incomplete" | "guardian_unverified" | "open_dsr";
+
+/** FR-043a: the 8 fixed completeness groups. */
+export type CompletenessGroup =
+  | "guardian_with_authority"
+  | "consent_m1"
+  | "assignees"
+  | "safety_notes"
+  | "strength"
+  | "interest"
+  | "support_need"
+  | "development_domains";
+
+export interface Completeness {
+  done: number;
+  total: 8;
+  /** Only the groups the viewer may see. */
+  missing: { group: CompletenessGroup; actionHint?: string }[];
+}
+
+export interface AssigneeRef {
+  membershipId: string;
+  displayName: string;
+  careRole: CareRole;
+}
+
+/** S0 list row + flags the caller is allowed to see. */
+export interface StudentListItem {
+  id: string;
+  studentCode: string;
+  fullName: string;
+  preferredName?: string;
+  /** First day of birth month (S0 shows age without full DOB). */
+  birthMonth: string;
+  branchId: string;
+  branchName: string;
+  status: EnrollmentStatus;
+  photoUrl?: string;
+  isSynthetic: boolean;
+  assignees: AssigneeRef[];
+  completeness?: Pick<Completeness, "done" | "total">;
+  flags?: StudentFlag[];
+}
+
+export interface StudentSearchQuery {
+  q?: string;
+  branchId?: string;
+  status?: EnrollmentStatus[];
+  careMembershipId?: string;
+  flags?: StudentFlag[];
+  cursor?: string;
+  limit?: number;
+}
+
+export interface StudentSearchResult {
+  items: StudentListItem[];
+  nextCursor: string | null;
+}
+
+export type StudentTab =
+  "overview" | "guardians" | "external_records" | "development" | "strengths_needs" | "history" | "documents";
+
+export interface StudentWarning {
+  code: "no_consent_authority_guardian" | "restricted_guardian" | "s3_unverified" | "needs_consent_review";
+}
+
+export interface StudentDetail extends StudentListItem {
+  /** S1 fields — absent without S1. */
+  dateOfBirth?: string;
+  dobPrecision?: DobPrecision;
+  gender?: Gender;
+  homeLanguage?: string;
+  groupLabel?: string;
+  startsOn?: string;
+  tabs: StudentTab[];
+  completeness: Completeness;
+  warnings: StudentWarning[];
+  version: number;
+}
+
+export interface GuardianInput {
+  fullName: string;
+  phone: string;
+  relationType: RelationType;
+  guardianId?: string;
+}
+
+export interface CreateStudentInput {
+  fullName: string;
+  dateOfBirth: string;
+  dobPrecision: DobPrecision;
+  branchId: string;
+  startsOn: string;
+  preferredName?: string;
+  gender?: Gender;
+  homeLanguage?: string;
+  groupLabel?: string;
+  adminNote?: string;
+  guardian?: GuardianInput;
+  duplicateAcknowledged?: boolean;
+  draftId?: string;
+}
+
+export interface DuplicateCandidate {
+  studentId?: string;
+  studentCode: string;
+  branchName: string;
+  inScope: boolean;
+}
+
+export type CreateStudentResult =
+  | { kind: "created"; student: Pick<StudentDetail, "id" | "studentCode" | "fullName"> }
+  | { kind: "possible_duplicate"; candidates: DuplicateCandidate[] };
+
+export interface StudentDraft {
+  id: string;
+  payload: Partial<CreateStudentInput>;
+  updatedAt: string;
+  expiresAt: string;
+}
+
+/** Items shared by the teacher card and the strengths tab (FR-039 → FR-040b). */
+export interface ProfileItem {
+  id: string;
+  kind:
+    | "strength"
+    | "interest"
+    | "motivator"
+    | "support_need"
+    | "safety_note"
+    | "helpful_support"
+    | "applied_approach"
+    | "environment_factor"
+    | "family_priority"
+    | "milestone";
+  content: string;
+  category?: string;
+  domainCode?: DomainCode;
+  details?: Record<string, unknown>;
+  sourceCode: SourceCode;
+  status: "active" | "ended";
+  recordedOn?: string;
+  essentialSafety?: boolean;
+  consentReviewStatus?: "none" | "needs_review" | "basis_confirmed" | "closed_hidden";
+}
+
+export interface SharedRecommendation {
+  text: string;
+  facilityName: string;
+  examinedOn: string;
+}
+
+/** `GET /students/{id}/teacher-card` (FR-083). */
+export interface TeacherCard {
+  student: Pick<
+    StudentListItem,
+    "id" | "fullName" | "preferredName" | "birthMonth" | "photoUrl" | "isSynthetic" | "branchName"
+  >;
+  safetyNotes: ProfileItem[];
+  interests: ProfileItem[];
+  strengths: ProfileItem[];
+  supportNeeds: ProfileItem[];
+  helpfulSupports: ProfileItem[];
+  assignees: AssigneeRef[];
+  sharedRecommendations: SharedRecommendation[];
+  /** "Không có lưu ý" was confirmed (FR-043) — differs from "no data". */
+  safetyState: "has_data" | "none_confirmed" | "no_data";
+  /** Primary contact for teachers (`GET /students/{id}/guardians` teacher view). */
+  primaryContactName?: string;
+  hasRestrictedGuardian?: boolean;
+}
+
+export interface DevelopmentDomain {
+  domainCode: DomainCode;
+  dataState: DataState;
+  currentDescription?: string;
+  doesWell?: string;
+  difficulties?: string;
+  sourceCode?: SourceCode;
+  recordedOn?: string;
+}
+
+export interface PriorAssessment {
+  id: string;
+  assessorName: string;
+  assessedOn: string;
+  toolName?: string;
+  summary: string;
+  isVerbatim: boolean;
+  sourceCode: "N2_EDUCATIONAL_ASSESSMENT";
+}
+
+export interface ExternalAssessmentMeta {
+  id: string;
+  recordType: string;
+  facilityName: string;
+  examinedOn: string;
+  verificationStatus: "unverified" | "verified" | "unverifiable" | "superseded";
+}
+
+/** `GET /students/{id}/specialist-overview` (FR-083b). */
+export interface SpecialistOverview {
+  student: TeacherCard["student"];
+  domains: DevelopmentDomain[];
+  priorAssessments: PriorAssessment[];
+  externalAssessments: ExternalAssessmentMeta[];
+  strengths: ProfileItem[];
+  supportNeeds: ProfileItem[];
+  familyPriorities: ProfileItem[];
+  appliedApproaches: ProfileItem[];
+}
+
+export type RelationType =
+  "mother" | "father" | "grandparent" | "sibling" | "legal_guardian" | "other_caregiver";
+
+export interface GuardianRelationship {
+  id: string;
+  guardian: { id: string; fullName: string; phone?: string; email?: string };
+  relationType: RelationType;
+  hasConsentAuthority: boolean;
+  mayBeContacted: boolean;
+  isPrimaryContact: boolean;
+  status: "active" | "restricted" | "ended";
+  verificationStatus: "unverified" | "verified";
+  verifiedAt?: string;
+  verifiedByName?: string;
+  accountLinks: {
+    id: string;
+    status: "pending" | "verified" | "rejected" | "revoked";
+    accountName: string;
+  }[];
+}
+
+export interface StudentAssignment {
+  id: string;
+  membershipId: string;
+  displayName: string;
+  careRole: CareRole;
+  startsOn: string;
+  endsOn?: string;
+}
+
+/** People in the student's branch who hold the role required by a care role (for the assignment picker). */
+export interface AssignableMember {
+  membershipId: string;
+  displayName: string;
+  role: "teacher" | "specialist";
+  activeStudentCount: number;
+}
+
+export interface BranchOption {
+  id: string;
+  name: string;
+}
+
+/** Imports (contracts §8). */
+export type ImportField =
+  | "fullName"
+  | "dateOfBirth"
+  | "branch"
+  | "startsOn"
+  | "preferredName"
+  | "gender"
+  | "guardianName"
+  | "guardianPhone"
+  | "relationType"
+  | "interests"
+  | "strengths"
+  | "supportNeeds";
+
+export interface ImportBatch {
+  batchId: string;
+  fileName: string;
+  status: "checking" | "needs_mapping" | "validating" | "preview" | "importing" | "done" | "cancelled";
+  isSynthetic: boolean;
+}
+
+export interface MappingSuggestion {
+  columns: { column: string; sample: string; suggested: ImportField | null }[];
+  requiredFields: ImportField[];
+}
+
+export interface ImportRowPreview {
+  rowNumber: number;
+  status: "ok" | "warning" | "error";
+  displayName: string;
+  errors: { column: string; reason: ImportReason }[];
+  /** FQ-3: only position + reason, never the rejected value. */
+  rejectedFields: { column: string; field: ImportField; reason: ImportReason }[];
+}
+
+export type ImportReason =
+  | "consent_m1_required"
+  | "missing_required"
+  | "invalid_date"
+  | "invalid_phone"
+  | "unknown_branch"
+  | "possible_duplicate";
+
+export interface ImportPreview {
+  counts: { total: number; ok: number; warning: number; error: number; rejectedFields: number };
+  rows: ImportRowPreview[];
+}

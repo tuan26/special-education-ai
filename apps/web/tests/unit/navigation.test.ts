@@ -34,7 +34,11 @@ describe("navigation", () => {
   });
   it("hides items whose module is not enabled (never offers unbuilt features)", () => {
     expect(menuFor("teacher", []).map((i) => i.key)).toEqual(["today", "profile"]);
-    expect(menuFor("owner", ["students"]).map((i) => i.key)).toEqual(["overview", "students", "profile"]);
+    expect(menuFor("owner", ["students"], ["student.read_minimal"]).map((i) => i.key)).toEqual([
+      "overview",
+      "students",
+      "profile",
+    ]);
   });
   it("core management items are gated by permission", () => {
     const all = ["branch.read", "member.read", "org.update", "audit.read"];
