@@ -25,7 +25,8 @@ import { assertExportAction, EXPORT_TTL_MS } from "./export.ts";
  */
 export const BUNDLE_JOB = "export.bundle";
 export const MAX_BUNDLE_BYTES = 512 * 1024 * 1024;
-const SAFE_PATH = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9_-][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
+const SAFE_PATH =
+  /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9_-][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
 
 /** Job payloads carry identifiers and codes only (R-12): no free text, no names. */
 const Params = z
@@ -77,9 +78,16 @@ export async function requestBundleExport(
       });
     },
   );
-  await enqueueTenantJob(deps.jobs.queue, deps.jobs.ring, ctx, BUNDLE_JOB, { exportId: id, params }, {
-    idempotencyKey: `${BUNDLE_JOB}:${id}`,
-  });
+  await enqueueTenantJob(
+    deps.jobs.queue,
+    deps.jobs.ring,
+    ctx,
+    BUNDLE_JOB,
+    { exportId: id, params },
+    {
+      idempotencyKey: `${BUNDLE_JOB}:${id}`,
+    },
+  );
   return { id, status: "queued" as const };
 }
 
@@ -131,7 +139,11 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
       const orgId = job.organizationId!;
       const userId = job.actor!.id;
       const role = job.activeRole as OrgRole | null;
-      const exp = await trx.selectFrom("data_exports").selectAll().where("id", "=", p.exportId).executeTakeFirst();
+      const exp = await trx
+        .selectFrom("data_exports")
+        .selectAll()
+        .where("id", "=", p.exportId)
+        .executeTakeFirst();
       if (!exp || exp.status !== "queued" || exp.requested_by !== userId) return;
       const fail = (code: string) =>
         trx
@@ -156,7 +168,9 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
         userId,
         organizationId: orgId,
         activeRole: role,
-        scopes: assignments.map((a): Scope => (a.branch_id ? { kind: "branch", branchId: a.branch_id } : { kind: "org" })),
+        scopes: assignments.map((a): Scope =>
+          a.branch_id ? { kind: "branch", branchId: a.branch_id } : { kind: "org" },
+        ),
         requestId: `job:${p.exportId}`,
         mfaVerified: true,
         lastAuthAt: deps.now(),
@@ -189,10 +203,19 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
         .execute();
       await trx
         .updateTable("data_exports")
-        .set({ status: "ready", file_object_id: fileId, completed_at: now, expires_at: new Date(now.getTime() + EXPORT_TTL_MS) })
+        .set({
+          status: "ready",
+          file_object_id: fileId,
+          completed_at: now,
+          expires_at: new Date(now.getTime() + EXPORT_TTL_MS),
+        })
         .where("id", "=", p.exportId)
         .execute();
-      await notifyUser(trx, { organizationId: orgId }, { userId, kind: "export.ready", refType: "export", refId: p.exportId });
+      await notifyUser(
+        trx,
+        { organizationId: orgId },
+        { userId, kind: "export.ready", refType: "export", refId: p.exportId },
+      );
     },
   });
 }

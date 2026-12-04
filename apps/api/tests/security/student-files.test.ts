@@ -64,7 +64,8 @@ const ctxOf = (userId: string): TenantContext => ({
   lastAuthAt: clock.now(),
 });
 const drain = () => queue.drain({ db: jobDb, ring: TEST_JOB_RING });
-const row = (id: string) => admin.selectFrom("file_objects").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+const row = (id: string) =>
+  admin.selectFrom("file_objects").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
 const pdf = (body = "noi dung gia lap") => Buffer.from(`%PDF-1.4\n% GIA LAP\n${body}\n%%EOF\n`);
 const errCode = async (p: Promise<unknown>) => {
   try {
@@ -121,13 +122,33 @@ afterAll(async () => {
 describe("upload validation (FR-051, TC-12)", () => {
   it("detects the type from content: a disguised extension or an unknown payload is rejected", async () => {
     const ctx = ctxOf(org.ownerUserId);
-    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#123456" } }).png().toBuffer();
+    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#123456" } })
+      .png()
+      .toBuffer();
     const exe = Buffer.concat([Buffer.from("MZ"), Buffer.alloc(200, 0x90)]);
-    expect(await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: exe, declaredName: "a.pdf" }))).toMatch(/^400:/);
-    expect(await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: png, declaredName: "phieu.pdf" }))).toMatch(/^400:/);
-    expect(await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: Buffer.from("chi la chu"), declaredName: "a.txt" }))).toMatch(/^400:/);
+    expect(
+      await errCode(
+        storeUpload(deps(), ctx, { purpose: "student_document", bytes: exe, declaredName: "a.pdf" }),
+      ),
+    ).toMatch(/^400:/);
+    expect(
+      await errCode(
+        storeUpload(deps(), ctx, { purpose: "student_document", bytes: png, declaredName: "phieu.pdf" }),
+      ),
+    ).toMatch(/^400:/);
+    expect(
+      await errCode(
+        storeUpload(deps(), ctx, {
+          purpose: "student_document",
+          bytes: Buffer.from("chi la chu"),
+          declaredName: "a.txt",
+        }),
+      ),
+    ).toMatch(/^400:/);
     // Error messages never echo the file name or content (FR-055).
-    const msg = await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: exe, declaredName: "Nguyen Van A.pdf" }));
+    const msg = await errCode(
+      storeUpload(deps(), ctx, { purpose: "student_document", bytes: exe, declaredName: "Nguyen Van A.pdf" }),
+    );
     expect(msg).not.toContain("Nguyen");
   });
 
@@ -140,7 +161,9 @@ describe("upload validation (FR-051, TC-12)", () => {
         for (let i = 0; i < 21; i++) yield Buffer.alloc(1024 * 1024, 0x20);
       })(),
     );
-    expect(await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: big }))).toMatch(/^400:.*20 MB/);
+    expect(await errCode(storeUpload(deps(), ctx, { purpose: "student_document", bytes: big }))).toMatch(
+      /^400:.*20 MB/,
+    );
     const eleven = Array.from({ length: 11 }, () => ({ bytes: pdf() }));
     expect(await errCode(storeUploads(deps(), ctx, "student_document", eleven))).toMatch(/^400:.*10 tệp/);
     expect(storage.files.size).toBe(before);
@@ -151,14 +174,20 @@ describe("quarantine and scan (FR-051a, TC-32)", () => {
   it("a new file sits in quarantine as pending: no link, no content; clean → leaves quarantine and becomes readable", async () => {
     mode = "normal";
     const ctx = ctxOf(org.ownerUserId);
-    const ref = await storeUpload(deps(), ctx, { purpose: "student_document", bytes: pdf(), declaredName: "x.pdf" });
+    const ref = await storeUpload(deps(), ctx, {
+      purpose: "student_document",
+      bytes: pdf(),
+      declaredName: "x.pdf",
+    });
     expect(ref.scanStatus).toBe("pending");
     const r = await row(ref.id);
     expect(r.scan_status).toBe("pending");
     expect(r.quarantined).toBe(true);
     expect(r.storage_key).toBe(`org/${org.orgId}/quarantine/${ref.id}`);
     expect(await errCode(readFileContent(deps(), ctx, ref.id))).toMatch(/^409:file_not_ready/);
-    expect(await errCode(fileDownloadLink(deps(), ctx, ref.id, { ip: "127.0.0.1", requestId: "r" }))).toMatch(/^409:file_not_ready/);
+    expect(await errCode(fileDownloadLink(deps(), ctx, ref.id, { ip: "127.0.0.1", requestId: "r" }))).toMatch(
+      /^409:file_not_ready/,
+    );
     expect(queue.sent.some((j) => j.name === "files.scan")).toBe(true);
     await drain();
     const after = await row(ref.id);
@@ -182,9 +211,17 @@ describe("quarantine and scan (FR-051a, TC-32)", () => {
     expect(r.scan_status).toBe("infected");
     expect(storage.files.has(r.storage_key)).toBe(false);
     expect(await errCode(readFileContent(deps(), ctx, ref.id))).toMatch(/^409:file_not_ready/);
-    const audit = await admin.selectFrom("audit_events").select(["action", "reason"]).where("target_id", "=", ref.id).execute();
+    const audit = await admin
+      .selectFrom("audit_events")
+      .select(["action", "reason"])
+      .where("target_id", "=", ref.id)
+      .execute();
     expect(audit.map((a) => a.action)).toContain("file.malware_detected");
-    const notes = await admin.selectFrom("in_app_notifications").select("kind").where("ref_id", "=", ref.id).execute();
+    const notes = await admin
+      .selectFrom("in_app_notifications")
+      .select("kind")
+      .where("ref_id", "=", ref.id)
+      .execute();
     expect(notes.map((n) => n.kind)).toContain("file.malware_detected");
   });
 
@@ -219,7 +256,10 @@ describe("quarantine and scan (FR-051a, TC-32)", () => {
     const previous = mode;
     const ctx = ctxOf(org.ownerUserId);
     const refs = [];
-    for (let i = 0; i < 3; i++) refs.push(await storeUpload(deps(), ctx, { purpose: "student_document", bytes: pdf(`song song ${i}`) }));
+    for (let i = 0; i < 3; i++)
+      refs.push(
+        await storeUpload(deps(), ctx, { purpose: "student_document", bytes: pdf(`song song ${i}`) }),
+      );
     const jobs = queue.sent.splice(0).filter((j) => j.name === "files.scan");
     expect(jobs).toHaveLength(3);
     inner.delegate = slow;
@@ -235,7 +275,9 @@ describe("quarantine and scan (FR-051a, TC-32)", () => {
     inFlight = 0;
     peak = 0;
     const two = limitScanner(slow, 2);
-    await Promise.all(Array.from({ length: 5 }, () => two.scan(Readable.from([Buffer.from("x")]), { timeoutMs: 1000 })));
+    await Promise.all(
+      Array.from({ length: 5 }, () => two.scan(Readable.from([Buffer.from("x")]), { timeoutMs: 1000 })),
+    );
     expect(peak).toBe(2);
   });
 });
@@ -246,10 +288,17 @@ describe("image normalization (FR-051, R2-10) — only after a clean verdict", (
     const ctx = ctxOf(org.ownerUserId);
     const withGps = await sharp({ create: { width: 16, height: 16, channels: 3, background: "#808080" } })
       .jpeg()
-      .withExif({ IFD0: { Copyright: "GIA LAP" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "10/1 46/1 0/1" } })
+      .withExif({
+        IFD0: { Copyright: "GIA LAP" },
+        IFD3: { GPSLatitudeRef: "N", GPSLatitude: "10/1 46/1 0/1" },
+      })
       .toBuffer();
     expect((await sharp(withGps).metadata()).exif).toBeDefined();
-    const ref = await storeUpload(deps(), ctx, { purpose: "student_document", bytes: withGps, declaredName: "anh.jpg" });
+    const ref = await storeUpload(deps(), ctx, {
+      purpose: "student_document",
+      bytes: withGps,
+      declaredName: "anh.jpg",
+    });
     // Run the scan only: verdict clean, but still pending until normalized.
     const scan = queue.sent.splice(0).find((j) => j.name === "files.scan")!;
     await runJob({ db: jobDb, ring: TEST_JOB_RING }, scan.data);
@@ -272,8 +321,18 @@ describe("image normalization (FR-051, R2-10) — only after a clean verdict", (
     mode = "normal";
     const ctx = ctxOf(org.ownerUserId);
     // Minimal ISO-BMFF header with the `heic` brand: detected by content as image/heic.
-    const heic = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic"), Buffer.from([0, 0, 0, 0]), Buffer.from("mif1heic"), Buffer.alloc(64)]);
-    const ref = await storeUpload(deps(), ctx, { purpose: "student_document", bytes: heic, declaredName: "IMG_0001.HEIC" });
+    const heic = Buffer.concat([
+      Buffer.from([0, 0, 0, 0x18]),
+      Buffer.from("ftypheic"),
+      Buffer.from([0, 0, 0, 0]),
+      Buffer.from("mif1heic"),
+      Buffer.alloc(64),
+    ]);
+    const ref = await storeUpload(deps(), ctx, {
+      purpose: "student_document",
+      bytes: heic,
+      declaredName: "IMG_0001.HEIC",
+    });
     expect((await row(ref.id)).content_type).toBe("image/heic");
     await drain();
     const r = await row(ref.id);
@@ -285,7 +344,9 @@ describe("image normalization (FR-051, R2-10) — only after a clean verdict", (
   it("child photo: consent M3 withdrawn before the write → stopped, nothing readable, content removed", async () => {
     mode = "normal";
     const ctx = ctxOf(org.ownerUserId);
-    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#00ff00" } }).png().toBuffer();
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#00ff00" } })
+      .png()
+      .toBuffer();
     const ref = await storeUpload(deps(), ctx, { purpose: "student_photo", bytes: png });
     photoConsentWithdrawn = true;
     try {
@@ -336,7 +397,9 @@ describe("ClamdScanner (INSTREAM) against a local simulated clamd", () => {
           const len = buf.readUInt32BE(off);
           if (len === 0) {
             const body = Buffer.concat(parts).toString("latin1");
-            sock.end(body.includes("EICAR-STANDARD") ? "stream: Eicar-Test-Signature FOUND\0" : "stream: OK\0");
+            sock.end(
+              body.includes("EICAR-STANDARD") ? "stream: Eicar-Test-Signature FOUND\0" : "stream: OK\0",
+            );
             return;
           }
           if (off + 4 + len > buf.length) return;

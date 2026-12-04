@@ -17,7 +17,8 @@ export interface BundleExporter {
 
 const bundleExporters = new Map<string, BundleExporter>();
 export function registerBundleExporter(def: BundleExporter): void {
-  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(def.key)) throw new Error(`invalid bundle key ${def.key}`);
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(def.key))
+    throw new Error(`invalid bundle key ${def.key}`);
   bundleExporters.set(def.key, def);
 }
 export function getBundleExporter(key: string): BundleExporter | undefined {

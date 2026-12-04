@@ -68,7 +68,11 @@ function assertExport(ctx: TenantContext, key: string): Exporter {
  */
 const exportFileRule = {
   maxBytes: 512 * 1024 * 1024,
-  contentTypes: ["text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip"],
+  contentTypes: [
+    "text/csv",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/zip",
+  ],
   scan: false,
   auditDownload: true,
   async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {

@@ -12,7 +12,13 @@ const t = (
   type: string,
   sensitivity: TimelineEventTypeDef["sensitivity"],
   allowedParams: string[] = [],
-): TimelineEventTypeDef => ({ type, ownerFeature: "002", sensitivity, summaryKey: `timeline.${type}`, allowedParams });
+): TimelineEventTypeDef => ({
+  type,
+  ownerFeature: "002",
+  sensitivity,
+  summaryKey: `timeline.${type}`,
+  allowedParams,
+});
 
 export const TIMELINE_TYPES_002: readonly TimelineEventTypeDef[] = [
   // Tạo hồ sơ; vòng đời theo học

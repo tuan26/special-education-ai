@@ -41,7 +41,8 @@ const purposes = new Map<string, FilePurposeRule>();
 export function registerFilePurpose(purpose: FilePurpose, rule: FilePurposeRule): void {
   const existing = purposes.get(purpose);
   if (existing?.scan && !rule.scan) throw new Error(`file purpose ${purpose}: scanning cannot be turned off`);
-  if (rule.maxBytes <= 0 || rule.contentTypes.length === 0) throw new Error(`file purpose ${purpose}: invalid rule`);
+  if (rule.maxBytes <= 0 || rule.contentTypes.length === 0)
+    throw new Error(`file purpose ${purpose}: invalid rule`);
   purposes.set(purpose, rule);
 }
 

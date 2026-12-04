@@ -9,7 +9,14 @@ import { newId } from "../../../shared/ids.ts";
 import type { TenantContext } from "../../authz/index.ts";
 import { enqueueTenantJob, type JobQueue } from "../jobs/jobs.ts";
 import type { JobKeyRing } from "../jobs/signing.ts";
-import { finalKey, getFilePurpose, isReadable, quarantineKey, type FilePurpose, type FileRow } from "./purposes.ts";
+import {
+  finalKey,
+  getFilePurpose,
+  isReadable,
+  quarantineKey,
+  type FilePurpose,
+  type FileRow,
+} from "./purposes.ts";
 import type { FileStorage } from "./storage.ts";
 
 /**
@@ -126,7 +133,8 @@ export async function storeUploads(
   const checked = [];
   for (const i of inputs) checked.push(await inspectUpload(purpose, i));
   const out: FileRef[] = [];
-  for (const c of checked) out.push(await persist(deps, ctx, purpose, rule.scan, c.data, c.contentType, opts.trx));
+  for (const c of checked)
+    out.push(await persist(deps, ctx, purpose, rule.scan, c.data, c.contentType, opts.trx));
   return out;
 }
 
@@ -174,9 +182,16 @@ async function persist(
   // Enqueued after the insert. When the caller's transaction is still open, the scan job retries until the
   // row is visible (handler throws `file_not_visible_yet`, pg-boss retries with backoff).
   if (scan)
-    await enqueueTenantJob(deps.jobs.queue, deps.jobs.ring, ctx, SCAN_JOB, { fileId: id, attempt: 1 }, {
-      idempotencyKey: `${SCAN_JOB}:${id}:1`,
-    });
+    await enqueueTenantJob(
+      deps.jobs.queue,
+      deps.jobs.ring,
+      ctx,
+      SCAN_JOB,
+      { fileId: id, attempt: 1 },
+      {
+        idempotencyKey: `${SCAN_JOB}:${id}:1`,
+      },
+    );
   return { id, purpose, contentType, sizeBytes: data.length, scanStatus: scan ? "pending" : "not_required" };
 }
 
@@ -216,7 +231,8 @@ export async function readFileContent(
         .where("deleted_at", "is", null)
         .executeTakeFirst();
       const rule = file && getFilePurpose(file.purpose);
-      if (!file || !rule || !(await rule.canRead(trx, ctx, file, { now: deps.clock.now() }))) throw NotFoundError();
+      if (!file || !rule || !(await rule.canRead(trx, ctx, file, { now: deps.clock.now() })))
+        throw NotFoundError();
       return (await readFileContentTx(trx, deps.files.storage, fileId)).content;
     },
   );

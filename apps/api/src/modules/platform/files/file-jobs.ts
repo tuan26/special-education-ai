@@ -40,7 +40,9 @@ export interface FileJobDeps {
   scanTimeoutMs?: number;
   maxAttempts?: number;
   appEnv: "development" | "test" | "staging" | "production";
-  decodeHeic?: (input: { buffer: Buffer }) => Promise<{ width: number; height: number; data: Uint8ClampedArray }>;
+  decodeHeic?: (input: {
+    buffer: Buffer;
+  }) => Promise<{ width: number; height: number; data: Uint8ClampedArray }>;
   /** Operator alert on malware (FR-055); defaults to nothing besides the audit event. */
   onMalware?: (info: { organizationId: string; fileId: string }) => void;
   now?: () => Date;
@@ -74,12 +76,16 @@ export function registerFileJobs(deps: FileJobDeps): void {
   };
   const notify = async (trx: Transaction<DB>, f: FileRow, kind: NotificationKind) => {
     if (f.created_by)
-      await notifyUser(trx, { organizationId: f.organization_id }, {
-        userId: f.created_by,
-        kind,
-        refType: "file",
-        refId: f.id,
-      }).catch(() => undefined);
+      await notifyUser(
+        trx,
+        { organizationId: f.organization_id },
+        {
+          userId: f.created_by,
+          kind,
+          refType: "file",
+          refId: f.id,
+        },
+      ).catch(() => undefined);
   };
   const enqueueAgain = (job: JobRunContext, name: string, payload: object, key: string) =>
     enqueueTenantJob(
@@ -159,7 +165,12 @@ export function registerFileJobs(deps: FileJobDeps): void {
           .where("id", "=", f.id)
           .execute();
         if (attempts < maxAttempts)
-          await enqueueAgain(job, SCAN_JOB, { fileId: f.id, attempt: attempts + 1 }, `${SCAN_JOB}:${f.id}:${attempts + 1}`);
+          await enqueueAgain(
+            job,
+            SCAN_JOB,
+            { fileId: f.id, attempt: attempts + 1 },
+            `${SCAN_JOB}:${f.id}:${attempts + 1}`,
+          );
         else await notify(trx, f, "file.scan_failed");
         return;
       }

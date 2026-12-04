@@ -62,7 +62,10 @@ beforeAll(async () => {
     key: "test.bundle",
     action: "export.audit_events",
     async *build(_trx, ctx, params) {
-      yield { path: "student.json", content: Buffer.from(JSON.stringify({ params, by: ctx.userId, note: "GIẢ LẬP" })) };
+      yield {
+        path: "student.json",
+        content: Buffer.from(JSON.stringify({ params, by: ctx.userId, note: "GIẢ LẬP" })),
+      };
       yield { path: "bang/ds.csv", content: Readable.from([Buffer.from("cot\n1\n")]) };
     },
   });
@@ -91,10 +94,18 @@ describe("registerBundleExporter / requestBundleExport", () => {
     expect(status).toBe("queued");
     expect(env.queue.sent.some((j) => j.name === "export.bundle")).toBe(true);
     await env.drain();
-    const exp = await admin.selectFrom("data_exports").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+    const exp = await admin
+      .selectFrom("data_exports")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     expect(exp.status).toBe("ready");
     expect(exp.format).toBe("zip");
-    const file = await admin.selectFrom("file_objects").selectAll().where("id", "=", exp.file_object_id!).executeTakeFirstOrThrow();
+    const file = await admin
+      .selectFrom("file_objects")
+      .selectAll()
+      .where("id", "=", exp.file_object_id!)
+      .executeTakeFirstOrThrow();
     expect(file.purpose).toBe("student_bundle_export");
     expect(file.storage_key).toBe(`org/${org.orgId}/student_bundle_export/${file.id}`);
     expect(exp.expires_at!.getTime() - exp.completed_at!.getTime()).toBe(24 * 3600_000);
@@ -108,7 +119,9 @@ describe("registerBundleExporter / requestBundleExport", () => {
     expect(Object.keys(entries).sort()).toEqual(["bang/ds.csv", "student.json"]);
     expect(JSON.parse(entries["student.json"]!).params.studentId).toBe(org.branchA);
     expect(
-      (await admin.selectFrom("audit_events").select("action").where("target_id", "=", id).execute()).map((r) => r.action),
+      (await admin.selectFrom("audit_events").select("action").where("target_id", "=", id).execute()).map(
+        (r) => r.action,
+      ),
     ).toEqual(expect.arrayContaining(["export.requested", "export.downloaded"]));
 
     const manager = await signIn(admin, new Browser(env.app), env.clock, org.managerAUserId);
@@ -124,14 +137,28 @@ describe("registerBundleExporter / requestBundleExport", () => {
 
   it("refuses callers without the exporter's action, unknown keys, and unsafe paths inside the archive", async () => {
     await expect(
-      requestBundleExport(deps(), ctxOf(org.teacherAUserId, "teacher"), { exportKey: "test.bundle", params: {} }, meta),
+      requestBundleExport(
+        deps(),
+        ctxOf(org.teacherAUserId, "teacher"),
+        { exportKey: "test.bundle", params: {} },
+        meta,
+      ),
     ).rejects.toThrow();
     await expect(
       requestBundleExport(deps(), ctxOf(org.ownerUserId), { exportKey: "nope.bundle", params: {} }, meta),
     ).rejects.toThrow();
-    const { id } = await requestBundleExport(deps(), ctxOf(org.ownerUserId), { exportKey: "test.evil", params: {} }, meta);
+    const { id } = await requestBundleExport(
+      deps(),
+      ctxOf(org.ownerUserId),
+      { exportKey: "test.evil", params: {} },
+      meta,
+    );
     await env.drain().catch(() => undefined);
-    const exp = await admin.selectFrom("data_exports").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+    const exp = await admin
+      .selectFrom("data_exports")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     expect(exp.status).toBe("failed");
     expect(exp.file_object_id).toBeNull();
   });
@@ -150,7 +177,11 @@ describe("registerBundleExporter / requestBundleExport", () => {
       .where("role", "=", "branch_manager")
       .execute();
     await env.drain();
-    const exp = await admin.selectFrom("data_exports").select(["status", "file_object_id"]).where("id", "=", id).executeTakeFirstOrThrow();
+    const exp = await admin
+      .selectFrom("data_exports")
+      .select(["status", "file_object_id"])
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     expect(exp.status).not.toBe("ready");
     expect(exp.file_object_id).toBeNull();
   });

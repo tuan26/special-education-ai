@@ -21,7 +21,11 @@ let org: OrgFixture;
 let staff: StaffFixture;
 let studentId: string;
 
-const ctxOf = (userId: string, activeRole: TenantContext["activeRole"], branchId?: string): TenantContext => ({
+const ctxOf = (
+  userId: string,
+  activeRole: TenantContext["activeRole"],
+  branchId?: string,
+): TenantContext => ({
   userId,
   organizationId: org.orgId,
   activeRole,
@@ -32,16 +36,19 @@ const ctxOf = (userId: string, activeRole: TenantContext["activeRole"], branchId
 });
 const deps = { db: appDb };
 const append = (ctx: TenantContext, type: string, params?: Record<string, string | number>) =>
-  withDbContext(appDb, { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole }, (trx) =>
-    appendTimelineEvent(trx, ctx, {
-      type,
-      studentId,
-      occurredOn: "2026-11-20",
-      source: "SYSTEM",
-      refType: "student",
-      refId: studentId,
-      ...(params ? { params } : {}),
-    }),
+  withDbContext(
+    appDb,
+    { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+    (trx) =>
+      appendTimelineEvent(trx, ctx, {
+        type,
+        studentId,
+        occurredOn: "2026-11-20",
+        source: "SYSTEM",
+        refType: "student",
+        refId: studentId,
+        ...(params ? { params } : {}),
+      }),
   );
 
 beforeAll(async () => {
@@ -90,7 +97,13 @@ describe("registry (FR-045, FR-046)", () => {
       }),
     ).toThrow();
     expect(() =>
-      registerTimelineEventType({ type: "Bad Type", ownerFeature: "002", sensitivity: "S0", summaryKey: "x.y.z", allowedParams: [] }),
+      registerTimelineEventType({
+        type: "Bad Type",
+        ownerFeature: "002",
+        sensitivity: "S0",
+        summaryKey: "x.y.z",
+        allowedParams: [],
+      }),
     ).toThrow();
   });
 });
@@ -105,11 +118,17 @@ describe("append (FR-045, FR-049)", () => {
   it("the database never stores S3 events and rejects UPDATE/DELETE (append-only trigger)", async () => {
     const owner = ctxOf(org.ownerUserId, "owner");
     await append(owner, "student.profile.created");
-    const ev = await admin.selectFrom("timeline_events").select("id").where("student_id", "=", studentId).executeTakeFirstOrThrow();
+    const ev = await admin
+      .selectFrom("timeline_events")
+      .select("id")
+      .where("student_id", "=", studentId)
+      .executeTakeFirstOrThrow();
     await expect(
       sql`update timeline_events set summary_key = 'timeline.changed' where id = ${ev.id}`.execute(admin),
     ).rejects.toThrow(/append-only/);
-    await expect(sql`delete from timeline_events where id = ${ev.id}`.execute(admin)).rejects.toThrow(/append-only/);
+    await expect(sql`delete from timeline_events where id = ${ev.id}`.execute(admin)).rejects.toThrow(
+      /append-only/,
+    );
     await expect(
       sql`insert into timeline_events (id, organization_id, student_id, event_type, owner_feature, occurred_on, sensitivity,
             source_code, summary_key) values (gen_random_uuid(), ${org.orgId}, ${studentId}, 'student.secret.added', '002',
@@ -132,14 +151,22 @@ describe("query (FR-048): filtered by the viewer's levels, hidden entirely", () 
     const tTypes = t.items.map((i) => i.type);
     expect(tTypes).toContain("student.assignment.started");
     expect(tTypes).toContain("student.milestone.recorded");
-    for (const hidden of ["student.consent.recorded", "student.profile.family_updated", "student.assessment.added"])
+    for (const hidden of [
+      "student.consent.recorded",
+      "student.profile.family_updated",
+      "student.assessment.added",
+    ])
       expect(tTypes).not.toContain(hidden);
     expect(Object.keys(t)).toEqual(["items", "nextCursor"]);
     expect(JSON.stringify(t)).not.toMatch(/consent|assessment|family/);
 
     const m = await queryTimeline(deps, owner, studentId, {});
     const mTypes = m.items.map((i) => i.type);
-    for (const seen of ["student.consent.recorded", "student.profile.family_updated", "student.assessment.added"])
+    for (const seen of [
+      "student.consent.recorded",
+      "student.profile.family_updated",
+      "student.assessment.added",
+    ])
       expect(mTypes).toContain(seen);
 
     const filtered = await queryTimeline(deps, owner, studentId, { types: ["student.consent.recorded"] });

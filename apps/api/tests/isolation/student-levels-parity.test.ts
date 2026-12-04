@@ -3,7 +3,11 @@ import { uuidv7 } from "uuidv7";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withDbContext } from "../../src/db/context.ts";
 import type { TenantContext } from "../../src/modules/authz/index.ts";
-import { getStudentLevels } from "../../src/modules/students/access/assert.ts";
+import {
+  assertStudentLevel,
+  getStudentLevels,
+  studentSubjectAccessProvider,
+} from "../../src/modules/students/access/assert.ts";
 import { type AccessLevel, computeStudentLevels } from "../../src/modules/students/access/levels.ts";
 import { dbAs } from "../support/db.ts";
 import { addMember, createOrg, createUser, type OrgFixture } from "../support/fixtures.ts";
@@ -39,7 +43,8 @@ async function membershipOf(userId: string): Promise<string> {
   ).id;
 }
 
-async function staff(key: RelationKey, role: Parameters<typeof addMember>[2][number]["role"], branchId?: string) {
+type OrgRoleName = "owner" | "branch_manager" | "specialist" | "teacher" | "parent" | "admin_staff";
+async function staff(key: RelationKey, role: OrgRoleName, branchId?: string) {
   const userId = await createUser(admin, `par-${key}`);
   const membershipId = await addMember(admin, org.orgId, userId, [{ role, branchId }]);
   users[key] = { userId, membershipId };
@@ -391,4 +396,58 @@ describe("app_student_levels ↔ computeStudentLevels parity (T010)", () => {
       expect(mismatches).toEqual([]);
     });
   }
+});
+
+describe("assertStudentLevel / SubjectAccessProvider \"student\" (T028, FR-022, FR-025)", () => {
+  const tenantOf = (k: RelationKey): TenantContext =>
+    ({
+      userId: users[k].userId,
+      organizationId: org.orgId,
+      activeRole: RELATION_ROLE[k],
+      scopes: [],
+      requestId: "assert-level",
+      mfaVerified: true,
+      lastAuthAt: new Date(),
+    }) as unknown as TenantContext;
+
+  it("passes when the level is held; otherwise 404 (like a missing child) + audit access.denied on the child", async () => {
+    const sid = children.get("status-active")!;
+    await expect(assertStudentLevel(appUser, tenantOf("t_lead"), sid, "S2")).resolves.toBeUndefined();
+    const err = await assertStudentLevel(appUser, tenantOf("t_lead"), sid, "S1").catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 404, code: "not_found", audited: true });
+    const missing = await assertStudentLevel(appUser, tenantOf("t_lead"), uuidv7(), "S0").catch((e: unknown) => e);
+    expect(missing).toMatchObject({ status: 404, code: "not_found" });
+    const audit = await admin
+      .selectFrom("audit_events")
+      .select(["action", "outcome", "reason", "target_type", "actor_user_id"])
+      .where("target_id", "=", sid)
+      .execute();
+    expect(audit).toEqual([
+      { action: "access.denied", outcome: "denied", reason: "student_level:S1", target_type: "student", actor_user_id: users.t_lead.userId },
+    ]);
+  });
+
+  it("losing the assignment takes effect on the very next check (no cache, SC-004)", async () => {
+    const sid = children.get("status-paused")!;
+    await expect(assertStudentLevel(appUser, tenantOf("t_assigned"), sid, "S2")).resolves.toBeUndefined();
+    await admin
+      .updateTable("student_assignments")
+      .set({ ends_on: sql`current_date`, end_reason_code: "manual" })
+      .where("student_id", "=", sid)
+      .where("membership_id", "=", users.t_assigned.membershipId)
+      .execute();
+    await expect(assertStudentLevel(appUser, tenantOf("t_assigned"), sid, "S2")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("provider answers \"student:<level>\" actions and denies anything else", async () => {
+    const sid = children.get("status-active")!;
+    const p = studentSubjectAccessProvider(appUser);
+    expect(p.subjectType).toBe("student");
+    expect(await p.canAccess(tenantOf("sp_lead"), sid, "student:S3")).toBe(true);
+    expect(await p.canAccess(tenantOf("sp_consult"), sid, "student:S3")).toBe(false);
+    expect(await p.canAccess(tenantOf("parent_ok"), sid, "student:P0")).toBe(true);
+    expect(await p.canAccess(tenantOf("parent_ok"), sid, "student:S0")).toBe(false);
+    expect(await p.canAccess(tenantOf("owner"), sid, "profile.read")).toBe(false);
+    expect(await p.canAccess(tenantOf("owner"), "not-a-uuid", "student:S0")).toBe(false);
+  });
 });

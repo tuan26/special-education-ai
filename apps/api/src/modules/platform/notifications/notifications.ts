@@ -80,8 +80,7 @@ export async function notifyUser(
 }
 
 type Deps = { db: Kysely<DB> };
-const own = (deps: Deps, ctx: TenantContext) =>
-  ({ organizationId: ctx.organizationId, userId: ctx.userId }) as const;
+const own = (ctx: TenantContext) => ({ organizationId: ctx.organizationId, userId: ctx.userId }) as const;
 
 export async function listMyNotifications(
   deps: Deps,
@@ -89,8 +88,9 @@ export async function listMyNotifications(
   q: { cursor?: string; limit?: number; unreadOnly?: boolean } = {},
 ) {
   const limit = Math.min(Math.max(q.limit ?? 20, 1), 100);
-  if (q.cursor && !UUID_RE.test(q.cursor)) throw ValidationError([{ path: "cursor", message: "Không hợp lệ" }]);
-  return withDbContext(deps.db, own(deps, ctx), async (trx) => {
+  if (q.cursor && !UUID_RE.test(q.cursor))
+    throw ValidationError([{ path: "cursor", message: "Không hợp lệ" }]);
+  return withDbContext(deps.db, own(ctx), async (trx) => {
     let query = trx
       .selectFrom("in_app_notifications")
       .select(["id", "kind", "ref_type", "ref_id", "created_at", "read_at"])
@@ -131,8 +131,12 @@ export async function listMyNotifications(
 }
 
 /** Idempotent; another user's (or organization's) notification is indistinguishable from a missing one. */
-export async function markNotificationRead(deps: Deps & { clock: { now(): Date } }, ctx: TenantContext, id: string) {
-  await withDbContext(deps.db, own(deps, ctx), async (trx) => {
+export async function markNotificationRead(
+  deps: Deps & { clock: { now(): Date } },
+  ctx: TenantContext,
+  id: string,
+) {
+  await withDbContext(deps.db, own(ctx), async (trx) => {
     const n = await trx
       .selectFrom("in_app_notifications")
       .select(["id", "read_at"])

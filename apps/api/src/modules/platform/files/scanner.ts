@@ -102,7 +102,9 @@ export function limitScanner(scanner: MalwareScanner, max: number): MalwareScann
   let active = 0;
   const waiting: (() => void)[] = [];
   const acquire = () =>
-    active < max ? (active++, Promise.resolve()) : new Promise<void>((r) => waiting.push(() => (active++, r())));
+    active < max
+      ? (active++, Promise.resolve())
+      : new Promise<void>((r) => waiting.push(() => (active++, r())));
   const release = () => {
     active--;
     waiting.shift()?.();

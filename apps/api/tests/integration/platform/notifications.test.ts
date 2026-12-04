@@ -24,7 +24,9 @@ const ctxOf = (o: OrgFixture, userId: string): TenantContext => ({
   lastAuthAt: new Date(),
 });
 const notify = (o: OrgFixture, from: string, input: Parameters<typeof notifyUser>[2]) =>
-  withDbContext(appDb, { organizationId: o.orgId, userId: from }, (trx) => notifyUser(trx, ctxOf(o, from), input));
+  withDbContext(appDb, { organizationId: o.orgId, userId: from }, (trx) =>
+    notifyUser(trx, ctxOf(o, from), input),
+  );
 
 beforeAll(async () => {
   a = await createOrg(admin, "NotiA");
@@ -46,29 +48,63 @@ describe("notifyUser", () => {
   });
 
   it("notifies an active member of the same organization; refuses unknown kinds, non-members, other tenants", async () => {
-    await notify(a, a.ownerUserId, { userId: a.teacherAUserId, kind: "import.finished", refType: "import_batch", refId: a.branchA });
+    await notify(a, a.ownerUserId, {
+      userId: a.teacherAUserId,
+      kind: "import.finished",
+      refType: "import_batch",
+      refId: a.branchA,
+    });
     expect(
-      await admin.selectFrom("in_app_notifications").select("kind").where("user_id", "=", a.teacherAUserId).execute(),
+      await admin
+        .selectFrom("in_app_notifications")
+        .select("kind")
+        .where("user_id", "=", a.teacherAUserId)
+        .execute(),
     ).toHaveLength(1);
     await expect(
-      notify(a, a.ownerUserId, { userId: a.teacherAUserId, kind: "made.up_kind" as never, refType: "x_y", refId: a.branchA }),
+      notify(a, a.ownerUserId, {
+        userId: a.teacherAUserId,
+        kind: "made.up_kind" as never,
+        refType: "x_y",
+        refId: a.branchA,
+      }),
     ).rejects.toThrow();
     // A user of org B is not a member of org A.
     await expect(
-      notify(a, a.ownerUserId, { userId: b.teacherAUserId, kind: "import.finished", refType: "import_batch", refId: a.branchA }),
+      notify(a, a.ownerUserId, {
+        userId: b.teacherAUserId,
+        kind: "import.finished",
+        refType: "import_batch",
+        refId: a.branchA,
+      }),
     ).rejects.toThrow();
     const deactivated = await createUser(admin, "NotiOff");
     await addMember(admin, a.orgId, deactivated, [{ role: "teacher", branchId: a.branchA }], "deactivated");
     await expect(
-      notify(a, a.ownerUserId, { userId: deactivated, kind: "import.finished", refType: "import_batch", refId: a.branchA }),
+      notify(a, a.ownerUserId, {
+        userId: deactivated,
+        kind: "import.finished",
+        refType: "import_batch",
+        refId: a.branchA,
+      }),
     ).rejects.toThrow();
   });
 });
 
 describe("GET /me/notifications, POST /me/notifications/:id/read", () => {
   it("lists only the caller's own notifications with template text; marks read; others' ids → 404", async () => {
-    await notify(a, a.ownerUserId, { userId: a.managerAUserId, kind: "transfer.pending", refType: "branch_transfer", refId: a.branchB });
-    await notify(b, b.ownerUserId, { userId: b.managerAUserId, kind: "transfer.pending", refType: "branch_transfer", refId: b.branchB });
+    await notify(a, a.ownerUserId, {
+      userId: a.managerAUserId,
+      kind: "transfer.pending",
+      refType: "branch_transfer",
+      refId: a.branchB,
+    });
+    await notify(b, b.ownerUserId, {
+      userId: b.managerAUserId,
+      kind: "transfer.pending",
+      refType: "branch_transfer",
+      refId: b.branchB,
+    });
     const managerA = await signIn(admin, new Browser(env.app), env.clock, a.managerAUserId);
     const list = await managerA.get("/api/v1/me/notifications");
     expect(list.statusCode, list.body).toBe(200);
@@ -89,7 +125,11 @@ describe("GET /me/notifications, POST /me/notifications/:id/read", () => {
     expect(after.items[0]!.readAt).not.toBeNull();
 
     const foreignId = (
-      await admin.selectFrom("in_app_notifications").select("id").where("user_id", "=", b.managerAUserId).executeTakeFirstOrThrow()
+      await admin
+        .selectFrom("in_app_notifications")
+        .select("id")
+        .where("user_id", "=", b.managerAUserId)
+        .executeTakeFirstOrThrow()
     ).id;
     expect((await managerA.post(`/api/v1/me/notifications/${foreignId}/read`, {})).statusCode).toBe(404);
     const colleague = await signIn(admin, new Browser(env.app), env.clock, a.teacherAUserId);

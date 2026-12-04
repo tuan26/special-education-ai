@@ -89,7 +89,8 @@ export interface TimelineFilter {
   limit?: number;
 }
 
-const encodeCursor = (occurredOn: string, id: string) => Buffer.from(`${occurredOn}|${id}`).toString("base64url");
+const encodeCursor = (occurredOn: string, id: string) =>
+  Buffer.from(`${occurredOn}|${id}`).toString("base64url");
 function decodeCursor(c: string): { occurredOn: string; id: string } {
   const [occurredOn, id] = Buffer.from(c, "base64url").toString("utf8").split("|");
   if (!occurredOn || !id || !DATE_RE.test(occurredOn) || !UUID_RE.test(id))
@@ -105,7 +106,8 @@ export async function queryTimeline(
   f: TimelineFilter,
 ): Promise<{ items: TimelineEventView[]; nextCursor: string | null }> {
   if (!UUID_RE.test(studentId) || !can(ctx, "timeline.read").allowed) throw NotFoundError();
-  for (const d of [f.from, f.to]) if (d && !DATE_RE.test(d)) throw ValidationError([{ path: "date", message: "Không hợp lệ" }]);
+  for (const d of [f.from, f.to])
+    if (d && !DATE_RE.test(d)) throw ValidationError([{ path: "date", message: "Không hợp lệ" }]);
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 100);
   const cursor = f.cursor ? decodeCursor(f.cursor) : null;
   return withDbContext(
@@ -114,7 +116,9 @@ export async function queryTimeline(
     async (trx) => {
       // Levels from the database function (same rules as computeStudentLevels, T010 parity).
       // TODO(T028): switch to students/access getStudentLevels once lane B1's interface is final.
-      const { rows } = await sql<{ levels: string[] | null }>`select app_student_levels(${studentId}::uuid) as levels`.execute(trx);
+      const { rows } = await sql<{
+        levels: string[] | null;
+      }>`select app_student_levels(${studentId}::uuid) as levels`.execute(trx);
       const levels = (rows[0]?.levels ?? []).filter((l): l is TimelineSensitivity =>
         (TIMELINE_LEVELS as readonly string[]).includes(l),
       );
@@ -162,15 +166,15 @@ export async function queryTimeline(
           recordedAt: r.recorded_at,
           source: r.source_code,
           summaryKey: r.summary_key,
-          params: (typeof r.summary_params === "string" ? JSON.parse(r.summary_params) : r.summary_params) as Record<
-            string,
-            string | number
-          >,
+          params: (typeof r.summary_params === "string"
+            ? JSON.parse(r.summary_params)
+            : r.summary_params) as Record<string, string | number>,
           refType: r.ref_type,
           refId: r.ref_id,
           domainCode: r.domain_code,
         })),
-        nextCursor: found.length > limit && last ? encodeCursor(toDateString(last.occurred_on), last.id) : null,
+        nextCursor:
+          found.length > limit && last ? encodeCursor(toDateString(last.occurred_on), last.id) : null,
       };
     },
   );

@@ -26,9 +26,11 @@ const types = new Map<string, TimelineEventTypeDef>();
 export function registerTimelineEventType(def: TimelineEventTypeDef): void {
   if (!TYPE_RE.test(def.type)) throw new Error(`invalid timeline type ${def.type}`);
   if (!/^[0-9]{3}$/.test(def.ownerFeature)) throw new Error(`invalid owner feature for ${def.type}`);
-  if (!SENSITIVITIES.includes(def.sensitivity)) throw new Error(`timeline type ${def.type}: sensitivity ${def.sensitivity} not allowed`);
+  if (!SENSITIVITIES.includes(def.sensitivity))
+    throw new Error(`timeline type ${def.type}: sensitivity ${def.sensitivity} not allowed`);
   if (!KEY_RE.test(def.summaryKey)) throw new Error(`invalid summary key for ${def.type}`);
-  if (def.allowedParams.some((p) => !PARAM_RE.test(p))) throw new Error(`invalid parameter name for ${def.type}`);
+  if (def.allowedParams.some((p) => !PARAM_RE.test(p)))
+    throw new Error(`invalid parameter name for ${def.type}`);
   const existing = types.get(def.type);
   if (existing && (existing.sensitivity !== def.sensitivity || existing.ownerFeature !== def.ownerFeature))
     throw new Error(`timeline type ${def.type} already registered differently`);
