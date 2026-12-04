@@ -8,6 +8,8 @@ import {
   readSignedFile,
   getExport,
   listOwnExports,
+  listMyNotifications,
+  markNotificationRead,
   requestExport,
 } from "./modules/platform/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
@@ -56,6 +58,22 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         .header("Content-Type", f.contentType)
         .header("Content-Disposition", `attachment; filename="${f.fileName.replace(/[^\w.-]/g, "_")}"`)
         .send(f.data);
+    });
+
+    // 002 T031 (R2-18): in-app notifications of the signed-in user in the current organization.
+    r.get("/api/v1/me/notifications", async (req) => {
+      const q = z
+        .object({
+          cursor: z.uuid().optional(),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+          unreadOnly: z.enum(["true", "false"]).optional(),
+        })
+        .parse(req.query);
+      return listMyNotifications(deps, ctx(req), { ...q, unreadOnly: q.unreadOnly === "true" });
+    });
+    r.post("/api/v1/me/notifications/:id/read", async (req, reply) => {
+      await markNotificationRead(deps, ctx(req), z.object({ id: z.uuid() }).parse(req.params).id);
+      return reply.code(204).send();
     });
 
     r.get("/api/v1/exports", async (req) => listOwnExports(deps, ctx(req)));

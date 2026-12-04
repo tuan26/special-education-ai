@@ -413,6 +413,63 @@ const FUNCTIONS = `
       AND consent_state_internal(p_student, p_purpose) IN ('withdrawn', 'conflict')
       AND consent_withdrawal_handler(p_student, p_purpose) IS DISTINCT FROM app_current_user() $$;
 
+  -- Facts loader for the TypeScript twin computeStudentLevels (T028; added in Phase 2B): the application role cannot
+  -- read students/assignments/consent under per-child RLS before it knows the levels, so the facts about THE CALLER
+  -- and the child are returned here as raw values (no names, no content); the RULE is evaluated in TypeScript
+  -- independently of app_student_levels (parity T010). Nothing beyond "not covered" is returned when the caller's
+  -- membership/role does not reach the child's current branch.
+  CREATE FUNCTION app_student_access_facts(p_student uuid)
+  RETURNS TABLE (found boolean, enrollment_status text, membership_active boolean, role_covers_branch boolean,
+    care_roles text[], session_valid boolean, parent_link_verified boolean, m1_state text, m2_state text,
+    m1_handler boolean, m2_handler boolean)
+  LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  DECLARE
+    v_org uuid := app_current_org();
+    v_user uuid := app_current_user();
+    v_role text := app_current_role();
+    v_branch uuid;
+    v_status enrollment_status;
+    v_member uuid;
+  BEGIN
+    IF session_user NOT IN ('app_user', 'app_job') OR v_org IS NULL OR v_user IS NULL OR v_role IS NULL THEN
+      RETURN QUERY SELECT false, NULL::text, false, false, '{}'::text[], false, false, 'none', 'none', false, false;
+      RETURN;
+    END IF;
+    SELECT s.current_branch_id, s.enrollment_status INTO v_branch, v_status
+      FROM students s WHERE s.id = p_student AND s.organization_id = v_org;
+    IF NOT FOUND THEN
+      RETURN QUERY SELECT false, NULL::text, false, false, '{}'::text[], false, false, 'none', 'none', false, false;
+      RETURN;
+    END IF;
+    SELECT m.id INTO v_member FROM memberships m JOIN organizations o ON o.id = m.organization_id
+      WHERE m.organization_id = v_org AND m.user_id = v_user AND m.status = 'active' AND o.status = 'active';
+    IF v_member IS NULL THEN
+      RETURN QUERY SELECT true, NULL::text, false, false, '{}'::text[], false, false, 'none', 'none', false, false;
+      RETURN;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM role_assignments ra WHERE ra.membership_id = v_member AND ra.role = v_role
+                   AND ra.revoked_at IS NULL AND (ra.branch_id IS NULL OR ra.branch_id = v_branch)) THEN
+      RETURN QUERY SELECT true, NULL::text, true, false, '{}'::text[], false, false, 'none', 'none', false, false;
+      RETURN;
+    END IF;
+    RETURN QUERY SELECT true, v_status::text, true, true,
+      coalesce((SELECT array_agg(DISTINCT a.care_role::text) FROM student_assignments a
+        WHERE a.student_id = p_student AND a.membership_id = v_member AND a.ends_on IS NULL
+          AND a.starts_on <= current_date), '{}'::text[]),
+      EXISTS (SELECT 1 FROM sensitive_access_sessions x
+        WHERE x.organization_id = v_org AND x.user_id = v_user AND x.student_id = p_student AND x.active_role = v_role
+          AND x.ended_at IS NULL AND x.started_at <= now() AND now() < x.expires_at),
+      EXISTS (SELECT 1 FROM guardian_account_links l JOIN guardian_relationships r ON r.id = l.relationship_id
+        WHERE l.membership_id = v_member AND l.status = 'verified' AND r.student_id = p_student
+          AND r.status = 'active' AND r.verification_status = 'verified'),
+      consent_state_internal(p_student, 'M1_EDUCATION_RECORD'),
+      consent_state_internal(p_student, 'M2_HEALTH_RECORD'),
+      consent_withdrawal_handler(p_student, 'M1_EDUCATION_RECORD') IS NOT DISTINCT FROM v_user,
+      consent_withdrawal_handler(p_student, 'M2_HEALTH_RECORD') IS NOT DISTINCT FROM v_user;
+  END $$;
+  REVOKE ALL ON FUNCTION app_student_access_facts(uuid) FROM PUBLIC;
+  GRANT EXECUTE ON FUNCTION app_student_access_facts(uuid) TO app_user, app_job;
+
   REVOKE ALL ON FUNCTION app_student_levels(uuid), app_student_base_levels(uuid), app_acting_as(text[]),
     app_acting_in_branch(uuid, text[]), app_has_care_role(uuid, text), app_guardian_visible(uuid),
     app_is_own_parent_link(uuid), app_student_purpose_blocked(uuid, text) FROM PUBLIC;
@@ -531,6 +588,7 @@ export async function down(db: Kysely<unknown>): Promise<void> {
     DROP FUNCTION IF EXISTS students_job_expire_transfers();
     DROP FUNCTION IF EXISTS students_job_purge_drafts();
     DROP FUNCTION IF EXISTS students_job_guard();
+    DROP FUNCTION IF EXISTS app_student_access_facts(uuid);
     DROP FUNCTION IF EXISTS app_student_purpose_blocked(uuid, text);
     DROP FUNCTION IF EXISTS app_is_own_parent_link(uuid);
     DROP FUNCTION IF EXISTS app_guardian_visible(uuid);
