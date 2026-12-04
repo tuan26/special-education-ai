@@ -12,7 +12,10 @@ test("danh sách, tạo hồ sơ, chi tiết", async ({ page }, info) => {
   await shot(page, info, G, "01-danh-sach-quan-ly", { full: true });
 
   await page.getByRole("button", { name: "Thiếu thông tin", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Thiếu thông tin", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Thiếu thông tin", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.waitForTimeout(400);
   await shot(page, info, G, "02-loc-thieu-thong-tin");
 

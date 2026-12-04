@@ -58,10 +58,10 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
   const canAssign = session.permissions.includes("assignment.manage");
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <Link
         href="/hoc-sinh"
-        className="inline-flex min-h-12 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline"
+        className="-my-2 inline-flex min-h-12 w-fit items-center gap-2 text-sm font-semibold text-brand hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden />
         {d.back}

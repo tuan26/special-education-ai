@@ -22,11 +22,13 @@ test("quản lý: phân công giáo viên/chuyên gia", async ({ page }, info) =
   await page.goto(`/hoc-sinh/${BAO_ID}/phan-cong`);
   await expect(page.getByRole("heading", { name: "Đang phụ trách" })).toBeVisible();
   await page.getByLabel("Vai trò phụ trách").selectOption({ label: "Chuyên gia tư vấn" });
-  await page.getByLabel("Người phụ trách", { exact: true }).selectOption("00000000-0000-7002-8000-000000000812");
+  await page
+    .getByLabel("Người phụ trách", { exact: true })
+    .selectOption("00000000-0000-7002-8000-000000000812");
   await shot(page, info, G, "03-phan-cong", { full: true });
 
   await page.getByRole("button", { name: /^Kết thúc Cô Mai Anh/ }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.waitForTimeout(300);
-  await shot(page, info, G, "04-ket-thuc-phan-cong-xac-nhan");
+  await shot(page, info, G, "04-ket-thuc-phan-cong-xac-nhan", { dialog: true });
 });
