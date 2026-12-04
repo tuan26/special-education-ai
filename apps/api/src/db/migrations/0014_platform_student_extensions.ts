@@ -29,6 +29,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     ALTER TABLE file_objects ADD CONSTRAINT file_objects_purpose_check CHECK (purpose IN (
       'org_logo', 'data_export',
       'student_document', 'student_photo', 'import_source', 'import_error_report', 'student_bundle_export'));
+    -- ZIP bundle exports (contract change #4, T032): fix — 'student_bundle_export' needs a 'zip' export format.
+    ALTER TABLE data_exports DROP CONSTRAINT data_exports_format_check;
+    ALTER TABLE data_exports ADD CONSTRAINT data_exports_format_check CHECK (format IN ('csv', 'xlsx', 'zip'));
 
     CREATE TABLE in_app_notifications (
       id uuid PRIMARY KEY,
@@ -65,6 +68,8 @@ export async function down(db: Kysely<unknown>): Promise<void> {
   await sql`
     DROP INDEX IF EXISTS audit_events_org_target;
     DROP TABLE IF EXISTS in_app_notifications;
+    ALTER TABLE data_exports DROP CONSTRAINT data_exports_format_check;
+    ALTER TABLE data_exports ADD CONSTRAINT data_exports_format_check CHECK (format IN ('csv', 'xlsx'));
     ALTER TABLE file_objects DROP CONSTRAINT file_objects_purpose_check;
     ALTER TABLE file_objects ADD CONSTRAINT file_objects_purpose_check CHECK (purpose IN ('org_logo', 'data_export'));
     ALTER TABLE file_objects

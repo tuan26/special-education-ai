@@ -8,8 +8,10 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit, recordAuditDetached } from "../../audit/index.ts";
 import { can, type Action, type Scope, type TenantContext } from "../../authz/index.ts";
+import { registerFilePurpose } from "../files/purposes.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, type FileStorage } from "../files/storage.ts";
 import { enqueueTenantJob, registerJob } from "../jobs/jobs.ts";
+import { bundleExporterAction } from "./bundle-registry.ts";
 import { toCsv, toXlsx, type Sheet } from "./format.ts";
 
 /**
@@ -31,22 +33,61 @@ export const EXPORT_TTL_MS = 24 * 3600 * 1000;
 type Deps = Pick<ServiceDeps, "db" | "clock" | "jobs">;
 type Meta = { ip: string; requestId: string };
 
+/** Action guarding an export key: single-file exporters and ZIP bundle exporters (002 T032). */
+function actionOf(key: string): Action | undefined {
+  return exporters.get(key)?.action ?? bundleExporterAction(key);
+}
+
 /** Non-throwing variant used when re-checking a download (the exporter's action for the current role). */
 export function exportAllowed(ctx: TenantContext, key: string): boolean {
-  const e = exporters.get(key);
-  return !!e && can(ctx, e.action).allowed;
+  const action = actionOf(key);
+  return !!action && can(ctx, action).allowed;
+}
+
+export function assertExportAction(ctx: TenantContext, key: string): Action {
+  const action = actionOf(key);
+  if (!action) throw ValidationError([{ path: "exportKey", message: "Loại dữ liệu xuất không hợp lệ" }]);
+  const d = can(ctx, action);
+  if (!d.allowed)
+    throw d.reason === "mfa_required" || d.reason === "recovery_setup_required"
+      ? ForbiddenError(d.reason)
+      : NotFoundError();
+  return action;
 }
 
 function assertExport(ctx: TenantContext, key: string): Exporter {
   const e = exporters.get(key);
   if (!e) throw ValidationError([{ path: "exportKey", message: "Loại dữ liệu xuất không hợp lệ" }]);
-  const d = can(ctx, e.action);
-  if (!d.allowed)
-    throw d.reason === "mfa_required" || d.reason === "recovery_setup_required"
-      ? ForbiddenError(d.reason)
-      : NotFoundError();
+  assertExportAction(ctx, key);
   return e;
 }
+
+/**
+ * File purposes of exports (002 T030 registry; same rule as the 001 download.ts branch): only the requester,
+ * not expired, and still allowed to export that dataset with the current role. Never scanned (generated).
+ */
+const exportFileRule = {
+  maxBytes: 512 * 1024 * 1024,
+  contentTypes: ["text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip"],
+  scan: false,
+  auditDownload: true,
+  async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {
+    const exp = await trx
+      .selectFrom("data_exports")
+      .select(["requested_by", "expires_at", "export_key"])
+      .where("file_object_id", "=", file.id)
+      .executeTakeFirst();
+    return !!(
+      exp &&
+      exp.requested_by === ctx.userId &&
+      exp.expires_at &&
+      exp.expires_at.getTime() > at.now.getTime() &&
+      exportAllowed(ctx, exp.export_key)
+    );
+  },
+};
+registerFilePurpose("data_export", exportFileRule);
+registerFilePurpose("student_bundle_export", exportFileRule);
 
 export async function requestExport(
   deps: Deps,
@@ -171,7 +212,7 @@ export async function exportDownloadLink(
   if (e.status !== "ready" || !e.storage_key || !e.expires_at || e.expires_at.getTime() <= now.getTime())
     throw NotFoundError();
   // Re-check authorization at download time: the requester must still be allowed to export this data.
-  assertExport(ctx, e.export_key);
+  assertExportAction(ctx, e.export_key);
   await recordAuditDetached(deps.db, {
     organizationId: ctx.organizationId,
     actorType: "user",
