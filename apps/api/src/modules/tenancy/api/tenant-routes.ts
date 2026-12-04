@@ -31,7 +31,47 @@ const RoleInput = z.object({
 });
 const Text = (max: number) => z.string().trim().max(max);
 
-export const TENANT_ROUTES: { method: "GET" | "POST" | "PATCH" | "DELETE" | "PUT"; url: string }[] = [];
+/**
+ * onError hook of the tenant routes. FR-026: every refused access inside an organization context is audited (403,
+ * and 404 used for out-of-scope). Errors already audited where they were raised are skipped, so a refusal is never
+ * logged twice: `tenant_context_mismatch` (requireTenantContext) and errors flagged `audited: true`
+ * (e.g. students.assertStudentLevel, which writes `access.denied` with the child as target).
+ */
+export function auditRefusedAccess(deps: Pick<ServiceDeps, "db">) {
+  return async (req: FastifyRequest, _reply: unknown, err: Error): Promise<void> => {
+    const status = (err as { status?: number }).status;
+    if (!req.tenant || (status !== 403 && status !== 404)) return;
+    if ((err as { code?: string }).code === "tenant_context_mismatch") return;
+    if ((err as { audited?: boolean }).audited === true) return;
+    await recordAuditDetached(deps.db, {
+      organizationId: req.tenant.organizationId,
+      actorType: "user",
+      actorUserId: req.tenant.userId,
+      action: "access.denied",
+      outcome: "denied",
+      reason: `${req.method} ${req.routeOptions.url ?? ""} → ${(err as { code?: string }).code ?? status}`,
+      ipAddress: req.ip,
+      requestId: req.id,
+    }).catch(() => undefined);
+  };
+}
+
+declare module "fastify" {
+  interface FastifyContextConfig {
+    /**
+     * Resource addressed by the route's path parameters (002 T035, SC-003). The isolation route matrix fills the
+     * parameters with an identifier of that resource from ANOTHER organization; every 002 route must declare one.
+     */
+    resource?: string;
+  }
+}
+
+export interface TenantRouteEntry {
+  method: "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
+  url: string;
+  resource: string | null;
+}
+export const TENANT_ROUTES: TenantRouteEntry[] = [];
 
 export function tenancyTenantRoutes(
   app: FastifyInstance,
@@ -40,25 +80,15 @@ export function tenancyTenantRoutes(
 ) {
   app.register(async (r) => {
     r.addHook("preHandler", requireTenantContext(deps));
-    // FR-026: every refused access inside an organization context is audited (403, and 404 used for out-of-scope).
-    r.addHook("onError", async (req, _reply, err) => {
-      const status = (err as { status?: number }).status;
-      if (!req.tenant || (status !== 403 && status !== 404)) return;
-      if ((err as { code?: string }).code === "tenant_context_mismatch") return; // already audited
-      await recordAuditDetached(deps.db, {
-        organizationId: req.tenant.organizationId,
-        actorType: "user",
-        actorUserId: req.tenant.userId,
-        action: "access.denied",
-        outcome: "denied",
-        reason: `${req.method} ${req.routeOptions.url ?? ""} → ${(err as { code?: string }).code ?? status}`,
-        ipAddress: req.ip,
-        requestId: req.id,
-      }).catch(() => undefined);
-    });
+    r.addHook("onError", auditRefusedAccess(deps));
     r.addHook("onRoute", (route) => {
       for (const m of [route.method].flat())
-        if (m !== "HEAD") TENANT_ROUTES.push({ method: m as "GET", url: route.url });
+        if (m !== "HEAD")
+          TENANT_ROUTES.push({
+            method: m as "GET",
+            url: route.url,
+            resource: route.config?.resource ?? null,
+          });
     });
     const ctx = (req: FastifyRequest) => req.tenant!;
     const meta = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });

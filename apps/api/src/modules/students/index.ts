@@ -9,7 +9,44 @@
  *
  * Boundaries: `students` may import `consent` (consent gate) and `platform`/`authz`/`audit`/`tenancy` through their
  * index.ts; it must NOT import `imports` (rule `students-not-on-imports`).
- *
- * Skeleton only (T004): the interface is filled in by T028, T033 and the US1–US11 lanes.
  */
+import type { Kysely } from "kysely";
+import type { DB } from "../../db/types.ts";
+import { registerConsentSubjectDirectory } from "../consent/index.ts";
+import { registerStudentAccessProvider } from "./access/assert.ts";
+import { registerStudentPhotoPurpose } from "./documents/photo-purpose.ts";
+import { studentsConsentDirectory } from "./guardians/consent-directory.ts";
+
 export const STUDENTS_MODULE = "students" as const;
+
+export {
+  ACCESS_LEVELS,
+  computeStudentLevels,
+  type AccessLevel,
+  type StudentAccessFacts,
+} from "./access/levels.ts";
+export {
+  assertStudentLevel,
+  getStudentLevels,
+  registerStudentAccessProvider,
+  studentSubjectAccessProvider,
+  type AuditedNotFound,
+} from "./access/assert.ts";
+export { studentsConsentDirectory } from "./guardians/consent-directory.ts";
+export { registerStudentPhotoPurpose, STUDENT_PHOTO_MAX_BYTES } from "./documents/photo-purpose.ts";
+export * from "./timeline/index.ts";
+
+let registered = false;
+
+/**
+ * Startup registrations of the students module (internal-interfaces §2 "Đăng ký lúc khởi động"), called once by
+ * each process entry point (API and worker) with that process's own connection: SubjectAccessProvider "student",
+ * the real ConsentSubjectDirectory, and the `student_photo` file purpose (M3 checkpoint). Later calls are no-ops.
+ */
+export function registerStudentsModule(deps: { db: Kysely<DB> }): void {
+  if (registered) return;
+  registerStudentAccessProvider(deps.db);
+  registerConsentSubjectDirectory(studentsConsentDirectory);
+  registerStudentPhotoPurpose(deps.db);
+  registered = true;
+}

@@ -1,9 +1,10 @@
-import { type Kysely, sql, type Transaction } from "kysely";
+import type { Kysely, Transaction } from "kysely";
 import { withDbContext } from "../../../db/context.ts";
 import type { DB } from "../../../db/types.ts";
 import { NotFoundError, ValidationError } from "../../../shared/errors.ts";
 import { newId } from "../../../shared/ids.ts";
 import { can, type TenantContext } from "../../authz/index.ts";
+import { getStudentLevels } from "../access/assert.ts";
 import { getTimelineEventType, type TimelineSensitivity } from "./registry.ts";
 
 /**
@@ -110,19 +111,14 @@ export async function queryTimeline(
     if (d && !DATE_RE.test(d)) throw ValidationError([{ path: "date", message: "Không hợp lệ" }]);
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 100);
   const cursor = f.cursor ? decodeCursor(f.cursor) : null;
+  // Viewer's levels from the access module (TS rules, parity-tested with app_student_levels); RLS re-checks below.
+  const all = await getStudentLevels(deps.db, ctx, studentId);
+  const levels = TIMELINE_LEVELS.filter((l) => all.has(l));
+  if (levels.length === 0) throw NotFoundError();
   return withDbContext(
     deps.db,
     { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
     async (trx) => {
-      // Levels from the database function (same rules as computeStudentLevels, T010 parity).
-      // TODO(T028): switch to students/access getStudentLevels once lane B1's interface is final.
-      const { rows } = await sql<{
-        levels: string[] | null;
-      }>`select app_student_levels(${studentId}::uuid) as levels`.execute(trx);
-      const levels = (rows[0]?.levels ?? []).filter((l): l is TimelineSensitivity =>
-        (TIMELINE_LEVELS as readonly string[]).includes(l),
-      );
-      if (levels.length === 0) throw NotFoundError();
       let q = trx
         .selectFrom("timeline_events")
         .select([
