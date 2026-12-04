@@ -1,0 +1,474 @@
+/**
+ * SYNTHETIC adapter (GIẢ LẬP) for prototypes, unit tests and Playwright — NEVER used in production.
+ * `useStudentData()` only loads this module when `chooseDataSourceKind()` returns "mock", which requires
+ * NEXT_PUBLIC_APP_ENV ∈ {development, test}. It imitates the contract's access rules (teacher/specialist only see
+ * assigned children, branch manager only their branch, tabs hidden by role) so screens behave like the real API.
+ */
+import type { OrgRole } from "@sea/contracts";
+import { ApiError } from "@/lib/api/errors";
+import type { StudentDataSource } from "./data-source";
+import {
+  MOCK_ASSIGNABLE,
+  MOCK_ASSIGNMENT_HISTORY,
+  MOCK_BRANCHES,
+  MOCK_DOMAINS,
+  MOCK_EXTERNAL,
+  MOCK_GUARDIANS,
+  MOCK_PRIOR_ASSESSMENTS,
+  MOCK_PROFILE,
+  MOCK_STUDENTS,
+  MOCK_VIEWER,
+  mockStudentNumber,
+  type MockStudent,
+} from "./mock-fixtures";
+import { normalizeForSearch } from "./search";
+import {
+  DOMAIN_CODES,
+  type CompletenessGroup,
+  type ImportField,
+  type StudentAssignment,
+  type StudentListItem,
+  type StudentTab,
+} from "./types";
+
+export interface MockViewer {
+  role: OrgRole | null;
+  /** Branch scope for branch roles (first branch when unknown). */
+  branchId?: string | null;
+}
+
+const ALL_GROUPS: CompletenessGroup[] = [
+  "guardian_with_authority",
+  "consent_m1",
+  "assignees",
+  "safety_notes",
+  "strength",
+  "interest",
+  "support_need",
+  "development_domains",
+];
+
+// Mutable per page load so create/assign actions are visible on the next read.
+const state = {
+  students: MOCK_STUDENTS.map((s) => ({ ...s })),
+  assignments: structuredClone(MOCK_ASSIGNMENT_HISTORY) as Record<number, StudentAssignment[]>,
+  seq: 100,
+};
+
+/** Resets the in-memory store (unit tests). */
+export function resetMockStore() {
+  state.students = MOCK_STUDENTS.map((s) => ({ ...s }));
+  state.assignments = structuredClone(MOCK_ASSIGNMENT_HISTORY);
+  state.seq = 100;
+}
+
+const notFound = () => new ApiError({ status: 404, code: "not_found" });
+const pause = () => new Promise((r) => setTimeout(r, 120));
+
+function tabsFor(role: OrgRole | null): StudentTab[] {
+  switch (role) {
+    case "owner":
+    case "branch_manager":
+    case "specialist":
+      return [
+        "overview",
+        "guardians",
+        "external_records",
+        "development",
+        "strengths_needs",
+        "history",
+        "documents",
+      ];
+    case "teacher":
+      return ["overview", "development", "strengths_needs", "history", "documents"];
+    case "admin_staff":
+      return ["overview", "guardians", "history", "documents"];
+    default:
+      return [];
+  }
+}
+
+export function createMockStudentData(viewer: MockViewer): StudentDataSource {
+  const me =
+    viewer.role === "teacher"
+      ? MOCK_VIEWER.teacher.membershipId
+      : viewer.role === "specialist"
+        ? MOCK_VIEWER.specialist.membershipId
+        : null;
+  const branchScope =
+    viewer.role === "branch_manager"
+      ? (MOCK_BRANCHES.find((b) => b.id === viewer.branchId)?.id ?? MOCK_BRANCHES[0]!.id)
+      : null;
+
+  const assigneesOf = (s: MockStudent) => {
+    const n = mockStudentNumber(s.id);
+    const history = state.assignments[n];
+    if (!history) return s.assignees;
+    return history
+      .filter((a) => !a.endsOn)
+      .map((a) => ({ membershipId: a.membershipId, displayName: a.displayName, careRole: a.careRole }));
+  };
+
+  const visible = () =>
+    state.students.filter((s) => {
+      if (!viewer.role || viewer.role === "parent") return false;
+      if (me) return assigneesOf(s).some((a) => a.membershipId === me);
+      if (branchScope) return s.branch.id === branchScope;
+      return true;
+    });
+
+  const find = (sid: string) => {
+    const s = visible().find((x) => x.id === sid);
+    if (!s) throw notFound();
+    return s;
+  };
+
+  const isManager =
+    viewer.role === "owner" || viewer.role === "branch_manager" || viewer.role === "admin_staff";
+
+  const toItem = (s: MockStudent): StudentListItem => ({
+    id: s.id,
+    studentCode: s.studentCode,
+    fullName: s.fullName,
+    ...(s.preferredName ? { preferredName: s.preferredName } : {}),
+    birthMonth: s.birthMonth,
+    branchId: s.branch.id,
+    branchName: s.branch.name,
+    status: s.status,
+    isSynthetic: true,
+    assignees: assigneesOf(s),
+    // Completeness and flags are management information (FR-009a); teachers do not get them.
+    ...(isManager ? { completeness: { done: 8 - s.missing.length, total: 8 as const }, flags: s.flags } : {}),
+  });
+
+  const card = (s: MockStudent) => ({
+    id: s.id,
+    fullName: s.fullName,
+    ...(s.preferredName ? { preferredName: s.preferredName } : {}),
+    birthMonth: s.birthMonth,
+    isSynthetic: true,
+    branchName: s.branch.name,
+  });
+
+  const profile = (s: MockStudent, kind: string) =>
+    (MOCK_PROFILE[mockStudentNumber(s.id)] ?? []).filter((i) => i.kind === kind && i.status === "active");
+
+  return {
+    kind: "mock",
+
+    async search(query) {
+      await pause();
+      const q = query.q && query.q.trim().length >= 2 ? normalizeForSearch(query.q) : null;
+      const items = visible()
+        .filter(
+          (s) =>
+            !q || normalizeForSearch(`${s.fullName} ${s.preferredName ?? ""} ${s.studentCode}`).includes(q),
+        )
+        .filter((s) => !query.branchId || s.branch.id === query.branchId)
+        .filter((s) => !query.status?.length || query.status.includes(s.status))
+        .filter((s) => !query.flags?.length || query.flags.every((f) => s.flags.includes(f)))
+        // Alphabetical by given name (Vietnamese order) — never by progress (FR-081a).
+        .sort((a, b) =>
+          (a.fullName.split(" ").at(-1) ?? "").localeCompare(b.fullName.split(" ").at(-1) ?? "", "vi"),
+        )
+        .map(toItem);
+      return { items, nextCursor: null };
+    },
+
+    async getStudent(sid) {
+      await pause();
+      const s = find(sid);
+      const showS1 = viewer.role !== "teacher";
+      return {
+        ...toItem(s),
+        ...(showS1
+          ? {
+              dateOfBirth: s.dateOfBirth,
+              dobPrecision: "day" as const,
+              startsOn: s.startsOn,
+              groupLabel: s.groupLabel ?? "",
+            }
+          : {}),
+        tabs: tabsFor(viewer.role),
+        completeness: {
+          done: 8 - s.missing.length,
+          total: 8,
+          missing: ALL_GROUPS.filter((g) => s.missing.includes(g)).map((group) => ({ group })),
+        },
+        warnings:
+          s.missing.includes("guardian_with_authority") && s.status !== "intake"
+            ? [{ code: "no_consent_authority_guardian" as const }]
+            : mockStudentNumber(s.id) === 1 && isManager
+              ? [{ code: "restricted_guardian" as const }]
+              : [],
+        version: 1,
+      };
+    },
+
+    async getTeacherCard(sid) {
+      await pause();
+      const s = find(sid);
+      const safety = profile(s, "safety_note");
+      const n = mockStudentNumber(s.id);
+      return {
+        student: card(s),
+        safetyNotes: safety,
+        interests: profile(s, "interest").slice(0, 3),
+        strengths: profile(s, "strength").slice(0, 3),
+        supportNeeds: profile(s, "support_need"),
+        helpfulSupports: profile(s, "helpful_support").slice(0, 3),
+        assignees: assigneesOf(s),
+        sharedRecommendations:
+          n === 1
+            ? [
+                {
+                  text: "Nói ngắn, kèm hình ảnh; cho bé thời gian 5 giây để trả lời.",
+                  facilityName: "Trung tâm Ngôn ngữ Sao Mai (GIẢ LẬP)",
+                  examinedOn: "2026-10-21",
+                },
+              ]
+            : [],
+        safetyState: safety.length
+          ? "has_data"
+          : s.missing.includes("safety_notes")
+            ? "no_data"
+            : "none_confirmed",
+        primaryContactName:
+          MOCK_GUARDIANS[n]?.find((g) => g.isPrimaryContact)?.guardian.fullName ?? "Phụ huynh (GIẢ LẬP)",
+        hasRestrictedGuardian: MOCK_GUARDIANS[n]?.some((g) => g.status === "restricted") ?? false,
+      };
+    },
+
+    async getSpecialistOverview(sid) {
+      await pause();
+      if (viewer.role === "teacher" || viewer.role === "admin_staff") throw notFound();
+      const s = find(sid);
+      const n = mockStudentNumber(s.id);
+      return {
+        student: card(s),
+        domains:
+          MOCK_DOMAINS[n] ??
+          DOMAIN_CODES.map((domainCode) => ({ domainCode, dataState: "no_data" as const })),
+        priorAssessments: MOCK_PRIOR_ASSESSMENTS[n] ?? [],
+        externalAssessments: MOCK_EXTERNAL[n] ?? [],
+        strengths: profile(s, "strength"),
+        supportNeeds: profile(s, "support_need"),
+        familyPriorities: profile(s, "family_priority"),
+        appliedApproaches: profile(s, "applied_approach"),
+      };
+    },
+
+    async listGuardians(sid) {
+      await pause();
+      if (viewer.role === "teacher") throw notFound();
+      return structuredClone(MOCK_GUARDIANS[mockStudentNumber(find(sid).id)] ?? []);
+    },
+
+    async listAssignments(sid) {
+      await pause();
+      const s = find(sid);
+      const n = mockStudentNumber(s.id);
+      return (
+        state.assignments[n] ??
+        s.assignees.map((a, i) => ({ id: `${s.id}-a${i}`, ...a, startsOn: s.startsOn }))
+      ).map((a) => ({ ...a }));
+    },
+
+    async listAssignable(sid, careRole) {
+      await pause();
+      find(sid);
+      const role = careRole === "lead_teacher" || careRole === "teacher" ? "teacher" : "specialist";
+      return MOCK_ASSIGNABLE.filter((m) => m.role === role);
+    },
+
+    async addAssignment(sid, input) {
+      await pause();
+      const s = find(sid);
+      const n = mockStudentNumber(s.id);
+      const list: StudentAssignment[] =
+        state.assignments[n] ??
+        s.assignees.map((a, i) => ({ id: `${s.id}-a${i}`, ...a, startsOn: s.startsOn }));
+      const isLead = input.careRole === "lead_teacher" || input.careRole === "lead_specialist";
+      if (isLead && list.some((a) => a.careRole === input.careRole && !a.endsOn))
+        throw new ApiError({ status: 409, code: "conflict" });
+      const member = MOCK_ASSIGNABLE.find((m) => m.membershipId === input.membershipId);
+      if (!member) throw new ApiError({ status: 422, code: "validation_failed" });
+      const created = {
+        id: `${s.id}-a${state.seq++}`,
+        membershipId: member.membershipId,
+        displayName: member.displayName,
+        careRole: input.careRole,
+        startsOn: input.startsOn,
+      };
+      state.assignments[n] = [...list, created];
+      return created;
+    },
+
+    async endAssignment(aid, input) {
+      await pause();
+      for (const list of Object.values(state.assignments)) {
+        const a = list.find((x) => x.id === aid);
+        if (a) {
+          a.endsOn = input.endsOn;
+          return;
+        }
+      }
+      throw notFound();
+    },
+
+    async listBranches() {
+      await pause();
+      return branchScope ? MOCK_BRANCHES.filter((b) => b.id === branchScope) : MOCK_BRANCHES;
+    },
+
+    async createStudent(input) {
+      await pause();
+      const key = normalizeForSearch(input.fullName);
+      const dup = state.students.find(
+        (s) => normalizeForSearch(s.fullName) === key && s.dateOfBirth === input.dateOfBirth,
+      );
+      if (dup && !input.duplicateAcknowledged) {
+        return {
+          kind: "possible_duplicate",
+          candidates: [
+            { studentId: dup.id, studentCode: dup.studentCode, branchName: dup.branch.name, inScope: true },
+          ],
+        };
+      }
+      const n = 200 + state.seq++;
+      const branch = MOCK_BRANCHES.find((b) => b.id === input.branchId) ?? MOCK_BRANCHES[0]!;
+      const created: MockStudent = {
+        id: `00000000-0000-7002-8000-${String(n).padStart(12, "0")}`,
+        studentCode: `HS${String(n).padStart(5, "0")}`,
+        fullName: input.fullName,
+        ...(input.preferredName ? { preferredName: input.preferredName } : {}),
+        birthMonth: `${input.dateOfBirth.slice(0, 7)}-01`,
+        dateOfBirth: input.dateOfBirth,
+        branch,
+        status: "intake",
+        startsOn: input.startsOn,
+        assignees: [],
+        missing: [...ALL_GROUPS],
+        flags: ["no_assignee", "incomplete", "no_consent", "guardian_unverified"],
+      };
+      state.students.push(created);
+      return {
+        kind: "created",
+        student: { id: created.id, studentCode: created.studentCode, fullName: created.fullName },
+      };
+    },
+
+    async saveDraft(draft) {
+      await pause();
+      const now = new Date();
+      return {
+        id: draft.id ?? `draft-${state.seq++}`,
+        payload: draft.payload,
+        updatedAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+      };
+    },
+
+    async importTemplateUrl() {
+      const csv =
+        "﻿Họ và tên;Ngày sinh;Chi nhánh;Ngày bắt đầu học;Tên thường gọi;Họ tên người giám hộ;Số điện thoại;Quan hệ\n" +
+        "Nguyễn Văn Mẫu (GIẢ LẬP);15/03/2020;Chi nhánh Hoa Sen (GIẢ LẬP);07/09/2026;Bin;Nguyễn Thị Mẫu (GIẢ LẬP);0900000000;Mẹ\n";
+      return `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
+    },
+
+    async uploadImport(file) {
+      await pause();
+      return {
+        batchId: `batch-${state.seq++}`,
+        fileName: file.name,
+        status: "needs_mapping",
+        isSynthetic: true,
+      };
+    },
+
+    async getMappingSuggestion() {
+      await pause();
+      return {
+        requiredFields: ["fullName", "dateOfBirth", "branch", "startsOn"],
+        columns: [
+          { column: "Họ tên trẻ", sample: "Nguyễn An Khang (GIẢ LẬP)", suggested: "fullName" },
+          { column: "Ngày sinh", sample: "12/04/2020", suggested: "dateOfBirth" },
+          { column: "Cơ sở", sample: "Hoa Sen", suggested: "branch" },
+          { column: "Ngày vào học", sample: "07/09/2026", suggested: "startsOn" },
+          { column: "Tên ở nhà", sample: "Su", suggested: "preferredName" },
+          { column: "Phụ huynh", sample: "Nguyễn Thị Mẫu (GIẢ LẬP)", suggested: "guardianName" },
+          { column: "SĐT", sample: "0900000000", suggested: "guardianPhone" },
+          { column: "Bé thích", sample: "Bóng bay, nhạc", suggested: "interests" },
+          { column: "Ghi chú khác", sample: "—", suggested: null },
+        ],
+      };
+    },
+
+    async confirmMapping(_bid, mapping) {
+      await pause();
+      const mapped = new Set(Object.values(mapping).filter(Boolean) as ImportField[]);
+      const missing = (["fullName", "dateOfBirth", "branch", "startsOn"] as ImportField[]).filter(
+        (f) => !mapped.has(f),
+      );
+      if (missing.length) throw new ApiError({ status: 422, code: "validation_failed" });
+      const interestCol = Object.entries(mapping).find(([, f]) => f === "interests")?.[0] ?? "Bé thích";
+      return {
+        counts: { total: 150, ok: 141, warning: 6, error: 3, rejectedFields: 6 },
+        rows: [
+          {
+            rowNumber: 2,
+            status: "ok",
+            displayName: "Nguyễn An Khang (GIẢ LẬP)",
+            errors: [],
+            rejectedFields: [],
+          },
+          {
+            rowNumber: 3,
+            status: "ok",
+            displayName: "Trịnh Bảo Châu (GIẢ LẬP)",
+            errors: [],
+            rejectedFields: [],
+          },
+          {
+            rowNumber: 7,
+            status: "warning",
+            displayName: "Mai Gia Huy (GIẢ LẬP)",
+            errors: [],
+            rejectedFields: [{ column: interestCol, field: "interests", reason: "consent_m1_required" }],
+          },
+          {
+            rowNumber: 12,
+            status: "warning",
+            displayName: "Lâm Khả Hân (GIẢ LẬP)",
+            errors: [{ column: "Họ tên trẻ", reason: "possible_duplicate" }],
+            rejectedFields: [],
+          },
+          {
+            rowNumber: 19,
+            status: "error",
+            displayName: "Tạ Minh Nhật (GIẢ LẬP)",
+            errors: [{ column: "Ngày sinh", reason: "invalid_date" }],
+            rejectedFields: [],
+          },
+          {
+            rowNumber: 23,
+            status: "error",
+            displayName: "(trống)",
+            errors: [{ column: "Họ tên trẻ", reason: "missing_required" }],
+            rejectedFields: [],
+          },
+          {
+            rowNumber: 41,
+            status: "error",
+            displayName: "Cao Thùy Dung (GIẢ LẬP)",
+            errors: [
+              { column: "Cơ sở", reason: "unknown_branch" },
+              { column: "SĐT", reason: "invalid_phone" },
+            ],
+            rejectedFields: [],
+          },
+        ],
+      };
+    },
+  };
+}
