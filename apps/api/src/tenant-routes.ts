@@ -48,6 +48,12 @@ export const ROUTE_PREFIXES_002 = [
 export const isRoute002 = (url: string) =>
   ROUTE_PREFIXES_002.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
 
+/** Registration guard (onRoute): a 002 route must declare one of ROUTE_RESOURCES_002. */
+export function assertRouteResource(url: string, resource: string | undefined): void {
+  if (isRoute002(url) && !(ROUTE_RESOURCES_002 as readonly string[]).includes(resource ?? ""))
+    throw new Error(`002 route without a declared resource: ${url}`);
+}
+
 /**
  * Tenant API surface. Every route registered here runs behind requireTenantContext (FR-022b);
  * modules add their routes in this single place so the isolation route matrix (T062) can enumerate them.
@@ -56,11 +62,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
   tenancyTenantRoutes(app, deps, (r) => {
     const ctx = (req: FastifyRequest) => req.tenant!;
     const meta = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });
-    r.addHook("onRoute", (route) => {
-      const resource = route.config?.resource;
-      if (isRoute002(route.url) && !(ROUTE_RESOURCES_002 as readonly string[]).includes(resource ?? ""))
-        throw new Error(`002 route without a declared resource: ${route.url}`);
-    });
+    r.addHook("onRoute", (route) => assertRouteResource(route.url, route.config?.resource));
 
     r.get("/api/v1/audit-events", async (req) => {
       const q = z

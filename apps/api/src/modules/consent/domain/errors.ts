@@ -1,4 +1,3 @@
-import type { ErrorCode } from "@sea/contracts";
 import { AppError } from "../../../shared/errors.ts";
 import type { PurposeCode } from "./purposes.ts";
 
@@ -12,8 +11,7 @@ export type ConsentDenyReason =
 
 /**
  * 409 consent_required (or 409 real_data_locked) — contracts/api-v1.md "Quy ước chung". The body carries only the
- * purpose and reason codes (no child data). The two codes are not yet in @sea/contracts ErrorCode; T036 (common
- * schemas) adds them — until then they are cast here.
+ * purpose and reason codes (no child data); shape = @sea/contracts `ConsentRequiredProblem` (T036).
  */
 export class ConsentRequiredError extends AppError {
   constructor(
@@ -22,7 +20,7 @@ export class ConsentRequiredError extends AppError {
   ) {
     super(
       409,
-      (reason === "real_data_locked" ? "real_data_locked" : "consent_required") as ErrorCode,
+      reason === "real_data_locked" ? "real_data_locked" : "consent_required",
       "Chưa đủ căn cứ xử lý dữ liệu cho mục đích này",
       [
         { path: "purpose", message: purpose },

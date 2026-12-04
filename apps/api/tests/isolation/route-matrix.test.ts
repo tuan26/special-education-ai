@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TENANT_ROUTES } from "../../src/modules/tenancy/index.ts";
+import { assertRouteResource, isRoute002, ROUTE_RESOURCES_002 } from "../../src/tenant-routes.ts";
 import { signIn } from "../support/auth.ts";
 import { dbAs } from "../support/db.ts";
 import { twoOrgs, type IsolationOrg } from "../support/fixtures/two-orgs.ts";
 import { Browser, createTestApp } from "../support/http.ts";
+import { crossOrgResources, resourceSnapshot, type CrossOrgResources } from "../support/students-fixtures.ts";
 
 // TC-04, TC-17, SC-003: every registered tenant route is exercised with identifiers of ANOTHER organization
 // and of a branch outside the actor's scope. Nothing may succeed and nothing may change. The route list is
@@ -15,9 +17,19 @@ let b: IsolationOrg;
 let env: Awaited<ReturnType<typeof createTestApp>>;
 let ownerA: Browser;
 let managerA: Browser;
+let resB: CrossOrgResources;
+let resA: CrossOrgResources;
 
-const fill = (url: string, o: IsolationOrg) =>
+/** 001 routes keep their contract (no resource declaration); every other route with a parameter must declare one. */
+const LEGACY_001_PREFIXES = ["/api/v1/branches", "/api/v1/members", "/api/v1/invitations", "/api/v1/org"];
+const isLegacy001 = (url: string) => LEGACY_001_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`));
+
+const fill = (url: string, o: IsolationOrg, resource?: string | null) =>
   url.replace(":assignmentId", o.assignmentId).replace(/:id/, () => {
+    if (resource) {
+      const res = o === b ? resB : resA;
+      return res[resource as keyof CrossOrgResources];
+    }
     if (url.startsWith("/api/v1/branches")) return o.branchA;
     if (url.startsWith("/api/v1/invitations")) return o.invitationId;
     return o.memberIds[o.teacherAUserId]!;
@@ -61,11 +73,19 @@ async function snapshot() {
       .orderBy("id")
       .execute(),
   ]);
-  return JSON.stringify({ branches, roles, memberships, invitations });
+  return JSON.stringify({
+    branches,
+    roles,
+    memberships,
+    invitations,
+    resources: await resourceSnapshot(admin, b.orgId),
+  });
 }
 
 beforeAll(async () => {
   ({ a, b } = await twoOrgs(admin, "Matrix"));
+  resA = await crossOrgResources(admin, a);
+  resB = await crossOrgResources(admin, b);
   env = await createTestApp(appDb);
   ownerA = await signIn(admin, new Browser(env.app), env.clock, a.ownerUserId);
   managerA = await signIn(admin, new Browser(env.app), env.clock, a.managerAUserId);
@@ -89,7 +109,11 @@ describe("route matrix", () => {
     const before = await snapshot();
     for (const r of routes()) {
       const key = `${r.method} ${r.url}`;
-      const res = await ownerA.request({ method: r.method, url: fill(r.url, b), payload: BODY[key] ?? {} });
+      const res = await ownerA.request({
+        method: r.method,
+        url: fill(r.url, b, r.resource),
+        payload: BODY[key] ?? {},
+      });
       expect([404], `${key} → ${res.statusCode} ${res.body}`).toContain(res.statusCode);
     }
     // Body-addressed resources (no :id in the path) are checked the same way.
@@ -120,6 +144,27 @@ describe("route matrix", () => {
       expect(res.statusCode, `${key} → ${res.statusCode}`).toBeGreaterThanOrEqual(400);
       expect(res.statusCode).not.toBe(500);
     }
+  });
+
+  it("every 002 route (and every new parameterized route) declares a known resource (T035, SC-003)", () => {
+    const all = [...new Map(TENANT_ROUTES.map((r) => [`${r.method} ${r.url}`, r])).values()];
+    const mustDeclare = all.filter((r) => isRoute002(r.url) || (r.url.includes(":") && !isLegacy001(r.url)));
+    expect(mustDeclare.length).toBeGreaterThanOrEqual(5);
+    for (const r of mustDeclare)
+      expect(ROUTE_RESOURCES_002 as readonly string[], `${r.method} ${r.url}`).toContain(r.resource);
+    // Every declared kind has a cross-organization fixture.
+    for (const kind of ROUTE_RESOURCES_002) expect(resB[kind], kind).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("the registration guard refuses a 002 route without a (known) resource", () => {
+    expect(() => assertRouteResource("/api/v1/students/:id", undefined)).toThrow(
+      /without a declared resource/,
+    );
+    expect(() => assertRouteResource("/api/v1/students/search", "branch")).toThrow(
+      /without a declared resource/,
+    );
+    expect(() => assertRouteResource("/api/v1/students/:id", "student")).not.toThrow();
+    expect(() => assertRouteResource("/api/v1/branches/:id", undefined)).not.toThrow(); // 001 contract unchanged
   });
 
   it("list endpoints never return rows of another organization", async () => {

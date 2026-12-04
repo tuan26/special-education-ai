@@ -32,9 +32,8 @@ export const NORMALIZE_JOB = "files.normalize_image";
 /** 409 for a file that exists and is visible but whose content is not (yet) safe to read (FR-051a). */
 export class FileNotReadyError extends AppError {
   constructor() {
-    // ErrorCode has no `file_not_ready` yet (packages/contracts is outside this lane): code `conflict`,
-    // machine-readable reason in errors[0].message.
-    super(409, "conflict", "Tệp đang được kiểm tra hoặc chưa xác nhận an toàn", [
+    // 409 `file_not_ready` (T036 added the code to @sea/contracts ErrorCode); errors[0] kept for existing clients.
+    super(409, "file_not_ready", "Tệp đang được kiểm tra hoặc chưa xác nhận an toàn", [
       { path: "file", message: "file_not_ready" },
     ]);
   }
