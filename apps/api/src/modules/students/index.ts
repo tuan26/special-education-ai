@@ -10,6 +10,7 @@
  * Boundaries: `students` may import `consent` (consent gate) and `platform`/`authz`/`audit`/`tenancy` through their
  * index.ts; it must NOT import `imports` (rule `students-not-on-imports`).
  */
+import "./audit.ts";
 import type { Kysely } from "kysely";
 import type { DB } from "../../db/types.ts";
 import { registerConsentSubjectDirectory } from "../consent/index.ts";
@@ -35,6 +36,8 @@ export {
 export { studentsConsentDirectory } from "./guardians/consent-directory.ts";
 export { registerStudentPhotoPurpose, STUDENT_PHOTO_MAX_BYTES } from "./documents/photo-purpose.ts";
 export * from "./timeline/index.ts";
+export { STUDENT_AUDIT_ACTIONS, type StudentAuditAction } from "./audit.ts";
+export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/view-marks.ts";
 
 let registered = false;
 
