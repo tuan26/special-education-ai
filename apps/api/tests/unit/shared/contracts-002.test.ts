@@ -1,0 +1,79 @@
+import {
+  AccessLevel,
+  ConsentDenyReason,
+  ConsentRequiredProblem,
+  ConsentState,
+  DevelopmentDomainCode,
+  ErrorCode,
+  ProblemDetail,
+  PurposeCode,
+  SourceCode,
+} from "@sea/contracts";
+import { describe, expect, it } from "vitest";
+import { ConsentRequiredError, PURPOSE_CODES } from "../../../src/modules/consent/index.ts";
+import { FileNotReadyError } from "../../../src/modules/platform/index.ts";
+import { ACCESS_LEVELS } from "../../../src/modules/students/index.ts";
+import { toProblem } from "../../../src/shared/errors.ts";
+
+// T036: shared Zod schemas of 002 in @sea/contracts and the three new error codes. Regression for the shared
+// contract: every 001 code is still there (additive change only), and the API's own constants match the contract.
+const CODES_001 = [
+  "validation_failed",
+  "unauthenticated",
+  "access_token_expired",
+  "not_found",
+  "mfa_required",
+  "reauth_required",
+  "module_disabled",
+  "tenant_context_required",
+  "tenant_context_mismatch",
+  "conflict",
+  "last_owner",
+  "rate_limited",
+  "csrf_failed",
+  "recovery_not_eligible",
+  "recovery_setup_required",
+  "internal_error",
+];
+
+describe("ErrorCode (shared contract)", () => {
+  it("keeps every 001 code in order and only appends consent_required, real_data_locked, file_not_ready", () => {
+    expect(ErrorCode.options.slice(0, CODES_001.length)).toEqual(CODES_001);
+    expect(ErrorCode.options.slice(CODES_001.length)).toEqual([
+      "consent_required",
+      "real_data_locked",
+      "file_not_ready",
+    ]);
+  });
+
+  it("ConsentRequiredError renders the contract body (purpose + reason only), 409", () => {
+    for (const reason of ConsentDenyReason.options) {
+      const p = toProblem(new ConsentRequiredError("M2_HEALTH_RECORD", reason));
+      expect(ProblemDetail.parse(p)).toBeTruthy();
+      const body = ConsentRequiredProblem.parse(p);
+      expect(body.code).toBe(reason === "real_data_locked" ? "real_data_locked" : "consent_required");
+      expect(body.errors).toEqual([
+        { path: "purpose", message: "M2_HEALTH_RECORD" },
+        { path: "reason", message: reason },
+      ]);
+    }
+  });
+
+  it("FileNotReadyError is 409 file_not_ready", () => {
+    const e = new FileNotReadyError();
+    expect([e.status, e.code]).toEqual([409, "file_not_ready"]);
+    expect(ErrorCode.parse(toProblem(e).code)).toBe("file_not_ready");
+  });
+});
+
+describe("shared enums match the API constants (no drift)", () => {
+  it("AccessLevel and PurposeCode", () => {
+    expect([...AccessLevel.options]).toEqual([...ACCESS_LEVELS]);
+    expect([...PurposeCode.options]).toEqual([...PURPOSE_CODES]);
+  });
+  it("ConsentState, SourceCode (7, N6 + SYSTEM) and the 9 development domains", () => {
+    expect(ConsentState.options).toEqual(["granted", "refused", "withdrawn", "conflict", "none"]);
+    expect(SourceCode.options).toHaveLength(7);
+    expect(DevelopmentDomainCode.options).toHaveLength(9);
+  });
+});
