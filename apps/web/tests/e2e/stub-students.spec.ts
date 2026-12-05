@@ -134,9 +134,9 @@ test.describe("specialist overview (FR-083b)", () => {
     ])
       await expect(page.getByText(part, { exact: true })).toBeVisible();
     await expect(page.getByText("5/5 mục đã có")).toBeVisible();
-    await page.getByText("Mong muốn của gia đình").click();
+    await page.getByText("Mong muốn của gia đình", { exact: true }).click();
     await expect(page.getByText(/tự đi vệ sinh/)).toBeVisible();
-    await page.getByText("Hoạt động và phương pháp đã áp dụng").click();
+    await page.getByText("Hoạt động và phương pháp đã áp dụng", { exact: true }).click();
     await expect(page.getByText("Lịch trình trực quan bằng hình ảnh")).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
