@@ -33,8 +33,9 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | 2a — quyền theo trẻ + consent gate | T009–T013, T027–T029 | Xong | tích hợp cùng 2b (xem commit tích hợp) | xem dòng 2a+2b |
 | 2b — tệp/ClamAV, thông báo, export, timeline | T017, T018, T030–T033 | Xong | checkpoint `agent/002-files-notifications` | — |
 | 2a+2b tích hợp | | Xong | nhánh tích hợp | unit 143, integration 162, isolation 77 (parity 26), security 60, web 43; typecheck, lint, depcruise đạt |
-| 2c-backend — nối còn treo, audit, route nền, schema chung, seed 140, T008 route, T175, hồi quy 001 | T008, T034–T037, T039, T175 | Đang làm | worktree `/home/user/wt/foundation`, nhánh `agent/002-foundation-wiring` | — |
-| 2c-web — UI chung + prototype màn hình (dữ liệu giả lập) + ảnh | T038, phần web US1/US2, T183–T189 | Đang làm | worktree `/home/user/wt/web`, nhánh `agent/002-web-components` | — |
+| 2c-backend — nối còn treo, audit, route nền, schema chung, seed 140, T008 route, T175, hồi quy 001, test bổ sung founder 12-04 | T008, T034–T037, T039, T175 | Xong, đã tích hợp | merge `6f1755d` | xem dòng 2c tích hợp |
+| 2c-web — UI chung + prototype màn hình (dữ liệu giả lập) + ảnh | T038 xong; prototype US1/US2/US7/US10 + ảnh T183–T189 **chưa đánh [X]** vì chưa nối API | Xong phần prototype, đã tích hợp | merge `6f1755d` | web unit 74, e2e stub 166 (theo agent), ảnh 27 màn hình × 2 cỡ |
+| 2c tích hợp | | Xong | `6f1755d` | unit 153, integration 211, isolation 80, security 65, web 74; typecheck, lint, depcruise, format đạt |
 | Benchmark ClamAV | T176 | Sau 2c-backend | — | — |
 | Lane A/B rồi C/D/E | US1 → US11 | Chờ Phase 2 | — | — |
 
