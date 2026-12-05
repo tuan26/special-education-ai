@@ -39,7 +39,7 @@ export async function openStudentProcessingCheckpoint(
   req: { level: AccessLevel; purposes: readonly PurposeCode[]; stage: ProcessingStage },
 ): Promise<StudentProcessingCheckpoint> {
   const checkLevel = async (stage: ProcessingStage) => {
-    let ok = false;
+    let ok: boolean;
     try {
       ok = (await getStudentLevels(db, ctx, studentId)).has(req.level);
     } catch {
