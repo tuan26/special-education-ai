@@ -79,7 +79,21 @@ function rng(seed: number) {
 
 const SURNAMES = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô"];
 const MIDDLE = ["Minh", "Gia", "Bảo", "Thị", "Văn", "Ngọc", "Đức", "Khánh", "Thu", "Anh"];
-const GIVEN = ["An", "Bình", "Châu", "Dũng", "Giang", "Hà", "Khôi", "Linh", "My", "Nam", "Phúc", "Quân", "Vy"];
+const GIVEN = [
+  "An",
+  "Bình",
+  "Châu",
+  "Dũng",
+  "Giang",
+  "Hà",
+  "Khôi",
+  "Linh",
+  "My",
+  "Nam",
+  "Phúc",
+  "Quân",
+  "Vy",
+];
 const INTERESTS = ["xếp khối", "nghe nhạc", "tô màu", "chơi cát", "xem tranh động vật", ""];
 const STRENGTHS = ["ghi nhớ hình ảnh tốt", "thích giúp bạn", "tập trung khi chơi xếp hình", ""];
 const RELATIONS = ["Mẹ", "Bố", "Ông/Bà", "Người giám hộ"];
@@ -118,7 +132,11 @@ export function buildRows(seed = 2002): { rows: FixtureRow[]; manifest: FixtureM
 
   const errors: { field: keyof FixtureRow; code: string; apply: (x: FixtureRow) => void }[] = [
     { field: "fullName", code: "required", apply: (x) => (x.fullName = "") },
-    { field: "fullName", code: "too_long", apply: (x) => (x.fullName = `${"Tên rất dài ".repeat(11)}${SYNTHETIC_TAG}`) },
+    {
+      field: "fullName",
+      code: "too_long",
+      apply: (x) => (x.fullName = `${"Tên rất dài ".repeat(11)}${SYNTHETIC_TAG}`),
+    },
     { field: "dateOfBirth", code: "future_date", apply: (x) => (x.dateOfBirth = "2099-01-01") },
     { field: "dateOfBirth", code: "invalid_date", apply: (x) => (x.dateOfBirth = "2019-02-30") },
     { field: "dateOfBirth", code: "required", apply: (x) => (x.dateOfBirth = "") },
@@ -387,7 +405,9 @@ export async function formulaAndExternalLinkWorkbook(): Promise<{ fileName: stri
  * ZIP whose declared uncompressed size exceeds the small limit (default 51 MiB of zeros > 50 MB, ratio ≫ 100).
  * Kept small on disk/in memory when compressed; `uncompressedBytes` can be lowered for fast unit tests.
  */
-export async function oversizedZip(uncompressedBytes = 51 * 1024 * 1024): Promise<{ fileName: string; buffer: Buffer }> {
+export async function oversizedZip(
+  uncompressedBytes = 51 * 1024 * 1024,
+): Promise<{ fileName: string; buffer: Buffer }> {
   const workbookXml = Buffer.from(
     '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>',
   );

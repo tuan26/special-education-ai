@@ -16,6 +16,45 @@ import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
 /**
+ * Resources addressed by 002 routes (T035, SC-003, TC-01, TC-06). Every 002 route declares one with `res(...)`; the
+ * isolation route matrix fills its path parameters with an identifier of that resource from ANOTHER organization
+ * (fixtures: tests/support/students-fixtures.ts `crossOrgResources`). A lane adding a resource kind adds it here and
+ * in that fixture.
+ */
+export const ROUTE_RESOURCES_002 = ["student", "file", "notification", "export"] as const;
+export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
+const res = (resource: RouteResource002) => ({ config: { resource } });
+
+/** URL prefixes owned by Feature 002 (contracts/api-v1.md); a route under one of them without a resource fails startup. */
+export const ROUTE_PREFIXES_002 = [
+  "/api/v1/students",
+  "/api/v1/student-drafts",
+  "/api/v1/settings/students",
+  "/api/v1/me/students",
+  "/api/v1/me/student-access",
+  "/api/v1/me/notifications",
+  "/api/v1/guardians",
+  "/api/v1/guardian-links",
+  "/api/v1/relationships",
+  "/api/v1/profile-items",
+  "/api/v1/external-assessments",
+  "/api/v1/sensitive-access",
+  "/api/v1/consent",
+  "/api/v1/data-requests",
+  "/api/v1/imports",
+  "/api/v1/transfers",
+  "/api/v1/documents",
+] as const;
+export const isRoute002 = (url: string) =>
+  ROUTE_PREFIXES_002.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
+
+/** Registration guard (onRoute): a 002 route must declare one of ROUTE_RESOURCES_002. */
+export function assertRouteResource(url: string, resource: string | undefined): void {
+  if (isRoute002(url) && !(ROUTE_RESOURCES_002 as readonly string[]).includes(resource ?? ""))
+    throw new Error(`002 route without a declared resource: ${url}`);
+}
+
+/**
  * Tenant API surface. Every route registered here runs behind requireTenantContext (FR-022b);
  * modules add their routes in this single place so the isolation route matrix (T062) can enumerate them.
  */
@@ -23,6 +62,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
   tenancyTenantRoutes(app, deps, (r) => {
     const ctx = (req: FastifyRequest) => req.tenant!;
     const meta = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });
+    r.addHook("onRoute", (route) => assertRouteResource(route.url, route.config?.resource));
 
     r.get("/api/v1/audit-events", async (req) => {
       const q = z
@@ -39,7 +79,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
       return queryAuditEvents(deps, ctx(req), q);
     });
 
-    r.get("/api/v1/files/:id/download", async (req, reply) => {
+    r.get("/api/v1/files/:id/download", res("file"), async (req, reply) => {
       const token = await fileDownloadLink(
         deps,
         ctx(req),
@@ -51,7 +91,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
 
     // Signed short-lived link (≤ 5 min) — usable only by the same person, in the same organization, while the
     // permission still holds (FR-031(a)(b)).
-    r.get("/api/v1/files/blob", async (req, reply) => {
+    r.get("/api/v1/files/blob", res("file"), async (req, reply) => {
       const { t } = z.object({ t: z.string().min(20).max(4000) }).parse(req.query);
       const f = await readSignedFile(deps, ctx(req), t);
       return reply
@@ -61,7 +101,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     });
 
     // 002 T031 (R2-18): in-app notifications of the signed-in user in the current organization.
-    r.get("/api/v1/me/notifications", async (req) => {
+    r.get("/api/v1/me/notifications", res("notification"), async (req) => {
       const q = z
         .object({
           cursor: z.uuid().optional(),
@@ -71,7 +111,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         .parse(req.query);
       return listMyNotifications(deps, ctx(req), { ...q, unreadOnly: q.unreadOnly === "true" });
     });
-    r.post("/api/v1/me/notifications/:id/read", async (req, reply) => {
+    r.post("/api/v1/me/notifications/:id/read", res("notification"), async (req, reply) => {
       await markNotificationRead(deps, ctx(req), z.object({ id: z.uuid() }).parse(req.params).id);
       return reply.code(204).send();
     });
@@ -84,10 +124,10 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         .parse(req.body);
       return reply.code(201).send(await requestExport(deps, ctx(req), body, meta(req)));
     });
-    r.get("/api/v1/exports/:id", async (req) =>
+    r.get("/api/v1/exports/:id", res("export"), async (req) =>
       getExport(deps, ctx(req), z.object({ id: z.uuid() }).parse(req.params).id),
     );
-    r.get("/api/v1/exports/:id/download", async (req, reply) => {
+    r.get("/api/v1/exports/:id/download", res("export"), async (req, reply) => {
       const token = await exportDownloadLink(
         deps,
         ctx(req),
@@ -96,5 +136,9 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
       );
       return reply.redirect(`/api/v1/files/blob?t=${encodeURIComponent(token)}`, 302);
     });
+
+    // ---- Feature 002 route skeleton (T035) -------------------------------------------------------------------
+    // Lanes register their routes here (students/api, consent/api, imports/api) with `res(...)` on every route;
+    // per-child checks (assertStudentLevel → 404 + audited access.denied) run inside the services.
   });
 }

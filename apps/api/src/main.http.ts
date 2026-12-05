@@ -17,6 +17,7 @@ import {
 } from "./modules/platform/index.ts";
 import { registerTenancyExporter, registerTenancyJobs } from "./modules/tenancy/index.ts";
 import { keyRings } from "./config/keys.ts";
+import { registerFeature002 } from "./startup.ts";
 
 /** HTTP entry point. Connects as app_user (tenant/user requests) and app_platform (platform admin) only. */
 const config = loadConfig();
@@ -36,12 +37,15 @@ registerAuditJobs({ now: () => new Date() });
 registerTenancyExporter();
 registerAuditExporter();
 const storage = localFileStorage(config.FILE_STORAGE_DIR);
-for (const name of registeredJobNames()) await ensureQueue(boss, name);
 const rings = keyRings(config);
+const queue = pgBossQueue(boss);
+// 002: student access provider, real ConsentSubjectDirectory, student_photo purpose, file + bundle job definitions.
+registerFeature002({ db, storage, queue, ring: rings.job, config, now: () => new Date() });
+for (const name of registeredJobNames()) await ensureQueue(boss, name);
 const app = buildApp({
   db,
   platformDb,
-  jobs: { queue: pgBossQueue(boss), ring: rings.job },
+  jobs: { queue, ring: rings.job },
   mfaRing: rings.mfa,
   files: { storage, signingKey: rings.fileSigning },
   config,

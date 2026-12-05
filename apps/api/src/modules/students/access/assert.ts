@@ -3,7 +3,11 @@ import { withDbContext } from "../../../db/context.ts";
 import type { DB } from "../../../db/types.ts";
 import { NotFoundError } from "../../../shared/errors.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { type SubjectAccessProvider, type TenantContext, registerSubjectAccessProvider } from "../../authz/index.ts";
+import {
+  type SubjectAccessProvider,
+  type TenantContext,
+  registerSubjectAccessProvider,
+} from "../../authz/index.ts";
 import {
   ACCESS_LEVELS,
   type AccessLevel,
@@ -20,7 +24,13 @@ import {
  * No caching: every call reads the current facts, so a lost assignment/role takes effect on the next request (SC-004).
  */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CONSENT_STATES: readonly ConsentPurposeState[] = ["granted", "refused", "withdrawn", "conflict", "none"];
+const CONSENT_STATES: readonly ConsentPurposeState[] = [
+  "granted",
+  "refused",
+  "withdrawn",
+  "conflict",
+  "none",
+];
 const asConsent = (v: unknown): ConsentPurposeState =>
   CONSENT_STATES.includes(v as ConsentPurposeState) ? (v as ConsentPurposeState) : "conflict"; // unknown → hide
 
@@ -44,7 +54,8 @@ export async function loadStudentAccessFacts(
   ctx: Pick<TenantContext, "activeRole">,
   studentId: string,
 ): Promise<StudentAccessFacts> {
-  const r = (await sql<FactsRow>`select * from app_student_access_facts(${studentId}::uuid)`.execute(trx)).rows[0];
+  const r = (await sql<FactsRow>`select * from app_student_access_facts(${studentId}::uuid)`.execute(trx))
+    .rows[0];
   const found = !!r?.found && r.enrollment_status !== null;
   return {
     activeRole: ctx.activeRole ?? null,
@@ -73,7 +84,9 @@ export async function getStudentLevels(
   opts: { applyConsent?: boolean } = {},
 ): Promise<ReadonlySet<AccessLevel>> {
   if (!UUID.test(studentId)) return new Set();
-  const facts = await withDbContext(db, dbContextOf(ctx), (trx) => loadStudentAccessFacts(trx, ctx, studentId));
+  const facts = await withDbContext(db, dbContextOf(ctx), (trx) =>
+    loadStudentAccessFacts(trx, ctx, studentId),
+  );
   return computeStudentLevels(facts, opts);
 }
 

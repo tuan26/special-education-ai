@@ -28,6 +28,10 @@ export const ErrorCode = z.enum([
   "recovery_not_eligible",
   "recovery_setup_required",
   "internal_error",
+  // 002 (T036, contracts/api-v1.md): consent gate refusal, real-data lock, file not yet scanned clean.
+  "consent_required",
+  "real_data_locked",
+  "file_not_ready",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

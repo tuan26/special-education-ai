@@ -147,10 +147,23 @@ export const CHILD_CONDITIONS: ChildCondition[] = [
     consent,
     handler: null,
   })),
-  ...HANDLERS.flatMap((handler) => [
-    { key: `handler-${handler}-w`, status: "active" as const, consent: { M1: "withdrawn", M2: "withdrawn" }, handler },
-    { key: `handler-${handler}-c`, status: "active" as const, consent: { M1: "conflict", M2: "conflict" }, handler },
-  ] as ChildCondition[]),
+  ...HANDLERS.flatMap(
+    (handler) =>
+      [
+        {
+          key: `handler-${handler}-w`,
+          status: "active" as const,
+          consent: { M1: "withdrawn", M2: "withdrawn" },
+          handler,
+        },
+        {
+          key: `handler-${handler}-c`,
+          status: "active" as const,
+          consent: { M1: "conflict", M2: "conflict" },
+          handler,
+        },
+      ] as ChildCondition[],
+  ),
 ];
 
 export interface Scenario {
@@ -184,7 +197,13 @@ export function factsOf(s: Scenario): StudentAccessFacts {
     activeRole: RELATION_ROLE[k],
     student: { enrollmentStatus: s.child.status },
     membershipActive: k !== "sp_consult_deactivated",
-    activeRoleCoversBranch: !["bm_out", "sp_consult_role_revoked", "sp_consult_other_branch", "hc_out", "forged_owner"].includes(k),
+    activeRoleCoversBranch: ![
+      "bm_out",
+      "sp_consult_role_revoked",
+      "sp_consult_other_branch",
+      "hc_out",
+      "forged_owner",
+    ].includes(k),
     careRoles: CARE[k] ?? [],
     reasonSessionValid: s.session,
     parentLinkVerified: k === "parent_ok",

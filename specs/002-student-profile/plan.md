@@ -321,6 +321,72 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `document.upload_s3`, `profile.safety_note_health` (M2); `student.photo_set`, `files.normalize_child_photo` (M3);
     `guardian.online_sharing` (M4); `ai.processing` (M5).
 
+- (Triển khai Phase 2 đợt 2c — nối khởi động, T034–T037, T008 route, T175, 2026-12-04)
+  - **Nối khởi động:** `registerFeature002` (`apps/api/src/startup.ts`) gọi từ cả `main.http.ts` và `main.worker.ts`:
+    `registerStudentsModule` (provider "student", `ConsentSubjectDirectory` thật, mục đích `student_photo`), `registerFileJobs`
+    (`ClamdScanner` từ `CLAMD_*`; `MALWARE_SCANNER=fake` chỉ nhận ở development/test — staging cũng từ chối), `registerBundleJobs`.
+    API đăng ký cùng định nghĩa job để kiểm payload khi đưa vào hàng đợi; chỉ worker chạy handler. Worker chạy hàng đợi
+    `files.scan` với `localConcurrency = CLAMD_MAX_CONCURRENCY`. `registerStudentsModule` gọi lần hai là no-op.
+  - **`ConsentSubjectDirectory` thật** (`students/guardians/consent-directory.ts`): "trong phạm vi" = dòng `students` thấy được
+    qua RLS trong transaction của gate (không chép lại quy tắc quyền); `relationshipCanConsent` = hàm
+    `students_relationship_can_consent` **và** quan hệ thuộc đúng trẻ. `onPurposeWithdrawn` **ném lỗi** cho tới khi T075/T093/T179
+    cài phần xử lý sau rút (an toàn hơn no-op: ghi rút đồng ý không thể âm thầm bỏ qua bước thu hồi). Lane B thay thế khi làm T075.
+  - **`student_photo`** đăng ký tạm ở `students/documents/photo-purpose.ts` (T094 có thể siết, không nới): quét + chuẩn hóa,
+    20 MB, chỉ ảnh; checkpoint M3 lấy ngữ cảnh từ cài đặt DB của job (`app_current_org/user/role` do `runJob` đặt từ phong bì đã
+    ký), không lấy từ dòng tệp; trẻ sở hữu ảnh = `students.photo_file_id` hoặc `student_documents` loại `student_photo` thấy được
+    qua RLS; `canRead` = thấy trẻ qua RLS **và** M3 đang `granted`. Gate mở transaction riêng trên kết nối của tiến trình
+    (đọc trạng thái mới nhất, không dùng snapshot của job).
+  - **Route 002 (T035):** route khai báo `config.resource` (`res("student" | "file" | "notification" | "export")`); hook
+    `onRoute` làm hỏng khởi động nếu route thuộc tiền tố 002 (`ROUTE_PREFIXES_002`) không khai báo. `TENANT_ROUTES` ghi thêm
+    `resource` (cộng thêm, không breaking). Route matrix điền tham số bằng tài nguyên cùng loại của tổ chức khác
+    (`crossOrgResources`); route 001 (`branches`, `members`, `invitations`, `org`) giữ nguyên contract. Hook `onError` tách thành
+    `auditRefusedAccess` và bỏ qua lỗi có `audited: true`.
+  - **T036:** `ErrorCode` thêm cuối danh sách `consent_required`, `real_data_locked`, `file_not_ready` (test hồi quy giữ nguyên thứ
+    tự mã 001); `FileNotReadyError` dùng mã `file_not_ready` (giữ `errors[0].message` cũ); `ErrorCode` vào `openapi.json`.
+    Web chưa có thông điệp tiếng Việt cho 3 mã mới (rơi về thông điệp chung) — việc của agent web.
+  - **T034:** khóa chứa "code" luôn bị module audit loại (`NEVER`), nên danh sách trắng dùng `reason`, `domain`, `purpose`…;
+    `recordStudentView` dùng UPSERT có điều kiện với đồng hồ truyền vào (không `now()` của DB) để test được 15 phút.
+  - **T037:** seed trẻ ở tổ chức giả lập riêng "Trung tâm Sao Mai (giả lập)" (không đổi seed 001); id tất định (UUID v8 từ
+    sha256(seed, khóa)); chạy trong `db:seed:synthetic`.
+    **Đa dạng (founder 2026-12-04):** `BRANCH_PROFILES` cố định hình dạng từng chi nhánh — quy mô 15–25 (141 trẻ), 1–4 giáo
+    viên, 1–3 chuyên gia, trọng tâm nhu cầu hỗ trợ riêng, tỷ lệ hồ sơ đầy đủ 20–90% (đầy đủ / một phần / trống); giới tính khác
+    nhau; một mẹ có 3 con; trẻ có 3 người giám hộ (có người giám hộ pháp lý); chữ ký hồ sơ không trùng. Sửa lỗi tiềm ẩn: ngày
+    sinh tính để tuổi tại REFERENCE_DATE đúng bằng `ageMonths`. Bảng tính nhập liệu nhiều mẫu (A/B/C) do
+    `tests/fixtures/imports/build.ts` sinh khi chạy test (không đưa vào seed DB vì là tệp đầu vào của lane D).
+  - **Migration (founder 2026-12-04):** xác nhận 0014–0020 **chưa phát hành** ở môi trường nào cần bảo toàn lịch sử (chưa có
+    staging/production; chỉ DB phát triển/test tạo lại được) — vì vậy sửa tại chỗ 0014/0017/0019 được chấp nhận, không tạo migration
+    bổ sung. Test `tests/integration/migrations-upgrade.test.ts`: 001 (bb6e44f, 0001–0013 không đổi) → HEAD = schema DB mới, giữ dữ
+    liệu 001, roundtrip ổn định; checkpoint d9768e0 → HEAD: `migrateToLatest` **không** áp các chỉnh sửa (Kysely theo tên) → DB ở
+    checkpoint phải hạ về 0013 bằng migration của chính checkpoint rồi nâng bằng HEAD (đã kiểm: schema trùng khớp). Từ khi có môi
+    trường cần bảo toàn: chỉ thêm migration mới, không sửa migration đã phát hành.
+  - **T175:** phần `imports.apply` chưa có job — lane D (T126/T132) dùng cùng `openConsentCheckpoint`.
+  - **Tệp + export ZIP (founder 2026-12-04):** `tests/security/file-lifecycle-002.test.ts` dùng nối khởi động thật
+    (`registerFeature002`): ảnh trẻ chưa quét không có liên kết/nội dung/đọc trong job; phân công kết thúc hoặc rút M3 sau khi tải
+    lên → 404 cả liên kết mới lẫn liên kết đã ký trước đó; tổ chức khác 404; rút M3 khi tệp đang trong pipeline → không đọc được.
+    Export ZIP: kiểm quyền lúc tạo **và** lúc tải (vai trò hiện hành mất quyền, đồng nghiệp, tổ chức khác, quá 24 giờ → 404); audit
+    không chứa nội dung/tham số export. Các ca đuôi giả, quá dung lượng, EICAR, ClamAV lỗi/timeout/không kết nối đã có ở
+    `student-files.test.ts`; liên kết giả/hết hạn ở `email-file-access.test.ts`.
+    **Khoảng trống ghi nhận (không tự thêm, cần task):** (a) **zip bomb** — nền tảng không nhận tệp ZIP tải lên (ảnh/PDF), tệp
+    XLSX của nhập liệu là ZIP nên kiểm tra tỷ lệ nén/số mục/tổng dung lượng giải nén thuộc `imports.inspect` (lane D, T132), phải
+    có test khi làm; (b) **dọn dẹp export hết hạn** — 001 chặn tải sau 24 giờ nhưng chưa có job xóa nội dung tệp/`file_objects`
+    của export hết hạn (cả CSV/XLSX 001 lẫn ZIP); job hệ thống không đọc được `data_exports` (RLS) nên cần hàm definer
+    `platform_job_purge_exports` + migration — đề xuất task mới, cần duyệt vì đụng contract nền tảng; (c) quan hệ/phân công đổi
+    khi export trẻ đang chạy: chặn bởi RLS trong `build` + `requireActiveRole`; exporter hồ sơ trẻ (T038) phải gọi
+    `openStudentProcessingCheckpoint` trước khi ghi kết quả.
+  - **Timeline/audit — append-only ≠ lưu dữ liệu cá nhân mãi (founder 2026-12-04):** test
+    `tests/integration/students/correction-trail.test.ts`: đính chính = dòng mới (`corrects_id` + lý do), bản gốc chuyển
+    `superseded` không bị sửa; hồ sơ đã xác minh bất biến; `prior_educational_assessments` chỉ thêm. `timeline_events` không có cột
+    văn bản tự do (chỉ id, mã, khóa thông điệp, ngày, `summary_params` mã/số — kiểm bằng `information_schema` + ràng buộc), nên
+    xóa/hạn chế dữ liệu trẻ không phải viết lại dòng timeline: chỉ cần xóa/ẩn bản ghi được tham chiếu (`ref_id`) và giữ khóa.
+    **Điểm thiết kế cần quyết (báo founder, không tự sửa):** `record_revisions.snapshot` (nội dung S2/S2F) và
+    `prior_educational_assessments.summary` là **nội dung** nằm trong bảng append-only; trigger `append_only_guard` và chặn
+    TRUNCATE áp cho **mọi** vai trò (kể cả `app_owner`), FK từ các bảng này tới `students` cũng chặn xóa trẻ. Runbook xóa theo FR-064
+    (yêu cầu giám hộ, hết thời hạn lưu trữ NB-03/014) hiện **không thể** thực hiện mà không tắt trigger. Đề xuất (lane A, cần duyệt
+    vì là kiến trúc/quyền riêng tư): hàm `SECURITY DEFINER` duy nhất `students_erase_subject(student_id, request_id)` do
+    `app_owner` sở hữu, chỉ gọi từ runbook có yêu cầu dữ liệu (FR-018a) đã duyệt; guard cho phép DELETE/UPDATE-xóa-nội-dung khi
+    biến phiên giao dịch cục bộ do chính hàm đó đặt; thay nội dung bằng dấu "đã xóa theo yêu cầu <id>" (giữ khung dấu vết: ai, khi
+    nào, loại), audit `student.erased` chỉ với mã. Chưa triển khai trong đợt 2c.
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |

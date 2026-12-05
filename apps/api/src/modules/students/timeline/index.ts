@@ -1,5 +1,5 @@
 /**
- * Timeline sub-module of `students` (T033). Re-exported through modules/students/index.ts by the students lane;
+ * Timeline sub-module of `students` (T033), re-exported through modules/students/index.ts;
  * importing this file registers every 002 event type (types-002.ts).
  */
 import "./types-002.ts";

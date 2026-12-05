@@ -126,7 +126,9 @@ export async function createStaff(admin: Kysely<DB>, org: OrgFixture, label: str
     { role: "specialist" },
   ]);
   const unassignedSpecialistUserId = await createUser(admin, `${label}-free-sp`);
-  await addMember(admin, org.orgId, unassignedSpecialistUserId, [{ role: "specialist", branchId: org.branchA }]);
+  await addMember(admin, org.orgId, unassignedSpecialistUserId, [
+    { role: "specialist", branchId: org.branchA },
+  ]);
   const adminStaffUserId = await createUser(admin, `${label}-hc`);
   await addMember(admin, org.orgId, adminStaffUserId, [{ role: "admin_staff", branchId: org.branchA }]);
   const parentUserId = await createUser(admin, `${label}-parent`);
@@ -153,7 +155,9 @@ export async function createStaff(admin: Kysely<DB>, org: OrgFixture, label: str
 }
 
 const pseudonym = () =>
-  Array.from({ length: 10 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floor(Math.random() * 32)]).join("");
+  Array.from({ length: 10 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floor(Math.random() * 32)]).join(
+    "",
+  );
 
 /** Inserts a bare child (students + student_details + open enrollment) in the given branch. */
 export async function insertStudent(
@@ -408,7 +412,12 @@ export async function createStudentWorld(
     .execute();
   const items = [
     { kind: "strength", category: null, content: "Thích xếp khối (GIẢ LẬP)", essential: false },
-    { kind: "environment_factor", category: "family_context", content: "Bối cảnh gia đình (GIẢ LẬP)", essential: false },
+    {
+      kind: "environment_factor",
+      category: "family_context",
+      content: "Bối cảnh gia đình (GIẢ LẬP)",
+      essential: false,
+    },
     { kind: "safety_note", category: null, content: "Lưu ý an toàn thiết yếu (GIẢ LẬP)", essential: true },
   ] as const;
   for (const it of items) {
@@ -433,7 +442,12 @@ export async function createStudentWorld(
     .insertInto("student_profile_section_states")
     .values([
       { student_id: studentId, section_code: "strengths", organization_id: org.orgId, state: "has_data" },
-      { student_id: studentId, section_code: "family_priorities", organization_id: org.orgId, state: "unknown" },
+      {
+        student_id: studentId,
+        section_code: "family_priorities",
+        organization_id: org.orgId,
+        state: "unknown",
+      },
     ])
     .execute();
 
@@ -520,7 +534,12 @@ export async function createStudentWorld(
     .execute();
   await admin
     .insertInto("external_assessment_documents")
-    .values({ assessment_id: assessmentId, document_id: s3DocumentId, organization_id: org.orgId, student_id: studentId })
+    .values({
+      assessment_id: assessmentId,
+      document_id: s3DocumentId,
+      organization_id: org.orgId,
+      student_id: studentId,
+    })
     .execute();
   await admin
     .updateTable("external_assessments")
@@ -615,8 +634,14 @@ export async function createStudentWorld(
     .execute();
   await admin
     .insertInto("student_view_marks")
-    .values({ user_id: org.managerAUserId, student_id: studentId, section: "overview", organization_id: org.orgId })
+    .values({
+      user_id: org.managerAUserId,
+      student_id: studentId,
+      section: "overview",
+      organization_id: org.orgId,
+    })
     .execute();
+  const sessionBase = Date.now();
   await admin
     .insertInto("sensitive_access_sessions")
     .values({
@@ -627,9 +652,10 @@ export async function createStudentWorld(
       active_role: "branch_manager",
       reason_code: "verify_record",
       note: "Kiểm tra hồ sơ giả lập",
-      started_at: new Date(Date.now() - 3600_000),
-      expires_at: new Date(Date.now() - 1800_000),
-      ended_at: new Date(Date.now() - 1800_000),
+      // One clock reading: two Date.now() calls could make the window exceed 30 minutes by 1 ms (flaky CHECK).
+      started_at: new Date(sessionBase - 3600_000),
+      expires_at: new Date(sessionBase - 1800_000),
+      ended_at: new Date(sessionBase - 1800_000),
       end_reason: "expired",
     })
     .execute();
@@ -734,4 +760,69 @@ export async function openSensitiveSession(
     })
     .execute();
   return id;
+}
+
+/**
+ * T035 route matrix: one identifier per route resource kind (src/tenant-routes.ts ROUTE_RESOURCES_002) in `org`,
+ * used as the "other organization" target. A lane adding a resource kind adds its row here.
+ */
+export interface CrossOrgResources {
+  student: string;
+  file: string;
+  notification: string;
+  export: string;
+}
+
+export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
+  const student = await insertStudent(admin, org, { label: "Ma trận route" });
+  const file = await insertFile(admin, org, "student_document");
+  const notification = uuidv7();
+  await admin
+    .insertInto("in_app_notifications")
+    .values({
+      id: notification,
+      organization_id: org.orgId,
+      user_id: org.ownerUserId,
+      kind: "file.scan_failed",
+      ref_type: "file",
+      ref_id: file,
+    })
+    .execute();
+  const exportId = uuidv7();
+  await admin
+    .insertInto("data_exports")
+    .values({
+      id: exportId,
+      organization_id: org.orgId,
+      requested_by: org.ownerUserId,
+      export_key: "org_admin",
+      format: "csv",
+      status: "ready",
+      file_object_id: file,
+      expires_at: new Date(Date.now() + 86_400_000),
+    })
+    .execute();
+  return { student, file, notification, export: exportId };
+}
+
+const RESOURCE_SNAPSHOT_TABLES = [
+  "students",
+  "file_objects",
+  "in_app_notifications",
+  "data_exports",
+] as const;
+
+/** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */
+export async function resourceSnapshot(admin: Kysely<DB>, orgId: string): Promise<string> {
+  const parts = await Promise.all(
+    RESOURCE_SNAPSHOT_TABLES.map((t) =>
+      admin
+        .selectFrom(t)
+        .selectAll()
+        .where("organization_id", "=", orgId)
+        .orderBy("id" as never)
+        .execute(),
+    ),
+  );
+  return JSON.stringify(parts);
 }

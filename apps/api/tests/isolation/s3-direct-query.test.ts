@@ -36,12 +36,26 @@ const ctx = (userId: string, activeRole: Role) => ({ organizationId: org.orgId, 
 async function s3Counts(db: Kysely<DB>) {
   const n = async (q: ReturnType<typeof sql<{ n: string }>>) => Number((await q.execute(db)).rows[0]!.n);
   return {
-    contents: await n(sql<{ n: string }>`select count(*)::text as n from external_assessment_contents where student_id = ${w.studentId}`),
-    eaDocs: await n(sql<{ n: string }>`select count(*)::text as n from external_assessment_documents where student_id = ${w.studentId}`),
-    s3Docs: await n(
-      sql<{ n: string }>`select count(*)::text as n from student_documents where student_id = ${w.studentId} and sensitivity = 'S3'`,
+    contents: await n(
+      sql<{
+        n: string;
+      }>`select count(*)::text as n from external_assessment_contents where student_id = ${w.studentId}`,
     ),
-    meta: await n(sql<{ n: string }>`select count(*)::text as n from external_assessments where student_id = ${w.studentId}`),
+    eaDocs: await n(
+      sql<{
+        n: string;
+      }>`select count(*)::text as n from external_assessment_documents where student_id = ${w.studentId}`,
+    ),
+    s3Docs: await n(
+      sql<{
+        n: string;
+      }>`select count(*)::text as n from student_documents where student_id = ${w.studentId} and sensitivity = 'S3'`,
+    ),
+    meta: await n(
+      sql<{
+        n: string;
+      }>`select count(*)::text as n from external_assessments where student_id = ${w.studentId}`,
+    ),
   };
 }
 
@@ -62,7 +76,10 @@ describe("S3 direct query (TC-21)", () => {
       ctx(staff.parentUserId, "parent"),
     ]) {
       const r = await withDbContext(appUser, c, (trx) => s3Counts(trx));
-      expect({ contents: r.contents, eaDocs: r.eaDocs, s3Docs: r.s3Docs }, `${c.userId} ${c.activeRole}`).toEqual({
+      expect(
+        { contents: r.contents, eaDocs: r.eaDocs, s3Docs: r.s3Docs },
+        `${c.userId} ${c.activeRole}`,
+      ).toEqual({
         contents: 0,
         eaDocs: 0,
         s3Docs: 0,
@@ -71,13 +88,17 @@ describe("S3 direct query (TC-21)", () => {
   });
 
   it("lead specialist reads S3 content without a session", async () => {
-    const r = await withDbContext(appUser, ctx(staff.leadSpecialistUserId, "specialist"), (trx) => s3Counts(trx));
+    const r = await withDbContext(appUser, ctx(staff.leadSpecialistUserId, "specialist"), (trx) =>
+      s3Counts(trx),
+    );
     expect(r).toEqual({ contents: 1, eaDocs: 1, s3Docs: 1, meta: 1 });
   });
 
   it("a valid session opens S3 for that child only; expired or other-child sessions do not", async () => {
     await openSensitiveSession(admin, org, org.managerAUserId, w.studentId, "branch_manager");
-    expect(await withDbContext(appUser, ctx(org.managerAUserId, "branch_manager"), (trx) => s3Counts(trx))).toEqual({
+    expect(
+      await withDbContext(appUser, ctx(org.managerAUserId, "branch_manager"), (trx) => s3Counts(trx)),
+    ).toEqual({
       contents: 1,
       eaDocs: 1,
       s3Docs: 1,
@@ -85,20 +106,29 @@ describe("S3 direct query (TC-21)", () => {
     });
     // Same person acting in another role does not inherit the session (role-bound).
     await openSensitiveSession(admin, org, org.ownerUserId, other, "owner");
-    expect((await withDbContext(appUser, ctx(org.ownerUserId, "owner"), (trx) => s3Counts(trx))).contents).toBe(0);
+    expect(
+      (await withDbContext(appUser, ctx(org.ownerUserId, "owner"), (trx) => s3Counts(trx))).contents,
+    ).toBe(0);
     await openSensitiveSession(admin, org, org.ownerUserId, w.studentId, "owner", { expired: true });
-    expect((await withDbContext(appUser, ctx(org.ownerUserId, "owner"), (trx) => s3Counts(trx))).contents).toBe(0);
+    expect(
+      (await withDbContext(appUser, ctx(org.ownerUserId, "owner"), (trx) => s3Counts(trx))).contents,
+    ).toBe(0);
     await openSensitiveSession(admin, org, staff.consultSpecialistUserId, w.studentId, "specialist");
     expect(
-      (await withDbContext(appUser, ctx(staff.consultSpecialistUserId, "specialist"), (trx) => s3Counts(trx))).contents,
+      (await withDbContext(appUser, ctx(staff.consultSpecialistUserId, "specialist"), (trx) => s3Counts(trx)))
+        .contents,
     ).toBe(1);
   });
 
   it("owner without a session can CREATE an assessment + content but reads 0 content rows back (§3.2)", async () => {
     const assessmentId = uuidv7();
     const c = ctx(org.ownerUserId, "owner");
-    await admin.updateTable("sensitive_access_sessions").set({ ended_at: new Date(), end_reason: "left" })
-      .where("user_id", "=", org.ownerUserId).where("ended_at", "is", null).execute();
+    await admin
+      .updateTable("sensitive_access_sessions")
+      .set({ ended_at: new Date(), end_reason: "left" })
+      .where("user_id", "=", org.ownerUserId)
+      .where("ended_at", "is", null)
+      .execute();
     await withDbContext(appUser, c, async (trx) => {
       await trx
         .insertInto("external_assessments")
@@ -169,9 +199,15 @@ describe("S3 direct query (TC-21)", () => {
         created_by: staff.leadSpecialistUserId,
       })
       .execute();
-    await expect(insertContent(ctx(org.teacherAUserId, "teacher"), foreign)).rejects.toThrow(/row-level security/);
-    await expect(insertContent(ctx(staff.adminStaffUserId, "admin_staff"), foreign)).rejects.toThrow(/row-level security/);
-    await expect(insertContent(ctx(org.managerAUserId, "branch_manager"), foreign)).rejects.toThrow(/row-level security/);
+    await expect(insertContent(ctx(org.teacherAUserId, "teacher"), foreign)).rejects.toThrow(
+      /row-level security/,
+    );
+    await expect(insertContent(ctx(staff.adminStaffUserId, "admin_staff"), foreign)).rejects.toThrow(
+      /row-level security/,
+    );
+    await expect(insertContent(ctx(org.managerAUserId, "branch_manager"), foreign)).rejects.toThrow(
+      /row-level security/,
+    );
     // Teachers / admin staff cannot even create the S3M parent row.
     await expect(
       withDbContext(appUser, ctx(org.teacherAUserId, "teacher"), (trx) =>
@@ -211,8 +247,12 @@ describe("S3 direct query (TC-21)", () => {
       })
       .execute();
     const docId = uuidv7();
-    await admin.updateTable("sensitive_access_sessions").set({ ended_at: new Date(), end_reason: "left" })
-      .where("user_id", "=", org.managerAUserId).where("ended_at", "is", null).execute();
+    await admin
+      .updateTable("sensitive_access_sessions")
+      .set({ ended_at: new Date(), end_reason: "left" })
+      .where("user_id", "=", org.managerAUserId)
+      .where("ended_at", "is", null)
+      .execute();
     await withDbContext(appUser, ctx(org.managerAUserId, "branch_manager"), async (trx) => {
       await trx
         .insertInto("student_documents")
@@ -226,7 +266,9 @@ describe("S3 direct query (TC-21)", () => {
           uploaded_by: org.managerAUserId,
         })
         .execute();
-      expect(await trx.selectFrom("student_documents").select("id").where("id", "=", docId).execute()).toHaveLength(0);
+      expect(
+        await trx.selectFrom("student_documents").select("id").where("id", "=", docId).execute(),
+      ).toHaveLength(0);
     });
   });
 });

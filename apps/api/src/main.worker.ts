@@ -19,8 +19,10 @@ import {
   ensureQueue,
   registeredJobNames,
   runJob,
+  SCAN_JOB,
 } from "./modules/platform/index.ts";
 import { createLogger } from "./shared/logger.ts";
+import { registerFeature002 } from "./startup.ts";
 
 /**
  * Background worker entry point (T006, T030). Connects as app_job only. Every job goes through runJob, which
@@ -36,18 +38,25 @@ const ring = keyRings(config).job;
 const email = smtpEmailSender({ host: config.SMTP_HOST, port: config.SMTP_PORT, from: config.SMTP_FROM });
 registerIdentityJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
 registerTenancyJobs({ email, appOrigin: config.APP_ORIGIN, now: () => new Date() });
-registerExportJobs({ storage: localFileStorage(config.FILE_STORAGE_DIR), now: () => new Date() });
+const storage = localFileStorage(config.FILE_STORAGE_DIR);
+registerExportJobs({ storage, now: () => new Date() });
 registerAuditJobs({ now: () => new Date() });
 registerErrorAlertJob({ email, to: config.OPS_ALERT_EMAIL ?? null, now: () => new Date() });
 registerTenancyExporter();
 registerAuditExporter();
 const boss = createPgBoss(conn);
+const queue = pgBossQueue(boss);
+// 002: student access provider + real ConsentSubjectDirectory (consent gate), student_photo purpose (M3 checkpoint),
+// files.scan / files.normalize_image (ClamdScanner from CLAMD_*; fake scanner only in development/test), export.bundle.
+registerFeature002({ db, storage, queue, ring, config, now: () => new Date() });
 
 boss.on("error", (err) => void reporter.capture(err, { source: "worker" }).catch(() => undefined));
 await boss.start();
 for (const name of registeredJobNames()) {
   await ensureQueue(boss, name);
-  await boss.work(name, async (jobs) => {
+  // files.scan runs with the same local concurrency as the in-process scanner limit (CLAMD_MAX_CONCURRENCY).
+  const options = name === SCAN_JOB ? { localConcurrency: config.CLAMD_MAX_CONCURRENCY, batchSize: 1 } : {};
+  await boss.work(name, options, async (jobs) => {
     for (const job of jobs) {
       const outcome = await runJob({ db, ring }, job.data);
       if (outcome.status === "rejected") log.warn({ job: name, reason: outcome.reason }, "job rejected");
@@ -57,7 +66,6 @@ for (const name of registeredJobNames()) {
 log.info({ queues: registeredJobNames().length }, "worker started");
 
 // Periodic platform jobs (pg-boss scheduling is disabled because runtime roles have no DDL rights).
-const queue = pgBossQueue(boss);
 const HOUR = 3600 * 1000;
 /** Enqueues `name` every hour; the idempotency key makes it run once per period (day or hour) across workers. */
 const schedule = (name: string, period: "day" | "hour") => {

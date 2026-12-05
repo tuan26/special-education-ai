@@ -93,7 +93,11 @@ describe("checkProcessing — states (FR-017, FR-019, FR-020)", () => {
 
   it("refused, withdrawn and conflicting (two guardians) purposes are denied with their reason", async () => {
     const c = await child("Gate states");
-    await c.rec(c.a, { M1_EDUCATION_RECORD: "granted", M2_HEALTH_RECORD: "granted", M3_CHILD_PHOTO: "refused" }, 30);
+    await c.rec(
+      c.a,
+      { M1_EDUCATION_RECORD: "granted", M2_HEALTH_RECORD: "granted", M3_CHILD_PHOTO: "refused" },
+      30,
+    );
     await c.rec(c.a, { M1_EDUCATION_RECORD: "withdrawn" }, 20);
     await c.rec(c.b, { M2_HEALTH_RECORD: "refused" }, 10);
     const ck = (p: PurposeCode) => checkProcessing(appUser, owner(), c.sid, p);
@@ -110,17 +114,26 @@ describe("checkProcessing — states (FR-017, FR-019, FR-020)", () => {
 
 describe("TS ↔ SQL agreement on which relationships count (T012 rule, cross-checked by the gate)", () => {
   it("a grant from a relationship that became restricted or unverified no longer counts → consent_missing", async () => {
-    for (const change of [{ status: "restricted", restriction_reason_code: "court_order" }, { relation_type: "father" }]) {
+    for (const change of [
+      { status: "restricted", restriction_reason_code: "court_order" },
+      { relation_type: "father" },
+    ]) {
       const c = await child(`Gate rel ${Object.keys(change)[0]}`);
       await c.rec(c.a, { M1_EDUCATION_RECORD: "granted" });
       expect((await checkProcessing(appUser, owner(), c.sid, "M1_EDUCATION_RECORD")).allowed).toBe(true);
       // relation_type change → trigger resets verification (FR-028)
-      await admin.updateTable("guardian_relationships").set(change as never).where("id", "=", c.a).execute();
+      await admin
+        .updateTable("guardian_relationships")
+        .set(change as never)
+        .where("id", "=", c.a)
+        .execute();
       expect(await checkProcessing(appUser, owner(), c.sid, "M1_EDUCATION_RECORD")).toEqual({
         allowed: false,
         reason: "consent_missing", // not "unknown": TS and SQL agree
       });
-      const state = await sql<{ s: string }>`select consent_state_internal(${c.sid}::uuid, 'M1_EDUCATION_RECORD') as s`.execute(admin);
+      const state = await sql<{
+        s: string;
+      }>`select consent_state_internal(${c.sid}::uuid, 'M1_EDUCATION_RECORD') as s`.execute(admin);
       expect(state.rows[0]!.s).toBe("none");
     }
   });
@@ -173,7 +186,10 @@ describe("M5 — AI processing (FR-017a, TC-25)", () => {
       const c = await child(`M5 ${name}`);
       await setup(c);
       for (const ctx of [owner(), tctx(org.orgId, org.managerAUserId, "branch_manager")])
-        expect(await checkProcessing(appUser, ctx, c.sid, "M5_AI_PROCESSING"), `${name}/${ctx.activeRole}`).toEqual({
+        expect(
+          await checkProcessing(appUser, ctx, c.sid, "M5_AI_PROCESSING"),
+          `${name}/${ctx.activeRole}`,
+        ).toEqual({
           allowed: false,
           reason,
         });
@@ -200,11 +216,16 @@ describe("M5 — AI processing (FR-017a, TC-25)", () => {
       })
       .execute();
     const branch = uuidv7();
-    await admin.insertInto("branches").values({ id: branch, organization_id: realOrg, name: "CN", address: null, phone: null }).execute();
+    await admin
+      .insertInto("branches")
+      .values({ id: branch, organization_id: realOrg, name: "CN", address: null, phone: null })
+      .execute();
     const realOwner = await createUser(admin, "gate-real-owner");
     await addMember(admin, realOrg, realOwner, [{ role: "owner" }]);
     const setReal = (on: boolean) =>
-      sql`select platform_set_data_controls(${realOrg}::uuid, ${on}, false, false, ${"Kiểm thử gate (GIẢ LẬP)"}, null)`.execute(platform);
+      sql`select platform_set_data_controls(${realOrg}::uuid, ${on}, false, false, ${"Kiểm thử gate (GIẢ LẬP)"}, null)`.execute(
+        platform,
+      );
     await setReal(true);
     const sid = uuidv7();
     await admin
@@ -217,14 +238,20 @@ describe("M5 — AI processing (FR-017a, TC-25)", () => {
         name_search: "tre kiem thu (gia lap)",
         birth_month: "2021-01-01",
         current_branch_id: branch,
-        pseudonym_label: Array.from({ length: 10 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floor(Math.random() * 32)]).join(""),
+        pseudonym_label: Array.from(
+          { length: 10 },
+          () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floor(Math.random() * 32)],
+        ).join(""),
         is_synthetic: false,
         created_by: realOwner,
       })
       .execute();
     const rel = await insertGuardianRelationship(admin, realOrg, sid, realOwner);
     const f = await insertFormVersion(admin, realOrg, realOwner);
-    await insertConsent(admin, realOrg, sid, rel, f, realOwner, { M5_AI_PROCESSING: "granted", M1_EDUCATION_RECORD: "granted" });
+    await insertConsent(admin, realOrg, sid, rel, f, realOwner, {
+      M5_AI_PROCESSING: "granted",
+      M1_EDUCATION_RECORD: "granted",
+    });
     const ctx = tctx(realOrg, realOwner, "owner");
 
     expect((await checkProcessing(appUser, ctx, sid, "M5_AI_PROCESSING")).allowed).toBe(true);
@@ -280,7 +307,9 @@ describe("fail closed (FR-017: unknown → deny)", () => {
 
   it("database unreachable / wrong credentials → unknown (no throw)", async () => {
     const broken = new Kysely<DB>({
-      dialect: new PostgresDialect({ pool: new pg.Pool({ ...poolConfig("app_user"), password: "wrong-password" }) }),
+      dialect: new PostgresDialect({
+        pool: new pg.Pool({ ...poolConfig("app_user"), password: "wrong-password" }),
+      }),
     });
     expect(await checkProcessing(broken, owner(), w.studentId, "M1_EDUCATION_RECORD")).toEqual({
       allowed: false,
@@ -297,9 +326,10 @@ describe("fail closed (FR-017: unknown → deny)", () => {
       tctx(other.orgId, other.ownerUserId, "owner"),
       tctx(org.orgId, org.teacherAUserId, "owner"),
     ])
-      expect(await checkProcessing(appUser, ctx, w.studentId, "M1_EDUCATION_RECORD"), `${ctx.userId}/${ctx.activeRole}`).toEqual(
-        { allowed: false, reason: "unknown" },
-      );
+      expect(
+        await checkProcessing(appUser, ctx, w.studentId, "M1_EDUCATION_RECORD"),
+        `${ctx.userId}/${ctx.activeRole}`,
+      ).toEqual({ allowed: false, reason: "unknown" });
   });
 });
 
@@ -308,14 +338,24 @@ describe("assertProcessing and audit", () => {
     const c = await child("Gate assert");
     const err = await assertProcessing(appUser, owner(), c.sid, "M2_HEALTH_RECORD").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ConsentRequiredError);
-    expect(err).toMatchObject({ status: 409, code: "consent_required", purpose: "M2_HEALTH_RECORD", reason: "consent_missing" });
+    expect(err).toMatchObject({
+      status: 409,
+      code: "consent_required",
+      purpose: "M2_HEALTH_RECORD",
+      reason: "consent_missing",
+    });
     const audit = await admin
       .selectFrom("audit_events")
       .select(["action", "outcome", "reason", "target_type"])
       .where("target_id", "=", c.sid)
       .execute();
     expect(audit).toEqual([
-      { action: "consent.gate.denied", outcome: "denied", reason: "M2_HEALTH_RECORD:consent_missing", target_type: "student" },
+      {
+        action: "consent.gate.denied",
+        outcome: "denied",
+        reason: "M2_HEALTH_RECORD:consent_missing",
+        target_type: "student",
+      },
     ]);
     await expect(assertProcessing(appUser, owner(), w.studentId, "M1_EDUCATION_RECORD")).resolves.toEqual({
       formVersionId: w.formVersionId,
@@ -327,21 +367,28 @@ describe("openConsentCheckpoint (FR-017b)", () => {
   it("re-reads the state at every checkpoint: a withdrawal during the job stops it at the next check", async () => {
     const c = await child("Gate job");
     await c.rec(c.a, { M1_EDUCATION_RECORD: "granted", M3_CHILD_PHOTO: "granted" }, 30);
-    const cp = await openConsentCheckpoint(appUser, owner(), c.sid, ["M1_EDUCATION_RECORD", "M3_CHILD_PHOTO"]);
+    const cp = await openConsentCheckpoint(appUser, owner(), c.sid, [
+      "M1_EDUCATION_RECORD",
+      "M3_CHILD_PHOTO",
+    ]);
     await expect(cp.assertStillAllowed()).resolves.toBeUndefined();
     await c.rec(c.a, { M3_CHILD_PHOTO: "withdrawn" }, 0);
     const err = await cp.assertStillAllowed().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ConsentWithdrawnDuringJobError);
     expect(err).toMatchObject({ purpose: "M3_CHILD_PHOTO", reason: "consent_withdrawn" });
-    const audit = await admin.selectFrom("audit_events").select("reason").where("target_id", "=", c.sid).execute();
+    const audit = await admin
+      .selectFrom("audit_events")
+      .select("reason")
+      .where("target_id", "=", c.sid)
+      .execute();
     expect(audit.map((a) => a.reason)).toEqual(["M3_CHILD_PHOTO:consent_withdrawn:job"]);
   });
 
   it("throws immediately when the gate already denies at job start (a queued job never runs)", async () => {
     const c = await child("Gate job denied");
-    await expect(openConsentCheckpoint(appUser, owner(), c.sid, ["M1_EDUCATION_RECORD"])).rejects.toBeInstanceOf(
-      ConsentWithdrawnDuringJobError,
-    );
+    await expect(
+      openConsentCheckpoint(appUser, owner(), c.sid, ["M1_EDUCATION_RECORD"]),
+    ).rejects.toBeInstanceOf(ConsentWithdrawnDuringJobError);
     await expect(openConsentCheckpoint(appUser, owner(), c.sid, [])).rejects.toBeInstanceOf(
       ConsentWithdrawnDuringJobError,
     );
@@ -353,7 +400,9 @@ describe("getConsentStates and getDataControls", () => {
     const s = await getConsentStates(appUser, owner(), w.studentId);
     expect(s.M1_EDUCATION_RECORD).toEqual({ state: "granted", formVersionId: w.formVersionId });
     expect(s.M5_AI_PROCESSING).toEqual({ state: "none" });
-    await expect(getConsentStates(appUser, tctx(org.orgId, org.teacherAUserId, "teacher"), w.studentId)).rejects.toMatchObject({
+    await expect(
+      getConsentStates(appUser, tctx(org.orgId, org.teacherAUserId, "teacher"), w.studentId),
+    ).rejects.toMatchObject({
       status: 404,
     });
   });
@@ -380,7 +429,9 @@ describe("no path to an AI service (FR-017a)", () => {
     expect(sources.length).toBeGreaterThan(3);
     for (const f of sources) {
       const text = readFileSync(f, "utf8");
-      expect(text, f).not.toMatch(/\bfetch\(|node:https?|from "(axios|undici|openai|@anthropic-ai\/[^"]+|@google\/[^"]+)"|https?:\/\//);
+      expect(text, f).not.toMatch(
+        /\bfetch\(|node:https?|from "(axios|undici|openai|@anthropic-ai\/[^"]+|@google\/[^"]+)"|https?:\/\//,
+      );
     }
   });
 });

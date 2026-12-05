@@ -40,14 +40,17 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
-- Đăng ký lúc khởi động: `registerStudentAccessProvider(db)`, `ConsentSubjectDirectory` thật (chưa nối → gate từ chối mọi thứ, fail-closed).
-- `main.worker.ts`: `registerFileJobs` (ClamdScanner, `CLAMD_*`) và `registerBundleJobs` (chưa nối → tệp ở `pending`).
-- `ErrorCode` trong `packages/contracts`: thêm `consent_required`, `real_data_locked`, `file_not_ready` (T036).
-- `student_photo` đăng ký `openConsentCheckpoint` M3 (T175 kiểm tra).
-- `tenant-routes` `onError`: bỏ qua lỗi có cờ `audited` để không ghi `access.denied` hai lần (T035).
-- `students/index.ts` re-export timeline; `queryTimeline` chuyển sang `getStudentLevels`.
-- Backoff cho lần quét lại (JobQueue chưa hỗ trợ `startAfter`).
-- HEIC chưa thử với ảnh thật (không có bộ mã hóa HEIC trong môi trường); thử trước pilot.
+- Đã xong ở đợt 2c (commit 70f34f1 → f6a671a, chi tiết trong `plan.md` "Ghi chú triển khai"; bằng chứng ở `acceptance-report.md`):
+  - đăng ký provider và directory thật;
+  - `registerFileJobs`/`registerBundleJobs` ở API và worker;
+  - 3 mã `ErrorCode` mới;
+  - checkpoint M3 cho `student_photo`;
+  - `audited` trong `onError`;
+  - re-export timeline, `queryTimeline` chuyển sang `getStudentLevels`.
+- Còn treo:
+  - Backoff cho lần quét lại (JobQueue chưa hỗ trợ `startAfter`).
+  - HEIC chưa thử với ảnh thật (môi trường không có bộ mã hóa HEIC); thử trước pilot.
+  - Dọn dẹp tệp export hết hạn; zip bomb trong `imports.inspect`; đường xóa dữ liệu trong các bảng append-only (FR-064). Xem `plan.md`.
 - Subagent bị bộ lọc quyền chặn chạy script checkpoint; agent chính chạy checkpoint thay.
 
 ## Sự cố đã ghi nhận

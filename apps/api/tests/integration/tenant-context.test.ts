@@ -135,7 +135,11 @@ describe("withDbContext activeRole (002 R2-03)", () => {
   });
 
   it("omitting activeRole (001 callers) yields NULL — never a leftover value", async () => {
-    await withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, read);
+    await withDbContext(
+      appUser,
+      { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+      read,
+    );
     for (let i = 0; i < 6; i++) {
       const got = await withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId }, read);
       expect(got.role).toBeNull();
@@ -143,11 +147,19 @@ describe("withDbContext activeRole (002 R2-03)", () => {
   });
 
   it("the setting is cleared at commit and at rollback (pooled connections never inherit it)", async () => {
-    await withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, read);
+    await withDbContext(
+      appUser,
+      { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+      read,
+    );
     await expect(
-      withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, async () => {
-        throw new Error("rollback");
-      }),
+      withDbContext(
+        appUser,
+        { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+        async () => {
+          throw new Error("rollback");
+        },
+      ),
     ).rejects.toThrow("rollback");
     for (let i = 0; i < 6; i++) {
       const outside = await appUser.transaction().execute(read);

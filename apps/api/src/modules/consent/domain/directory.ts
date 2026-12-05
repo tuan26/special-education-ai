@@ -14,8 +14,18 @@ export interface ConsentSubjectDirectory {
     ctx: TenantContext,
     studentId: string,
   ): Promise<{ branchId: string; isSynthetic: boolean } | null>;
-  relationshipCanConsent(db: Kysely<DB>, ctx: TenantContext, relationshipId: string, studentId: string): Promise<boolean>;
-  onPurposeWithdrawn(db: Kysely<DB>, ctx: TenantContext, studentId: string, purpose: PurposeCode): Promise<void>;
+  relationshipCanConsent(
+    db: Kysely<DB>,
+    ctx: TenantContext,
+    relationshipId: string,
+    studentId: string,
+  ): Promise<boolean>;
+  onPurposeWithdrawn(
+    db: Kysely<DB>,
+    ctx: TenantContext,
+    studentId: string,
+    purpose: PurposeCode,
+  ): Promise<void>;
 }
 
 let directory: ConsentSubjectDirectory | null = null;

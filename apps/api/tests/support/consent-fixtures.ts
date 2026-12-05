@@ -48,7 +48,11 @@ export async function insertGuardianRelationship(
   return rid;
 }
 
-export async function insertFormVersion(admin: Kysely<DB>, orgId: string, createdBy: string): Promise<string> {
+export async function insertFormVersion(
+  admin: Kysely<DB>,
+  orgId: string,
+  createdBy: string,
+): Promise<string> {
   const id = uuidv7();
   await admin
     .insertInto("consent_form_versions")

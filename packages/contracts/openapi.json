@@ -43,6 +43,30 @@
         "required": ["type", "title", "status", "code"],
         "additionalProperties": false
       },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "validation_failed",
+          "unauthenticated",
+          "access_token_expired",
+          "not_found",
+          "mfa_required",
+          "reauth_required",
+          "module_disabled",
+          "tenant_context_required",
+          "tenant_context_mismatch",
+          "conflict",
+          "last_owner",
+          "rate_limited",
+          "csrf_failed",
+          "recovery_not_eligible",
+          "recovery_setup_required",
+          "internal_error",
+          "consent_required",
+          "real_data_locked",
+          "file_not_ready"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -52,6 +76,134 @@
           }
         },
         "required": ["status"],
+        "additionalProperties": false
+      },
+      "AccessLevel": {
+        "type": "string",
+        "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
+      },
+      "SourceCode": {
+        "type": "string",
+        "enum": [
+          "N1_EXTERNAL_PROFESSIONAL",
+          "N2_EDUCATIONAL_ASSESSMENT",
+          "N3_TEACHER_OBSERVATION",
+          "N4_PARENT_REPORTED",
+          "N5_SPECIALIST_JUDGEMENT",
+          "N6_AI_SUGGESTED",
+          "SYSTEM"
+        ]
+      },
+      "DevelopmentDomainCode": {
+        "type": "string",
+        "enum": [
+          "COMMUNICATION",
+          "SOCIAL_INTERACTION",
+          "PLAY_ENGAGEMENT",
+          "SELF_CARE",
+          "MOTOR",
+          "LEARNING_SKILLS",
+          "EMOTION_REGULATION",
+          "ADAPTIVE",
+          "SENSORY"
+        ]
+      },
+      "PurposeCode": {
+        "type": "string",
+        "enum": [
+          "M1_EDUCATION_RECORD",
+          "M2_HEALTH_RECORD",
+          "M3_CHILD_PHOTO",
+          "M4_GUARDIAN_ONLINE_SHARING",
+          "M5_AI_PROCESSING"
+        ]
+      },
+      "ConsentState": {
+        "type": "string",
+        "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
+      },
+      "ConsentDenyReason": {
+        "type": "string",
+        "enum": [
+          "consent_missing",
+          "consent_refused",
+          "consent_withdrawn",
+          "consent_conflict",
+          "real_data_locked",
+          "unknown"
+        ]
+      },
+      "ConsentRequiredProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "number",
+            "enum": [409]
+          },
+          "code": {
+            "type": "string",
+            "enum": ["consent_required", "real_data_locked"]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "enum": ["purpose"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "M1_EDUCATION_RECORD",
+                        "M2_HEALTH_RECORD",
+                        "M3_CHILD_PHOTO",
+                        "M4_GUARDIAN_ONLINE_SHARING",
+                        "M5_AI_PROCESSING"
+                      ]
+                    }
+                  },
+                  "required": ["path", "message"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "enum": ["reason"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "consent_missing",
+                        "consent_refused",
+                        "consent_withdrawn",
+                        "consent_conflict",
+                        "real_data_locked",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": ["path", "message"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": ["type", "title", "status", "code", "errors"],
         "additionalProperties": false
       }
     }

@@ -208,7 +208,11 @@ describe("002 tables fail closed (T008)", () => {
       { organizationId: b.orgId, userId: sb.adminStaffUserId, activeRole: "admin_staff" },
       async (trx) => expect(await countAll(trx, "students")).toBeGreaterThan(0),
     );
-    await admin.updateTable("memberships").set({ status: "deactivated" }).where("user_id", "=", sb.adminStaffUserId).execute();
+    await admin
+      .updateTable("memberships")
+      .set({ status: "deactivated" })
+      .where("user_id", "=", sb.adminStaffUserId)
+      .execute();
     await withDbContext(
       appUser,
       { organizationId: b.orgId, userId: sb.adminStaffUserId, activeRole: "admin_staff" },
@@ -264,7 +268,11 @@ describe("002 tables fail closed (T008)", () => {
       ),
     ).rejects.toThrow(/row-level security|foreign key/);
     const r = await withDbContext(appUser, ctx, (trx) =>
-      trx.updateTable("students").set({ preferred_name: "Đã sửa" }).where("id", "=", wb.studentId).executeTakeFirst(),
+      trx
+        .updateTable("students")
+        .set({ preferred_name: "Đã sửa" })
+        .where("id", "=", wb.studentId)
+        .executeTakeFirst(),
     );
     expect(Number(r.numUpdatedRows)).toBe(0);
   });
@@ -298,8 +306,10 @@ describe("002 tables fail closed (T008)", () => {
         withDbContext(appJob, { organizationId: a.orgId, userId: null }, (trx) => q.execute(trx)),
       ).resolves.toBeDefined();
       await expect(
-        withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, (trx) =>
-          q.execute(trx),
+        withDbContext(
+          appUser,
+          { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+          (trx) => q.execute(trx),
         ),
       ).rejects.toThrow(/permission denied/);
     }
