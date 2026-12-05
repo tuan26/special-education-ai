@@ -4,6 +4,7 @@ import { withDbContext } from "../../src/db/context.ts";
 import { createMigratorDb } from "../../src/db/migrator.ts";
 import {
   BRANCH_NAMES,
+  BRANCH_PROFILES,
   planStudentsSynthetic,
   REFERENCE_DATE,
   seedStudentsSynthetic,
@@ -65,6 +66,37 @@ describe("plan (pure, deterministic)", () => {
       for (const s of ["intake", "active", "paused", "withdrawn"] as const)
         expect(some((c) => c.status === s)).toBeGreaterThan(0);
     }
+  });
+  it("diversity (founder 2026-12-04): branches differ in size, staff, focus and completeness; families vary", () => {
+    const p = planStudentsSynthetic();
+    expect(new Set(p.branchCounts).size).toBeGreaterThanOrEqual(5);
+    expect(Math.min(...p.branchCounts)).toBe(15);
+    expect(Math.max(...p.branchCounts)).toBe(25);
+    expect(new Set(BRANCH_PROFILES.map((b) => b.teachers)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(BRANCH_PROFILES.map((b) => b.focus.join())).size).toBe(7);
+    for (const s of ["complete", "partial", "empty"] as const)
+      expect(p.children.filter((c) => c.profile === s).length, s).toBeGreaterThan(5);
+    // Completeness really differs per branch (not one shape repeated): best branch ≥ 2× worst.
+    const rate = BRANCH_PROFILES.map((_, i) => {
+      const cs = p.children.filter((c) => c.branchIndex === i);
+      return cs.filter((c) => c.profile === "complete").length / cs.length;
+    });
+    expect(Math.max(...rate)).toBeGreaterThanOrEqual(2 * Math.min(...rate));
+    for (const g of ["female", "male", "unspecified"] as const)
+      expect(
+        p.children.some((c) => c.gender === g),
+        g,
+      ).toBe(true);
+    const childrenPerGuardian = new Map<string, number>();
+    for (const c of p.children)
+      for (const g of c.guardians) childrenPerGuardian.set(g.id, (childrenPerGuardian.get(g.id) ?? 0) + 1);
+    expect(Math.max(...childrenPerGuardian.values())).toBeGreaterThanOrEqual(3); // one mother, 3 children
+    expect(p.children.some((c) => c.guardians.length >= 3)).toBe(true);
+    expect(p.children.some((c) => c.guardians.some((g) => g.relationType === "legal_guardian"))).toBe(true);
+    // No two children share the same visible profile signature.
+    const sig = (c: (typeof p.children)[number]) =>
+      [c.fullName, c.dateOfBirth, c.gender, c.profile, c.supportNeeds.join(), c.guardians.length].join("|");
+    expect(new Set(p.children.map(sig)).size).toBe(p.children.length);
   });
 });
 
@@ -174,6 +206,27 @@ describe("seedStudentsSynthetic", () => {
     ).toBe(7);
   });
 
+  it("writes the varied content: staff per branch, profile items and domains only for (partly) complete profiles", async () => {
+    const org = r.organizationId;
+    const teachers = await sql<{ n: number }>`select count(*)::int as n from role_assignments
+      where organization_id = ${org} and role = 'teacher' group by branch_id order by n`.execute(admin);
+    expect(teachers.rows.map((x) => x.n)).toEqual(
+      BRANCH_PROFILES.map((b) => b.teachers).sort((a, b) => a - b),
+    );
+    const plan = planStudentsSynthetic();
+    const withItems = await count(sql`select count(distinct student_id) as n from student_profile_items
+      where organization_id = ${org}`);
+    expect(withItems).toBe(plan.children.filter((c) => c.profile !== "empty").length);
+    const withDomains =
+      await count(sql`select count(distinct student_id) as n from development_profile_domains
+      where organization_id = ${org}`);
+    expect(withDomains).toBe(plan.children.filter((c) => c.profile === "complete").length);
+    expect(
+      await count(sql`select count(distinct category) as n from student_profile_items
+        where organization_id = ${org} and kind = 'support_need'`),
+    ).toBe(7);
+  });
+
   it("is idempotent: a second run adds nothing", async () => {
     const snapshot = async () =>
       Promise.all(
@@ -189,6 +242,8 @@ describe("seedStudentsSynthetic", () => {
           "branch_transfers",
           "memberships",
           "role_assignments",
+          "student_profile_items",
+          "development_profile_domains",
         ].map((t) =>
           count(sql`select count(*) as n from ${sql.table(t)} where organization_id = ${r.organizationId}`),
         ),

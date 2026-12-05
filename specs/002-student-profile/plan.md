@@ -348,6 +348,11 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `recordStudentView` dùng UPSERT có điều kiện với đồng hồ truyền vào (không `now()` của DB) để test được 15 phút.
   - **T037:** seed trẻ ở tổ chức giả lập riêng "Trung tâm Sao Mai (giả lập)" (không đổi seed 001); id tất định (UUID v8 từ
     sha256(seed, khóa)); chạy trong `db:seed:synthetic`.
+    **Đa dạng (founder 2026-12-04):** `BRANCH_PROFILES` cố định hình dạng từng chi nhánh — quy mô 15–25 (141 trẻ), 1–4 giáo
+    viên, 1–3 chuyên gia, trọng tâm nhu cầu hỗ trợ riêng, tỷ lệ hồ sơ đầy đủ 20–90% (đầy đủ / một phần / trống); giới tính khác
+    nhau; một mẹ có 3 con; trẻ có 3 người giám hộ (có người giám hộ pháp lý); chữ ký hồ sơ không trùng. Sửa lỗi tiềm ẩn: ngày
+    sinh tính để tuổi tại REFERENCE_DATE đúng bằng `ageMonths`. Bảng tính nhập liệu nhiều mẫu (A/B/C) do
+    `tests/fixtures/imports/build.ts` sinh khi chạy test (không đưa vào seed DB vì là tệp đầu vào của lane D).
   - **Migration (founder 2026-12-04):** xác nhận 0014–0020 **chưa phát hành** ở môi trường nào cần bảo toàn lịch sử (chưa có
     staging/production; chỉ DB phát triển/test tạo lại được) — vì vậy sửa tại chỗ 0014/0017/0019 được chấp nhận, không tạo migration
     bổ sung. Test `tests/integration/migrations-upgrade.test.ts`: 001 (bb6e44f, 0001–0013 không đổi) → HEAD = schema DB mới, giữ dữ
