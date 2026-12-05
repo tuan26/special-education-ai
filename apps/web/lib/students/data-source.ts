@@ -86,3 +86,12 @@ export function chooseDataSourceKind(env: {
   const allowed = env.NEXT_PUBLIC_APP_ENV === "development" || env.NEXT_PUBLIC_APP_ENV === "test";
   return allowed && env.NEXT_PUBLIC_STUDENT_DATA_SOURCE === "mock" ? "mock" : "http";
 }
+
+/**
+ * Inlined at build time by Next (NEXT_PUBLIC_*). In a production build this is the constant "http", so the synthetic
+ * adapter and the demo session are dead code and never loaded.
+ */
+export const STUDENT_DATA_KIND = chooseDataSourceKind({
+  NEXT_PUBLIC_STUDENT_DATA_SOURCE: process.env.NEXT_PUBLIC_STUDENT_DATA_SOURCE,
+  NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
+});

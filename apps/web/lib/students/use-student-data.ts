@@ -2,18 +2,11 @@
 
 import { useMemo } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
-import { chooseDataSourceKind, type StudentDataSource } from "./data-source";
+import { STUDENT_DATA_KIND, type StudentDataSource } from "./data-source";
 import { httpStudentData } from "./http-adapter";
 import type { MockViewer } from "./mock-adapter";
 
-/**
- * Inlined at build time by Next (NEXT_PUBLIC_*). In a production build the condition is a constant "http", so the
- * synthetic adapter chunk is never requested.
- */
-export const STUDENT_DATA_KIND = chooseDataSourceKind({
-  NEXT_PUBLIC_STUDENT_DATA_SOURCE: process.env.NEXT_PUBLIC_STUDENT_DATA_SOURCE,
-  NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
-});
+export { STUDENT_DATA_KIND };
 
 /** Wraps the synthetic adapter so its module (and fixtures) load only on first use, never in production. */
 function lazyMock(viewer: MockViewer): StudentDataSource {

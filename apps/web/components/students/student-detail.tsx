@@ -136,7 +136,7 @@ function OverviewTab({
     if (role === "specialist" || role === "owner" || role === "branch_manager")
       data.getSpecialistOverview(student.id).then(
         (o) => alive && setOverview(o),
-        () => undefined,
+        (e: Error) => alive && role === "specialist" && setError(e.message),
       );
     return () => {
       alive = false;

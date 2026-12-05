@@ -60,11 +60,12 @@ export function CreateWizard() {
 
   useEffect(() => {
     data.listBranches().then(
-      (b) => {
+      (all) => {
+        const b = all.filter((x) => x.status !== "inactive");
         setBranches(b);
         if (b.length === 1) setChild((c) => ({ ...c, branchId: c.branchId || b[0]!.id }));
       },
-      () => setBranches([]),
+      (e: unknown) => setFormError(toApiError(e).message),
     );
   }, [data]);
 
@@ -178,6 +179,7 @@ export function CreateWizard() {
         <Stepper step={step} />
       </div>
       <PrototypeNotice />
+      {step < 2 ? <FormAlert message={formError} /> : null}
 
       {step === 0 ? (
         <form

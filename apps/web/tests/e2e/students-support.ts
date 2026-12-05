@@ -17,6 +17,19 @@ export const STUDENT_OWNER = {
     "assignment.manage",
     "guardian.manage",
     "import.run",
+    "transfer.request",
+    "transfer.decide",
+  ],
+};
+
+/** Branch manager of the synthetic "Chi nhánh Hoa Sen" (the adapter maps an unknown branch id to it). */
+export const STUDENT_MANAGER = {
+  ...STUDENT_OWNER,
+  user: { ...STUDENT_OWNER.user, displayName: "Quản lý Hoa Sen (GIẢ LẬP)" },
+  activeRole: "branch_manager",
+  roles: [{ ...SESSION.roles[0]!, role: "branch_manager" }],
+  scopes: [
+    { kind: "branch", branchId: SESSION.roles[0]!.branchId, branchName: "Chi nhánh Hoa Sen (GIẢ LẬP)" },
   ],
 };
 
