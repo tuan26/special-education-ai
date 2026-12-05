@@ -8,7 +8,8 @@
 # Uses the image's bundled signature DB when freshclam cannot reach database.clamav.net. The container gets
 # --memory-swap equal to --memory (no swap), so pressure shows as OOM, not as hidden swapping. Assumes cgroup v1
 # (reads /sys/fs/cgroup/memory/docker/<id>). For API latency set BENCH_API_URL/BENCH_API_LOGIN/BENCH_API_PASSWORD
-# (a running API on synthetic seed data).
+# (a running API on synthetic seed data). CLAMD_DOCKER_ARGS adds docker run flags (e.g. clamd.conf overrides through
+# the image's CLAMD_CONF_<Option>=<value> variables).
 set -euo pipefail
 MODE=${1:?mode}
 MEM=${2:-2g}
@@ -25,7 +26,8 @@ ping_clamd() { (exec 3<>/dev/tcp/127.0.0.1/3310 && printf 'zPING\0' >&3 && timeo
 
 start_clamd() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
-  docker run -d --name "$NAME" --memory "$MEM" --memory-swap "$MEM" -p 127.0.0.1:3310:3310 "$IMAGE" >/dev/null
+  # shellcheck disable=SC2086 # CLAMD_DOCKER_ARGS: extra flags, e.g. "-e CLAMD_CONF_ConcurrentDatabaseReload=no"
+  docker run -d --name "$NAME" --memory "$MEM" --memory-swap "$MEM" ${CLAMD_DOCKER_ARGS:-} -p 127.0.0.1:3310:3310 "$IMAGE" >/dev/null
   local t0 peak=0 cur
   t0=$(date +%s.%N)
   local mem; mem=$(cg_mem "$NAME")
