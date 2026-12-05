@@ -368,6 +368,19 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `platform_job_purge_exports` + migration — đề xuất task mới, cần duyệt vì đụng contract nền tảng; (c) quan hệ/phân công đổi
     khi export trẻ đang chạy: chặn bởi RLS trong `build` + `requireActiveRole`; exporter hồ sơ trẻ (T038) phải gọi
     `openStudentProcessingCheckpoint` trước khi ghi kết quả.
+  - **Timeline/audit — append-only ≠ lưu dữ liệu cá nhân mãi (founder 2026-12-04):** test
+    `tests/integration/students/correction-trail.test.ts`: đính chính = dòng mới (`corrects_id` + lý do), bản gốc chuyển
+    `superseded` không bị sửa; hồ sơ đã xác minh bất biến; `prior_educational_assessments` chỉ thêm. `timeline_events` không có cột
+    văn bản tự do (chỉ id, mã, khóa thông điệp, ngày, `summary_params` mã/số — kiểm bằng `information_schema` + ràng buộc), nên
+    xóa/hạn chế dữ liệu trẻ không phải viết lại dòng timeline: chỉ cần xóa/ẩn bản ghi được tham chiếu (`ref_id`) và giữ khóa.
+    **Điểm thiết kế cần quyết (báo founder, không tự sửa):** `record_revisions.snapshot` (nội dung S2/S2F) và
+    `prior_educational_assessments.summary` là **nội dung** nằm trong bảng append-only; trigger `append_only_guard` và chặn
+    TRUNCATE áp cho **mọi** vai trò (kể cả `app_owner`), FK từ các bảng này tới `students` cũng chặn xóa trẻ. Runbook xóa theo FR-064
+    (yêu cầu giám hộ, hết thời hạn lưu trữ NB-03/014) hiện **không thể** thực hiện mà không tắt trigger. Đề xuất (lane A, cần duyệt
+    vì là kiến trúc/quyền riêng tư): hàm `SECURITY DEFINER` duy nhất `students_erase_subject(student_id, request_id)` do
+    `app_owner` sở hữu, chỉ gọi từ runbook có yêu cầu dữ liệu (FR-018a) đã duyệt; guard cho phép DELETE/UPDATE-xóa-nội-dung khi
+    biến phiên giao dịch cục bộ do chính hàm đó đặt; thay nội dung bằng dấu "đã xóa theo yêu cầu <id>" (giữ khung dấu vết: ai, khi
+    nào, loại), audit `student.erased` chỉ với mã. Chưa triển khai trong đợt 2c.
 
 ## Rủi ro và cách giảm thiểu
 
