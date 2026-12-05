@@ -37,13 +37,30 @@ const CODES_001 = [
 ];
 
 describe("ErrorCode (shared contract)", () => {
-  it("keeps every 001 code in order and only appends consent_required, real_data_locked, file_not_ready", () => {
+  it("keeps every 001 code in order and only appends the 002 codes (T036, then US1/US2 T052/T064)", () => {
     expect(ErrorCode.options.slice(0, CODES_001.length)).toEqual(CODES_001);
     expect(ErrorCode.options.slice(CODES_001.length)).toEqual([
       "consent_required",
       "real_data_locked",
       "file_not_ready",
+      "possible_duplicate",
+      "version_conflict",
+      "invalid_transition",
+      "guardian_required",
+      "role_required",
+      "lead_exists",
     ]);
+  });
+
+  it("ProblemDetail keeps extension members (409 possible_duplicate candidates)", () => {
+    const p = ProblemDetail.parse({
+      type: "t",
+      title: "x",
+      status: 409,
+      code: "possible_duplicate",
+      candidates: [{ studentCode: "HS00001", branchName: "CN1", inScope: false }],
+    });
+    expect((p as { candidates?: unknown[] }).candidates).toHaveLength(1);
   });
 
   it("ConsentRequiredError renders the contract body (purpose + reason only), 409", () => {

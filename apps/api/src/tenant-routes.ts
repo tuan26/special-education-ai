@@ -12,6 +12,7 @@ import {
   markNotificationRead,
   requestExport,
 } from "./modules/platform/index.ts";
+import { studentsRoutes } from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -21,7 +22,7 @@ import type { ServiceDeps } from "./shared/deps.ts";
  * (fixtures: tests/support/students-fixtures.ts `crossOrgResources`). A lane adding a resource kind adds it here and
  * in that fixture.
  */
-export const ROUTE_RESOURCES_002 = ["student", "file", "notification", "export"] as const;
+export const ROUTE_RESOURCES_002 = ["student", "file", "notification", "export", "draft"] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
 
@@ -140,5 +141,6 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     // ---- Feature 002 route skeleton (T035) -------------------------------------------------------------------
     // Lanes register their routes here (students/api, consent/api, imports/api) with `res(...)` on every route;
     // per-child checks (assertStudentLevel → 404 + audited access.denied) run inside the services.
+    studentsRoutes(r, deps, res); // US1 (Lane A, T052)
   });
 }
