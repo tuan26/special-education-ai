@@ -122,17 +122,19 @@ describe("student_photo with the real wiring", () => {
     expect(await status(readFileContent(deps(), owner, id))).toBe("409:file_not_ready");
     expect(
       await status(
-        withDbContext(appDb, { organizationId: org.orgId, userId: org.ownerUserId, activeRole: "owner" }, (trx) =>
-          readFileContentTx(trx, env.storage, id),
+        withDbContext(
+          appDb,
+          { organizationId: org.orgId, userId: org.ownerUserId, activeRole: "owner" },
+          (trx) => readFileContentTx(trx, env.storage, id),
         ),
       ),
     ).toBe("409:file_not_ready");
     // Direct storage access is not an API path: the quarantine key is never exposed, and a forged token fails.
     const r = await fileRow(id);
     expect(r.storage_key).toMatch(/quarantine/);
-    expect(await status(readSignedFile(deps(), owner, `${Buffer.from(r.storage_key).toString("base64url")}.x`))).toBe(
-      "404:not_found",
-    );
+    expect(
+      await status(readSignedFile(deps(), owner, `${Buffer.from(r.storage_key).toString("base64url")}.x`)),
+    ).toBe("404:not_found");
     await env.drain();
     expect((await fileRow(id)).scan_status).toBe("clean");
   });
@@ -206,7 +208,11 @@ describe("ZIP export: permission at creation AND at download", () => {
       meta,
     );
     await env.drain();
-    const exp = await admin.selectFrom("data_exports").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+    const exp = await admin
+      .selectFrom("data_exports")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     expect(exp.status).toBe("ready");
     const fileId = exp.file_object_id!;
     const token = await fileDownloadLink(deps(), owner, fileId, meta);
@@ -217,7 +223,9 @@ describe("ZIP export: permission at creation AND at download", () => {
     expect(await checkFileAccess(deps(), demoted, fileId)).toBeNull();
     expect(await status(readSignedFile(deps(), demoted, token))).toBe("404:not_found");
     // A colleague / another organization never.
-    expect(await checkFileAccess(deps(), ctxOf(org, org.managerAUserId, "branch_manager"), fileId)).toBeNull();
+    expect(
+      await checkFileAccess(deps(), ctxOf(org, org.managerAUserId, "branch_manager"), fileId),
+    ).toBeNull();
     expect(await status(readSignedFile(deps(), ctxOf(other, org.ownerUserId, "owner"), token))).toBe(
       "404:not_found",
     );

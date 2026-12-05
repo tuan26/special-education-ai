@@ -348,6 +348,11 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `recordStudentView` dùng UPSERT có điều kiện với đồng hồ truyền vào (không `now()` của DB) để test được 15 phút.
   - **T037:** seed trẻ ở tổ chức giả lập riêng "Trung tâm Sao Mai (giả lập)" (không đổi seed 001); id tất định (UUID v8 từ
     sha256(seed, khóa)); chạy trong `db:seed:synthetic`.
+    **Đa dạng (founder 2026-12-04):** `BRANCH_PROFILES` cố định hình dạng từng chi nhánh — quy mô 15–25 (141 trẻ), 1–4 giáo
+    viên, 1–3 chuyên gia, trọng tâm nhu cầu hỗ trợ riêng, tỷ lệ hồ sơ đầy đủ 20–90% (đầy đủ / một phần / trống); giới tính khác
+    nhau; một mẹ có 3 con; trẻ có 3 người giám hộ (có người giám hộ pháp lý); chữ ký hồ sơ không trùng. Sửa lỗi tiềm ẩn: ngày
+    sinh tính để tuổi tại REFERENCE_DATE đúng bằng `ageMonths`. Bảng tính nhập liệu nhiều mẫu (A/B/C) do
+    `tests/fixtures/imports/build.ts` sinh khi chạy test (không đưa vào seed DB vì là tệp đầu vào của lane D).
   - **Migration (founder 2026-12-04):** xác nhận 0014–0020 **chưa phát hành** ở môi trường nào cần bảo toàn lịch sử (chưa có
     staging/production; chỉ DB phát triển/test tạo lại được) — vì vậy sửa tại chỗ 0014/0017/0019 được chấp nhận, không tạo migration
     bổ sung. Test `tests/integration/migrations-upgrade.test.ts`: 001 (bb6e44f, 0001–0013 không đổi) → HEAD = schema DB mới, giữ dữ
@@ -355,6 +360,32 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     checkpoint phải hạ về 0013 bằng migration của chính checkpoint rồi nâng bằng HEAD (đã kiểm: schema trùng khớp). Từ khi có môi
     trường cần bảo toàn: chỉ thêm migration mới, không sửa migration đã phát hành.
   - **T175:** phần `imports.apply` chưa có job — lane D (T126/T132) dùng cùng `openConsentCheckpoint`.
+  - **Tệp + export ZIP (founder 2026-12-04):** `tests/security/file-lifecycle-002.test.ts` dùng nối khởi động thật
+    (`registerFeature002`): ảnh trẻ chưa quét không có liên kết/nội dung/đọc trong job; phân công kết thúc hoặc rút M3 sau khi tải
+    lên → 404 cả liên kết mới lẫn liên kết đã ký trước đó; tổ chức khác 404; rút M3 khi tệp đang trong pipeline → không đọc được.
+    Export ZIP: kiểm quyền lúc tạo **và** lúc tải (vai trò hiện hành mất quyền, đồng nghiệp, tổ chức khác, quá 24 giờ → 404); audit
+    không chứa nội dung/tham số export. Các ca đuôi giả, quá dung lượng, EICAR, ClamAV lỗi/timeout/không kết nối đã có ở
+    `student-files.test.ts`; liên kết giả/hết hạn ở `email-file-access.test.ts`.
+    **Khoảng trống ghi nhận (không tự thêm, cần task):** (a) **zip bomb** — nền tảng không nhận tệp ZIP tải lên (ảnh/PDF), tệp
+    XLSX của nhập liệu là ZIP nên kiểm tra tỷ lệ nén/số mục/tổng dung lượng giải nén thuộc `imports.inspect` (lane D, T132), phải
+    có test khi làm; (b) **dọn dẹp export hết hạn** — 001 chặn tải sau 24 giờ nhưng chưa có job xóa nội dung tệp/`file_objects`
+    của export hết hạn (cả CSV/XLSX 001 lẫn ZIP); job hệ thống không đọc được `data_exports` (RLS) nên cần hàm definer
+    `platform_job_purge_exports` + migration — đề xuất task mới, cần duyệt vì đụng contract nền tảng; (c) quan hệ/phân công đổi
+    khi export trẻ đang chạy: chặn bởi RLS trong `build` + `requireActiveRole`; exporter hồ sơ trẻ (T038) phải gọi
+    `openStudentProcessingCheckpoint` trước khi ghi kết quả.
+  - **Timeline/audit — append-only ≠ lưu dữ liệu cá nhân mãi (founder 2026-12-04):** test
+    `tests/integration/students/correction-trail.test.ts`: đính chính = dòng mới (`corrects_id` + lý do), bản gốc chuyển
+    `superseded` không bị sửa; hồ sơ đã xác minh bất biến; `prior_educational_assessments` chỉ thêm. `timeline_events` không có cột
+    văn bản tự do (chỉ id, mã, khóa thông điệp, ngày, `summary_params` mã/số — kiểm bằng `information_schema` + ràng buộc), nên
+    xóa/hạn chế dữ liệu trẻ không phải viết lại dòng timeline: chỉ cần xóa/ẩn bản ghi được tham chiếu (`ref_id`) và giữ khóa.
+    **Điểm thiết kế cần quyết (báo founder, không tự sửa):** `record_revisions.snapshot` (nội dung S2/S2F) và
+    `prior_educational_assessments.summary` là **nội dung** nằm trong bảng append-only; trigger `append_only_guard` và chặn
+    TRUNCATE áp cho **mọi** vai trò (kể cả `app_owner`), FK từ các bảng này tới `students` cũng chặn xóa trẻ. Runbook xóa theo FR-064
+    (yêu cầu giám hộ, hết thời hạn lưu trữ NB-03/014) hiện **không thể** thực hiện mà không tắt trigger. Đề xuất (lane A, cần duyệt
+    vì là kiến trúc/quyền riêng tư): hàm `SECURITY DEFINER` duy nhất `students_erase_subject(student_id, request_id)` do
+    `app_owner` sở hữu, chỉ gọi từ runbook có yêu cầu dữ liệu (FR-018a) đã duyệt; guard cho phép DELETE/UPDATE-xóa-nội-dung khi
+    biến phiên giao dịch cục bộ do chính hàm đó đặt; thay nội dung bằng dấu "đã xóa theo yêu cầu <id>" (giữ khung dấu vết: ai, khi
+    nào, loại), audit `student.erased` chỉ với mã. Chưa triển khai trong đợt 2c.
 
 ## Rủi ro và cách giảm thiểu
 
