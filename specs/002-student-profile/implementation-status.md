@@ -36,8 +36,9 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | 2c-backend — nối còn treo, audit, route nền, schema chung, seed 140, T008 route, T175, hồi quy 001, test bổ sung founder 12-04 | T008, T034–T037, T039, T175 | Xong, đã tích hợp | merge `6f1755d` | xem dòng 2c tích hợp |
 | 2c-web — UI chung + prototype màn hình (dữ liệu giả lập) + ảnh | T038 xong; prototype US1/US2/US7/US10 + ảnh T183–T189 **chưa đánh [X]** vì chưa nối API | Xong phần prototype, đã tích hợp | merge `6f1755d` | web unit 74, e2e stub 166 (theo agent), ảnh 27 màn hình × 2 cỡ |
 | 2c tích hợp | | Xong | `6f1755d` | unit 153, integration 211, isolation 80, security 65, web 74; typecheck, lint, depcruise, format đạt |
-| Benchmark ClamAV | T176 | Sau 2c-backend | — | — |
-| Lane A/B rồi C/D/E | US1 → US11 | Chờ Phase 2 | — | — |
+| Benchmark ClamAV | T176 | Đang chạy (worktree `/home/user/wt/bench`) | checkpoint `agent/002-clamav-bench` | — |
+| Lane A — US1 backend + nối web với API thật, rồi US2 | T040–T055 (+ T058…) | Đang chạy (worktree `/home/user/wt/lane-a`) | checkpoint `agent/002-lane-a` | — |
+| Lane B rồi C/D/E | US3 → US11 | Sau Lane A/US1 (tối đa 2 agent) | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
@@ -53,6 +54,12 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
   - HEIC chưa thử với ảnh thật (môi trường không có bộ mã hóa HEIC); thử trước pilot.
   - Dọn dẹp tệp export hết hạn; zip bomb trong `imports.inspect`; đường xóa dữ liệu trong các bảng append-only (FR-064). Xem `plan.md`.
 - Subagent bị bộ lọc quyền chặn chạy script checkpoint; agent chính chạy checkpoint thay.
+
+## Ghi chú
+
+- 2026-12-05: thư viện ảnh 002 đã đăng cho founder xem (artifact riêng tư). CI trên GitHub chỉ chạy cho PR/`main`;
+  nhánh tích hợp được kiểm chứng bằng bộ test cục bộ (dòng "2c tích hợp").
+- Lane A là agent duy nhất được sửa `packages/contracts`, `tenant-routes.ts` và migration trong đợt này.
 
 ## Sự cố đã ghi nhận
 
