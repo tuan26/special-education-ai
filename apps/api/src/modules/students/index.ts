@@ -37,6 +37,12 @@ export { studentsConsentDirectory } from "./guardians/consent-directory.ts";
 export { registerStudentPhotoPurpose, STUDENT_PHOTO_MAX_BYTES } from "./documents/photo-purpose.ts";
 export * from "./timeline/index.ts";
 export { STUDENT_AUDIT_ACTIONS, type StudentAuditAction } from "./audit.ts";
+export {
+  openStudentProcessingCheckpoint,
+  StudentAccessLostError,
+  type ProcessingStage,
+  type StudentProcessingCheckpoint,
+} from "./access/processing-checkpoint.ts";
 export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/view-marks.ts";
 
 let registered = false;

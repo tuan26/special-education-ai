@@ -641,6 +641,7 @@ export async function createStudentWorld(
       organization_id: org.orgId,
     })
     .execute();
+  const sessionBase = Date.now();
   await admin
     .insertInto("sensitive_access_sessions")
     .values({
@@ -651,9 +652,10 @@ export async function createStudentWorld(
       active_role: "branch_manager",
       reason_code: "verify_record",
       note: "Kiểm tra hồ sơ giả lập",
-      started_at: new Date(Date.now() - 3600_000),
-      expires_at: new Date(Date.now() - 1800_000),
-      ended_at: new Date(Date.now() - 1800_000),
+      // One clock reading: two Date.now() calls could make the window exceed 30 minutes by 1 ms (flaky CHECK).
+      started_at: new Date(sessionBase - 3600_000),
+      expires_at: new Date(sessionBase - 1800_000),
+      ended_at: new Date(sessionBase - 1800_000),
       end_reason: "expired",
     })
     .execute();
