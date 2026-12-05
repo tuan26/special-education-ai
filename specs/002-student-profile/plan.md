@@ -355,6 +355,19 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     checkpoint phải hạ về 0013 bằng migration của chính checkpoint rồi nâng bằng HEAD (đã kiểm: schema trùng khớp). Từ khi có môi
     trường cần bảo toàn: chỉ thêm migration mới, không sửa migration đã phát hành.
   - **T175:** phần `imports.apply` chưa có job — lane D (T126/T132) dùng cùng `openConsentCheckpoint`.
+  - **Tệp + export ZIP (founder 2026-12-04):** `tests/security/file-lifecycle-002.test.ts` dùng nối khởi động thật
+    (`registerFeature002`): ảnh trẻ chưa quét không có liên kết/nội dung/đọc trong job; phân công kết thúc hoặc rút M3 sau khi tải
+    lên → 404 cả liên kết mới lẫn liên kết đã ký trước đó; tổ chức khác 404; rút M3 khi tệp đang trong pipeline → không đọc được.
+    Export ZIP: kiểm quyền lúc tạo **và** lúc tải (vai trò hiện hành mất quyền, đồng nghiệp, tổ chức khác, quá 24 giờ → 404); audit
+    không chứa nội dung/tham số export. Các ca đuôi giả, quá dung lượng, EICAR, ClamAV lỗi/timeout/không kết nối đã có ở
+    `student-files.test.ts`; liên kết giả/hết hạn ở `email-file-access.test.ts`.
+    **Khoảng trống ghi nhận (không tự thêm, cần task):** (a) **zip bomb** — nền tảng không nhận tệp ZIP tải lên (ảnh/PDF), tệp
+    XLSX của nhập liệu là ZIP nên kiểm tra tỷ lệ nén/số mục/tổng dung lượng giải nén thuộc `imports.inspect` (lane D, T132), phải
+    có test khi làm; (b) **dọn dẹp export hết hạn** — 001 chặn tải sau 24 giờ nhưng chưa có job xóa nội dung tệp/`file_objects`
+    của export hết hạn (cả CSV/XLSX 001 lẫn ZIP); job hệ thống không đọc được `data_exports` (RLS) nên cần hàm definer
+    `platform_job_purge_exports` + migration — đề xuất task mới, cần duyệt vì đụng contract nền tảng; (c) quan hệ/phân công đổi
+    khi export trẻ đang chạy: chặn bởi RLS trong `build` + `requireActiveRole`; exporter hồ sơ trẻ (T038) phải gọi
+    `openStudentProcessingCheckpoint` trước khi ghi kết quả.
 
 ## Rủi ro và cách giảm thiểu
 
