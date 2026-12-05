@@ -1,0 +1,431 @@
+"use client";
+
+import { CheckCircle2, Save } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { cn } from "@/lib/cn";
+import { toApiError } from "@/lib/forms";
+import type {
+  BranchOption,
+  CreateStudentInput,
+  DuplicateCandidate,
+  RelationType,
+} from "@/lib/students/types";
+import { useStudentData } from "@/lib/students/use-student-data";
+import { format, vi } from "@/messages/vi";
+import { PrototypeNotice } from "../prototype-notice";
+import { validateChild, validateGuardian, type ChildForm, type GuardianForm } from "./validation";
+
+const t = vi.students.create;
+const RELATIONS: RelationType[] = [
+  "mother",
+  "father",
+  "grandparent",
+  "sibling",
+  "legal_guardian",
+  "other_caregiver",
+];
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Quick create (T054 prototype, FR-001, FR-082, FR-082a): 3 steps, exactly 4 required child fields, a guardian step
+ * that can be skipped ("Bổ sung sau"), draft saved on leaving a field and with "Lưu nháp", duplicate check on save.
+ */
+export function CreateWizard() {
+  const data = useStudentData();
+  const [step, setStep] = useState(0);
+  const [branches, setBranches] = useState<BranchOption[]>([]);
+  const [child, setChild] = useState<ChildForm>({
+    fullName: "",
+    dateOfBirth: "",
+    monthOnly: false,
+    branchId: "",
+    startsOn: today(),
+    preferredName: "",
+  });
+  const [guardian, setGuardian] = useState<GuardianForm>({ fullName: "", phone: "", relationType: "" });
+  const [guardianSkipped, setGuardianSkipped] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<{ id: string; savedAt: string } | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateCandidate | null>(null);
+  const [created, setCreated] = useState<{ id: string; code: string; name: string } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    data.listBranches().then(
+      (all) => {
+        const b = all.filter((x) => x.status !== "inactive");
+        setBranches(b);
+        if (b.length === 1) setChild((c) => ({ ...c, branchId: c.branchId || b[0]!.id }));
+      },
+      (e: unknown) => setFormError(toApiError(e).message),
+    );
+  }, [data]);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step, created]);
+
+  const payload = (): CreateStudentInput => ({
+    fullName: child.fullName.trim(),
+    dateOfBirth: child.monthOnly ? `${child.dateOfBirth.slice(0, 7)}-01` : child.dateOfBirth,
+    dobPrecision: child.monthOnly ? "month" : "day",
+    branchId: child.branchId,
+    startsOn: child.startsOn,
+    ...(child.preferredName.trim() ? { preferredName: child.preferredName.trim() } : {}),
+    ...(!guardianSkipped && guardian.fullName.trim()
+      ? {
+          guardian: {
+            fullName: guardian.fullName.trim(),
+            phone: guardian.phone.trim(),
+            relationType: guardian.relationType as RelationType,
+          },
+        }
+      : {}),
+    ...(draft ? { draftId: draft.id } : {}),
+  });
+
+  async function saveDraft() {
+    if (!child.fullName.trim() && !child.dateOfBirth) return;
+    setSavingDraft(true);
+    try {
+      const d = await data.saveDraft({ ...(draft ? { id: draft.id } : {}), payload: payload() });
+      setDraft({ id: d.id, savedAt: d.updatedAt });
+    } catch {
+      // Draft failures never block the person; the form keeps its values.
+    } finally {
+      setSavingDraft(false);
+    }
+  }
+
+  function next(event: FormEvent) {
+    event.preventDefault();
+    if (step === 0) {
+      const e = validateChild(child, new Date());
+      setErrors(e);
+      if (Object.keys(e).length) return;
+      setStep(1);
+    } else if (step === 1) {
+      const e = validateGuardian(guardian);
+      setErrors(e);
+      if (Object.keys(e).length) return;
+      setGuardianSkipped(false);
+      setStep(2);
+    }
+  }
+
+  async function submit(acknowledged = false) {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const result = await data.createStudent({
+        ...payload(),
+        ...(acknowledged ? { duplicateAcknowledged: true } : {}),
+      });
+      if (result.kind === "possible_duplicate") {
+        setDuplicate(result.candidates[0] ?? null);
+        return;
+      }
+      setDuplicate(null);
+      setCreated({ id: result.student.id, code: result.student.studentCode, name: result.student.fullName });
+    } catch (error) {
+      setFormError(toApiError(error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (created) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col gap-5">
+        <h1 ref={headingRef} tabIndex={-1} className="sr-only">
+          {t.title}
+        </h1>
+        <section className="flex flex-col items-center gap-3 rounded-card border border-success/30 bg-success-soft p-6 text-center">
+          <CheckCircle2 className="size-10 text-success" aria-hidden />
+          <p role="status" className="text-lg font-semibold">
+            {format(t.created, { name: created.name, code: created.code })}
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild>
+              <Link href={`/hoc-sinh/${created.id}`}>{t.openCreated}</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/hoc-sinh/tao-moi" onClick={() => window.location.reload()}>
+                {t.createAnother}
+              </Link>
+            </Button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const branchName = branches.find((b) => b.id === child.branchId)?.name ?? "";
+
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+          {t.title}
+        </h1>
+        <Stepper step={step} />
+      </div>
+      <PrototypeNotice />
+      {step < 2 ? <FormAlert message={formError} /> : null}
+
+      {step === 0 ? (
+        <form
+          noValidate
+          onSubmit={next}
+          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6"
+        >
+          <p className="text-ink-muted">{t.intro}</p>
+          <TextField
+            label={`${t.fullName} (${vi.common.required})`}
+            value={child.fullName}
+            onChange={(e) => setChild({ ...child, fullName: e.target.value })}
+            onBlur={saveDraft}
+            autoComplete="off"
+            error={errors.fullName}
+          />
+          <TextField
+            label={`${t.dateOfBirth} (${vi.common.required})`}
+            type={child.monthOnly ? "month" : "date"}
+            value={child.monthOnly ? child.dateOfBirth.slice(0, 7) : child.dateOfBirth}
+            max={today()}
+            onChange={(e) => setChild({ ...child, dateOfBirth: e.target.value })}
+            onBlur={saveDraft}
+            error={errors.dateOfBirth}
+          />
+          <CheckboxField
+            label={t.dobMonthOnly}
+            checked={child.monthOnly}
+            onChange={(e) =>
+              setChild({ ...child, monthOnly: e.target.checked, dateOfBirth: child.dateOfBirth.slice(0, 7) })
+            }
+          />
+          <SelectField
+            label={`${t.branch} (${vi.common.required})`}
+            value={child.branchId}
+            onChange={(e) => setChild({ ...child, branchId: e.target.value })}
+            onBlur={saveDraft}
+            error={errors.branchId}
+            options={[
+              { value: "", label: vi.students.list.branch },
+              ...branches.map((b) => ({ value: b.id, label: b.name })),
+            ]}
+          />
+          <TextField
+            label={`${t.startsOn} (${vi.common.required})`}
+            type="date"
+            value={child.startsOn}
+            onChange={(e) => setChild({ ...child, startsOn: e.target.value })}
+            onBlur={saveDraft}
+            error={errors.startsOn}
+          />
+          <details className="rounded-control border border-line p-3">
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+              {t.moreFields}
+            </summary>
+            <TextField
+              className="mt-2"
+              label={`${t.preferredName} (${vi.common.optional})`}
+              value={child.preferredName}
+              onChange={(e) => setChild({ ...child, preferredName: e.target.value })}
+              onBlur={saveDraft}
+            />
+          </details>
+          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+            <Button type="submit">{vi.common.continue}</Button>
+          </WizardFooter>
+        </form>
+      ) : null}
+
+      {step === 1 ? (
+        <form
+          noValidate
+          onSubmit={next}
+          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6"
+        >
+          <p className="text-ink-muted">{t.guardianIntro}</p>
+          <TextField
+            label={t.guardianName}
+            value={guardian.fullName}
+            onChange={(e) => setGuardian({ ...guardian, fullName: e.target.value })}
+            onBlur={saveDraft}
+            autoComplete="off"
+            error={errors.guardianName}
+          />
+          <TextField
+            label={t.guardianPhone}
+            type="tel"
+            inputMode="tel"
+            value={guardian.phone}
+            onChange={(e) => setGuardian({ ...guardian, phone: e.target.value })}
+            onBlur={saveDraft}
+            autoComplete="off"
+            error={errors.guardianPhone}
+          />
+          <SelectField
+            label={t.relationType}
+            value={guardian.relationType}
+            onChange={(e) => setGuardian({ ...guardian, relationType: e.target.value as RelationType | "" })}
+            error={errors.relationType}
+            options={[
+              { value: "", label: t.chooseRelation },
+              ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] })),
+            ]}
+          />
+          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+            <Button type="button" variant="ghost" onClick={() => setStep(0)}>
+              {vi.common.back}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setErrors({});
+                setGuardianSkipped(true);
+                setStep(2);
+              }}
+            >
+              {t.skipGuardian}
+            </Button>
+            <Button type="submit">{vi.common.continue}</Button>
+          </WizardFooter>
+        </form>
+      ) : null}
+
+      {step === 2 ? (
+        <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+          <h2 className="text-lg font-semibold">{t.reviewTitle}</h2>
+          <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr]">
+            <ReviewRow label={t.fullName} value={child.fullName} />
+            {child.preferredName ? <ReviewRow label={t.preferredName} value={child.preferredName} /> : null}
+            <ReviewRow
+              label={t.dateOfBirth}
+              value={
+                child.monthOnly
+                  ? child.dateOfBirth.slice(0, 7).split("-").reverse().join("/")
+                  : child.dateOfBirth.split("-").reverse().join("/")
+              }
+            />
+            <ReviewRow label={t.branch} value={branchName} />
+            <ReviewRow label={t.startsOn} value={child.startsOn.split("-").reverse().join("/")} />
+            <ReviewRow
+              label={vi.students.guardians.title}
+              value={
+                guardianSkipped || !guardian.fullName.trim()
+                  ? t.guardianSkipped
+                  : `${guardian.fullName} — ${vi.students.relation[guardian.relationType as RelationType]} — ${guardian.phone}`
+              }
+            />
+          </dl>
+          {duplicate ? (
+            <Alert tone="warning" title={t.duplicateTitle}>
+              <p>{format(t.duplicateBody, { branch: duplicate.branchName, code: duplicate.studentCode })}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {duplicate.studentId && duplicate.inScope ? (
+                  <Button asChild variant="secondary">
+                    <Link href={`/hoc-sinh/${duplicate.studentId}`}>{t.duplicateOpen}</Link>
+                  </Button>
+                ) : null}
+                <Button variant="secondary" onClick={() => submit(true)} loading={submitting}>
+                  {t.duplicateConfirm}
+                </Button>
+              </div>
+            </Alert>
+          ) : null}
+          <FormAlert message={formError} />
+          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+            <Button type="button" variant="ghost" onClick={() => setStep(1)}>
+              {vi.common.back}
+            </Button>
+            {!duplicate ? (
+              <Button
+                type="button"
+                onClick={() => submit(false)}
+                loading={submitting}
+                loadingText={t.submitting}
+              >
+                {t.submit}
+              </Button>
+            ) : null}
+          </WizardFooter>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function Stepper({ step }: { step: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium text-ink-muted">
+        {format(t.stepOf, { step: step + 1, total: t.steps.length })}: {t.steps[step]}
+      </p>
+      <ol className="flex gap-1.5" aria-hidden>
+        {t.steps.map((label, i) => (
+          <li key={label} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand" : "bg-line")} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function WizardFooter({
+  draft,
+  savingDraft,
+  onDraft,
+  children,
+}: {
+  draft: { savedAt: string } | null;
+  savingDraft: boolean;
+  onDraft: () => void;
+  children: React.ReactNode;
+}) {
+  const time = draft
+    ? new Date(draft.savedAt).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+    : "";
+  return (
+    <div className="flex flex-col gap-3 border-t border-line pt-4">
+      <p className="text-sm text-ink-muted" role="status" aria-live="polite">
+        {draft ? format(t.draftSaved, { time }) : ""}
+      </p>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onDraft}
+          loading={savingDraft}
+          loadingText={vi.common.saving}
+        >
+          <Save className="size-5" aria-hidden />
+          {t.saveDraft}
+        </Button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function ReviewRow({ label, value }: { label: string; value: string }) {
+  return (
+    <>
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="font-medium break-words">{value}</dd>
+    </>
+  );
+}

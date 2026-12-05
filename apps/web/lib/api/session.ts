@@ -4,6 +4,7 @@ import { OrgRole } from "@sea/contracts";
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 import { ApiError } from "./errors";
+import { readDemoSession } from "../students/demo-session";
 import { api } from "./instance";
 
 export const RoleAssignment = z.object({
@@ -76,6 +77,13 @@ export function useSession(): SessionState & { reload: () => void; refresh: () =
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
+    // Feature 002 interactive demo (synthetic adapter builds only, never production): a chosen demo role replaces
+    // GET /session. See lib/students/demo-session.ts.
+    const demo = readDemoSession();
+    if (demo) {
+      setState({ status: "ready", session: demo });
+      return;
+    }
     const controller = new AbortController();
     fetchSession(controller.signal)
       .then((session) => setState({ status: "ready", session }))
@@ -96,6 +104,7 @@ export function useSession(): SessionState & { reload: () => void; refresh: () =
     setNonce((v) => v + 1);
   }, []);
   const refresh = useCallback(async () => {
+    if (readDemoSession()) return;
     try {
       const session = await fetchSession();
       setState({ status: "ready", session });
