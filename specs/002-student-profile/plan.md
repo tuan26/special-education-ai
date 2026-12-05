@@ -348,6 +348,12 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `recordStudentView` dùng UPSERT có điều kiện với đồng hồ truyền vào (không `now()` của DB) để test được 15 phút.
   - **T037:** seed trẻ ở tổ chức giả lập riêng "Trung tâm Sao Mai (giả lập)" (không đổi seed 001); id tất định (UUID v8 từ
     sha256(seed, khóa)); chạy trong `db:seed:synthetic`.
+  - **Migration (founder 2026-12-04):** xác nhận 0014–0020 **chưa phát hành** ở môi trường nào cần bảo toàn lịch sử (chưa có
+    staging/production; chỉ DB phát triển/test tạo lại được) — vì vậy sửa tại chỗ 0014/0017/0019 được chấp nhận, không tạo migration
+    bổ sung. Test `tests/integration/migrations-upgrade.test.ts`: 001 (bb6e44f, 0001–0013 không đổi) → HEAD = schema DB mới, giữ dữ
+    liệu 001, roundtrip ổn định; checkpoint d9768e0 → HEAD: `migrateToLatest` **không** áp các chỉnh sửa (Kysely theo tên) → DB ở
+    checkpoint phải hạ về 0013 bằng migration của chính checkpoint rồi nâng bằng HEAD (đã kiểm: schema trùng khớp). Từ khi có môi
+    trường cần bảo toàn: chỉ thêm migration mới, không sửa migration đã phát hành.
   - **T175:** phần `imports.apply` chưa có job — lane D (T126/T132) dùng cùng `openConsentCheckpoint`.
 
 ## Rủi ro và cách giảm thiểu
