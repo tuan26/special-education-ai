@@ -202,8 +202,12 @@ export interface TeacherCard {
   safetyNotes: ProfileItem[];
   interests: ProfileItem[];
   strengths: ProfileItem[];
+  /** FR-039a — what helps the child start/keep going (founder 2026-12-04: on the teacher overview). */
+  motivators: ProfileItem[];
   supportNeeds: ProfileItem[];
   helpfulSupports: ProfileItem[];
+  /** FR-040a — activities/approaches already used (founder 2026-12-04: on the teacher overview). */
+  appliedApproaches: ProfileItem[];
   assignees: AssigneeRef[];
   sharedRecommendations: SharedRecommendation[];
   /** "Không có lưu ý" was confirmed (FR-043) — differs from "no data". */
@@ -251,6 +255,18 @@ export interface SpecialistOverview {
   supportNeeds: ProfileItem[];
   familyPriorities: ProfileItem[];
   appliedApproaches: ProfileItem[];
+  /** Latest professional updates (GET /students/{id}/revisions, newest first, no S3 content). */
+  recentUpdates: ProfessionalUpdate[];
+}
+
+export interface ProfessionalUpdate {
+  id: string;
+  at: string;
+  actorName: string;
+  target: "development_domain" | "profile_item" | "prior_assessment" | "external_assessment";
+  /** Short fixed summary (summary_key rendered server-side), never free S3 text. */
+  summary: string;
+  sourceCode?: SourceCode;
 }
 
 export type RelationType =
@@ -294,6 +310,30 @@ export interface AssignableMember {
 export interface BranchOption {
   id: string;
   name: string;
+  /** 001 branch status; children in an inactive branch need a transfer (FR-080). */
+  status?: "active" | "inactive";
+}
+
+/** contracts §7 branch transfers. */
+export type TransferReason = "family_moved" | "closer_to_home" | "schedule" | "branch_closing" | "other";
+
+export interface BranchTransfer {
+  id: string;
+  student: Pick<StudentListItem, "id" | "fullName" | "preferredName" | "birthMonth" | "isSynthetic">;
+  fromBranchName: string;
+  toBranchName: string;
+  effectiveOn: string;
+  reasonCode: TransferReason;
+  status: "pending" | "accepted" | "rejected" | "expired" | "cancelled" | "applied";
+  requestedByName: string;
+  createdAt: string;
+}
+
+export interface TransferRequestInput {
+  toBranchId: string;
+  effectiveOn: string;
+  reasonCode: TransferReason;
+  reasonNote?: string;
 }
 
 /** Imports (contracts §8). */

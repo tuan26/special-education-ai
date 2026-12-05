@@ -110,13 +110,15 @@ const CARD: TeacherCard = {
   strengths: [item("c", "strength", "Nhớ đường")],
   supportNeeds: [item("d", "support_need", "Báo trước khi chuyển hoạt động")],
   helpfulSupports: [item("e", "helpful_support", "Đếm ngược 5–1")],
+  motivators: [item("f", "motivator", "Được chọn đồ chơi")],
+  appliedApproaches: [item("g", "applied_approach", "Lịch hình ảnh")],
   assignees: [{ membershipId: "m", displayName: "Cô Mai Anh (GIẢ LẬP)", careRole: "lead_teacher" }],
   sharedRecommendations: [],
   safetyState: "has_data",
 };
 
 describe("TeacherCardView (FR-083)", () => {
-  it("shows the 6 contents on one view, safety first", () => {
+  it("shows the 8 contents on one view, safety first (founder 2026-12-04)", () => {
     const t = text(html(h(TeacherCardView, { card: CARD })));
     const order = [
       "Lưu ý an toàn",
@@ -161,7 +163,9 @@ describe("SpecialistOverviewView (FR-083b)", () => {
             supportNeeds: [],
             familyPriorities: [],
             appliedApproaches: [],
+            recentUpdates: [],
           },
+          missing: [{ group: "consent_m1" }],
         }),
       ),
     );
@@ -169,5 +173,10 @@ describe("SpecialistOverviewView (FR-083b)", () => {
     expect(t).toContain("0/9 lĩnh vực có thông tin");
     expect(t).toContain("Mong muốn của gia đình");
     expect(t).toContain("Hoạt động và phương pháp đã áp dụng");
+    expect(t).toContain("Chuẩn bị lập kế hoạch IEP");
+    expect(t).toContain("Đồng ý lưu hồ sơ giáo dục");
+    expect(t).toContain("Lịch sử đánh giá");
+    expect(t).toContain("Nguồn dữ liệu");
+    expect(t).toContain("Cập nhật chuyên môn gần đây");
   });
 });

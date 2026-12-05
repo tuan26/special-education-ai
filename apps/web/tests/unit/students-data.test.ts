@@ -190,3 +190,12 @@ describe("synthetic adapter imitates the access rules of the contract", () => {
     });
   });
 });
+
+describe("interactive demo session", () => {
+  it("is never active in a build without the synthetic flags (unit tests run as such a build)", async () => {
+    const demo = await import("@/lib/students/demo-session");
+    expect(demo.demoAvailable()).toBe(false);
+    demo.setDemoRole("chu-tt");
+    expect(demo.readDemoSession()).toBeNull();
+  });
+});

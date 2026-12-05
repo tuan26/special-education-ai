@@ -17,6 +17,8 @@ import {
   MOCK_PRIOR_ASSESSMENTS,
   MOCK_PROFILE,
   MOCK_STUDENTS,
+  MOCK_TRANSFERS,
+  MOCK_UPDATES,
   MOCK_VIEWER,
   mockStudentNumber,
   type MockStudent,
@@ -24,6 +26,7 @@ import {
 import { normalizeForSearch } from "./search";
 import {
   DOMAIN_CODES,
+  type BranchTransfer,
   type CompletenessGroup,
   type ImportField,
   type StudentAssignment,
@@ -52,6 +55,7 @@ const ALL_GROUPS: CompletenessGroup[] = [
 const state = {
   students: MOCK_STUDENTS.map((s) => ({ ...s })),
   assignments: structuredClone(MOCK_ASSIGNMENT_HISTORY) as Record<number, StudentAssignment[]>,
+  transfers: structuredClone(MOCK_TRANSFERS) as BranchTransfer[],
   seq: 100,
 };
 
@@ -59,11 +63,27 @@ const state = {
 export function resetMockStore() {
   state.students = MOCK_STUDENTS.map((s) => ({ ...s }));
   state.assignments = structuredClone(MOCK_ASSIGNMENT_HISTORY);
+  state.transfers = structuredClone(MOCK_TRANSFERS);
   state.seq = 100;
 }
 
 const notFound = () => new ApiError({ status: 404, code: "not_found" });
-const pause = () => new Promise((r) => setTimeout(r, 120));
+/**
+ * Demo/test scenarios from the address bar (synthetic adapter only): `?gia-lap=cho` keeps loading, `?gia-lap=loi`
+ * fails like a server error, `?gia-lap=rong` returns empty lists. Lets every screen show its loading/error/empty state.
+ */
+export type MockScenario = "cho" | "loi" | "rong" | null;
+export function mockScenario(): MockScenario {
+  if (typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("gia-lap");
+  return v === "cho" || v === "loi" || v === "rong" ? v : null;
+}
+const empty = () => mockScenario() === "rong";
+async function pause() {
+  const scenario = mockScenario();
+  await new Promise((r) => setTimeout(r, scenario === "cho" ? 600_000 : 120));
+  if (scenario === "loi") throw new ApiError({ status: 500, code: "internal_error" });
+}
 
 function tabsFor(role: OrgRole | null): StudentTab[] {
   switch (role) {
@@ -172,7 +192,7 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
           (a.fullName.split(" ").at(-1) ?? "").localeCompare(b.fullName.split(" ").at(-1) ?? "", "vi"),
         )
         .map(toItem);
-      return { items, nextCursor: null };
+      return { items: empty() ? [] : items, nextCursor: null };
     },
 
     async getStudent(sid) {
@@ -217,6 +237,8 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
         strengths: profile(s, "strength").slice(0, 3),
         supportNeeds: profile(s, "support_need"),
         helpfulSupports: profile(s, "helpful_support").slice(0, 3),
+        motivators: profile(s, "motivator").slice(0, 3),
+        appliedApproaches: profile(s, "applied_approach").slice(0, 3),
         assignees: assigneesOf(s),
         sharedRecommendations:
           n === 1
@@ -255,12 +277,14 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
         supportNeeds: profile(s, "support_need"),
         familyPriorities: profile(s, "family_priority"),
         appliedApproaches: profile(s, "applied_approach"),
+        recentUpdates: MOCK_UPDATES[n] ?? [],
       };
     },
 
     async listGuardians(sid) {
       await pause();
       if (viewer.role === "teacher") throw notFound();
+      if (empty()) return [];
       return structuredClone(MOCK_GUARDIANS[mockStudentNumber(find(sid).id)] ?? []);
     },
 
@@ -316,9 +340,58 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
       throw notFound();
     },
 
-    async listBranches() {
+    async listBranches(purpose) {
       await pause();
+      if (purpose === "transfer_target") return MOCK_BRANCHES;
       return branchScope ? MOCK_BRANCHES.filter((b) => b.id === branchScope) : MOCK_BRANCHES;
+    },
+
+    async listTransfers() {
+      await pause();
+      if (!isManager || empty()) return [];
+      return state.transfers.filter((t) => t.status === "pending").map((t) => ({ ...t }));
+    },
+
+    async requestTransfer(sid, input) {
+      await pause();
+      const s = find(sid);
+      const to = MOCK_BRANCHES.find((b) => b.id === input.toBranchId);
+      if (!to || to.status === "inactive" || to.id === s.branch.id)
+        throw new ApiError({ status: 422, code: "validation_failed" });
+      // Owner manages both branches → applied at once; a branch manager's request waits for the other branch.
+      const applied = viewer.role === "owner";
+      const transfer = {
+        id: `transfer-${state.seq++}`,
+        student: {
+          id: s.id,
+          fullName: s.fullName,
+          ...(s.preferredName ? { preferredName: s.preferredName } : {}),
+          birthMonth: s.birthMonth,
+          isSynthetic: true,
+        },
+        fromBranchName: s.branch.name,
+        toBranchName: to.name,
+        effectiveOn: input.effectiveOn,
+        reasonCode: input.reasonCode,
+        status: applied ? ("applied" as const) : ("pending" as const),
+        requestedByName: viewer.role === "owner" ? "Chủ trung tâm (giả lập)" : "Quản lý chi nhánh (giả lập)",
+        createdAt: new Date().toISOString(),
+      };
+      if (applied) s.branch = to;
+      state.transfers.push(transfer);
+      return transfer;
+    },
+
+    async decideTransfer(tid, decision) {
+      await pause();
+      const t = state.transfers.find((x) => x.id === tid);
+      if (!t || t.status !== "pending") throw notFound();
+      t.status = decision === "accept" ? "applied" : "rejected";
+      if (decision === "accept") {
+        const s = state.students.find((x) => x.id === t.student.id);
+        const to = MOCK_BRANCHES.find((b) => b.name === t.toBranchName);
+        if (s && to) s.branch = to;
+      }
     },
 
     async createStudent(input) {

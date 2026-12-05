@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSpreadsheet, GraduationCap, Plus, Search, UserPlus } from "lucide-react";
+import { ArrowRightLeft, FileSpreadsheet, GraduationCap, Plus, Search, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
@@ -110,6 +110,14 @@ export function StudentList() {
         <h1 className="text-2xl font-bold">{isCarer ? vi.students.teacherTitle : vi.students.title}</h1>
         {!isCarer ? (
           <div className="flex flex-wrap gap-2">
+            {can("transfer.request") ? (
+              <Button asChild variant="secondary">
+                <Link href="/hoc-sinh/chuyen-chi-nhanh">
+                  <ArrowRightLeft className="size-5" aria-hidden />
+                  {t.transfer}
+                </Link>
+              </Button>
+            ) : null}
             {can("import.run") ? (
               <Button asChild variant="secondary">
                 <Link href="/hoc-sinh/nhap-du-lieu">

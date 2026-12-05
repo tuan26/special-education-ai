@@ -1,7 +1,9 @@
 import {
   HandHeart,
   Heart,
+  History,
   LifeBuoy,
+  Rocket,
   ShieldAlert,
   Sparkles,
   Star,
@@ -18,9 +20,9 @@ import { SourceBadge } from "./source-badge";
 const c = vi.students.card;
 
 /**
- * "Thẻ trẻ" (T066 prototype, FR-083, SC-006): everything a teacher needs on one phone screen without opening a tab —
- * safety notes first and highlighted, what the child likes, strengths, support needs, supports that helped, and who is
- * in charge. Shared recommendations only ever show text the lead specialist chose to share (FR-033c).
+ * "Thẻ trẻ" (T066 prototype, FR-083, SC-006): everything a teacher needs without opening a tab (founder 2026-12-04: 8 contents) —
+ * safety notes first and highlighted, interests, strengths, motivators, support needs, supports that helped, approaches
+ * already used, recommendations the lead specialist shared, plus who is in charge. Shared recommendations only ever show text the lead specialist chose to share (FR-033c).
  */
 export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard; showSafety?: boolean }) {
   return (
@@ -34,6 +36,9 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
         <Section icon={Star} title={c.strengthsTitle} tone="brand">
           <Items items={card.strengths} />
         </Section>
+        <Section icon={Rocket} title={c.motivatorsTitle} tone="brand">
+          <Items items={card.motivators} />
+        </Section>
         <Section icon={LifeBuoy} title={c.needsTitle} tone="info">
           <Items items={card.supportNeeds} />
         </Section>
@@ -45,6 +50,19 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
                 {i.content}
                 {typeof i.details?.context === "string" ? (
                   <span className="text-ink-muted"> — {i.details.context}</span>
+                ) : null}
+              </>
+            )}
+          />
+        </Section>
+        <Section icon={History} title={c.approachesTitle} tone="neutral">
+          <Items
+            items={card.appliedApproaches}
+            render={(i) => (
+              <>
+                {i.content}
+                {typeof i.details?.resultNote === "string" ? (
+                  <span className="text-ink-muted"> — “{i.details.resultNote}”</span>
                 ) : null}
               </>
             )}
@@ -70,8 +88,8 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
             </p>
           ) : null}
         </Section>
-        {card.sharedRecommendations.length ? (
-          <Section icon={Sparkles} title={c.recommendationsTitle} tone="neutral">
+        <Section icon={Sparkles} title={c.recommendationsTitle} tone="neutral">
+          {card.sharedRecommendations.length ? (
             <ul className="flex flex-col gap-2 text-sm">
               {card.sharedRecommendations.map((r) => (
                 <li key={r.text}>
@@ -85,8 +103,10 @@ export function TeacherCardView({ card, showSafety = true }: { card: TeacherCard
                 </li>
               ))}
             </ul>
-          </Section>
-        ) : null}
+          ) : (
+            <p className="text-sm text-ink-muted">{c.recommendationsNone}</p>
+          )}
+        </Section>
       </div>
     </div>
   );

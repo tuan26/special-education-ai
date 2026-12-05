@@ -7,6 +7,7 @@ import type { StudentDataSource } from "./data-source";
 import type {
   AssignableMember,
   BranchOption,
+  BranchTransfer,
   CreateStudentResult,
   DuplicateCandidate,
   GuardianRelationship,
@@ -47,7 +48,8 @@ export const httpStudentData: StudentDataSource = {
   endAssignment: async (aid, input) => {
     await api.post(`/student-assignments/${aid}/end`, { body: input });
   },
-  listBranches: () => api.get("/branches", { schema: body<BranchOption[]>() }),
+  listBranches: (purpose) =>
+    api.get("/branches", { ...(purpose ? { query: { purpose } } : {}), schema: body<BranchOption[]>() }),
   createStudent: async (input): Promise<CreateStudentResult> => {
     try {
       const student = await api.post("/students", {
@@ -67,6 +69,13 @@ export const httpStudentData: StudentDataSource = {
     draft.id
       ? api.put(`/student-drafts/${draft.id}`, { body: draft.payload, schema: body<StudentDraft>() })
       : api.post("/student-drafts", { body: draft.payload, schema: body<StudentDraft>() }),
+  listTransfers: () =>
+    api.get("/branch-transfers", { query: { status: "pending" }, schema: body<BranchTransfer[]>() }),
+  requestTransfer: (id, input) =>
+    api.post(`/students/${id}/transfers`, { body: input, schema: body<BranchTransfer>() }),
+  decideTransfer: async (tid, decision) => {
+    await api.post(`/branch-transfers/${tid}/${decision}`, { body: {} });
+  },
   importTemplateUrl: async () => "/api/v1/imports/template",
   uploadImport: (file) => {
     const form = new FormData();

@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations, expectNoHorizontalScroll } from "./support";
-import { BAO_ID, signInAs, STUDENT_OWNER, STUDENT_SPECIALIST, STUDENT_TEACHER } from "./students-support";
+import {
+  BAO_ID,
+  signInAs,
+  STUDENT_MANAGER,
+  STUDENT_OWNER,
+  STUDENT_SPECIALIST,
+  STUDENT_TEACHER,
+} from "./students-support";
 
 // Feature 002 prototype screens (T053–T055, T065, T066, T119, T136, T181) on 360 px and 1280 px with the synthetic
 // adapter. Every screen: axe WCAG 2.2 AA, no sideways scroll, synthetic label visible.
@@ -11,7 +18,7 @@ test.describe("manager list (FR-009a)", () => {
     await page.goto("/hoc-sinh");
     await expect(page.getByRole("heading", { level: 1, name: "Học sinh" })).toBeVisible();
     await expect(page.getByText("Bản thử giao diện với dữ liệu giả lập.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "12 trẻ" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
     await expect(page.getByTitle("Dữ liệu giả lập, không phải trẻ thật").first()).toBeVisible();
     await expect(page.getByText(/Hồ sơ đủ \d\/8 nhóm/).first()).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -37,7 +44,7 @@ test.describe("manager list (FR-009a)", () => {
     await page.getByLabel("Trạng thái").selectOption({ label: "Tạm nghỉ" });
     await expect(page.getByText("Không có trẻ nào khớp")).toBeVisible();
     await page.getByRole("button", { name: "Bỏ lọc" }).click();
-    await expect(page.getByRole("heading", { name: "12 trẻ" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
   });
 });
 
@@ -118,6 +125,15 @@ test.describe("specialist overview (FR-083b)", () => {
     for (const d of ["Giao tiếp và ngôn ngữ", "Vận động", "Nhu cầu hỗ trợ cảm giác"])
       await expect(page.getByText(d, { exact: true })).toBeVisible();
     await expect(page.getByRole("tab")).toHaveCount(7);
+    for (const part of [
+      "Chuẩn bị lập kế hoạch IEP",
+      "Thông tin còn thiếu",
+      "Lịch sử đánh giá",
+      "Nguồn dữ liệu",
+      "Cập nhật chuyên môn gần đây",
+    ])
+      await expect(page.getByText(part, { exact: true })).toBeVisible();
+    await expect(page.getByText("5/5 mục đã có")).toBeVisible();
     await page.getByText("Mong muốn của gia đình").click();
     await expect(page.getByText(/tự đi vệ sinh/)).toBeVisible();
     await page.getByText("Hoạt động và phương pháp đã áp dụng").click();
@@ -195,4 +211,72 @@ test.describe("guardians, assignments, import", () => {
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
   });
+});
+
+test.describe("roles, transfers, screen states", () => {
+  test("branch manager only sees their branch, with the same tools", async ({ page }) => {
+    await signInAs(page, STUDENT_MANAGER);
+    await page.goto("/hoc-sinh");
+    await expect(page.getByRole("heading", { name: /^\d+ trẻ$/ })).toBeVisible();
+    for (const row of await page.locator("main li").all()) await expect(row).toContainText("Hoa Sen");
+    await expect(page.getByRole("link", { name: "Chuyển chi nhánh" })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test("transfer: inactive-branch warning, request with consequences, accept pending", async ({ page }) => {
+    await signInAs(page, STUDENT_OWNER);
+    await page.goto("/hoc-sinh/chuyen-chi-nhanh");
+    await expect(
+      page.getByText("1 trẻ đang ở chi nhánh đã ngừng hoạt động.", { exact: false }),
+    ).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole("button", { name: "Gửi đề nghị" }).click();
+    await expect(page.getByText("Vui lòng nhập trẻ cần chuyển.")).toBeVisible();
+    await page.getByLabel("Trẻ cần chuyển").selectOption({ label: "Châu Gia Hưng" });
+    await expect(page.getByText("Đang ở: Chi nhánh Sao Mai (GIẢ LẬP)")).toBeVisible();
+    await page.getByLabel("Chuyển đến chi nhánh").selectOption({ label: "Chi nhánh Hoa Sen (GIẢ LẬP)" });
+    await page.getByLabel("Lý do").selectOption({ label: "Chi nhánh ngừng hoạt động" });
+    await page.getByRole("button", { name: "Gửi đề nghị" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Phân công ở chi nhánh cũ kết thúc");
+    await expectNoA11yViolations(page);
+    await dialog.getByRole("button", { name: "Xác nhận chuyển" }).click();
+    await expect(page.getByText("Đã chuyển Châu Gia Hưng sang Chi nhánh Hoa Sen (GIẢ LẬP).")).toBeVisible();
+    await expect(page.getByText(/đang ở chi nhánh đã ngừng hoạt động/)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Đồng ý chuyển Đỗ Hải Đăng" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("Lịch sử theo học vẫn được giữ");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Đồng ý chuyển" }).click();
+    await expect(page.getByText("Không có đề nghị nào đang chờ.")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("loading, error and empty states (synthetic ?gia-lap=)", async ({ page }) => {
+    await signInAs(page, STUDENT_OWNER);
+    await page.goto("/hoc-sinh?gia-lap=cho");
+    await expect(page.getByRole("status").filter({ hasText: "Đang tải…" }).first()).toBeAttached();
+    await page.goto("/hoc-sinh?gia-lap=loi");
+    await expect(page.getByRole("alert").filter({ hasText: "Hệ thống đang gặp sự cố" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.goto("/hoc-sinh?gia-lap=rong");
+    await expect(page.getByText("Chưa có hồ sơ trẻ nào")).toBeVisible();
+    await page.goto(`/hoc-sinh/${BAO_ID}?gia-lap=loi`);
+    await expect(page.getByRole("alert").filter({ hasText: "Hệ thống đang gặp sự cố" })).toBeVisible();
+    await page.goto(`/hoc-sinh/${BAO_ID}?tab=nguoi-giam-ho&gia-lap=rong`);
+    await expect(
+      page.getByText("Chưa có hồ sơ trẻ nào").or(page.getByText("Chưa có người giám hộ")),
+    ).toBeVisible();
+  });
+});
+
+test("interactive demo: pick a synthetic role without the API", async ({ page }) => {
+  await page.goto("/demo-hoc-sinh");
+  await page.getByRole("button", { name: "Giáo viên (Cô Mai Anh)" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Học sinh của tôi" })).toBeVisible();
+  await page.goto("/demo-hoc-sinh");
+  await expect(page.getByText("Đang dùng thử với vai trò: Giáo viên (Cô Mai Anh)")).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole("button", { name: "Chủ trung tâm — thấy mọi chi nhánh" }).click();
+  await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
 });
