@@ -79,7 +79,12 @@ describe("guardian reuse", () => {
       newChild(w.org.branchA, {
         fullName: "Em Út (GIẢ LẬP)",
         dateOfBirth: "2021-06-06",
-        guardian: { fullName: "Mẹ Chung (GIẢ LẬP)", phone: "0901111222", relationType: "mother", guardianId: guardianA },
+        guardian: {
+          fullName: "Mẹ Chung (GIẢ LẬP)",
+          phone: "0901111222",
+          relationType: "mother",
+          guardianId: guardianA,
+        },
       }),
     );
     expect(res.statusCode, res.body).toBe(201);

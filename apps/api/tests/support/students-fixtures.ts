@@ -177,7 +177,11 @@ export async function insertStudent(
       full_name: name,
       preferred_name: null,
       // R2-12 search key (same rule as students/core/normalize.ts): no diacritics, lower case.
-      name_search: name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase(),
+      name_search: name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .toLowerCase(),
       birth_month: "2020-03-01",
       current_branch_id: branchId,
       enrollment_status: opts.status ?? "active",
@@ -772,6 +776,7 @@ export interface CrossOrgResources {
   file: string;
   notification: string;
   export: string;
+  draft: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -803,11 +808,22 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       expires_at: new Date(Date.now() + 86_400_000),
     })
     .execute();
-  return { student, file, notification, export: exportId };
+  const draft = uuidv7();
+  await admin
+    .insertInto("student_profile_drafts")
+    .values({
+      id: draft,
+      organization_id: org.orgId,
+      created_by: org.ownerUserId,
+      payload: JSON.stringify({ fullName: "Nháp ma trận (GIẢ LẬP)" }),
+    })
+    .execute();
+  return { student, file, notification, export: exportId, draft };
 }
 
 const RESOURCE_SNAPSHOT_TABLES = [
   "students",
+  "student_profile_drafts",
   "file_objects",
   "in_app_notifications",
   "data_exports",

@@ -50,9 +50,9 @@ describe("student drafts", () => {
       .where("organization_id", "=", w.org.orgId)
       .executeTakeFirst();
     expect(settings?.next_code_seq ?? 1).toBe(1);
-    expect(await admin.selectFrom("students").select("id").where("organization_id", "=", w.org.orgId).execute()).toEqual(
-      [],
-    );
+    expect(
+      await admin.selectFrom("students").select("id").where("organization_id", "=", w.org.orgId).execute(),
+    ).toEqual([]);
   });
 
   it("a payload with fields outside the creation flow (S2+ data) or of the wrong type is rejected", async () => {
@@ -78,7 +78,8 @@ describe("student drafts", () => {
   it("purge job deletes drafts unchanged for 7 days (test clock on expires_at), keeps fresh ones", async () => {
     const m = await w.as("managerA");
     const old = (await m.post("/api/v1/student-drafts", { payload: { fullName: "Cũ (GIẢ LẬP)" } })).json().id;
-    const fresh = (await m.post("/api/v1/student-drafts", { payload: { fullName: "Mới (GIẢ LẬP)" } })).json().id;
+    const fresh = (await m.post("/api/v1/student-drafts", { payload: { fullName: "Mới (GIẢ LẬP)" } })).json()
+      .id;
     // Simulates 7 days without change (the touch trigger would reset expires_at, so it is bypassed here only).
     await admin.transaction().execute(async (trx) => {
       await sql`set local session_replication_role = replica`.execute(trx);

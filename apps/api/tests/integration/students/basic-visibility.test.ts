@@ -97,7 +97,11 @@ describe("basic visibility", () => {
 
   it("search by student code and filters (status, no_assignee)", async () => {
     const code = (
-      await admin.selectFrom("students").select("student_code").where("id", "=", childB).executeTakeFirstOrThrow()
+      await admin
+        .selectFrom("students")
+        .select("student_code")
+        .where("id", "=", childB)
+        .executeTakeFirstOrThrow()
     ).student_code;
     const byCode = await search("owner", { q: code });
     expect(byCode.items.map((i) => i.id)).toEqual([childB]);
@@ -107,7 +111,11 @@ describe("basic visibility", () => {
     expect(intake.items).toEqual([]);
     const listed = await search("owner", { q: "tim kiem a" });
     expect(listed.items[0]!.assignees).toEqual([
-      { membershipId: w.staff.teacherAMembershipId, displayName: expect.any(String), careRole: "lead_teacher" },
+      {
+        membershipId: w.staff.teacherAMembershipId,
+        displayName: expect.any(String),
+        careRole: "lead_teacher",
+      },
     ]);
   });
 

@@ -94,7 +94,10 @@ export const StudentSearchRequest = z
     status: z.array(EnrollmentStatus).max(5).optional(),
     careMembershipId: z.uuid().optional(),
     flags: z.array(StudentFlag).max(6).optional(),
-    cursor: z.string().regex(/^\d{1,6}$/).optional(),
+    cursor: z
+      .string()
+      .regex(/^\d{1,6}$/)
+      .optional(),
     limit: z.number().int().min(1).max(100).default(50),
   })
   .strict();
@@ -222,7 +225,9 @@ export const StudentDraftList = z.object({ items: z.array(StudentDraft) });
 export const GuardianLookupRequest = z
   .object({ phone: Text(20).min(8).optional(), email: Text(254).min(3).optional() })
   .strict()
-  .refine((v) => v.phone !== undefined || v.email !== undefined, { message: "Nhập số điện thoại hoặc email" });
+  .refine((v) => v.phone !== undefined || v.email !== undefined, {
+    message: "Nhập số điện thoại hoặc email",
+  });
 export const GuardianSummary = z.object({
   id: z.uuid(),
   fullName: z.string(),

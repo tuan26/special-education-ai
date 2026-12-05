@@ -52,7 +52,10 @@ describe("duplicates (FR-005)", () => {
     const owner = await w.as("owner");
     const res = await owner.post(
       "/api/v1/students",
-      newChild(w.org.branchA, { fullName: "Hoàng Minh Đức (GIẢ LẬP)".normalize("NFD"), dateOfBirth: "2020-04-21" }),
+      newChild(w.org.branchA, {
+        fullName: "Hoàng Minh Đức (GIẢ LẬP)".normalize("NFD"),
+        dateOfBirth: "2020-04-21",
+      }),
     );
     expect(res.statusCode).toBe(409);
   });
@@ -61,7 +64,11 @@ describe("duplicates (FR-005)", () => {
     const owner = await w.as("owner");
     const res = await owner.post(
       "/api/v1/students",
-      newChild(w.org.branchA, { fullName: "Hoang Minh Duc (GIA LAP)", dateOfBirth: "2020-04-01", dobPrecision: "month" }),
+      newChild(w.org.branchA, {
+        fullName: "Hoang Minh Duc (GIA LAP)",
+        dateOfBirth: "2020-04-01",
+        dobPrecision: "month",
+      }),
     );
     expect(res.statusCode).toBe(409);
   });

@@ -21,6 +21,7 @@ import * as m0017 from "./migrations/0017_consent.ts";
 import * as m0018 from "./migrations/0018_student_records.ts";
 import * as m0019 from "./migrations/0019_student_access_policies.ts";
 import * as m0020 from "./migrations/0020_imports.ts";
+import * as m0021 from "./migrations/0021_students_withdraw_cascade.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -43,6 +44,7 @@ export const migrations: Record<string, Migration> = {
   "0018_student_records": m0018,
   "0019_student_access_policies": m0019,
   "0020_imports": m0020,
+  "0021_students_withdraw_cascade": m0021,
 };
 
 /**

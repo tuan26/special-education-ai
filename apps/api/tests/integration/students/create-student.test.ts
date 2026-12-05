@@ -36,7 +36,11 @@ describe("POST /students", () => {
     expect(enr).toHaveLength(1);
     expect(enr[0]).toMatchObject({ branch_id: w.org.branchA, status: "intake", ends_on: null });
 
-    const row = await admin.selectFrom("students").selectAll().where("id", "=", body.id).executeTakeFirstOrThrow();
+    const row = await admin
+      .selectFrom("students")
+      .selectAll()
+      .where("id", "=", body.id)
+      .executeTakeFirstOrThrow();
     expect(row.name_search).toBe("nguyen van gia (gia lap)");
     expect(row.is_synthetic).toBe(true);
 
@@ -51,14 +55,21 @@ describe("POST /students", () => {
       .select("event_type")
       .where("student_id", "=", body.id)
       .execute();
-    expect(tl.map((t) => t.event_type).sort()).toEqual(["student.enrollment.started", "student.profile.created"]);
+    expect(tl.map((t) => t.event_type).sort()).toEqual([
+      "student.enrollment.started",
+      "student.profile.created",
+    ]);
   });
 
   it("codes are sequential and unique in the organization; a month-precision birth date is stored as day 1", async () => {
     const owner = await w.as("owner");
     const a = await owner.post(
       "/api/v1/students",
-      newChild(w.org.branchB, { fullName: "Trần Thị Bé (GIẢ LẬP)", dateOfBirth: "2021-02-10", dobPrecision: "month" }),
+      newChild(w.org.branchB, {
+        fullName: "Trần Thị Bé (GIẢ LẬP)",
+        dateOfBirth: "2021-02-10",
+        dobPrecision: "month",
+      }),
     );
     expect(a.statusCode, a.body).toBe(201);
     expect(a.json().studentCode).toBe("HS00002");
@@ -85,7 +96,13 @@ describe("POST /students", () => {
     const rel = await admin
       .selectFrom("guardian_relationships as r")
       .innerJoin("guardians as g", "g.id", "r.guardian_id")
-      .select(["r.verification_status", "r.relation_type", "r.is_primary_contact", "g.phone_e164", "g.name_search"])
+      .select([
+        "r.verification_status",
+        "r.relation_type",
+        "r.is_primary_contact",
+        "g.phone_e164",
+        "g.name_search",
+      ])
       .where("r.student_id", "=", res.json().id)
       .execute();
     expect(rel).toEqual([
@@ -97,7 +114,9 @@ describe("POST /students", () => {
         name_search: "pham thi me (gia lap)",
       },
     ]);
-    expect(await auditRows(admin, w.org.orgId, "guardian.relationship.created", res.json().id)).toHaveLength(1);
+    expect(await auditRows(admin, w.org.orgId, "guardian.relationship.created", res.json().id)).toHaveLength(
+      1,
+    );
   });
 
   it("missing a required field, a future birth date or a bad phone → 400 with field errors; nothing created", async () => {
@@ -111,7 +130,9 @@ describe("POST /students", () => {
       { ...newChild(w.org.branchA), fullName: undefined },
       { ...newChild(w.org.branchA), startsOn: undefined },
       newChild(w.org.branchA, { dateOfBirth: "2030-01-01" }),
-      newChild(w.org.branchA, { guardian: { fullName: "X (GIẢ LẬP)", phone: "12345678", relationType: "father" } }),
+      newChild(w.org.branchA, {
+        guardian: { fullName: "X (GIẢ LẬP)", phone: "12345678", relationType: "father" },
+      }),
     ]) {
       const res = await managerA.post("/api/v1/students", body);
       expect(res.statusCode, res.body).toBe(400);
@@ -129,7 +150,10 @@ describe("POST /students", () => {
     const teacher = await w.as("teacherA");
     expect((await teacher.post("/api/v1/students", newChild(w.org.branchA))).statusCode).toBe(404);
     const managerA = await w.as("managerA");
-    const res = await managerA.post("/api/v1/students", newChild(w.org.branchB, { fullName: "Ngoài phạm vi (GIẢ LẬP)" }));
+    const res = await managerA.post(
+      "/api/v1/students",
+      newChild(w.org.branchB, { fullName: "Ngoài phạm vi (GIẢ LẬP)" }),
+    );
     expect(res.statusCode).toBe(404);
   });
 
@@ -139,7 +163,11 @@ describe("POST /students", () => {
     expect(d.statusCode, d.body).toBe(201);
     const res = await managerA.post(
       "/api/v1/students",
-      newChild(w.org.branchA, { fullName: "Từ nháp (GIẢ LẬP)", dateOfBirth: "2018-01-02", draftId: d.json().id }),
+      newChild(w.org.branchA, {
+        fullName: "Từ nháp (GIẢ LẬP)",
+        dateOfBirth: "2018-01-02",
+        draftId: d.json().id,
+      }),
     );
     expect(res.statusCode, res.body).toBe(201);
     expect(
@@ -148,14 +176,25 @@ describe("POST /students", () => {
   });
 
   it("real-data lock: a non-synthetic organization without the platform switch cannot create (409 real_data_locked)", async () => {
-    await admin.updateTable("organizations").set({ is_synthetic: false }).where("id", "=", w.org.orgId).execute();
+    await admin
+      .updateTable("organizations")
+      .set({ is_synthetic: false })
+      .where("id", "=", w.org.orgId)
+      .execute();
     try {
       const owner = await w.as("owner");
-      const res = await owner.post("/api/v1/students", newChild(w.org.branchA, { fullName: "Khóa thật (GIẢ LẬP)" }));
+      const res = await owner.post(
+        "/api/v1/students",
+        newChild(w.org.branchA, { fullName: "Khóa thật (GIẢ LẬP)" }),
+      );
       expect(res.statusCode, res.body).toBe(409);
       expect(res.json().code).toBe("real_data_locked");
     } finally {
-      await admin.updateTable("organizations").set({ is_synthetic: true }).where("id", "=", w.org.orgId).execute();
+      await admin
+        .updateTable("organizations")
+        .set({ is_synthetic: true })
+        .where("id", "=", w.org.orgId)
+        .execute();
     }
   });
 });

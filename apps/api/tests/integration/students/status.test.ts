@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { dbAs } from "../../support/db.ts";
-import { insertConsent, insertFormVersion, insertGuardianRelationship } from "../../support/consent-fixtures.ts";
+import {
+  insertConsent,
+  insertFormVersion,
+  insertGuardianRelationship,
+} from "../../support/consent-fixtures.ts";
 import { assign, insertStudent } from "../../support/students-fixtures.ts";
 import { auditRows, newChild, us1World, type Us1World } from "../../support/us1.ts";
 
@@ -78,14 +82,21 @@ describe("status transitions", () => {
     const id = await createChild("Đủ Điều Kiện");
     const rid = await insertGuardianRelationship(admin, w.org.orgId, id, w.org.ownerUserId);
     const fv = await insertFormVersion(admin, w.org.orgId, w.org.ownerUserId);
-    await insertConsent(admin, w.org.orgId, id, rid, fv, w.org.ownerUserId, { M1_EDUCATION_RECORD: "granted" });
+    await insertConsent(admin, w.org.orgId, id, rid, fv, w.org.ownerUserId, {
+      M1_EDUCATION_RECORD: "granted",
+    });
     const m = await w.as("managerA");
     const r1 = await m.post(`/api/v1/students/${id}/status`, status({ status: "active" }));
     expect(r1.statusCode, r1.body).toBe(200);
     expect(r1.json().status).toBe("active");
     const r2 = await m.post(
       `/api/v1/students/${id}/status`,
-      status({ status: "paused", effectiveOn: "2026-12-10", reasonCode: "health", reasonNote: "Nghỉ ốm (GIẢ LẬP)" }),
+      status({
+        status: "paused",
+        effectiveOn: "2026-12-10",
+        reasonCode: "health",
+        reasonNote: "Nghỉ ốm (GIẢ LẬP)",
+      }),
     );
     expect(r2.statusCode, r2.body).toBe(200);
     const r3 = await m.post(
@@ -165,11 +176,18 @@ describe("status transitions", () => {
     expect((await t.get(`/api/v1/students/${id}`)).statusCode).toBe(404);
 
     // read-only for admin staff (FR-007): no edit, no reopen
-    const s = await admin.selectFrom("students").select("version").where("id", "=", id).executeTakeFirstOrThrow();
+    const s = await admin
+      .selectFrom("students")
+      .select("version")
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     const edit = await hc.patch(`/api/v1/students/${id}`, { groupLabel: "Lớp Mầm", version: s.version });
     expect(edit.statusCode).toBe(409);
     expect(edit.json().code).toBe("invalid_transition");
-    const reopenHc = await hc.post(`/api/v1/students/${id}/status`, status({ status: "intake", reasonCode: "returning" }));
+    const reopenHc = await hc.post(
+      `/api/v1/students/${id}/status`,
+      status({ status: "intake", reasonCode: "returning" }),
+    );
     expect(reopenHc.statusCode).toBe(409);
 
     // the branch manager reopens: new segment, assignments NOT restored (FR-008)

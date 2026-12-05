@@ -5,8 +5,8 @@
  * - normalizeDisplayName: what is stored as the name (NFC, trimmed, single spaces; DB CHECK requires NFC).
  * - normalizePhoneVN: E.164 `+84…` from `0xxxxxxxxx`, `84…`, `+84…`, with spaces/dots/dashes/brackets; else null.
  */
-const COMBINING = /[̀-ͯ]/g;
-const SPACES = /[\s  -​　]+/g;
+const COMBINING = /[\u0300-\u036f]/g;
+const SPACES = /[\s\u00a0\u2000-\u200b\u3000]+/g;
 
 export function normalizeDisplayName(input: string): string {
   return input.normalize("NFC").replace(SPACES, " ").trim();
