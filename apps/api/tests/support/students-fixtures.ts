@@ -176,7 +176,8 @@ export async function insertStudent(
       student_code: `HS${id.slice(-8)}`,
       full_name: name,
       preferred_name: null,
-      name_search: name.toLowerCase(),
+      // R2-12 search key (same rule as students/core/normalize.ts): no diacritics, lower case.
+      name_search: name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase(),
       birth_month: "2020-03-01",
       current_branch_id: branchId,
       enrollment_status: opts.status ?? "active",

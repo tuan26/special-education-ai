@@ -1,7 +1,18 @@
 import type { z } from "zod";
 import { AccessLevel, DevelopmentDomainCode, SourceCode } from "./common.ts";
+import {
+  CreateStudentRequest,
+  GuardianLookupResponse,
+  GuardianRelationship,
+  PossibleDuplicateProblem,
+  StudentDetail,
+  StudentDraft,
+  StudentListItem,
+  StudentSearchRequest,
+} from "./students.ts";
 
 export * from "./common.ts";
+export * from "./students.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -12,4 +23,12 @@ export const studentsComponents: Record<string, z.ZodType> = {
   AccessLevel,
   SourceCode,
   DevelopmentDomainCode,
+  StudentListItem,
+  StudentSearchRequest,
+  StudentDetail,
+  CreateStudentRequest,
+  PossibleDuplicateProblem,
+  StudentDraft,
+  GuardianRelationship,
+  GuardianLookupResponse,
 };

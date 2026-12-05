@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-/** RFC 9457 problem details returned by every error response (contracts/api-v1.md). */
-export const ProblemDetail = z.object({
+/**
+ * RFC 9457 problem details returned by every error response (contracts/api-v1.md). Extension members (e.g.
+ * `candidates` of 409 possible_duplicate, 002) are kept, so clients can read them.
+ */
+export const ProblemDetail = z.looseObject({
   type: z.string(),
   title: z.string(),
   status: z.number().int(),
@@ -32,6 +35,13 @@ export const ErrorCode = z.enum([
   "consent_required",
   "real_data_locked",
   "file_not_ready",
+  // 002 US1/US2 (T052, T064): duplicate warning, optimistic lock, status rules, assignment rules.
+  "possible_duplicate",
+  "version_conflict",
+  "invalid_transition",
+  "guardian_required",
+  "role_required",
+  "lead_exists",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
