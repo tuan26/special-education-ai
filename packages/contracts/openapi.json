@@ -35,13 +35,21 @@
                   "type": "string"
                 }
               },
-              "required": ["path", "message"],
+              "required": [
+                "path",
+                "message"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["type", "title", "status", "code"],
-        "additionalProperties": false
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "additionalProperties": {}
       },
       "ErrorCode": {
         "type": "string",
@@ -64,7 +72,13 @@
           "internal_error",
           "consent_required",
           "real_data_locked",
-          "file_not_ready"
+          "file_not_ready",
+          "possible_duplicate",
+          "version_conflict",
+          "invalid_transition",
+          "guardian_required",
+          "role_required",
+          "lead_exists"
         ]
       },
       "HealthResponse": {
@@ -72,15 +86,28 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok", "degraded"]
+            "enum": [
+              "ok",
+              "degraded"
+            ]
           }
         },
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "additionalProperties": false
       },
       "AccessLevel": {
         "type": "string",
-        "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
+        "enum": [
+          "S0",
+          "S1",
+          "S2",
+          "S2F",
+          "S3M",
+          "S3",
+          "P0"
+        ]
       },
       "SourceCode": {
         "type": "string",
@@ -108,6 +135,798 @@
           "SENSORY"
         ]
       },
+      "StudentListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "preferredName": {
+            "type": "string"
+          },
+          "birthMonth": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "intake",
+              "active",
+              "paused",
+              "withdrawn",
+              "merged"
+            ]
+          },
+          "photoUrl": {
+            "type": "string"
+          },
+          "isSynthetic": {
+            "type": "boolean"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "membershipId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "careRole": {
+                  "type": "string",
+                  "enum": [
+                    "lead_teacher",
+                    "teacher",
+                    "lead_specialist",
+                    "consulting_specialist"
+                  ]
+                }
+              },
+              "required": [
+                "membershipId",
+                "displayName",
+                "careRole"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "total": {
+                "type": "number",
+                "enum": [
+                  8
+                ]
+              }
+            },
+            "required": [
+              "done",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_assignee",
+                "no_consent",
+                "s3_unverified",
+                "incomplete",
+                "guardian_unverified",
+                "open_dsr"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "studentCode",
+          "fullName",
+          "birthMonth",
+          "branchId",
+          "branchName",
+          "status",
+          "isSynthetic",
+          "assignees"
+        ],
+        "additionalProperties": false
+      },
+      "StudentSearchRequest": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "intake",
+                "active",
+                "paused",
+                "withdrawn",
+                "merged"
+              ]
+            }
+          },
+          "careMembershipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "flags": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_assignee",
+                "no_consent",
+                "s3_unverified",
+                "incomplete",
+                "guardian_unverified",
+                "open_dsr"
+              ]
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "pattern": "^\\d{1,6}$"
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "StudentDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "preferredName": {
+            "type": "string"
+          },
+          "birthMonth": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "intake",
+              "active",
+              "paused",
+              "withdrawn",
+              "merged"
+            ]
+          },
+          "photoUrl": {
+            "type": "string"
+          },
+          "isSynthetic": {
+            "type": "boolean"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "membershipId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "careRole": {
+                  "type": "string",
+                  "enum": [
+                    "lead_teacher",
+                    "teacher",
+                    "lead_specialist",
+                    "consulting_specialist"
+                  ]
+                }
+              },
+              "required": [
+                "membershipId",
+                "displayName",
+                "careRole"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "total": {
+                "type": "number",
+                "enum": [
+                  8
+                ]
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "guardian_with_authority",
+                        "consent_m1",
+                        "assignees",
+                        "safety_notes",
+                        "strength",
+                        "interest",
+                        "support_need",
+                        "development_domains"
+                      ]
+                    },
+                    "actionHint": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "group"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "done",
+              "total",
+              "missing"
+            ],
+            "additionalProperties": false
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_assignee",
+                "no_consent",
+                "s3_unverified",
+                "incomplete",
+                "guardian_unverified",
+                "open_dsr"
+              ]
+            }
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "dobPrecision": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male",
+              "other",
+              "unspecified"
+            ]
+          },
+          "homeLanguage": {
+            "type": "string"
+          },
+          "groupLabel": {
+            "type": "string"
+          },
+          "adminNote": {
+            "type": "string"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "mergedIntoCode": {
+            "type": "string"
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "guardians",
+                "external_records",
+                "development",
+                "strengths_needs",
+                "history",
+                "documents"
+              ]
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "no_consent_authority_guardian",
+                    "restricted_guardian",
+                    "s3_unverified",
+                    "needs_consent_review"
+                  ]
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "studentCode",
+          "fullName",
+          "birthMonth",
+          "branchId",
+          "branchName",
+          "status",
+          "isSynthetic",
+          "assignees",
+          "completeness",
+          "tabs",
+          "warnings",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CreateStudentRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "dobPrecision": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month"
+            ]
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "preferredName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male",
+              "other",
+              "unspecified"
+            ]
+          },
+          "homeLanguage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "groupLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "adminNote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "guardian": {
+            "type": "object",
+            "properties": {
+              "fullName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 20
+              },
+              "relationType": {
+                "type": "string",
+                "enum": [
+                  "mother",
+                  "father",
+                  "grandparent",
+                  "sibling",
+                  "legal_guardian",
+                  "other_caregiver"
+                ]
+              },
+              "guardianId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "fullName",
+              "phone",
+              "relationType"
+            ],
+            "additionalProperties": false
+          },
+          "duplicateAcknowledged": {
+            "type": "boolean"
+          },
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "fullName",
+          "dateOfBirth",
+          "dobPrecision",
+          "branchId",
+          "startsOn"
+        ],
+        "additionalProperties": false
+      },
+      "PossibleDuplicateProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "number",
+            "enum": [
+              409
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "possible_duplicate"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "studentCode": {
+                  "type": "string"
+                },
+                "branchName": {
+                  "type": "string"
+                },
+                "inScope": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "studentCode",
+                "branchName",
+                "inScope"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "candidates"
+        ],
+        "additionalProperties": false
+      },
+      "StudentDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "payload",
+          "updatedAt",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "GuardianRelationship": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "guardian": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "fullName"
+            ],
+            "additionalProperties": false
+          },
+          "relationType": {
+            "type": "string",
+            "enum": [
+              "mother",
+              "father",
+              "grandparent",
+              "sibling",
+              "legal_guardian",
+              "other_caregiver"
+            ]
+          },
+          "hasConsentAuthority": {
+            "type": "boolean"
+          },
+          "mayBeContacted": {
+            "type": "boolean"
+          },
+          "isPrimaryContact": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "restricted",
+              "ended"
+            ]
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "verified"
+            ]
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "verifiedByName": {
+            "type": "string"
+          },
+          "accountLinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "verified",
+                    "rejected",
+                    "revoked"
+                  ]
+                },
+                "accountName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "accountName"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "guardian",
+          "relationType",
+          "hasConsentAuthority",
+          "mayBeContacted",
+          "isPrimaryContact",
+          "status",
+          "verificationStatus",
+          "accountLinks"
+        ],
+        "additionalProperties": false
+      },
+      "GuardianLookupResponse": {
+        "type": "object",
+        "properties": {
+          "inScope": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "fullName": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "fullName",
+                "phone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "existsOutOfScope": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inScope",
+          "existsOutOfScope"
+        ],
+        "additionalProperties": false
+      },
       "PurposeCode": {
         "type": "string",
         "enum": [
@@ -120,7 +939,13 @@
       },
       "ConsentState": {
         "type": "string",
-        "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
+        "enum": [
+          "granted",
+          "refused",
+          "withdrawn",
+          "conflict",
+          "none"
+        ]
       },
       "ConsentDenyReason": {
         "type": "string",
@@ -144,11 +969,16 @@
           },
           "status": {
             "type": "number",
-            "enum": [409]
+            "enum": [
+              409
+            ]
           },
           "code": {
             "type": "string",
-            "enum": ["consent_required", "real_data_locked"]
+            "enum": [
+              "consent_required",
+              "real_data_locked"
+            ]
           },
           "errors": {
             "type": "array",
@@ -159,7 +989,9 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": ["purpose"]
+                      "enum": [
+                        "purpose"
+                      ]
                     },
                     "message": {
                       "type": "string",
@@ -172,7 +1004,10 @@
                       ]
                     }
                   },
-                  "required": ["path", "message"],
+                  "required": [
+                    "path",
+                    "message"
+                  ],
                   "additionalProperties": false
                 },
                 {
@@ -180,7 +1015,9 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": ["reason"]
+                      "enum": [
+                        "reason"
+                      ]
                     },
                     "message": {
                       "type": "string",
@@ -194,7 +1031,10 @@
                       ]
                     }
                   },
-                  "required": ["path", "message"],
+                  "required": [
+                    "path",
+                    "message"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -203,7 +1043,13 @@
             "maxItems": 2
           }
         },
-        "required": ["type", "title", "status", "code", "errors"],
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "errors"
+        ],
         "additionalProperties": false
       }
     }

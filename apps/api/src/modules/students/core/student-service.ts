@@ -349,7 +349,7 @@ async function loadDetail(
     .executeTakeFirst()) as Partial<Record<CompletenessGroup, boolean>>;
   const view: StudentDetailView = {
     ...baseItem(r, assignees),
-    tabs: tabsFor(levels, ctx),
+    tabs: tabsFor(levels),
     completeness: completenessOf(values, levels),
     warnings: [],
     version: r.version,
