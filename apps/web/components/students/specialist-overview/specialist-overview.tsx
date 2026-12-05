@@ -1,8 +1,14 @@
-import { ChevronDown } from "lucide-react";
+import { CheckCircle2, ChevronDown, CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
-import type { DataState, ProfileItem, SpecialistOverview } from "@/lib/students/types";
+import type {
+  Completeness,
+  DataState,
+  ProfileItem,
+  SourceCode,
+  SpecialistOverview,
+} from "@/lib/students/types";
 import { format, vi } from "@/messages/vi";
 import { SourceBadge } from "../source-badge";
 import { StatusBadge } from "../status-badge";
@@ -20,8 +26,57 @@ const STATE_TONE: Record<DataState, "success" | "neutral" | "warning" | "info"> 
  * (and later the IEP in 004) — 9 development domains, prior educational assessments, external records (metadata only),
  * strengths and needs, family wishes, approaches already used. Each part opens on tap. No new tab, no new permission.
  */
-export function SpecialistOverviewView({ data }: { data: SpecialistOverview }) {
+export function SpecialistOverviewView({
+  data,
+  missing = [],
+}: {
+  data: SpecialistOverview;
+  /** Completeness groups the viewer may see (GET /students/{id} `completeness.missing`). */
+  missing?: Completeness["missing"];
+}) {
   const withData = data.domains.filter((d) => d.dataState === "has_data").length;
+  const iep = [
+    { key: "domains", ok: withData >= 3 },
+    {
+      key: "assessment",
+      ok:
+        data.priorAssessments.length > 0 ||
+        data.externalAssessments.some((e) => e.verificationStatus === "verified"),
+    },
+    { key: "strengths", ok: data.strengths.length > 0 },
+    { key: "needs", ok: data.supportNeeds.length > 0 },
+    { key: "family", ok: data.familyPriorities.length > 0 },
+  ] as const;
+  const emptyDomains = data.domains.filter((d) => d.dataState !== "has_data");
+  const history = [
+    ...data.priorAssessments.map((p) => ({
+      id: p.id,
+      date: p.assessedOn,
+      kind: t.historyPrior,
+      who: p.assessorName,
+      detail: p.summary,
+      status: null,
+      source: p.sourceCode as SourceCode | null,
+    })),
+    ...data.externalAssessments.map((e) => ({
+      id: e.id,
+      date: e.examinedOn,
+      kind: e.recordType,
+      who: e.facilityName,
+      detail: null,
+      status: e.verificationStatus,
+      source: "N1_EXTERNAL_PROFESSIONAL" as SourceCode | null,
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const sourceCounts = new Map<SourceCode, number>();
+  for (const code of [
+    ...data.domains.map((d) => d.sourceCode),
+    ...[...data.strengths, ...data.supportNeeds, ...data.familyPriorities, ...data.appliedApproaches].map(
+      (i) => i.sourceCode,
+    ),
+    ...data.priorAssessments.map((p) => p.sourceCode),
+  ])
+    if (code) sourceCounts.set(code, (sourceCounts.get(code) ?? 0) + 1);
   return (
     <section aria-labelledby="specialist-title" className="flex flex-col gap-3">
       <div>
@@ -30,6 +85,65 @@ export function SpecialistOverviewView({ data }: { data: SpecialistOverview }) {
         </h2>
         <p className="text-sm text-ink-muted">{t.intro}</p>
       </div>
+
+      <Part
+        title={t.iepTitle}
+        summary={format(t.iepSummary, { done: iep.filter((i) => i.ok).length, total: iep.length })}
+        open
+      >
+        <p className="mb-2 text-sm text-ink-muted">{t.iepIntro}</p>
+        <ul className="flex flex-col gap-1.5 text-sm">
+          {iep.map((i) => (
+            <li key={i.key} className="flex items-start gap-2">
+              {i.ok ? (
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+              ) : (
+                <CircleDashed className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              )}
+              <span>
+                {t.iepItems[i.key]}
+                <span className={i.ok ? "text-success" : "font-medium text-warning"}>
+                  {" "}
+                  — {i.ok ? t.iepReady : t.iepMissing}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Part>
+
+      <Part title={t.missingTitle} summary={String(missing.length + emptyDomains.length)}>
+        {missing.length || emptyDomains.length ? (
+          <div className="flex flex-col gap-3 text-sm">
+            {missing.length ? (
+              <ul className="flex flex-col gap-1">
+                {missing.map((m) => (
+                  <li key={m.group} className="flex items-center gap-2">
+                    <span aria-hidden className="size-1.5 rounded-full bg-warning" />
+                    {vi.students.completeness.groups[m.group]}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {emptyDomains.length ? (
+              <div>
+                <h4 className="mb-1 font-semibold text-ink-muted">{t.missingDomains}</h4>
+                <ul className="flex flex-wrap gap-2">
+                  {emptyDomains.map((d) => (
+                    <li key={d.domainCode}>
+                      <Badge tone={STATE_TONE[d.dataState]}>
+                        {t.domains[d.domainCode]}: {vi.students.dataState[d.dataState].toLowerCase()}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-sm text-ink-muted">{t.missingNone}</p>
+        )}
+      </Part>
 
       <Part title={t.domainsTitle} summary={format(t.domainsSummary, { count: withData })} open>
         <ul className="flex flex-col divide-y divide-line">
@@ -65,48 +179,33 @@ export function SpecialistOverviewView({ data }: { data: SpecialistOverview }) {
         </ul>
       </Part>
 
-      <Part title={t.priorTitle} summary={String(data.priorAssessments.length)}>
-        {data.priorAssessments.length ? (
-          <ul className="flex flex-col gap-3">
-            {data.priorAssessments.map((p) => (
-              <li key={p.id} className="flex flex-col gap-1 text-sm">
-                <p className="font-medium">
-                  {p.assessorName} · {formatDate(p.assessedOn)}
-                </p>
-                {p.toolName ? <p className="text-ink-muted">{p.toolName}</p> : null}
-                <p>{p.summary}</p>
-                <span>
-                  <SourceBadge code={p.sourceCode} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-ink-muted">{t.priorNone}</p>
-        )}
-      </Part>
-
-      <Part title={t.externalTitle} summary={String(data.externalAssessments.length)}>
-        {data.externalAssessments.length ? (
+      <Part title={t.historyTitle} summary={String(history.length)}>
+        {history.length ? (
           <>
-            <ul className="flex flex-col gap-2">
-              {data.externalAssessments.map((e) => (
-                <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span>
-                    <span className="font-medium">{e.recordType}</span>
-                    <span className="text-ink-muted">
-                      {" "}
-                      · {e.facilityName} · {formatDate(e.examinedOn)}
-                    </span>
+            <ol className="flex flex-col gap-3">
+              {history.map((h) => (
+                <li key={h.id} className="flex flex-col gap-1 border-l-2 border-line pl-3 text-sm">
+                  <span className="text-xs font-semibold text-ink-muted">{formatDate(h.date)}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{h.kind}</span>
+                    {h.status ? <StatusBadge kind="verification" value={h.status} /> : null}
                   </span>
-                  <StatusBadge kind="verification" value={e.verificationStatus} />
+                  <span className="text-ink-muted">{h.who}</span>
+                  {h.detail ? <span>{h.detail}</span> : null}
+                  {h.source ? (
+                    <span>
+                      <SourceBadge code={h.source} />
+                    </span>
+                  ) : null}
                 </li>
               ))}
-            </ul>
-            <p className="mt-2 text-xs text-ink-muted">{t.externalHint}</p>
+            </ol>
+            {data.externalAssessments.length ? (
+              <p className="mt-2 text-xs text-ink-muted">{t.externalHint}</p>
+            ) : null}
           </>
         ) : (
-          <p className="text-sm text-ink-muted">{t.externalNone}</p>
+          <p className="text-sm text-ink-muted">{t.historyNone}</p>
         )}
       </Part>
 
@@ -166,6 +265,35 @@ export function SpecialistOverviewView({ data }: { data: SpecialistOverview }) {
           </>
         ) : (
           <p className="text-sm text-ink-muted">{t.approachesNone}</p>
+        )}
+      </Part>
+      <Part title={t.sourcesTitle} summary={String(sourceCounts.size)}>
+        <p className="mb-2 text-sm text-ink-muted">{t.sourcesIntro}</p>
+        <ul className="flex flex-col gap-1.5 text-sm">
+          {[...sourceCounts.entries()].map(([code, count]) => (
+            <li key={code} className="flex items-center justify-between gap-2">
+              <SourceBadge code={code} />
+              <span className="text-ink-muted">{format(t.sourceCount, { count })}</span>
+            </li>
+          ))}
+        </ul>
+      </Part>
+
+      <Part title={t.updatesTitle} summary={String(data.recentUpdates.length)}>
+        {data.recentUpdates.length ? (
+          <ul className="flex flex-col gap-2 text-sm">
+            {data.recentUpdates.map((u) => (
+              <li key={u.id} className="flex flex-col gap-0.5">
+                <span>{u.summary}</span>
+                <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  {format(t.updateBy, { name: u.actorName, date: formatDate(u.at) })}
+                  {u.sourceCode ? <SourceBadge code={u.sourceCode} /> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-ink-muted">{t.updatesNone}</p>
         )}
       </Part>
     </section>

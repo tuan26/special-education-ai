@@ -7,12 +7,14 @@ import type {
   AssignableMember,
   AssigneeRef,
   BranchOption,
+  BranchTransfer,
   CompletenessGroup,
   DevelopmentDomain,
   EnrollmentStatus,
   ExternalAssessmentMeta,
   GuardianRelationship,
   PriorAssessment,
+  ProfessionalUpdate,
   ProfileItem,
   StudentAssignment,
   StudentFlag,
@@ -21,10 +23,11 @@ import type {
 const id = (n: number) => `00000000-0000-7002-8000-${String(n).padStart(12, "0")}`;
 
 export const MOCK_BRANCHES: BranchOption[] = [
-  { id: id(901), name: "Chi nhánh Hoa Sen (GIẢ LẬP)" },
-  { id: id(902), name: "Chi nhánh Bình Minh (GIẢ LẬP)" },
+  { id: id(901), name: "Chi nhánh Hoa Sen (GIẢ LẬP)", status: "active" },
+  { id: id(902), name: "Chi nhánh Bình Minh (GIẢ LẬP)", status: "active" },
+  { id: id(903), name: "Chi nhánh Sao Mai (GIẢ LẬP)", status: "inactive" },
 ];
-const [B1, B2] = [MOCK_BRANCHES[0]!, MOCK_BRANCHES[1]!];
+const [B1, B2, B3] = [MOCK_BRANCHES[0]!, MOCK_BRANCHES[1]!, MOCK_BRANCHES[2]!];
 
 export const MOCK_STAFF = {
   maiAnh: { membershipId: id(801), displayName: "Cô Mai Anh (GIẢ LẬP)", role: "teacher" as const },
@@ -209,6 +212,8 @@ export const MOCK_STUDENTS: MockStudent[] = [
     ["guardian_with_authority", "consent_m1", "assignees", "interest"],
   ),
   s(11, "Phan Nhật Minh", undefined, "2019-04-22", B2, "withdrawn", [], ["assignees"]),
+  // Child still in a branch that stopped operating (FR-080 warning on the transfer screen).
+  s(13, "Châu Gia Hưng", "Tũn", "2020-02-14", B3, "active", [], ["assignees", "development_domains"]),
   s(
     12,
     "Lý Tường Vi",
@@ -307,6 +312,12 @@ export const MOCK_PROFILE: Record<number, ProfileItem[]> = {
         place: "elsewhere",
       },
     }),
+    item(19, "motivator", "Được chọn đồ chơi sau khi xong việc", "N3_TEACHER_OBSERVATION", {
+      category: "choice",
+    }),
+    item(20, "motivator", "Lịch hình ảnh báo trước hoạt động tiếp theo", "N5_SPECIALIST_JUDGEMENT", {
+      category: "advance_notice_visual",
+    }),
   ],
   2: [
     item(
@@ -323,6 +334,9 @@ export const MOCK_PROFILE: Record<number, ProfileItem[]> = {
       category: "communication",
     }),
     item(36, "helpful_support", "Chỉ vào hình trước, nói sau", "N3_TEACHER_OBSERVATION"),
+    item(37, "motivator", "Được cô khen và đập tay", "N3_TEACHER_OBSERVATION", {
+      category: "praise_interaction",
+    }),
   ],
 };
 
@@ -492,3 +506,55 @@ export const MOCK_ASSIGNABLE: AssignableMember[] = [
 ];
 
 export const mockStudentNumber = (studentId: string) => Number(studentId.slice(-12));
+
+/** Recent professional updates per child (GET /students/{id}/revisions). */
+export const MOCK_UPDATES: Record<number, ProfessionalUpdate[]> = {
+  1: [
+    {
+      id: id(8101),
+      at: "2026-11-20T03:10:00Z",
+      actorName: MOCK_STAFF.maiAnh.displayName,
+      target: "profile_item",
+      summary: "Thêm cách hỗ trợ hữu ích: đếm ngược trước khi dừng chơi",
+      sourceCode: "N3_TEACHER_OBSERVATION",
+    },
+    {
+      id: id(8102),
+      at: "2026-11-15T08:00:00Z",
+      actorName: MOCK_STAFF.ngocLan.displayName,
+      target: "development_domain",
+      summary: "Cập nhật lĩnh vực Điều hòa cảm xúc",
+      sourceCode: "N5_SPECIALIST_JUDGEMENT",
+    },
+    {
+      id: id(8103),
+      at: "2026-10-22T02:30:00Z",
+      actorName: "Quản lý Hoa Sen (GIẢ LẬP)",
+      target: "external_assessment",
+      summary: "Thêm hồ sơ khám Đánh giá ngôn ngữ — chờ xác minh",
+    },
+    {
+      id: id(8104),
+      at: "2026-09-20T02:00:00Z",
+      actorName: MOCK_STAFF.ngocLan.displayName,
+      target: "prior_assessment",
+      summary: "Nhập đánh giá giáo dục từ trường mầm non cũ",
+      sourceCode: "N2_EDUCATIONAL_ASSESSMENT",
+    },
+  ],
+};
+
+/** Pending transfer requests (contracts §7). */
+export const MOCK_TRANSFERS: BranchTransfer[] = [
+  {
+    id: id(9101),
+    student: { id: id(9), fullName: "Đỗ Hải Đăng", birthMonth: "2020-05-01", isSynthetic: true },
+    fromBranchName: B2.name,
+    toBranchName: B1.name,
+    effectiveOn: "2026-12-15",
+    reasonCode: "closer_to_home",
+    status: "pending",
+    requestedByName: "Quản lý Bình Minh (GIẢ LẬP)",
+    createdAt: "2026-12-02T03:00:00Z",
+  },
+];

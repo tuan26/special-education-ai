@@ -1,6 +1,8 @@
 import type {
   AssignableMember,
   BranchOption,
+  BranchTransfer,
+  TransferRequestInput,
   CareRole,
   CreateStudentInput,
   CreateStudentResult,
@@ -47,12 +49,21 @@ export interface StudentDataSource {
   ): Promise<StudentAssignment>;
   /** POST /student-assignments/{aid}/end */
   endAssignment(assignmentId: string, input: { endsOn: string; reasonCode: "manual" }): Promise<void>;
-  /** GET /branches (001), limited to the caller's scope. */
-  listBranches(): Promise<BranchOption[]>;
+  /**
+   * GET /branches (001), limited to the caller's scope. `transfer_target`: every branch of the organisation with its
+   * status (a branch manager may propose a transfer to another branch) — not in api-v1.md yet, lane A decides.
+   */
+  listBranches(purpose?: "transfer_target"): Promise<BranchOption[]>;
   /** POST /students */
   createStudent(input: CreateStudentInput): Promise<CreateStudentResult>;
   /** POST /student-drafts or PUT /student-drafts/{id} */
   saveDraft(draft: { id?: string; payload: Partial<CreateStudentInput> }): Promise<StudentDraft>;
+  /** GET /branch-transfers?status=pending */
+  listTransfers(): Promise<BranchTransfer[]>;
+  /** POST /students/{id}/transfers — `applied` when the caller manages both branches, else `pending`. */
+  requestTransfer(studentId: string, input: TransferRequestInput): Promise<BranchTransfer>;
+  /** POST /branch-transfers/{tid}/accept | /reject */
+  decideTransfer(transferId: string, decision: "accept" | "reject"): Promise<void>;
   /** GET /imports/template — returns a download URL. */
   importTemplateUrl(): Promise<string>;
   /** POST /imports (multipart) */

@@ -151,7 +151,11 @@ function OverviewTab({
     return (
       <div className="flex flex-col gap-3">
         <SafetyPanel card={card} />
-        {overview ? <SpecialistOverviewView data={overview} /> : <PageSkeleton />}
+        {overview ? (
+          <SpecialistOverviewView data={overview} missing={student.completeness.missing} />
+        ) : (
+          <PageSkeleton />
+        )}
       </div>
     );
   }
