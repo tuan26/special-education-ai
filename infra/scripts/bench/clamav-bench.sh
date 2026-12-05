@@ -53,7 +53,7 @@ case "$MODE" in
     start_clamd
     (cd "$ROOT/apps/api" && BENCH_CONTAINER=$NAME BENCH_CONCURRENCY=$CONC BENCH_PHASES=$PHASES BENCH_WORKDIR=$WORK \
       BENCH_OUT="$WORK/result-clamd-$MEM-c$CONC-$(date +%s).json" CLAMD_HOST=127.0.0.1 CLAMD_PORT=3310 \
-      npx tsx ../../infra/scripts/bench/clamav-bench.ts)
+      npx tsx ../../infra/scripts/bench/clamav-bench.mts)
     ;;
   clamscan)
     # Batch mode: one clamscan process per batch loads the whole DB, scans, exits. Needs files from a clamd run.

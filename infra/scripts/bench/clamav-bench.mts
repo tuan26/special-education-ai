@@ -6,7 +6,7 @@
  * it samples the clamd container's cgroup (v1) memory/CPU and probes the running API's latency.
  *
  * Run from apps/api (so tsx and the API's dependencies resolve):
- *   npx tsx ../../infra/scripts/bench/clamav-bench.ts
+ *   npx tsx ../../infra/scripts/bench/clamav-bench.mts
  * Env: BENCH_CONTAINER (clamd container name), CLAMD_HOST, CLAMD_PORT, BENCH_CONCURRENCY (1|2),
  *   BENCH_PHASES (comma list: idle,sizes,burst,eicar,timeout,down,reload), BENCH_REPS, BENCH_OUT (json),
  *   BENCH_WORKDIR (where generated files go; never committed), BENCH_API_URL, BENCH_API_LOGIN, BENCH_API_PASSWORD,
@@ -290,9 +290,12 @@ async function generateFiles(): Promise<Sample_File[]> {
 
 // ---------- main ----------
 const scanner = limitScanner(new ClamdScanner({ host: HOST, port: PORT }), CONC);
+// clamd caches verdicts of clean content by hash, so a repeated identical buffer is a cache hit (~ms). Every real
+// upload is new content: append 32 random bytes so each scan is a cold, full scan.
 const scanOnce = async (buf: Buffer, timeoutMs = TIMEOUT_MS): Promise<{ v: ScanVerdict; ms: number }> => {
+  const data = Buffer.concat([buf, randomBytes(32)]);
   const t0 = now();
-  const v = await scanner.scan(Readable.from([buf]), { timeoutMs });
+  const v = await scanner.scan(Readable.from([data]), { timeoutMs });
   return { v, ms: now() - t0 };
 };
 
@@ -392,9 +395,10 @@ if (PHASES.has("burst")) {
 }
 
 if (PHASES.has("eicar")) {
-  const plain = await scanOnce(Buffer.from(EICAR));
-  const inPdf = await scanOnce(Buffer.concat([files.find((f) => f.name === "text.pdf")!.buf, Buffer.from(EICAR)]));
-  result.eicar = { plain: plain.v, appendedToPdf: inPdf.v, ms: r1(plain.ms) };
+  // EICAR as a whole upload (the standard test file: the string at offset 0), sent without the random suffix.
+  const t0 = now();
+  const v = await scanner.scan(Readable.from([Buffer.from(EICAR)]), { timeoutMs: TIMEOUT_MS });
+  result.eicar = { verdict: v, ms: r1(now() - t0) };
 }
 
 if (PHASES.has("timeout")) {
