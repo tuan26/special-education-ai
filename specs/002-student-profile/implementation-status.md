@@ -41,7 +41,10 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | Lane A đợt 2 — US2 còn lại + lịch dọn nháp | T050, T059–T061, T063, T065–T067 | Xong, đã tích hợp; migration 0022 | merge `91b175e` | xem dòng tích hợp A2+B |
 | Lane B — US3 đồng ý, xác minh, sổ yêu cầu dữ liệu, runbook | T068–T084 (trừ T085 [HUMAN], T185 ảnh) | Xong, đã tích hợp | merge `9d95cb6` | xem dòng tích hợp A2+B |
 | Tích hợp A2+B + nối khởi động | `consentPlatformRoutes` trong app.ts, `registerConsentJobs` lúc khởi động, lịch nhắc hạn yêu cầu dữ liệu (migration 0023), menu "Yêu cầu dữ liệu" | Xong | commit sau `9d95cb6` | unit 172, integration 321, isolation 86, security 65, web 91; typecheck, lint, depcruise, format đạt |
-| Lane C/D/E | US4/5/8, US7, US9/11; T051 + D-35, US10 + D-36 | Tiếp theo (tối đa 2 agent) | — | — |
+| Lane C — US4 hồ sơ khám + mở có lý do + khuyến nghị chia sẻ, US5 hồ sơ phát triển, US8 dòng thời gian, D-35 rút đồng ý, ảnh trẻ | T086–T112, T138–T141, T177–T181 (chưa: ảnh T186/T187) | Xong, đã tích hợp; migration 0024, 0025 | merge `2187dd5` | xem dòng tích hợp C+D |
+| Lane D — US7 nhập Excel | T121–T131, T134–T137, T188. Chưa: T132/T133 (hoàn tác chưa gỡ được hồ sơ trẻ mới tạo — cần hàm definer theo D-35) | Xong, đã tích hợp | merge `52771e0` | xem dòng tích hợp C+D |
+| Tích hợp C+D | | Xong | `2187dd5` | unit 225, integration 416, isolation 96, security 65, web 101; typecheck, lint, depcruise, format đạt |
+| Tiếp theo | T051 gộp/xóa nhầm (D-35), hoàn tác nhập (D-35), xóa mẫu ánh xạ, US10 chuyển CN (D-36), US6 liên kết phụ huynh, US9/US11 | Tối đa 2 agent | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
@@ -56,7 +59,8 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
   - Backoff cho lần quét lại (JobQueue chưa hỗ trợ `startAfter`).
   - HEIC chưa thử với ảnh thật (môi trường không có bộ mã hóa HEIC); thử trước pilot.
   - Sau T176: tự phục hồi + cảnh báo khi clamd chết mà container vẫn chạy; cảnh báo khi số lần quét `failed` tăng; production phải tới được database.clamav.net (cảnh báo khi DB cũ > 7 ngày); đo SC-012 khi có route danh sách.
-  - Rút đồng ý do Hành chính ghi: phần thu hồi khuyến nghị/đánh dấu lưu ý an toàn bị "hoãn" (RLS che dữ liệu ngay; việc còn lại chạy khi QL/Chủ TT cập nhật mục theo dõi). Sửa bằng hàm definer theo D-35 ở Lane C.
+  - Nhập Excel: lịch dọn `imports.purge` mọi tổ chức (hiện xếp khi mở danh sách lô); chưa có cột `cancel_requested` (dùng `failure_code`); mỗi dòng một mục hồ sơ (UNIQUE `import_row_id`).
+  - Web: gỡ 4 phương thức nhập cũ trong `lib/students/*` (không còn dùng).
   - Audit `ops.manual_erasure`, `ops.manual_split` (runbook R3, R6) — cần trước G3.
   - Dọn dẹp tệp export hết hạn; zip bomb trong `imports.inspect`; đường xóa dữ liệu trong các bảng append-only (FR-064). Xem `plan.md`.
 - Subagent bị bộ lọc quyền chặn chạy script checkpoint; agent chính chạy checkpoint thay.
