@@ -17,6 +17,7 @@ import { registerConsentSubjectDirectory } from "../consent/index.ts";
 import { registerStudentAccessProvider } from "./access/assert.ts";
 import { registerStudentPhotoPurpose } from "./documents/photo-purpose.ts";
 import { studentsConsentDirectory } from "./guardians/consent-directory.ts";
+import { registerStudentsJobs } from "./jobs.ts";
 
 export const STUDENTS_MODULE = "students" as const;
 
@@ -44,18 +45,24 @@ export {
   type StudentProcessingCheckpoint,
 } from "./access/processing-checkpoint.ts";
 export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/view-marks.ts";
+// US1 (Lane A): routes, services used by other modules (imports, Lane D), drafts purge job.
+export { studentsRoutes } from "./api/students-routes.ts";
+export { enqueueDraftPurge, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
+export { normalizePhoneVN, normalizeVietnameseName } from "./core/normalize.ts";
 
 let registered = false;
 
 /**
  * Startup registrations of the students module (internal-interfaces §2 "Đăng ký lúc khởi động"), called once by
  * each process entry point (API and worker) with that process's own connection: SubjectAccessProvider "student",
- * the real ConsentSubjectDirectory, and the `student_photo` file purpose (M3 checkpoint). Later calls are no-ops.
+ * the real ConsentSubjectDirectory, the `student_photo` file purpose (M3 checkpoint) and the students jobs.
+ * Later calls are no-ops.
  */
 export function registerStudentsModule(deps: { db: Kysely<DB> }): void {
   if (registered) return;
   registerStudentAccessProvider(deps.db);
   registerConsentSubjectDirectory(studentsConsentDirectory);
   registerStudentPhotoPurpose(deps.db);
+  registerStudentsJobs();
   registered = true;
 }

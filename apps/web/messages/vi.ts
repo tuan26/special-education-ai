@@ -1447,6 +1447,19 @@ export const vi = {
     recovery_setup_required:
       "Tài khoản của bạn cần thêm cách khôi phục trước khi làm việc này. Vào trang Cá nhân để thiết lập.",
     internal_error: "Hệ thống đang gặp sự cố. Vui lòng thử lại sau ít phút.",
+    // 002 — hồ sơ trẻ
+    consent_required:
+      "Chưa có đồng ý của người giám hộ cho mục đích này, nên chưa thể thực hiện. Hãy ghi nhận đồng ý trước.",
+    real_data_locked:
+      "Trung tâm đang dùng dữ liệu giả lập; chưa được bật dữ liệu thật. Vui lòng liên hệ quản trị hệ thống.",
+    file_not_ready: "Tệp đang được kiểm tra an toàn, chưa tải xuống được. Vui lòng thử lại sau ít phút.",
+    possible_duplicate: "Có thể trẻ này đã có hồ sơ. Vui lòng kiểm tra trước khi lưu.",
+    version_conflict: "Hồ sơ vừa được người khác thay đổi. Vui lòng tải lại để xem bản mới nhất.",
+    invalid_transition: "Không thể thực hiện với trạng thái hiện tại của hồ sơ.",
+    guardian_required: 'Cần thêm ít nhất một người giám hộ trước khi chuyển trẻ sang "Đang học".',
+    role_required:
+      "Người này chưa có vai trò phù hợp ở chi nhánh của trẻ. Hãy gán vai trò trước khi phân công.",
+    lead_exists: "Trẻ đã có người phụ trách chính cho vai trò này. Hãy kết thúc phân công cũ trước.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",

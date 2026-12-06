@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  GuardianRelationship as GuardianRelationshipSchema,
+  StudentDetail as StudentDetailSchema,
+  StudentDraft as StudentDraftSchema,
+  StudentSearchResponse,
+} from "@sea/contracts";
 import { z } from "zod";
 import { api } from "@/lib/api/instance";
 import { isApiError } from "@/lib/api/errors";
@@ -8,6 +14,7 @@ import type {
   AssignableMember,
   BranchOption,
   BranchTransfer,
+  CreateStudentInput,
   CreateStudentResult,
   DuplicateCandidate,
   GuardianRelationship,
@@ -23,19 +30,42 @@ import type {
 } from "./types";
 
 /**
- * Real API adapter (contracts/api-v1.md). Until lane A publishes Zod schemas in packages/contracts (T036), bodies
- * pass through `body<T>()`; lane A replaces each with the contract schema — the method signatures stay the same.
+ * Real API adapter (contracts/api-v1.md). US1 routes (search, detail, create, drafts, guardians, branches) validate
+ * the response with the Zod schemas of packages/contracts; routes of later stories still pass through `body<T>()`
+ * until their lane publishes a schema — the method signatures stay the same.
  */
 const body = <T>() => z.custom<T>(() => true);
 
+/** 001 `GET /branches` returns `{ items }` with more fields than the picker needs. */
+const BranchList = z.object({
+  items: z.array(z.object({ id: z.string(), name: z.string(), status: z.enum(["active", "inactive"]) })),
+});
+
+/**
+ * Draft payload = fields of the creation flow only (server schema is strict): empty values and the
+ * submit-only keys (`draftId`, `duplicateAcknowledged`) are dropped.
+ */
+export function draftPayload(input: Partial<CreateStudentInput>): Record<string, unknown> {
+  const clean = (o: Record<string, unknown>): Record<string, unknown> =>
+    Object.fromEntries(
+      Object.entries(o)
+        .filter(([k, v]) => k !== "draftId" && k !== "duplicateAcknowledged" && v !== "" && v !== undefined)
+        .map(([k, v]) => [k, v && typeof v === "object" ? clean(v as Record<string, unknown>) : v]),
+    );
+  return clean(input as Record<string, unknown>);
+}
+
 export const httpStudentData: StudentDataSource = {
   kind: "http",
-  search: (query) => api.post("/students/search", { body: query, schema: body<StudentSearchResult>() }),
-  getStudent: (id) => api.get(`/students/${id}`, { schema: body<StudentDetail>() }),
+  search: (query): Promise<StudentSearchResult> =>
+    api.post("/students/search", { body: query, schema: StudentSearchResponse }),
+  getStudent: (id): Promise<StudentDetail> => api.get(`/students/${id}`, { schema: StudentDetailSchema }),
   getTeacherCard: (id) => api.get(`/students/${id}/teacher-card`, { schema: body<TeacherCard>() }),
   getSpecialistOverview: (id) =>
     api.get(`/students/${id}/specialist-overview`, { schema: body<SpecialistOverview>() }),
-  listGuardians: (id) => api.get(`/students/${id}/guardians`, { schema: body<GuardianRelationship[]>() }),
+  // S1 view (array). The teacher view (primary contact only) is shown on the teacher card, not in this tab.
+  listGuardians: (id): Promise<GuardianRelationship[]> =>
+    api.get(`/students/${id}/guardians`, { schema: z.array(GuardianRelationshipSchema) }),
   listAssignments: (id) => api.get(`/students/${id}/assignments`, { schema: body<StudentAssignment[]>() }),
   // Not in contracts/api-v1.md yet: lane A decides between this route and 001 `GET /members?role&branchId`.
   listAssignable: (id, careRole) =>
@@ -48,15 +78,19 @@ export const httpStudentData: StudentDataSource = {
   endAssignment: async (aid, input) => {
     await api.post(`/student-assignments/${aid}/end`, { body: input });
   },
-  listBranches: (purpose) =>
-    api.get("/branches", { ...(purpose ? { query: { purpose } } : {}), schema: body<BranchOption[]>() }),
+  // `purpose=transfer_target` (all branches of the organization for a transfer, US10) is NOT served by 001 yet:
+  // the API ignores it and returns the caller's scope (open question in contracts/api-v1.md §1a).
+  listBranches: async (purpose): Promise<BranchOption[]> => {
+    const r = await api.get("/branches", { ...(purpose ? { query: { purpose } } : {}), schema: BranchList });
+    return r.items.map((b) => ({ id: b.id, name: b.name, status: b.status }));
+  },
   createStudent: async (input): Promise<CreateStudentResult> => {
     try {
-      const student = await api.post("/students", {
-        body: input,
-        schema: body<{ id: string; studentCode: string; fullName: string }>(),
-      });
-      return { kind: "created", student };
+      const student = await api.post("/students", { body: input, schema: StudentDetailSchema });
+      return {
+        kind: "created",
+        student: { id: student.id, studentCode: student.studentCode, fullName: student.fullName },
+      };
     } catch (error) {
       if (isApiError(error) && error.status === 409 && error.problem) {
         const candidates = (error.problem as { candidates?: DuplicateCandidate[] }).candidates;
@@ -65,10 +99,13 @@ export const httpStudentData: StudentDataSource = {
       throw error;
     }
   },
-  saveDraft: (draft) =>
-    draft.id
-      ? api.put(`/student-drafts/${draft.id}`, { body: draft.payload, schema: body<StudentDraft>() })
-      : api.post("/student-drafts", { body: draft.payload, schema: body<StudentDraft>() }),
+  saveDraft: async (draft): Promise<StudentDraft> => {
+    const req = { body: { payload: draftPayload(draft.payload) }, schema: StudentDraftSchema };
+    const d = draft.id
+      ? await api.put(`/student-drafts/${draft.id}`, req)
+      : await api.post("/student-drafts", req);
+    return { ...d, payload: d.payload as Partial<CreateStudentInput> };
+  },
   listTransfers: () =>
     api.get("/branch-transfers", { query: { status: "pending" }, schema: body<BranchTransfer[]>() }),
   requestTransfer: (id, input) =>
