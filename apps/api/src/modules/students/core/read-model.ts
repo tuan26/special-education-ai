@@ -1,6 +1,5 @@
 import { type Expression, type RawBuilder, type Transaction, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
-import type { TenantContext } from "../../authz/index.ts";
 import type { AccessLevel } from "../access/levels.ts";
 
 /**
@@ -88,13 +87,13 @@ export function completenessOf(
 export type StudentTab =
   "overview" | "guardians" | "external_records" | "development" | "strengths_needs" | "history" | "documents";
 
-/** FR-083a: tabs without permission are hidden entirely. Teachers see guardians as the primary-contact view. */
-export function tabsFor(
-  levels: ReadonlySet<AccessLevel>,
-  ctx: Pick<TenantContext, "activeRole">,
-): StudentTab[] {
+/**
+ * FR-083a: tabs without permission are hidden entirely. The guardians tab needs S1; an assigned teacher gets the
+ * primary contact on the teacher card instead (permissions §2, `students_teacher_contact`).
+ */
+export function tabsFor(levels: ReadonlySet<AccessLevel>): StudentTab[] {
   const tabs: StudentTab[] = ["overview"];
-  if (levels.has("S1") || (ctx.activeRole === "teacher" && levels.has("S2"))) tabs.push("guardians");
+  if (levels.has("S1")) tabs.push("guardians");
   if (levels.has("S3M")) tabs.push("external_records");
   if (levels.has("S2")) tabs.push("development", "strengths_needs");
   if (levels.has("S1") || levels.has("S2")) tabs.push("history", "documents");

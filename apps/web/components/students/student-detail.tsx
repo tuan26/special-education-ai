@@ -143,11 +143,12 @@ function OverviewTab({
     };
   }, [data, student.id, role]);
 
-  if (error) return <ErrorState body={error} />;
-  if (!card) return <PageSkeleton />;
+  // Managers always get the record summary (code, branch, completeness), even when the teacher card cannot load.
+  if (error && !manager) return <ErrorState body={error} />;
+  if (!card && !error) return <PageSkeleton />;
 
   // Specialist (FR-083b): safety first, then the planning view; teacher-card lists are inside it.
-  if (role === "specialist") {
+  if (role === "specialist" && card) {
     return (
       <div className="flex flex-col gap-3">
         <SafetyPanel card={card} />
@@ -162,7 +163,7 @@ function OverviewTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <TeacherCardView card={card} />
+      {card ? <TeacherCardView card={card} /> : null}
       {manager ? <ManagementSummary student={student} /> : null}
     </div>
   );
