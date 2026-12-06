@@ -56,6 +56,8 @@ export const ErrorCode = z.enum([
   "source_changed",
   "source_not_verified",
   "document_in_use",
+  // 002 US1 (Lane A2, D-35): delete-mistaken refused because the child already has data (FR-064).
+  "has_dependent_data",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
