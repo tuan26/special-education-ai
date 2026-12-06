@@ -230,15 +230,25 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
       const s = find(sid);
       const safety = profile(s, "safety_note");
       const n = mockStudentNumber(s.id);
+      const all = {
+        interests: profile(s, "interest"),
+        strengths: profile(s, "strength"),
+        helpfulSupports: profile(s, "helpful_support"),
+        motivators: profile(s, "motivator"),
+        appliedApproaches: profile(s, "applied_approach"),
+      };
       return {
         student: card(s),
+        profileVisible: true,
         safetyNotes: safety,
-        interests: profile(s, "interest").slice(0, 3),
-        strengths: profile(s, "strength").slice(0, 3),
+        interests: all.interests.slice(0, 3),
+        strengths: all.strengths.slice(0, 3),
         supportNeeds: profile(s, "support_need"),
-        helpfulSupports: profile(s, "helpful_support").slice(0, 3),
-        motivators: profile(s, "motivator").slice(0, 3),
-        appliedApproaches: profile(s, "applied_approach").slice(0, 3),
+        helpfulSupports: all.helpfulSupports.slice(0, 3),
+        motivators: all.motivators.slice(0, 3),
+        appliedApproaches: all.appliedApproaches.slice(0, 3),
+        counts: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.length])),
+        developmentDomains: (MOCK_DOMAINS[n] ?? []).filter((dm) => dm.dataState !== "no_data"),
         assignees: assigneesOf(s),
         sharedRecommendations:
           n === 1

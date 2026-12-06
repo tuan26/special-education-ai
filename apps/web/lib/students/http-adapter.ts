@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  AssignableMember as AssignableMemberSchema,
   GuardianRelationship as GuardianRelationshipSchema,
+  StudentAssignment as StudentAssignmentSchema,
+  TeacherCard as TeacherCardSchema,
   StudentDetail as StudentDetailSchema,
   StudentDraft as StudentDraftSchema,
   StudentSearchResponse,
@@ -60,21 +63,27 @@ export const httpStudentData: StudentDataSource = {
   search: (query): Promise<StudentSearchResult> =>
     api.post("/students/search", { body: query, schema: StudentSearchResponse }),
   getStudent: (id): Promise<StudentDetail> => api.get(`/students/${id}`, { schema: StudentDetailSchema }),
-  getTeacherCard: (id) => api.get(`/students/${id}/teacher-card`, { schema: body<TeacherCard>() }),
+  // US2 (T063): validated with the contract schema; the web type is the same shape (+ prototype-only optional fields).
+  getTeacherCard: async (id): Promise<TeacherCard> =>
+    api.get(`/students/${id}/teacher-card`, { schema: TeacherCardSchema }),
   getSpecialistOverview: (id) =>
     api.get(`/students/${id}/specialist-overview`, { schema: body<SpecialistOverview>() }),
   // S1 view (array). The teacher view (primary contact only) is shown on the teacher card, not in this tab.
   listGuardians: (id): Promise<GuardianRelationship[]> =>
     api.get(`/students/${id}/guardians`, { schema: z.array(GuardianRelationshipSchema) }),
-  listAssignments: (id) => api.get(`/students/${id}/assignments`, { schema: body<StudentAssignment[]>() }),
-  // Not in contracts/api-v1.md yet: lane A decides between this route and 001 `GET /members?role&branchId`.
-  listAssignable: (id, careRole) =>
+  // History is included: owner / branch manager get ended assignments too; other roles only effective ones (§2).
+  listAssignments: (id): Promise<StudentAssignment[]> =>
+    api.get(`/students/${id}/assignments`, {
+      query: { includeEnded: "true" },
+      schema: z.array(StudentAssignmentSchema),
+    }),
+  listAssignable: (id, careRole): Promise<AssignableMember[]> =>
     api.get(`/students/${id}/assignable-members`, {
       query: { careRole },
-      schema: body<AssignableMember[]>(),
+      schema: z.array(AssignableMemberSchema),
     }),
-  addAssignment: (id, input) =>
-    api.post(`/students/${id}/assignments`, { body: input, schema: body<StudentAssignment>() }),
+  addAssignment: (id, input): Promise<StudentAssignment> =>
+    api.post(`/students/${id}/assignments`, { body: input, schema: StudentAssignmentSchema }),
   endAssignment: async (aid, input) => {
     await api.post(`/student-assignments/${aid}/end`, { body: input });
   },
