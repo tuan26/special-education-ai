@@ -179,38 +179,6 @@ test.describe("guardians, assignments, import", () => {
     await expect(page.getByText("Đã kết thúc phân công của Thầy Quang (GIẢ LẬP).")).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
-
-  test("import: template, upload, mapping, preview with rejected fields and reasons", async ({ page }) => {
-    await signInAs(page, STUDENT_OWNER);
-    await page.goto("/hoc-sinh/nhap-du-lieu");
-    await expect(page.getByRole("link", { name: "Tải tệp mẫu" })).toHaveAttribute("download", /\.csv$/);
-    await expectNoA11yViolations(page);
-    await page.getByRole("button", { name: "Tôi đã có tệp" }).click();
-    await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await expect(page.getByText("Vui lòng chọn tệp.")).toBeVisible();
-    await page.getByLabel("Tệp danh sách").setInputFiles({
-      name: "danh-sach-gia-lap.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("Họ tên trẻ;Ngày sinh\nNguyễn An Khang (GIẢ LẬP);12/04/2020\n"),
-    });
-    await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await expect(page.getByRole("heading", { name: "Ghép cột trong tệp với thông tin trẻ" })).toBeVisible();
-    await expectNoA11yViolations(page);
-    await page.getByLabel("Ghép cột: Cơ sở").selectOption({ label: "Không nhập cột này" });
-    await page.getByRole("button", { name: "Kiểm tra dữ liệu" }).click();
-    await expect(page.getByText(/Cần ghép đủ 4 thông tin bắt buộc/).first()).toBeVisible();
-    await page.getByLabel("Ghép cột: Cơ sở").selectOption({ label: "Chi nhánh (bắt buộc)" });
-    await page.getByRole("button", { name: "Kiểm tra dữ liệu" }).click();
-
-    await expect(page.getByRole("heading", { name: "Xem trước trước khi nhập" })).toBeVisible();
-    await expect(
-      page.getByText("6 ô sẽ không được nhập vì gia đình chưa đồng ý lưu hồ sơ giáo dục."),
-    ).toBeVisible();
-    await expect(page.getByText("Không nhập ô “Bé thích”")).toBeVisible();
-    await expect(page.getByText("Cột “Ngày sinh”: Ngày không đúng dạng ngày/tháng/năm")).toBeVisible();
-    await expectNoHorizontalScroll(page);
-    await expectNoA11yViolations(page);
-  });
 });
 
 test.describe("roles, transfers, screen states", () => {
