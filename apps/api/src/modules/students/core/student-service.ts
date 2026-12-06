@@ -407,7 +407,8 @@ async function loadDetail(
     if (rel.some((x) => x.status === "restricted")) view.warnings.push({ code: "restricted_guardian" });
   }
   // Lane C (T108): FR-043a "thiếu nhóm cần thiết", pending external records, consent review items.
-  const incomplete = completenessWarning(r.enrollment_status, view.completeness);
+  // Management warning (FR-043a: Tổng quan + danh sách việc QL) — not for teachers (no S1).
+  const incomplete = levels.has("S1") ? completenessWarning(r.enrollment_status, view.completeness) : null;
   if (incomplete) view.warnings.push({ code: incomplete });
   for (const code of await recordsWarnings(trx, ctx, id, levels)) view.warnings.push({ code });
   return view;
