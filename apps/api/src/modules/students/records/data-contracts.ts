@@ -8,7 +8,7 @@ import type { AccessLevel } from "../access/levels.ts";
 import { inStudentTx, isoDate } from "../core/tx.ts";
 import { loadDomains } from "./development-profile.ts";
 import { loadPriorAssessments } from "./prior-assessments.ts";
-import { healthNotesHidden, loadItems } from "./profile-items.ts";
+import { healthNotesHidden, hiddenHealthNote, loadItems } from "./profile-items.ts";
 import type { Deps } from "./tx.ts";
 
 /**
@@ -42,12 +42,11 @@ async function activeItems(
 ) {
   const hideHealth = await healthNotesHidden(trx, ctx, studentId, levels);
   const rows = await loadItems(trx, studentId, { status: "active" });
-  const health = (d: unknown) => (d as { hasHealthContent?: boolean } | null)?.hasHealthContent === true;
   return rows.filter(
     (r) =>
       r.consent_review_status === "none" &&
       (!onlyS2 || r.sensitivity === "S2") &&
-      !(hideHealth && r.kind === "safety_note" && health(r.details)),
+      !hiddenHealthNote(r, hideHealth),
   );
 }
 
