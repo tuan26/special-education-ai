@@ -20,7 +20,11 @@ import { createRequire } from "node:module";
 import { connect } from "node:net";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { ClamdScanner, limitScanner, type ScanVerdict } from "../../../apps/api/src/modules/platform/index.ts";
+import {
+  ClamdScanner,
+  limitScanner,
+  type ScanVerdict,
+} from "../../../apps/api/src/modules/platform/index.ts";
 
 const req = createRequire(new URL("../../../apps/api/package.json", import.meta.url));
 const sharp = req("sharp") as typeof import("sharp");
@@ -143,7 +147,8 @@ function phaseStats(name: string) {
   const cpu: number[] = [];
   for (let i = 1; i < s.length; i++) {
     const dt = (s[i]!.t - s[i - 1]!.t) * 1e6; // ns
-    if (dt > 0 && Number.isFinite(s[i]!.cpuNs - s[i - 1]!.cpuNs)) cpu.push(((s[i]!.cpuNs - s[i - 1]!.cpuNs) / dt) * 100);
+    if (dt > 0 && Number.isFinite(s[i]!.cpuNs - s[i - 1]!.cpuNs))
+      cpu.push(((s[i]!.cpuNs - s[i - 1]!.cpuNs) / dt) * 100);
   }
   return {
     samples: s.length,
@@ -248,7 +253,9 @@ async function makePdf(pages: number, withImage: boolean): Promise<Buffer> {
     : null;
   for (let p = 0; p < pages; p++) {
     if (p) doc.addPage();
-    doc.fontSize(10).text(`TAI LIEU GIA LAP (synthetic) trang ${p + 1}. ` + "Noi dung danh gia gia lap. ".repeat(60));
+    doc
+      .fontSize(10)
+      .text(`TAI LIEU GIA LAP (synthetic) trang ${p + 1}. ` + "Noi dung danh gia gia lap. ".repeat(60));
     if (noise) doc.image(noise, 50, 300, { width: 400 });
   }
   doc.end();
@@ -260,7 +267,12 @@ async function makeXlsx(rows: number): Promise<Buffer> {
   const ws = wb.addWorksheet("GiaLap");
   ws.addRow(["ma", "ho_ten_gia_lap", "ngay_sinh", "ghi_chu"]);
   for (let i = 0; i < rows; i++)
-    ws.addRow([`GL${i}`, `Tre Gia Lap ${i}`, `2019-0${(i % 9) + 1}-1${i % 9}`, randomBytes(24).toString("hex")]);
+    ws.addRow([
+      `GL${i}`,
+      `Tre Gia Lap ${i}`,
+      `2019-0${(i % 9) + 1}-1${i % 9}`,
+      randomBytes(24).toString("hex"),
+    ]);
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 const noiseImg = (w: number, h: number) =>
@@ -278,7 +290,11 @@ async function generateFiles(): Promise<Sample_File[]> {
     { name: "images-small.pdf", kind: "pdf", buf: await makePdf(3, true) },
     { name: "images-large.pdf", kind: "pdf", buf: await makePdf(40, true) },
     { name: "photo.jpg", kind: "jpeg", buf: await noiseImg(1600, 1200).jpeg({ quality: 85 }).toBuffer() },
-    { name: "photo-large.jpg", kind: "jpeg", buf: await noiseImg(4000, 3000).jpeg({ quality: 92 }).toBuffer() },
+    {
+      name: "photo-large.jpg",
+      kind: "jpeg",
+      buf: await noiseImg(4000, 3000).jpeg({ quality: 92 }).toBuffer(),
+    },
     { name: "photo.png", kind: "png", buf: await noiseImg(1200, 1000).png().toBuffer() },
     { name: "photo-large.png", kind: "png", buf: await noiseImg(2600, 2400).png().toBuffer() },
     { name: "import-500.xlsx", kind: "xlsx", buf: await makeXlsx(500) },
@@ -309,7 +325,11 @@ const result: Record<string, unknown> = {
 const api = new ApiProbe();
 await api.login();
 const files = await generateFiles();
-result.files = files.map((f) => ({ name: f.name, kind: f.kind, mb: Math.round((f.buf.length / 1048576) * 100) / 100 }));
+result.files = files.map((f) => ({
+  name: f.name,
+  kind: f.kind,
+  mb: Math.round((f.buf.length / 1048576) * 100) / 100,
+}));
 
 async function runPhase(name: string, fn: () => Promise<unknown>) {
   phase = name;
@@ -388,7 +408,11 @@ if (PHASES.has("burst")) {
   });
   result.burst = {
     rounds,
-    waitPlusScanMs: { p50: r1(pct(perFileTotal, 50)), p95: r1(pct(perFileTotal, 95)), max: r1(Math.max(...perFileTotal)) },
+    waitPlusScanMs: {
+      p50: r1(pct(perFileTotal, 50)),
+      p95: r1(pct(perFileTotal, 95)),
+      max: r1(Math.max(...perFileTotal)),
+    },
     clamd: phaseStats("burst"),
     api: api.stats("burst"),
   };
