@@ -100,6 +100,9 @@ export const STUDENT_AUDIT_FIELDS = [
   "exportId",
   "version",
   "count",
+  "decision",
+  "essential",
+  "shared",
 ] as const;
 export const GUARDIAN_AUDIT_FIELDS = [
   "status",

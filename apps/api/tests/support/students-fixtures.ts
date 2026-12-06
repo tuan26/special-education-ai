@@ -784,6 +784,8 @@ export interface CrossOrgResources {
   external_assessment: string;
   shared_recommendation: string;
   document: string;
+  profile_item: string;
+  prior_assessment: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -913,6 +915,31 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       uploaded_by: org.ownerUserId,
     })
     .execute();
+  // US5 (Lane C): a safety note (S2) and a prior educational assessment.
+  const profileItem = uuidv7();
+  await admin
+    .insertInto("student_profile_items")
+    .values({
+      id: profileItem,
+      organization_id: org.orgId,
+      student_id: student,
+      kind: "safety_note",
+      content: "Lưu ý ma trận (GIẢ LẬP)",
+      source_code: "N5_SPECIALIST_JUDGEMENT",
+    })
+    .execute();
+  const priorAssessment = uuidv7();
+  await admin
+    .insertInto("prior_educational_assessments")
+    .values({
+      id: priorAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      assessor: "Trường cũ ma trận (GIẢ LẬP)",
+      assessed_on: "2025-01-10",
+      summary: "Tóm tắt ma trận (GIẢ LẬP)",
+    })
+    .execute();
   return {
     student,
     file,
@@ -925,6 +952,8 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     external_assessment: externalAssessment,
     shared_recommendation: sharedRecommendation,
     document,
+    profile_item: profileItem,
+    prior_assessment: priorAssessment,
   };
 }
 
@@ -941,6 +970,10 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "shared_recommendations",
   "student_documents",
   "sensitive_access_sessions",
+  "student_profile_items",
+  "development_profile_domains",
+  "prior_educational_assessments",
+  "record_revisions",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */

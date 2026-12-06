@@ -50,6 +50,14 @@ export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/
 export { studentsRoutes } from "./api/students-routes.ts";
 // US4/US5/US8 (Lane C): records, documents, timeline routes.
 export { recordsRoutes } from "./api/records-routes.ts";
+export { profileRoutes } from "./api/profile-routes.ts";
+// Data contracts for later features (T109, internal-interfaces §2): run as the caller, no new permission.
+export {
+  getAiMinimalView,
+  getPlanningProfile,
+  getPseudonymLabel,
+  getStudentChip,
+} from "./records/data-contracts.ts";
 export { enqueueDraftPurge, PURGE_DRAFTS_DAILY_JOB, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
 export { normalizePhoneVN, normalizeVietnameseName } from "./core/normalize.ts";
 

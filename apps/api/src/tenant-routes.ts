@@ -13,7 +13,7 @@ import {
   requestExport,
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
-import { recordsRoutes, studentsRoutes } from "./modules/students/index.ts";
+import { profileRoutes, recordsRoutes, studentsRoutes } from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -36,6 +36,8 @@ export const ROUTE_RESOURCES_002 = [
   "external_assessment",
   "shared_recommendation",
   "document",
+  "profile_item",
+  "prior_assessment",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -162,7 +164,8 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     // Lanes register their routes here (students/api, consent/api, imports/api) with `res(...)` on every route;
     // per-child checks (assertStudentLevel → 404 + audited access.denied) run inside the services.
     studentsRoutes(r, deps, res); // US1 (Lane A, T052)
-    recordsRoutes(r, deps, res); // US4/US5/US8 (Lane C)
+    recordsRoutes(r, deps, res); // US4 (Lane C)
+    profileRoutes(r, deps, res); // US5/US8 (Lane C)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
   });
 }

@@ -14,6 +14,16 @@ import {
   StudentDocument,
 } from "./records.ts";
 import {
+  CreateProfileItemRequest,
+  DevelopmentProfile,
+  PriorAssessment,
+  ProfileItemsResponse,
+  Revision,
+  SpecialistOverview,
+  TimelinePage,
+  UpdateDevelopmentDomainRequest,
+} from "./profile.ts";
+import {
   CreateStudentRequest,
   GuardianLookupResponse,
   GuardianRelationship,
@@ -29,6 +39,7 @@ export * from "./students.ts";
 export * from "./assignments.ts";
 export * from "./teacher-card.ts";
 export * from "./records.ts";
+export * from "./profile.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -60,4 +71,12 @@ export const studentsComponents: Record<string, z.ZodType> = {
   ShareRecommendationRequest,
   SharedRecommendation,
   StudentDocument,
+  DevelopmentProfile,
+  UpdateDevelopmentDomainRequest,
+  CreateProfileItemRequest,
+  ProfileItemsResponse,
+  Revision,
+  PriorAssessment,
+  SpecialistOverview,
+  TimelinePage,
 };
