@@ -54,7 +54,13 @@ Schema Zod: `packages/contracts/src/v1/students/students.ts` (đã sinh vào `op
   strict, giá trị rỗng bị client bỏ). `GET /student-drafts` → `{ items }`.
 - `POST /students/search`: `cursor` là chuỗi số (offset); `flags` chỉ có tác dụng với Chủ TT/QL/HC; mỗi dòng có
   `completeness { done, total }` và (với vai trò quản lý) `flags[]` tính sẵn.
-- Resource route mới cho ma trận route: `draft` (`/student-drafts/{id}`).
+- Resource route mới cho ma trận route: `draft` (`/student-drafts/{id}`), `assignment` (`/student-assignments/{id}`).
+- Phân công (US2): `GET /students/{id}/assignments` → mảng `StudentAssignment { id, membershipId, displayName, careRole,
+  startsOn, endsOn?, endReasonCode?, assignedByName? }`; mặc định chỉ phân công còn hiệu lực, `?includeEnded=true` trả
+  lịch sử đầy đủ (chỉ Chủ TT/QL; vai trò khác vẫn chỉ thấy phân công hiệu lực). `POST .../assignments` → `201
+  StudentAssignment`. `POST /student-assignments/{aid}/end` body `{ endsOn, reasonCode: "manual" }` → `200 { id, endsOn }`.
+  `GET /me/students` → `{ items: [{ id, studentCode, fullName, preferredName?, birthMonth, status, isSynthetic,
+  careRoles[] }] }`.
 
 **Bổ sung từ prototype web (chỉ thêm trường/route, triển khai ở story tương ứng):**
 
