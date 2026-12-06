@@ -76,7 +76,8 @@ export async function childWithVerified(
     ...(opts.branchId ? { branchId: opts.branchId } : {}),
   });
   const rels: string[] = [];
-  for (let i = 0; i < n; i++) rels.push(await insertGuardianRelationship(admin, w.org.orgId, sid, w.org.ownerUserId));
+  for (let i = 0; i < n; i++)
+    rels.push(await insertGuardianRelationship(admin, w.org.orgId, sid, w.org.ownerUserId));
   return { sid, rels };
 }
 
@@ -92,7 +93,10 @@ export const consentBody = (
   items: Object.entries(items).map(([purpose, decision]) => ({ purpose, decision })),
 });
 
-export const verification = { method: "V1_IN_PERSON_ORIGINALS", evidenceTypes: ["birth_certificate", "guardian_id_document"] };
+export const verification = {
+  method: "V1_IN_PERSON_ORIGINALS",
+  evidenceTypes: ["birth_certificate", "guardian_id_document"],
+};
 
 /** Tenant context for direct service calls (fully authenticated, org-wide or branch scope). */
 export const tctx = (

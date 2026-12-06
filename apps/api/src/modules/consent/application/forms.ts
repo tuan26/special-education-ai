@@ -95,7 +95,9 @@ export async function createFormVersion(
         .where("version", "=", p.version)
         .executeTakeFirst();
       if (!ok)
-        throw ValidationError([{ path: "purposeVersions", message: `Không có ${p.code} phiên bản ${p.version}` }]);
+        throw ValidationError([
+          { path: "purposeVersions", message: `Không có ${p.code} phiên bản ${p.version}` },
+        ]);
     }
     const id = newId();
     await trx
@@ -165,7 +167,11 @@ export async function listOutdatedConsents(deps: Deps, ctx: TenantContext, formV
           .where("superseded_at", "is", null)
           .orderBy("created_at", "desc")
           .executeTakeFirst();
-    if (!current) return { current: null, candidates: [] as { id: string; name: string; branch: string; syn: boolean }[] };
+    if (!current)
+      return {
+        current: null,
+        candidates: [] as { id: string; name: string; branch: string; syn: boolean }[],
+      };
     const candidates = await trx
       .selectFrom("consent_records as r")
       .innerJoin("students as s", "s.id", "r.student_id")
@@ -178,7 +184,12 @@ export async function listOutdatedConsents(deps: Deps, ctx: TenantContext, formV
       .execute();
     return {
       current: current.id,
-      candidates: candidates.map((c) => ({ id: c.id, name: c.full_name, branch: c.current_branch_id, syn: c.is_synthetic })),
+      candidates: candidates.map((c) => ({
+        id: c.id,
+        name: c.full_name,
+        branch: c.current_branch_id,
+        syn: c.is_synthetic,
+      })),
     };
   });
   if (!base.current) return { currentFormVersionId: null, items: [] };
