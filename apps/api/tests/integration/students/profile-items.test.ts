@@ -23,8 +23,10 @@ afterAll(async () => {
   await appDb.destroy();
 });
 
-const add = async (role: "leadSpecialist" | "teacherA" | "owner" | "adminStaff", body: Record<string, unknown>) =>
-  (await w.as(role)).post(`/api/v1/students/${world.studentId}/profile-items`, body);
+const add = async (
+  role: "leadSpecialist" | "teacherA" | "owner" | "adminStaff",
+  body: Record<string, unknown>,
+) => (await w.as(role)).post(`/api/v1/students/${world.studentId}/profile-items`, body);
 const list = async (role: "leadSpecialist" | "teacherA" | "owner", q = "") =>
   ProfileItemsResponse.parse(
     (await (await w.as(role)).get(`/api/v1/students/${world.studentId}/profile-items${q}`)).json(),
@@ -35,11 +37,19 @@ describe("structured profile items (T100)", () => {
     const res = await add("teacherA", { kind: "interest", content: "Thích xe lửa (GIẢ LẬP)" });
     expect(res.statusCode, res.body).toBe(201);
     const item = ProfileItemView.parse(res.json());
-    expect(item).toMatchObject({ kind: "interest", sourceCode: "N3_TEACHER_OBSERVATION", status: "active", version: 1 });
-    expect(await auditRows(admin, w.org.orgId, "student.profile.item_added", world.studentId)).toHaveLength(1);
+    expect(item).toMatchObject({
+      kind: "interest",
+      sourceCode: "N3_TEACHER_OBSERVATION",
+      status: "active",
+      version: 1,
+    });
+    expect(await auditRows(admin, w.org.orgId, "student.profile.item_added", world.studentId)).toHaveLength(
+      1,
+    );
     // Another source, or a non-quick kind → refused.
     expect(
-      (await add("teacherA", { kind: "strength", content: "x", sourceCode: "N4_PARENT_REPORTED" })).statusCode,
+      (await add("teacherA", { kind: "strength", content: "x", sourceCode: "N4_PARENT_REPORTED" }))
+        .statusCode,
     ).toBe(400);
     for (const kind of ["support_need", "safety_note", "family_priority", "environment_factor"])
       expect((await add("teacherA", { kind, content: "Không được (GIẢ LẬP)" })).statusCode, kind).toBe(404);
@@ -57,16 +67,28 @@ describe("structured profile items (T100)", () => {
       .select(["event_type", "sensitivity", "occurred_on", "source_code"])
       .where("ref_id", "=", m.json().id)
       .executeTakeFirstOrThrow();
-    expect(ev).toMatchObject({ event_type: "student.milestone.recorded", sensitivity: "S2", source_code: "N3_TEACHER_OBSERVATION" });
+    expect(ev).toMatchObject({
+      event_type: "student.milestone.recorded",
+      sensitivity: "S2",
+      source_code: "N3_TEACHER_OBSERVATION",
+    });
   });
 
   it("owner and admin staff cannot add items (managers read; only assigned staff write)", async () => {
-    expect((await add("owner", { kind: "strength", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT" })).statusCode).toBe(404);
-    expect((await add("adminStaff", { kind: "strength", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT" })).statusCode).toBe(404);
+    expect(
+      (await add("owner", { kind: "strength", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT" }))
+        .statusCode,
+    ).toBe(404);
+    expect(
+      (await add("adminStaff", { kind: "strength", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT" }))
+        .statusCode,
+    ).toBe(404);
   });
 
   it("specialist: source mandatory; details checked per kind; category per kind", async () => {
-    expect((await add("leadSpecialist", { kind: "strength", content: "Nhớ đường (GIẢ LẬP)" })).statusCode).toBe(400);
+    expect(
+      (await add("leadSpecialist", { kind: "strength", content: "Nhớ đường (GIẢ LẬP)" })).statusCode,
+    ).toBe(400);
     const badDetails = await add("leadSpecialist", {
       kind: "interest",
       content: "Thích nhạc (GIẢ LẬP)",
@@ -76,12 +98,24 @@ describe("structured profile items (T100)", () => {
     expect(badDetails.statusCode).toBe(400);
     expect(badDetails.json().errors[0].path).toBe("details");
     expect(
-      (await add("leadSpecialist", { kind: "strength", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT", details: { level: "likes" } }))
-        .statusCode,
+      (
+        await add("leadSpecialist", {
+          kind: "strength",
+          content: "x",
+          sourceCode: "N5_SPECIALIST_JUDGEMENT",
+          details: { level: "likes" },
+        })
+      ).statusCode,
     ).toBe(400);
     expect(
-      (await add("leadSpecialist", { kind: "interest", content: "x", sourceCode: "N5_SPECIALIST_JUDGEMENT", category: "family_context" }))
-        .statusCode,
+      (
+        await add("leadSpecialist", {
+          kind: "interest",
+          content: "x",
+          sourceCode: "N5_SPECIALIST_JUDGEMENT",
+          category: "family_context",
+        })
+      ).statusCode,
     ).toBe(400);
     const ok = await add("leadSpecialist", {
       kind: "interest",
@@ -132,7 +166,10 @@ describe("structured profile items (T100)", () => {
     expect(t.sections.map((s) => s.sectionCode)).not.toContain("family_priorities");
     expect(JSON.stringify(t)).not.toMatch(/Ngủ trưa|Mong con/);
     const sp = await list("leadSpecialist");
-    expect(sp.items.find((i) => i.id === prio.json().id)).toMatchObject({ familySensitive: true, sharedWithTeachers: false });
+    expect(sp.items.find((i) => i.id === prio.json().id)).toMatchObject({
+      familySensitive: true,
+      sharedWithTeachers: false,
+    });
     expect(sp.sections.map((s) => s.sectionCode)).toContain("family_priorities");
     // Family timeline event is S2-GĐ.
     const ev = await admin
@@ -147,17 +184,27 @@ describe("structured profile items (T100)", () => {
     const sp = await list("leadSpecialist");
     const prio = sp.items.find((i) => i.kind === "family_priority")!;
     expect(
-      (await (await w.as("teacherA")).post(`/api/v1/profile-items/${prio.id}/share-with-teachers`, { shared: true, version: prio.version }))
-        .statusCode,
+      (
+        await (
+          await w.as("teacherA")
+        ).post(`/api/v1/profile-items/${prio.id}/share-with-teachers`, {
+          shared: true,
+          version: prio.version,
+        })
+      ).statusCode,
     ).toBe(404);
-    const res = await (await w.as("managerA")).post(`/api/v1/profile-items/${prio.id}/share-with-teachers`, {
+    const res = await (
+      await w.as("managerA")
+    ).post(`/api/v1/profile-items/${prio.id}/share-with-teachers`, {
       shared: true,
       version: prio.version,
     });
     expect(res.statusCode, res.body).toBe(200);
     expect(res.json()).toMatchObject({ sharedWithTeachers: true });
     expect((await list("teacherA")).items.map((i) => i.id)).toContain(prio.id);
-    expect(await auditRows(admin, w.org.orgId, "student.profile.family_priority_shared", world.studentId)).toHaveLength(1);
+    expect(
+      await auditRows(admin, w.org.orgId, "student.profile.family_priority_shared", world.studentId),
+    ).toHaveLength(1);
   });
 
   it("safety note without health content needs M1 only (M2 case: essential-safety.test.ts)", async () => {
@@ -180,56 +227,91 @@ describe("structured profile items (T100)", () => {
     // Safety notes have active items → cannot confirm "Không có lưu ý".
     expect((await put("safety_notes", "none_confirmed")).statusCode).toBe(409);
     expect((await put("not_a_section", "unknown")).statusCode).toBe(404);
-    const t = await (await w.as("teacherA")).put(`/api/v1/students/${world.studentId}/profile-sections/motivators`, { state: "no_data" });
+    const t = await (
+      await w.as("teacherA")
+    ).put(`/api/v1/students/${world.studentId}/profile-sections/motivators`, { state: "no_data" });
     expect(t.statusCode).toBe(404);
-    const sections = Object.fromEntries((await list("leadSpecialist")).sections.map((s) => [s.sectionCode, s.state]));
-    expect(sections).toMatchObject({ motivators: "unknown", interests: "has_data", safety_notes: "has_data", applied_approaches: "no_data" });
-    expect(await auditRows(admin, w.org.orgId, "student.profile.section_state_set", world.studentId)).toHaveLength(1);
+    const sections = Object.fromEntries(
+      (await list("leadSpecialist")).sections.map((s) => [s.sectionCode, s.state]),
+    );
+    expect(sections).toMatchObject({
+      motivators: "unknown",
+      interests: "has_data",
+      safety_notes: "has_data",
+      applied_approaches: "no_data",
+    });
+    expect(
+      await auditRows(admin, w.org.orgId, "student.profile.section_state_set", world.studentId),
+    ).toHaveLength(1);
   });
 
   it("update with optimistic lock, end instead of delete; teacher edits only own quick items", async () => {
     const sp = await w.as("leadSpecialist");
-    const interest = (await list("leadSpecialist", "?kind=interest")).items.find((i) => i.content.startsWith("Thích xe lửa"))!;
+    const interest = (await list("leadSpecialist", "?kind=interest")).items.find((i) =>
+      i.content.startsWith("Thích xe lửa"),
+    )!;
     // Teacher's own item: allowed.
     const t = await w.as("teacherA");
-    const upd = await t.patch(`/api/v1/profile-items/${interest.id}`, { content: "Rất thích xe lửa (GIẢ LẬP)", version: interest.version });
+    const upd = await t.patch(`/api/v1/profile-items/${interest.id}`, {
+      content: "Rất thích xe lửa (GIẢ LẬP)",
+      version: interest.version,
+    });
     expect(upd.statusCode, upd.body).toBe(200);
     expect(upd.json().version).toBe(2);
-    expect((await t.patch(`/api/v1/profile-items/${interest.id}`, { content: "x", version: 1 })).statusCode).toBe(409);
+    expect(
+      (await t.patch(`/api/v1/profile-items/${interest.id}`, { content: "x", version: 1 })).statusCode,
+    ).toBe(409);
     // Teacher cannot edit the specialist's item.
-    const music = (await list("leadSpecialist", "?kind=interest")).items.find((i) => i.content.startsWith("Thích nhạc"))!;
-    expect((await t.patch(`/api/v1/profile-items/${music.id}`, { content: "x", version: music.version })).statusCode).toBe(404);
+    const music = (await list("leadSpecialist", "?kind=interest")).items.find((i) =>
+      i.content.startsWith("Thích nhạc"),
+    )!;
+    expect(
+      (await t.patch(`/api/v1/profile-items/${music.id}`, { content: "x", version: music.version }))
+        .statusCode,
+    ).toBe(404);
     const end = await sp.post(`/api/v1/profile-items/${music.id}/end`, { version: music.version });
     expect(end.statusCode, end.body).toBe(200);
     expect(end.json().status).toBe("ended");
-    expect((await sp.post(`/api/v1/profile-items/${music.id}/end`, { version: end.json().version })).statusCode).toBe(409);
+    expect(
+      (await sp.post(`/api/v1/profile-items/${music.id}/end`, { version: end.json().version })).statusCode,
+    ).toBe(409);
     // Still stored (no hard delete) and listed with status=ended.
     expect((await list("leadSpecialist", "?status=ended")).items.map((i) => i.id)).toContain(music.id);
     expect(
-      await admin.selectFrom("student_profile_items").select("id").where("id", "=", music.id).executeTakeFirst(),
+      await admin
+        .selectFrom("student_profile_items")
+        .select("id")
+        .where("id", "=", music.id)
+        .executeTakeFirst(),
     ).toBeDefined();
     // No DELETE route exists.
-    expect((await sp.request({ method: "DELETE", url: `/api/v1/profile-items/${music.id}` })).statusCode).toBe(404);
+    expect(
+      (await sp.request({ method: "DELETE", url: `/api/v1/profile-items/${music.id}` })).statusCode,
+    ).toBe(404);
   });
 
   it("revisions: every save stored; history + field diff (thêm/bớt/sửa); S2-GĐ revisions hidden from teachers", async () => {
-    const interest = (await list("leadSpecialist", "?kind=interest")).items.find((i) => i.content.includes("xe lửa"))!;
-    const res = await (await w.as("teacherA")).get(
-      `/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${interest.id}`,
-    );
+    const interest = (await list("leadSpecialist", "?kind=interest")).items.find((i) =>
+      i.content.includes("xe lửa"),
+    )!;
+    const res = await (
+      await w.as("teacherA")
+    ).get(`/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${interest.id}`);
     expect(res.statusCode, res.body).toBe(200);
     const items = res.json().items;
     expect(items.map((r: { revisionNo: number }) => r.revisionNo)).toEqual([2, 1]);
     expect(items[0].diff).toEqual([{ field: "content", change: "changed" }]);
     expect(items[1].diff.map((d: { field: string }) => d.field)).toContain("content");
-    const prio = (await list("leadSpecialist", "?status=all")).items.find((i) => i.content.startsWith("Ngủ trưa"))!;
-    const hidden = await (await w.as("teacherA")).get(
-      `/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${prio.id}`,
-    );
+    const prio = (await list("leadSpecialist", "?status=all")).items.find((i) =>
+      i.content.startsWith("Ngủ trưa"),
+    )!;
+    const hidden = await (
+      await w.as("teacherA")
+    ).get(`/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${prio.id}`);
     expect(hidden.json().items).toEqual([]);
-    const shown = await (await w.as("leadSpecialist")).get(
-      `/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${prio.id}`,
-    );
+    const shown = await (
+      await w.as("leadSpecialist")
+    ).get(`/api/v1/students/${world.studentId}/revisions?targetType=profile_item&targetId=${prio.id}`);
     expect(shown.json().items).toHaveLength(1);
   });
 });

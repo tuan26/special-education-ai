@@ -31,7 +31,11 @@ type DomainInput = {
 };
 
 export async function loadDomains(trx: Transaction<DB>, studentId: string): Promise<DevelopmentDomain[]> {
-  const catalog = await trx.selectFrom("development_domains").select(["code"]).orderBy("sort_order").execute();
+  const catalog = await trx
+    .selectFrom("development_domains")
+    .select(["code"])
+    .orderBy("sort_order")
+    .execute();
   const rows = await trx
     .selectFrom("development_profile_domains as d")
     .leftJoin("users as u", "u.id", "d.updated_by")
@@ -136,7 +140,13 @@ export async function updateDevelopmentDomain(
     else
       await trx
         .insertInto("development_profile_domains")
-        .values({ id, organization_id: ctx.organizationId, student_id: studentId, domain_code: domainCode, ...values })
+        .values({
+          id,
+          organization_id: ctx.organizationId,
+          student_id: studentId,
+          domain_code: domainCode,
+          ...values,
+        })
         .execute();
     await writeRevision(trx, ctx, {
       studentId,

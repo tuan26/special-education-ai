@@ -3,7 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signIn } from "../../support/auth.ts";
 import { dbAs } from "../../support/db.ts";
 import { Browser } from "../../support/http.ts";
-import { assign, createStudentWorld, insertStudent, type StudentWorld } from "../../support/students-fixtures.ts";
+import {
+  assign,
+  createStudentWorld,
+  insertStudent,
+  type StudentWorld,
+} from "../../support/students-fixtures.ts";
 import { auditRows, us1World, type Us1World } from "../../support/us1.ts";
 
 // T099 (TC-26, FR-038, FR-041, FR-042, FR-043, FR-044): 9 domains with an explicit state ("Chưa có thông tin" by
@@ -26,8 +31,12 @@ afterAll(async () => {
   await appDb.destroy();
 });
 
-const put = async (role: "leadSpecialist" | "teacherA" | "owner", code: string, body: Record<string, unknown>, sid?: string) =>
-  (await w.as(role)).put(`/api/v1/students/${sid ?? world.studentId}/development-profile/${code}`, body);
+const put = async (
+  role: "leadSpecialist" | "teacherA" | "owner",
+  code: string,
+  body: Record<string, unknown>,
+  sid?: string,
+) => (await w.as(role)).put(`/api/v1/students/${sid ?? world.studentId}/development-profile/${code}`, body);
 
 describe("development profile (T099)", () => {
   it("GET: 9 domains in catalogue order; unsaved ones are 'no_data' with version 0; teacher reads, cannot edit", async () => {
@@ -36,16 +45,29 @@ describe("development profile (T099)", () => {
     const p = DevelopmentProfile.parse(res.json());
     expect(p.domains).toHaveLength(9);
     expect(p.canEdit).toBe(false);
-    expect(p.domains.find((d) => d.domainCode === "COMMUNICATION")).toMatchObject({ dataState: "has_data", version: 1 });
-    expect(p.domains.find((d) => d.domainCode === "MOTOR")).toEqual({ domainCode: "MOTOR", dataState: "no_data", version: 0 });
+    expect(p.domains.find((d) => d.domainCode === "COMMUNICATION")).toMatchObject({
+      dataState: "has_data",
+      version: 1,
+    });
+    expect(p.domains.find((d) => d.domainCode === "MOTOR")).toEqual({
+      domainCode: "MOTOR",
+      dataState: "no_data",
+      version: 0,
+    });
     const sp = DevelopmentProfile.parse(
-      (await (await w.as("leadSpecialist")).get(`/api/v1/students/${world.studentId}/development-profile`)).json(),
+      (
+        await (await w.as("leadSpecialist")).get(`/api/v1/students/${world.studentId}/development-profile`)
+      ).json(),
     );
     expect(sp.canEdit).toBe(true);
   });
 
   it("source mandatory with information; N1/N6 refused by the contract", async () => {
-    const noSource = await put("leadSpecialist", "MOTOR", { dataState: "has_data", currentDescription: "Đi vững (GIẢ LẬP)", version: 0 });
+    const noSource = await put("leadSpecialist", "MOTOR", {
+      dataState: "has_data",
+      currentDescription: "Đi vững (GIẢ LẬP)",
+      version: 0,
+    });
     expect(noSource.statusCode).toBe(400);
     expect(noSource.json().errors[0].path).toBe("sourceCode");
     for (const sourceCode of ["N1_EXTERNAL_PROFESSIONAL", "N6_AI_SUGGESTED", "SYSTEM"]) {
@@ -100,7 +122,9 @@ describe("development profile (T099)", () => {
       [1, "N3_TEACHER_OBSERVATION"],
       [2, "N5_SPECIALIST_JUDGEMENT"],
     ]);
-    expect(await auditRows(admin, w.org.orgId, "student.profile.domain_updated", world.studentId)).toHaveLength(3);
+    expect(
+      await auditRows(admin, w.org.orgId, "student.profile.domain_updated", world.studentId),
+    ).toHaveLength(3);
     const ev = await admin
       .selectFrom("timeline_events")
       .select(["sensitivity", "domain_code", "summary_params"])
@@ -119,7 +143,8 @@ describe("development profile (T099)", () => {
     expect((await put("owner", "ADAPTIVE", body)).statusCode).toBe(404);
     const consult = await signIn(admin, new Browser(w.env.app), w.env.clock, w.staff.consultSpecialistUserId);
     expect(
-      (await consult.put(`/api/v1/students/${world.studentId}/development-profile/ADAPTIVE`, body)).statusCode,
+      (await consult.put(`/api/v1/students/${world.studentId}/development-profile/ADAPTIVE`, body))
+        .statusCode,
     ).toBe(404);
     expect((await put("leadSpecialist", "NOT_A_DOMAIN", body)).statusCode).toBe(404);
     await assign(admin, w.org, noConsent, w.staff.leadSpecialistMembershipId, "lead_specialist");

@@ -54,7 +54,8 @@ const idOf = (req: FastifyRequest) => {
   const r = Id.safeParse(req.params);
   return r.success ? r.data.id : ZERO;
 };
-const param = (req: FastifyRequest, name: string) => String((req.params as Record<string, unknown>)[name] ?? "");
+const param = (req: FastifyRequest, name: string) =>
+  String((req.params as Record<string, unknown>)[name] ?? "");
 
 export function profileRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): void {
   // --- Development profile (9 domains) -------------------------------------------------------------------

@@ -53,7 +53,9 @@ export const UpdateDevelopmentDomainRequest = z
 // --- Structured items (FR-039 → FR-040b, FR-044, FR-047) -----------------------------------------------------
 /** Allowed `details` per kind (the database repeats the rule: students_item_details_ok). */
 export const ProfileItemDetails = {
-  interest: z.object({ level: z.enum(["very_much", "likes"]).optional(), usedAsReward: z.boolean().optional() }).strict(),
+  interest: z
+    .object({ level: z.enum(["very_much", "likes"]).optional(), usedAsReward: z.boolean().optional() })
+    .strict(),
   applied_approach: z.object({ period: Text(100).optional(), resultNote: Text(500).optional() }).strict(),
   helpful_support: z.object({ context: Text(200).optional(), supportNeedId: z.uuid().optional() }).strict(),
   family_priority: z
@@ -91,7 +93,9 @@ export const UpdateProfileItemRequest = z
   })
   .strict();
 export const EndProfileItemRequest = z.object({ version: z.number().int().min(1) }).strict();
-export const ShareFamilyPriorityRequest = z.object({ shared: z.boolean(), version: z.number().int().min(1) }).strict();
+export const ShareFamilyPriorityRequest = z
+  .object({ shared: z.boolean(), version: z.number().int().min(1) })
+  .strict();
 export const EssentialSafetyRequest = z
   .object({ essential: z.boolean(), reasonNote: Text(300).optional(), version: z.number().int().min(1) })
   .strict();
@@ -183,7 +187,9 @@ export const CreatePriorAssessmentRequest = z
     documentId: z.uuid().optional(),
   })
   .strict();
-export const CorrectPriorAssessmentRequest = CreatePriorAssessmentRequest.extend({ correctionReason: Text(300).min(1) });
+export const CorrectPriorAssessmentRequest = CreatePriorAssessmentRequest.extend({
+  correctionReason: Text(300).min(1),
+});
 export const PriorAssessment = z.object({
   id: z.uuid(),
   assessor: z.string(),
@@ -223,7 +229,14 @@ export const SpecialistOverview = z.object({
   domains: z.array(DevelopmentDomain),
   /** S3M metadata summary of VERIFIED records only ("Theo [cơ sở], ngày …"); never content. */
   externalSummary: z
-    .array(z.object({ recordType: ExternalRecordType, assessmentId: z.uuid(), facilityName: z.string(), examinedOn: DateOnly }))
+    .array(
+      z.object({
+        recordType: ExternalRecordType,
+        assessmentId: z.uuid(),
+        facilityName: z.string(),
+        examinedOn: DateOnly,
+      }),
+    )
     .optional(),
   unverifiedExternalCount: z.number().int().optional(),
   sharedRecommendations: z.array(SharedRecommendation),

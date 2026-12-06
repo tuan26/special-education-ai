@@ -132,13 +132,26 @@ async function insert(
   });
 }
 
-export const createPriorAssessment = (deps: Deps, ctx: TenantContext, studentId: string, input: Input, meta: Meta) =>
-  insert(deps, ctx, studentId, input, meta);
+export const createPriorAssessment = (
+  deps: Deps,
+  ctx: TenantContext,
+  studentId: string,
+  input: Input,
+  meta: Meta,
+) => insert(deps, ctx, studentId, input, meta);
 
 export async function priorAssessmentStudent(deps: Deps, ctx: TenantContext, id: string): Promise<string> {
-  const studentId = await inStudentTx(deps, ctx, async (trx) =>
-    (await trx.selectFrom("prior_educational_assessments").select("student_id").where("id", "=", id).executeTakeFirst())
-      ?.student_id,
+  const studentId = await inStudentTx(
+    deps,
+    ctx,
+    async (trx) =>
+      (
+        await trx
+          .selectFrom("prior_educational_assessments")
+          .select("student_id")
+          .where("id", "=", id)
+          .executeTakeFirst()
+      )?.student_id,
   );
   if (!studentId) throw NotFoundError();
   return studentId;

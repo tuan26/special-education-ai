@@ -33,16 +33,15 @@ const SUMMARY: Record<string, string> = {
   "student.work.added": "Thêm sản phẩm của trẻ",
   "student.health_document.added": "Thêm tài liệu y tế",
 };
-const TARGET: Record<string, string> = {
-  development_domain: "Lĩnh vực phát triển",
-  profile_item: "Mục hồ sơ",
-  prior_assessment: "Đánh giá giáo dục đã có",
-  external_assessment: "Hồ sơ khám",
-  student_document: "Tài liệu",
-};
+const TARGETS = ["development_domain", "profile_item", "prior_assessment", "external_assessment", "student_document"];
 
-export async function getSpecialistOverview(deps: Deps, ctx: TenantContext, studentId: string): Promise<SpecialistOverview> {
-  const roleOk = ctx.activeRole === "owner" || ctx.activeRole === "branch_manager" || ctx.activeRole === "specialist";
+export async function getSpecialistOverview(
+  deps: Deps,
+  ctx: TenantContext,
+  studentId: string,
+): Promise<SpecialistOverview> {
+  const roleOk =
+    ctx.activeRole === "owner" || ctx.activeRole === "branch_manager" || ctx.activeRole === "specialist";
   if (!roleOk || !can(ctx, "profile.read").allowed) throw NotFoundError();
   await assertStudentLevel(deps.db, ctx, studentId, "S2");
   const levels = await getStudentLevels(deps.db, ctx, studentId);
@@ -51,7 +50,15 @@ export async function getSpecialistOverview(deps: Deps, ctx: TenantContext, stud
     const s = await trx
       .selectFrom("students as s")
       .innerJoin("branches as b", "b.id", "s.current_branch_id")
-      .select(["s.id", "s.full_name", "s.preferred_name", "s.birth_month", "s.enrollment_status", "s.is_synthetic", "b.name"])
+      .select([
+        "s.id",
+        "s.full_name",
+        "s.preferred_name",
+        "s.birth_month",
+        "s.enrollment_status",
+        "s.is_synthetic",
+        "b.name",
+      ])
       .where("s.id", "=", studentId)
       .executeTakeFirst();
     if (!s) throw NotFoundError();
@@ -66,7 +73,11 @@ export async function getSpecialistOverview(deps: Deps, ctx: TenantContext, stud
       .leftJoin("users as u", "u.id", "e.actor_user_id")
       .select(["e.id", "e.event_type", "e.recorded_at", "e.ref_type", "e.source_code", "u.display_name"])
       .where("e.student_id", "=", studentId)
-      .where("e.sensitivity", "in", [...levels].filter((l) => ["S0", "S1", "S2", "S2F", "S3M"].includes(l)))
+      .where(
+        "e.sensitivity",
+        "in",
+        [...levels].filter((l) => ["S0", "S1", "S2", "S2F", "S3M"].includes(l)),
+      )
       .where("e.event_type", "in", Object.keys(SUMMARY))
       .orderBy("e.recorded_at", "desc")
       .limit(10)
@@ -98,7 +109,8 @@ export async function getSpecialistOverview(deps: Deps, ctx: TenantContext, stud
         id: e.id,
         at: iso(e.recorded_at)!,
         ...(e.display_name ? { actorName: e.display_name } : {}),
-        target: TARGET[e.ref_type ?? ""] ?? "Hồ sơ",
+        // Code of the object kind (the screen renders its label); never record content.
+        target: TARGETS.includes(e.ref_type ?? "") ? e.ref_type! : "profile_item",
         summary: SUMMARY[e.event_type] ?? "Cập nhật hồ sơ",
         sourceCode: e.source_code as NonNullable<SpecialistOverview["recentUpdates"][number]["sourceCode"]>,
       })),

@@ -50,7 +50,10 @@ export async function writeRevision(
 export type DiffEntry = { field: string; change: "added" | "removed" | "changed" };
 
 /** Field-level comparison of two snapshots (FR-041 "thêm/bớt/sửa"). */
-export function diffSnapshots(prev: Record<string, unknown> | null, next: Record<string, unknown>): DiffEntry[] {
+export function diffSnapshots(
+  prev: Record<string, unknown> | null,
+  next: Record<string, unknown>,
+): DiffEntry[] {
   const out: DiffEntry[] = [];
   const empty = (v: unknown) => v === undefined || v === null || v === "";
   const keys = new Set([...Object.keys(prev ?? {}), ...Object.keys(next)]);
@@ -84,7 +87,10 @@ export async function listRevisions(
       .execute();
     let prev: Record<string, unknown> | null = null;
     const items = rows.map((r) => {
-      const snap = (typeof r.snapshot === "string" ? JSON.parse(r.snapshot) : r.snapshot) as Record<string, unknown>;
+      const snap = (typeof r.snapshot === "string" ? JSON.parse(r.snapshot) : r.snapshot) as Record<
+        string,
+        unknown
+      >;
       const item = {
         revisionNo: r.revision_no,
         changedAt: new Date(r.changed_at).toISOString(),

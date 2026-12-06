@@ -13,7 +13,14 @@ import { assertProcessing } from "../../consent/index.ts";
 import type { AccessLevel } from "../access/levels.ts";
 import { assertStudentLevel, getStudentLevels } from "../access/assert.ts";
 import { recordStudentView } from "../access/view-marks.ts";
-import { assertCan, inStudentTx, InvalidTransitionError, isoDate, todayOf, VersionConflictError } from "../core/tx.ts";
+import {
+  assertCan,
+  inStudentTx,
+  InvalidTransitionError,
+  isoDate,
+  todayOf,
+  VersionConflictError,
+} from "../core/tx.ts";
 import { appendTimelineEvent } from "../timeline/timeline.ts";
 import { isLeadSpecialist } from "./external-assessments.ts";
 import { auditStudent, writeRevision } from "./revisions.ts";
@@ -34,7 +41,13 @@ import { type Deps, type Meta, iso } from "./tx.ts";
  */
 type ItemRow = Selectable<StudentProfileItemsTable> & { creator_name?: string | null };
 
-export const QUICK_KINDS: readonly ProfileItemKind[] = ["interest", "strength", "motivator", "helpful_support", "milestone"];
+export const QUICK_KINDS: readonly ProfileItemKind[] = [
+  "interest",
+  "strength",
+  "motivator",
+  "helpful_support",
+  "milestone",
+];
 export const SECTION_OF: Partial<Record<ProfileItemKind, string>> = {
   strength: "strengths",
   interest: "interests",
@@ -50,7 +63,15 @@ const SECTIONS = Object.values(SECTION_OF) as string[];
 const FAMILY_SECTIONS = ["environment_factors", "family_priorities"];
 const CATEGORIES: Partial<Record<ProfileItemKind, readonly string[]>> = {
   interest: ["object", "activity", "character_topic", "sensory", "other"],
-  support_need: ["communication", "sensory", "behavior", "motor", "learning", "daily_living", "safety_health"],
+  support_need: [
+    "communication",
+    "sensory",
+    "behavior",
+    "motor",
+    "learning",
+    "daily_living",
+    "safety_health",
+  ],
   motivator: ["preferred_item_activity", "praise_interaction", "choice", "advance_notice_visual", "other"],
   environment_factor: ["family_context", "home_routine", "home_language", "triggers"],
   applied_approach: ["center", "elsewhere", "home"],
@@ -65,18 +86,29 @@ export const itemSensitivity = (kind: string, category: string | null, shared: b
 
 const isManager = (ctx: TenantContext) => ctx.activeRole === "owner" || ctx.activeRole === "branch_manager";
 const hasHealth = (details: unknown) =>
-  !!details && typeof details === "object" && (details as { hasHealthContent?: unknown }).hasHealthContent === true;
+  !!details &&
+  typeof details === "object" &&
+  (details as { hasHealthContent?: unknown }).hasHealthContent === true;
 
-function parseDetails(kind: ProfileItemKind, details: Record<string, unknown> | undefined): Record<string, unknown> {
-  const schema = (ProfileItemDetails as Record<string, { safeParse: (v: unknown) => { success: boolean; data?: unknown } }>)[kind];
+function parseDetails(
+  kind: ProfileItemKind,
+  details: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  const schema = (
+    ProfileItemDetails as Record<string, { safeParse: (v: unknown) => { success: boolean; data?: unknown } }>
+  )[kind];
   if (!details || Object.keys(details).length === 0) return {};
-  if (!schema) throw ValidationError([{ path: "details", message: "Loại mục này không có chi tiết bổ sung" }]);
+  if (!schema)
+    throw ValidationError([{ path: "details", message: "Loại mục này không có chi tiết bổ sung" }]);
   const parsed = schema.safeParse(details);
   if (!parsed.success) throw ValidationError([{ path: "details", message: "Chi tiết không hợp lệ" }]);
   return parsed.data as Record<string, unknown>;
 }
 
-function checkFields(kind: ProfileItemKind, f: { content?: string | undefined; category?: string | null | undefined }) {
+function checkFields(
+  kind: ProfileItemKind,
+  f: { content?: string | undefined; category?: string | null | undefined },
+) {
   if (kind === "milestone" && f.content && f.content.length > 200)
     throw ValidationError([{ path: "content", message: "Mốc phát triển tối đa 200 ký tự (1 câu)" }]);
   if (f.category != null && !(CATEGORIES[kind] ?? []).includes(f.category))
@@ -84,7 +116,11 @@ function checkFields(kind: ProfileItemKind, f: { content?: string | undefined; c
 }
 
 /** Levels for reading the profile: effective S2, or only the FR-018c exception with base S2 (else audited 404). */
-async function readLevels(deps: Deps, ctx: TenantContext, studentId: string): Promise<ReadonlySet<AccessLevel>> {
+async function readLevels(
+  deps: Deps,
+  ctx: TenantContext,
+  studentId: string,
+): Promise<ReadonlySet<AccessLevel>> {
   if (!can(ctx, "profile.read").allowed) throw NotFoundError();
   const levels = await getStudentLevels(deps.db, ctx, studentId);
   if (levels.has("S2")) return levels;
@@ -114,7 +150,10 @@ export function toItemView(r: ItemRow, ctx: TenantContext): ProfileItemView | nu
     ...(review !== "none" ? { needsReview: review !== "closed_hidden", reviewStatus: review } : {}),
   };
   if (minimal) return base;
-  const details = (typeof r.details === "string" ? JSON.parse(r.details) : r.details) as Record<string, unknown>;
+  const details = (typeof r.details === "string" ? JSON.parse(r.details) : r.details) as Record<
+    string,
+    unknown
+  >;
   return {
     ...base,
     ...(r.category ? { category: r.category } : {}),
@@ -157,7 +196,9 @@ export async function healthNotesHidden(
   levels: ReadonlySet<AccessLevel>,
 ): Promise<boolean> {
   if (ctx.activeRole === "owner" || levels.has("S3M")) return false;
-  const r = await sql<{ s: string }>`select consent_purpose_state(${studentId}, 'M2_HEALTH_RECORD') as s`.execute(trx);
+  const r = await sql<{
+    s: string;
+  }>`select consent_purpose_state(${studentId}, 'M2_HEALTH_RECORD') as s`.execute(trx);
   return ["withdrawn", "conflict"].includes(r.rows[0]?.s ?? "");
 }
 
@@ -221,8 +262,10 @@ export async function listProfileItems(
       permissions: {
         quickAdd: s2 && can(ctx, "profile.add_quick_items").allowed,
         editItems: s2 && can(ctx, "profile.edit_items").allowed,
-        shareFamilyPriority: s2 && can(ctx, "profile.share_family_priority").allowed && (isManager(ctx) || lead),
-        markEssentialSafety: s2 && can(ctx, "profile.mark_essential_safety").allowed && (isManager(ctx) || lead),
+        shareFamilyPriority:
+          s2 && can(ctx, "profile.share_family_priority").allowed && (isManager(ctx) || lead),
+        markEssentialSafety:
+          s2 && can(ctx, "profile.mark_essential_safety").allowed && (isManager(ctx) || lead),
         decideConsentReview: s2 && can(ctx, "consent_review.decide").allowed,
       },
     };
@@ -230,19 +273,29 @@ export async function listProfileItems(
 }
 
 /** Who may write this kind: specialists every kind (family priority: lead only); teachers the quick kinds. */
-async function assertWriter(trx: Transaction<DB>, ctx: TenantContext, studentId: string, kind: ProfileItemKind) {
+async function assertWriter(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  studentId: string,
+  kind: ProfileItemKind,
+) {
   if (ctx.activeRole === "specialist" && can(ctx, "profile.edit_items").allowed) {
     if (kind === "family_priority" && !(await isLeadSpecialist(trx, ctx, studentId))) throw NotFoundError();
     return "specialist" as const;
   }
-  if (ctx.activeRole === "teacher" && can(ctx, "profile.add_quick_items").allowed && QUICK_KINDS.includes(kind))
+  if (
+    ctx.activeRole === "teacher" &&
+    can(ctx, "profile.add_quick_items").allowed &&
+    QUICK_KINDS.includes(kind)
+  )
     return "teacher" as const;
   throw NotFoundError();
 }
 
 async function gate(deps: Deps, ctx: TenantContext, studentId: string, kind: string, details: unknown) {
   await assertProcessing(deps.db, ctx, studentId, "M1_EDUCATION_RECORD");
-  if (kind === "safety_note" && hasHealth(details)) await assertProcessing(deps.db, ctx, studentId, "M2_HEALTH_RECORD");
+  if (kind === "safety_note" && hasHealth(details))
+    await assertProcessing(deps.db, ctx, studentId, "M2_HEALTH_RECORD");
 }
 
 function snapshotOf(r: {
@@ -298,7 +351,13 @@ async function afterSave(
     ...(r.domain_code ? { domain: r.domain_code } : {}),
   });
   const occurredOn = isoDate(r.kind === "milestone" ? (r.occurred_on ?? r.recorded_on) : r.recorded_on)!;
-  const base = { studentId: r.student_id, occurredOn, source: r.source_code, refType: "profile_item", refId: r.id };
+  const base = {
+    studentId: r.student_id,
+    occurredOn,
+    source: r.source_code,
+    refType: "profile_item",
+    refId: r.id,
+  };
   if (r.kind === "milestone")
     await appendTimelineEvent(trx, ctx, {
       ...base,
@@ -306,7 +365,11 @@ async function afterSave(
       ...(r.domain_code ? { domainCode: r.domain_code, params: { domainCode: r.domain_code } } : {}),
     });
   else if (sensitivity === "S2F")
-    await appendTimelineEvent(trx, ctx, { ...base, type: "student.profile.family_updated", params: { itemKind: r.kind } });
+    await appendTimelineEvent(trx, ctx, {
+      ...base,
+      type: "student.profile.family_updated",
+      params: { itemKind: r.kind },
+    });
   else
     await appendTimelineEvent(trx, ctx, {
       ...base,
@@ -335,23 +398,31 @@ export async function createProfileItem(
   input: CreateProfileItemRequest,
   meta: Meta,
 ): Promise<ProfileItemView> {
-  if (!can(ctx, "profile.add_quick_items").allowed && !can(ctx, "profile.edit_items").allowed) throw NotFoundError();
+  if (!can(ctx, "profile.add_quick_items").allowed && !can(ctx, "profile.edit_items").allowed)
+    throw NotFoundError();
   await assertStudentLevel(deps.db, ctx, studentId, "S2");
   const kind = input.kind;
   const details = parseDetails(kind, input.details);
   checkFields(kind, input);
   const today = todayOf(deps.clock.now());
-  for (const [path, d] of [["recordedOn", input.recordedOn], ["occurredOn", input.occurredOn]] as const)
+  for (const [path, d] of [
+    ["recordedOn", input.recordedOn],
+    ["occurredOn", input.occurredOn],
+  ] as const)
     if (d && d > today) throw ValidationError([{ path, message: "Ngày không được sau hôm nay" }]);
   if (input.sharedWithTeachers !== undefined && kind !== "family_priority")
-    throw ValidationError([{ path: "sharedWithTeachers", message: "Chỉ áp dụng cho mong muốn của gia đình" }]);
+    throw ValidationError([
+      { path: "sharedWithTeachers", message: "Chỉ áp dụng cho mong muốn của gia đình" },
+    ]);
   await gate(deps, ctx, studentId, kind, details);
   return inStudentTx(deps, ctx, async (trx) => {
     const writer = await assertWriter(trx, ctx, studentId, kind);
     let source = input.sourceCode;
     if (writer === "teacher") {
       if (source && source !== "N3_TEACHER_OBSERVATION")
-        throw ValidationError([{ path: "sourceCode", message: "Giáo viên ghi nhận với nguồn Giáo viên quan sát" }]);
+        throw ValidationError([
+          { path: "sourceCode", message: "Giáo viên ghi nhận với nguồn Giáo viên quan sát" },
+        ]);
       source = "N3_TEACHER_OBSERVATION";
     }
     if (!source) throw ValidationError([{ path: "sourceCode", message: "Chọn nguồn thông tin" }]);
@@ -384,10 +455,13 @@ export async function createProfileItem(
 
 /** Loads the item under RLS and checks the caller may edit it (teacher: own quick items only). */
 async function editable(deps: Deps, ctx: TenantContext, id: string) {
-  const studentId = await inStudentTx(deps, ctx, async (trx) => (await fetchItem(trx, id)).student_id).catch(() => {
+  const studentId = await inStudentTx(deps, ctx, async (trx) => (await fetchItem(trx, id)).student_id).catch(
+    () => {
+      throw NotFoundError();
+    },
+  );
+  if (!can(ctx, "profile.add_quick_items").allowed && !can(ctx, "profile.edit_items").allowed)
     throw NotFoundError();
-  });
-  if (!can(ctx, "profile.add_quick_items").allowed && !can(ctx, "profile.edit_items").allowed) throw NotFoundError();
   await assertStudentLevel(deps.db, ctx, studentId, "S2");
   return studentId;
 }
@@ -438,7 +512,9 @@ export async function updateProfileItem(
     if (writer === "teacher" && row.created_by !== ctx.userId) throw NotFoundError();
     if (row.status !== "active" || row.consent_review_status !== "none") throw InvalidTransitionError();
     if (writer === "teacher" && input.sourceCode && input.sourceCode !== "N3_TEACHER_OBSERVATION")
-      throw ValidationError([{ path: "sourceCode", message: "Giáo viên ghi nhận với nguồn Giáo viên quan sát" }]);
+      throw ValidationError([
+        { path: "sourceCode", message: "Giáo viên ghi nhận với nguồn Giáo viên quan sát" },
+      ]);
     const set: Record<string, unknown> = {};
     if (input.content !== undefined) set.content = input.content;
     if (input.category !== undefined) set.category = input.category;
@@ -452,7 +528,13 @@ export async function updateProfileItem(
   });
 }
 
-export async function endProfileItem(deps: Deps, ctx: TenantContext, id: string, version: number, meta: Meta) {
+export async function endProfileItem(
+  deps: Deps,
+  ctx: TenantContext,
+  id: string,
+  version: number,
+  meta: Meta,
+) {
   const studentId = await editable(deps, ctx, id);
   await assertProcessing(deps.db, ctx, studentId, "M1_EDUCATION_RECORD");
   return inStudentTx(deps, ctx, async (trx) => {
@@ -480,7 +562,8 @@ export async function shareFamilyPriority(
   return inStudentTx(deps, ctx, async (trx) => {
     const row = await fetchItem(trx, id);
     if (!isManager(ctx) && !(await isLeadSpecialist(trx, ctx, studentId))) throw NotFoundError();
-    if (row.kind !== "family_priority") throw InvalidTransitionError("Chỉ áp dụng cho mong muốn của gia đình");
+    if (row.kind !== "family_priority")
+      throw InvalidTransitionError("Chỉ áp dụng cho mong muốn của gia đình");
     if (row.status !== "active") throw InvalidTransitionError();
     const saved = await saveUpdate(trx, ctx, id, input.version, { shared_with_teachers: input.shared });
     await writeRevision(trx, ctx, {
@@ -512,9 +595,11 @@ export async function shareFamilyPriority(
 }
 
 export async function editableByManagerOrLead(deps: Deps, ctx: TenantContext, id: string): Promise<string> {
-  const studentId = await inStudentTx(deps, ctx, async (trx) => (await fetchItem(trx, id)).student_id).catch(() => {
-    throw NotFoundError();
-  });
+  const studentId = await inStudentTx(deps, ctx, async (trx) => (await fetchItem(trx, id)).student_id).catch(
+    () => {
+      throw NotFoundError();
+    },
+  );
   await assertStudentLevel(deps.db, ctx, studentId, "S2");
   return studentId;
 }
@@ -536,8 +621,10 @@ export async function setSectionState(
     throw ValidationError([{ path: "state", message: '"Không có lưu ý" chỉ dùng cho lưu ý an toàn' }]);
   await assertProcessing(deps.db, ctx, studentId, "M1_EDUCATION_RECORD");
   return inStudentTx(deps, ctx, async (trx) => {
-    if (sectionCode === "family_priorities" && !(await isLeadSpecialist(trx, ctx, studentId))) throw NotFoundError();
-    const kind = (Object.entries(SECTION_OF).find(([, s]) => s === sectionCode)?.[0] ?? "") as ProfileItemKind;
+    if (sectionCode === "family_priorities" && !(await isLeadSpecialist(trx, ctx, studentId)))
+      throw NotFoundError();
+    const kind = (Object.entries(SECTION_OF).find(([, s]) => s === sectionCode)?.[0] ??
+      "") as ProfileItemKind;
     const active = await trx
       .selectFrom("student_profile_items")
       .select("id")
@@ -556,7 +643,9 @@ export async function setSectionState(
         confirmed_by: ctx.userId,
       })
       .onConflict((oc) =>
-        oc.columns(["student_id", "section_code"]).doUpdateSet({ state, confirmed_by: ctx.userId, updated_at: deps.clock.now() }),
+        oc
+          .columns(["student_id", "section_code"])
+          .doUpdateSet({ state, confirmed_by: ctx.userId, updated_at: deps.clock.now() }),
       )
       .execute();
     await auditStudent(trx, ctx, meta, "student.profile.section_state_set", studentId, {

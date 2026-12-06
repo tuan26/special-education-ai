@@ -18,7 +18,9 @@ export function completenessWarning(
   enrollmentStatus: string,
   completeness: Pick<Completeness, "missing">,
 ): RecordsWarningCode | null {
-  return enrollmentStatus === "active" && completeness.missing.length > 0 ? "incomplete_required_groups" : null;
+  return enrollmentStatus === "active" && completeness.missing.length > 0
+    ? "incomplete_required_groups"
+    : null;
 }
 
 export async function recordsWarnings(

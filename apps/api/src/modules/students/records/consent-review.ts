@@ -32,7 +32,11 @@ export async function setEssentialSafety(
   return inStudentTx(deps, ctx, async (trx) => {
     const isManager = ctx.activeRole === "owner" || ctx.activeRole === "branch_manager";
     if (!isManager && !(await isLeadSpecialist(trx, ctx, studentId))) throw NotFoundError();
-    const row = await trx.selectFrom("student_profile_items").selectAll().where("id", "=", id).executeTakeFirst();
+    const row = await trx
+      .selectFrom("student_profile_items")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirst();
     if (!row) throw NotFoundError();
     if (row.kind !== "safety_note") throw InvalidTransitionError("Chỉ áp dụng cho lưu ý an toàn");
     if (row.status !== "active" || row.consent_review_status !== "none") throw InvalidTransitionError();
@@ -48,7 +52,11 @@ export async function setEssentialSafety(
       .where("version", "=", input.version)
       .executeTakeFirst();
     if (Number(res.numUpdatedRows) !== 1) throw VersionConflictError();
-    const saved = await trx.selectFrom("student_profile_items").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+    const saved = await trx
+      .selectFrom("student_profile_items")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     await writeRevision(trx, ctx, {
       studentId,
       targetType: "profile_item",
@@ -56,7 +64,12 @@ export async function setEssentialSafety(
       revisionNo: saved.version,
       sensitivity: "S2",
       sourceCode: saved.source_code,
-      snapshot: { kind: saved.kind, content: saved.content, essentialSafety: saved.essential_safety, status: saved.status },
+      snapshot: {
+        kind: saved.kind,
+        content: saved.content,
+        essentialSafety: saved.essential_safety,
+        status: saved.status,
+      },
     });
     await auditStudent(trx, ctx, meta, "student.profile.essential_safety_set", studentId, {
       itemId: id,
@@ -80,9 +93,14 @@ export async function decideConsentReview(
     throw ValidationError([{ path: "basisNote", message: "Ghi chú căn cứ từ 10 đến 300 ký tự" }]);
   const studentId = await editableByManagerOrLead(deps, ctx, id);
   return inStudentTx(deps, ctx, async (trx) => {
-    const row = await trx.selectFrom("student_profile_items").selectAll().where("id", "=", id).executeTakeFirst();
+    const row = await trx
+      .selectFrom("student_profile_items")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirst();
     if (!row) throw NotFoundError();
-    if (row.consent_review_status !== "needs_review") throw InvalidTransitionError("Mục không ở trạng thái Cần rà soát");
+    if (row.consent_review_status !== "needs_review")
+      throw InvalidTransitionError("Mục không ở trạng thái Cần rà soát");
     if (input.decision === "confirm_basis" && !row.essential_safety)
       throw InvalidTransitionError("Chỉ xác nhận căn cứ cho lưu ý an toàn thiết yếu");
     const set =
@@ -107,7 +125,11 @@ export async function decideConsentReview(
       decision: input.decision,
       version: input.version + 1,
     });
-    const saved = await trx.selectFrom("student_profile_items").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+    const saved = await trx
+      .selectFrom("student_profile_items")
+      .selectAll()
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     return toItemView(saved, ctx)!;
   });
 }
