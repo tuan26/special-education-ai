@@ -2,19 +2,17 @@ import { DataControlsView } from "@sea/contracts";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withDbContext } from "../../../src/db/context.ts";
-import { consentPlatformRoutes } from "../../../src/modules/consent/index.ts";
 import { assertVerificationAllowed } from "../../../src/modules/students/guardians/verification.ts";
-import type { ServiceDeps } from "../../../src/shared/deps.ts";
 import { createPlatformAdmin, enrolMfa, PASSWORD } from "../../support/auth.ts";
 import { dbAs } from "../../support/db.ts";
-import { Browser, sharedDbs } from "../../support/http.ts";
+import { Browser } from "../../support/http.ts";
 import { auditRows, us1World, type Us1World } from "../../support/us1.ts";
 import { apiChildWithGuardian, verification } from "../../support/us3.ts";
 
 // T073 (FR-027b, FR-069): platform data controls — only the platform administrator changes them (platform context,
 // MFA, recent re-authentication, reason, typed confirmation, audit); `app_user` cannot write them; V2 verification
 // is refused with 422 method_locked while locked, allowed once unlocked; bulk verification is locked by default.
-// consentPlatformRoutes is registered here exactly as the composition root must register it (next to platformRoutes).
+// consentPlatformRoutes is registered by the composition root (app.ts, next to platformRoutes).
 const admin = dbAs("admin");
 const appDb = dbAs("app_user");
 let w: Us1World;
@@ -22,11 +20,6 @@ let qt: Browser;
 
 beforeAll(async () => {
   w = await us1World(admin, appDb, "KhoaNenTang");
-  consentPlatformRoutes(w.env.app, {
-    db: appDb,
-    platformDb: sharedDbs().platformDb,
-    clock: w.env.clock,
-  } as unknown as ServiceDeps);
   const p = await createPlatformAdmin(admin, "qtkhoa");
   qt = new Browser(w.env.app);
   await qt.login(p.email, PASSWORD);

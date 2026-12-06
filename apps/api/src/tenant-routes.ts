@@ -48,6 +48,8 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/guardians",
   "/api/v1/guardian-links",
   "/api/v1/relationships",
+  "/api/v1/guardian-relationships",
+  "/api/v1/settings/data-requests",
   "/api/v1/profile-items",
   "/api/v1/external-assessments",
   "/api/v1/sensitive-access",

@@ -23,6 +23,7 @@ import * as m0019 from "./migrations/0019_student_access_policies.ts";
 import * as m0020 from "./migrations/0020_imports.ts";
 import * as m0021 from "./migrations/0021_students_withdraw_cascade.ts";
 import * as m0022 from "./migrations/0022_students_platform_draft_purge.ts";
+import * as m0023 from "./migrations/0023_consent_platform_due_orgs.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -47,6 +48,7 @@ export const migrations: Record<string, Migration> = {
   "0020_imports": m0020,
   "0021_students_withdraw_cascade": m0021,
   "0022_students_platform_draft_purge": m0022,
+  "0023_consent_platform_due_orgs": m0023,
 };
 
 /**

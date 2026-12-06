@@ -1,4 +1,5 @@
-import { sql } from "kysely";
+import { type Kysely, sql } from "kysely";
+import type { DB } from "../../db/types.ts";
 import { z } from "zod";
 import {
   enqueueSystemTenantJob,
@@ -58,4 +59,22 @@ export function enqueueDsrDueReminders(
     { day },
     { idempotencyKey: `${DSR_DUE_REMINDERS_JOB}:${organizationId}:${day}` },
   );
+}
+
+/**
+ * Daily fan-out run by the worker (platform context, app_job): enqueues the per-organization reminder job only for
+ * organizations that have an open request due within their warning window (migration 0023 returns IDs only).
+ * Idempotent per organization and day through the job idempotency key.
+ */
+export async function enqueueDueDsrRemindersForAllOrgs(
+  db: Kysely<DB>,
+  queue: JobQueue,
+  ring: JobKeyRing,
+  day: string,
+): Promise<number> {
+  const orgs = (
+    await sql<{ o: string }>`select o from consent_platform_orgs_with_due_requests() as o`.execute(db)
+  ).rows;
+  for (const { o } of orgs) await enqueueDsrDueReminders(queue, ring, o, day);
+  return orgs.length;
 }

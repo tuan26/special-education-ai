@@ -24,6 +24,7 @@ describe("navigation", () => {
       "overview",
       "branches",
       "students",
+      "dataRequests",
       "staff",
       "schedule",
       "quality",
@@ -60,6 +61,14 @@ describe("navigation", () => {
       "profile",
     ]);
     expect(menuFor("owner", [], []).map((i) => i.key)).toEqual(["overview", "profile"]);
+  });
+  it("data requests (US3) need the students module and dsr.record or dsr.process", () => {
+    expect(menuFor("branch_manager", ["students"], ["dsr.process"]).map((i) => i.key)).toEqual([
+      "overview",
+      "dataRequests",
+      "profile",
+    ]);
+    expect(menuFor("admin_staff", [], ["dsr.record"]).map((i) => i.key)).toEqual(["overview", "profile"]);
   });
   it("branches, staff and settings declare their permissions and are available", () => {
     const byKey = Object.fromEntries(MENUS.management.map((i) => [i.key, i]));

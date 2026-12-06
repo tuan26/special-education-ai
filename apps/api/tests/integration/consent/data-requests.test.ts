@@ -5,6 +5,7 @@ import { withDbContext } from "../../../src/db/context.ts";
 import {
   DSR_DUE_REMINDERS_JOB,
   enqueueDsrDueReminders,
+  enqueueDueDsrRemindersForAllOrgs,
   registerConsentJobs,
 } from "../../../src/modules/consent/index.ts";
 import { dbAs } from "../../support/db.ts";
@@ -246,6 +247,23 @@ describe("worklist (≤ 7 days / overdue)", () => {
       .where("ref_id", "=", due.id)
       .execute();
     expect(notes).toEqual([{ kind: "dsr.due_soon", ref_type: "data_request", ref_id: due.id }]);
+  });
+});
+
+describe("daily fan-out (worker, platform context)", () => {
+  it("enqueues the reminder job for organizations with due requests, once per day", async () => {
+    registerConsentJobs();
+    const appJob = dbAs("app_job");
+    try {
+      const day = "2026-12-03";
+      const n = await enqueueDueDsrRemindersForAllOrgs(appJob, w.env.queue, TEST_JOB_RING, day);
+      expect(n).toBeGreaterThan(0);
+      expect((await enqueueDsrDueReminders(w.env.queue, TEST_JOB_RING, w.org.orgId, day)).deduplicated).toBe(
+        true,
+      );
+    } finally {
+      await appJob.destroy();
+    }
   });
 });
 

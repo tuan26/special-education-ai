@@ -72,10 +72,10 @@ Schema Zod: `packages/contracts/src/v1/students/students.ts` (đã sinh vào `op
 - `GET /students/{id}/assignable-members?careRole=` (US2, T065): người ở chi nhánh hiện tại của trẻ có vai trò
   `teacher`/`specialist` tương ứng `careRole` → `[{ membershipId, displayName, role, activeStudentCount }]`; quyền
   `assignment.manage` + S1 với trẻ; không mở rộng `member.read`.
-- `GET /branches?purpose=transfer_target` (US10): **CHƯA thêm — cần founder quyết định.** Prototype muốn QL chi nhánh
-  thấy mọi chi nhánh của tổ chức (kèm trạng thái) để đề nghị chuyển; hiện `branch.read` của QL là `B` (chỉ phạm vi).
-  Thêm như vậy là nới quyền đọc (tên/trạng thái chi nhánh ngoài phạm vi) → thuộc chính sách quyền. Hiện API bỏ qua
-  tham số và trả chi nhánh trong phạm vi.
+- `GET /branches?purpose=transfer_target` (US10, founder D-36 2026-12-06): người có quyền tạo đề nghị chuyển nhận
+  `[{ id, code, name }]` của **các chi nhánh đang hoạt động** trong tổ chức (kể cả ngoài phạm vi), chỉ cho mục đích chọn
+  chi nhánh đích; không trả trạng thái khác, số trẻ, nhân viên. Không có tham số `purpose` → hành vi cũ (`branch.read`
+  theo phạm vi). Triển khai cùng US10 (Lane A).
 
 ## 2. Phân công (students/core)
 

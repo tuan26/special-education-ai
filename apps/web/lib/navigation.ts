@@ -147,6 +147,14 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       permission: STUDENT_READ,
     },
     {
+      key: "dataRequests",
+      label: n.manager.dataRequests,
+      href: "/yeu-cau-du-lieu",
+      icon: "review",
+      module: "students",
+      permission: ["dsr.record", "dsr.process"],
+    },
+    {
       key: "staff",
       label: n.manager.staff,
       href: "/nhan-su",

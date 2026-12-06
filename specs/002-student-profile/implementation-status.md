@@ -38,7 +38,10 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | 2c tích hợp | | Xong | `6f1755d` | unit 153, integration 211, isolation 80, security 65, web 74; typecheck, lint, depcruise, format đạt |
 | Benchmark ClamAV | T176 | Xong, đã tích hợp; `mem_limit 2560m` cho clamav trong `prod.yml` | merge `0835266` | số đo thật ở `validation/clamav-benchmark.md` (máy dev, chỉ mang tính tham khảo) |
 | Lane A đợt 1 — US1 backend + nối web US1 với API thật + API phân công US2 | Xong: T040–T042, T044–T049, T052–T055, T058, T062, T064. Chưa: T043 (thiếu test gộp/xóa), T050 (job dọn nháp chưa lên lịch), T051 (chờ founder), T059–T061, T063, T065 (web), T066, T067 | Xong, đã tích hợp; migration mới 0021 (trigger FR-007) | merge `db550f8` | unit 172, integration 260, isolation 80, security 65, web 83; typecheck, lint, depcruise, format đạt |
-| Lane B rồi C/D/E | US3 → US11 | Sau Lane A/US1 (tối đa 2 agent) | — | — |
+| Lane A đợt 2 — US2 còn lại + lịch dọn nháp | T050, T059–T061, T063, T065–T067 | Xong, đã tích hợp; migration 0022 | merge `91b175e` | xem dòng tích hợp A2+B |
+| Lane B — US3 đồng ý, xác minh, sổ yêu cầu dữ liệu, runbook | T068–T084 (trừ T085 [HUMAN], T185 ảnh) | Xong, đã tích hợp | merge `9d95cb6` | xem dòng tích hợp A2+B |
+| Tích hợp A2+B + nối khởi động | `consentPlatformRoutes` trong app.ts, `registerConsentJobs` lúc khởi động, lịch nhắc hạn yêu cầu dữ liệu (migration 0023), menu "Yêu cầu dữ liệu" | Xong | commit sau `9d95cb6` | unit 172, integration 321, isolation 86, security 65, web 91; typecheck, lint, depcruise, format đạt |
+| Lane C/D/E | US4/5/8, US7, US9/11; T051 + D-35, US10 + D-36 | Tiếp theo (tối đa 2 agent) | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
@@ -53,7 +56,8 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
   - Backoff cho lần quét lại (JobQueue chưa hỗ trợ `startAfter`).
   - HEIC chưa thử với ảnh thật (môi trường không có bộ mã hóa HEIC); thử trước pilot.
   - Sau T176: tự phục hồi + cảnh báo khi clamd chết mà container vẫn chạy; cảnh báo khi số lần quét `failed` tăng; production phải tới được database.clamav.net (cảnh báo khi DB cũ > 7 ngày); đo SC-012 khi có route danh sách.
-  - Lên lịch job dọn nháp hết hạn hằng ngày (cần job cấp nền tảng, `app_platform`).
+  - Rút đồng ý do Hành chính ghi: phần thu hồi khuyến nghị/đánh dấu lưu ý an toàn bị "hoãn" (RLS che dữ liệu ngay; việc còn lại chạy khi QL/Chủ TT cập nhật mục theo dõi). Sửa bằng hàm definer theo D-35 ở Lane C.
+  - Audit `ops.manual_erasure`, `ops.manual_split` (runbook R3, R6) — cần trước G3.
   - Dọn dẹp tệp export hết hạn; zip bomb trong `imports.inspect`; đường xóa dữ liệu trong các bảng append-only (FR-064). Xem `plan.md`.
 - Subagent bị bộ lọc quyền chặn chạy script checkpoint; agent chính chạy checkpoint thay.
 

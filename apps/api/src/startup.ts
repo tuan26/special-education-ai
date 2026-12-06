@@ -11,6 +11,7 @@ import {
   type JobQueue,
   type MalwareScanner,
 } from "./modules/platform/index.ts";
+import { registerConsentJobs } from "./modules/consent/index.ts";
 import { registerStudentsModule } from "./modules/students/index.ts";
 
 /**
@@ -53,4 +54,5 @@ export function registerFeature002(deps: {
     now: deps.now,
   });
   registerBundleJobs({ storage: deps.storage, now: deps.now });
+  registerConsentJobs(); // US3 T078: consent.dsr_due_reminders
 }

@@ -335,6 +335,27 @@ describe("002 tables fail closed (T008)", () => {
     ).rejects.toThrow(/permission denied/);
   });
 
+  it("T078: the platform list of organizations with due data requests runs only as app_job WITHOUT an organization context and returns IDs only", async () => {
+    const res = await appJob
+      .transaction()
+      .execute((trx) =>
+        sql<Record<string, unknown>>`select * from consent_platform_orgs_with_due_requests() as o`.execute(
+          trx,
+        ),
+      );
+    for (const row of res.rows) expect(Object.keys(row)).toEqual(["o"]);
+    await expect(
+      withDbContext(appJob, { organizationId: a.orgId, userId: null }, (trx) =>
+        sql`select consent_platform_orgs_with_due_requests()`.execute(trx),
+      ),
+    ).rejects.toThrow(/platform context required/);
+    await expect(
+      withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, (trx) =>
+        sql`select consent_platform_orgs_with_due_requests()`.execute(trx),
+      ),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it("a user-initiated job (app_job + signed activeRole) is subject to the same per-child RLS as the user", async () => {
     const asTeacher = { organizationId: a.orgId, userId: a.teacherAUserId, activeRole: "teacher" as const };
     const viaJob = await withDbContext(appJob, asTeacher, (trx) => countAll(trx, "student_profile_items"));

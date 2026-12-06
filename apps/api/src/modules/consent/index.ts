@@ -64,5 +64,6 @@ export {
   CONSENT_REMINDER_ACTOR,
   DSR_DUE_REMINDERS_JOB,
   enqueueDsrDueReminders,
+  enqueueDueDsrRemindersForAllOrgs,
   registerConsentJobs,
 } from "./jobs.ts";

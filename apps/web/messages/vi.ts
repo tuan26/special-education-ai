@@ -79,6 +79,7 @@ export const vi = {
       overview: "Tổng quan",
       branches: "Chi nhánh",
       students: "Học sinh",
+      dataRequests: "Yêu cầu dữ liệu",
       staff: "Nhân sự",
       schedule: "Lịch học",
       quality: "Chất lượng",
