@@ -9,7 +9,7 @@ import { inStudentTx, isoDate } from "../core/tx.ts";
 import { loadDomains } from "./development-profile.ts";
 import { listVerifiedForPlanning } from "./external-assessments.ts";
 import { loadPriorAssessments } from "./prior-assessments.ts";
-import { loadItems, toItemView } from "./profile-items.ts";
+import { visibleItemViews } from "./profile-items.ts";
 import { listSharedRecommendations } from "./shared-recommendations.ts";
 import { type Deps, iso } from "./tx.ts";
 
@@ -55,9 +55,7 @@ export async function getSpecialistOverview(deps: Deps, ctx: TenantContext, stud
       .where("s.id", "=", studentId)
       .executeTakeFirst();
     if (!s) throw NotFoundError();
-    const items = (await loadItems(trx, studentId))
-      .map((r) => toItemView(r, ctx))
-      .filter((v): v is ProfileItemView => v !== null);
+    const items = await visibleItemViews(trx, ctx, studentId, levels);
     const of = (kind: ProfileItemView["kind"]) => items.filter((i) => i.kind === kind);
     const c = completenessExpr(sql.val(studentId));
     const values = (await trx

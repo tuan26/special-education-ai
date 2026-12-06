@@ -971,7 +971,6 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "student_documents",
   "sensitive_access_sessions",
   "student_profile_items",
-  "student_profile_section_states",
   "development_profile_domains",
   "prior_educational_assessments",
   "record_revisions",

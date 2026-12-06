@@ -4,7 +4,7 @@ import {
   type ProfileItemKind,
   type ProfileItemView,
 } from "@sea/contracts";
-import type { Selectable, Transaction } from "kysely";
+import { type Selectable, sql, type Transaction } from "kysely";
 import type { DB, StudentProfileItemsTable } from "../../../db/types.ts";
 import { NotFoundError, ValidationError } from "../../../shared/errors.ts";
 import { newId } from "../../../shared/ids.ts";
@@ -146,14 +146,55 @@ export async function loadItems(
   return (await sel.execute()) as ItemRow[];
 }
 
-async function loadSections(trx: Transaction<DB>, studentId: string, rows: ItemRow[], levels: ReadonlySet<AccessLevel>) {
+/**
+ * FR-018c group 2: after an M2 withdrawal (or conflict) a safety note with health content that is not a confirmed
+ * essential-safety note is hidden from everyone except the owner and the follow-up handler (who keep S3M).
+ */
+export async function healthNotesHidden(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  studentId: string,
+  levels: ReadonlySet<AccessLevel>,
+): Promise<boolean> {
+  if (ctx.activeRole === "owner" || levels.has("S3M")) return false;
+  const r = await sql<{ s: string }>`select consent_purpose_state(${studentId}, 'M2_HEALTH_RECORD') as s`.execute(trx);
+  return ["withdrawn", "conflict"].includes(r.rows[0]?.s ?? "");
+}
+
+/** Items the caller may see, as views (RLS + consent review + FR-018c group 2), newest first. */
+export async function visibleItemViews(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  studentId: string,
+  levels: ReadonlySet<AccessLevel>,
+  q: { kind?: string | undefined; status?: "active" | "ended" | "all" | undefined } = {},
+): Promise<ProfileItemView[]> {
+  const hideHealth = await healthNotesHidden(trx, ctx, studentId, levels);
+  return (await loadItems(trx, studentId, q))
+    .filter(
+      (r) =>
+        !hideHealth ||
+        r.kind !== "safety_note" ||
+        !hasHealth(r.details) ||
+        (r.essential_safety && r.consent_review_status === "basis_confirmed"),
+    )
+    .map((r) => toItemView(r, ctx))
+    .filter((v): v is ProfileItemView => v !== null);
+}
+
+async function loadSections(
+  trx: Transaction<DB>,
+  studentId: string,
+  rows: ProfileItemView[],
+  levels: ReadonlySet<AccessLevel>,
+) {
   const stored = await trx
     .selectFrom("student_profile_section_states")
     .select(["section_code", "state"])
     .where("student_id", "=", studentId)
     .execute();
   const by = new Map(stored.map((s) => [s.section_code, s.state]));
-  const active = new Set(rows.filter((r) => r.status === "active").map((r) => SECTION_OF[r.kind as ProfileItemKind]));
+  const active = new Set(rows.filter((r) => r.status === "active").map((r) => SECTION_OF[r.kind]));
   return SECTIONS.filter((s) => s !== "family_priorities" || levels.has("S2F")).map((sectionCode) => {
     const saved = by.get(sectionCode);
     const state = active.has(sectionCode) ? "has_data" : saved && saved !== "has_data" ? saved : "no_data";
@@ -169,16 +210,14 @@ export async function listProfileItems(
 ) {
   const levels = await readLevels(deps, ctx, studentId);
   return inStudentTx(deps, ctx, async (trx) => {
-    const rows = await loadItems(trx, studentId, q);
-    const all = q.kind || q.status ? await loadItems(trx, studentId) : rows;
-    const visible = (list: ItemRow[]) => list.filter((r) => toItemView(r, ctx) !== null);
-    const items = rows.map((r) => toItemView(r, ctx)).filter((v): v is ProfileItemView => v !== null);
+    const items = await visibleItemViews(trx, ctx, studentId, levels, q);
+    const all = q.kind || q.status ? await visibleItemViews(trx, ctx, studentId, levels) : items;
     await recordStudentView(trx, ctx, { studentId, section: "profile_items", now: deps.clock.now() });
     const lead = ctx.activeRole === "specialist" && (await isLeadSpecialist(trx, ctx, studentId));
     const s2 = levels.has("S2");
     return {
       items,
-      sections: s2 ? await loadSections(trx, studentId, visible(all), levels) : [],
+      sections: s2 ? await loadSections(trx, studentId, all, levels) : [],
       permissions: {
         quickAdd: s2 && can(ctx, "profile.add_quick_items").allowed,
         editItems: s2 && can(ctx, "profile.edit_items").allowed,
