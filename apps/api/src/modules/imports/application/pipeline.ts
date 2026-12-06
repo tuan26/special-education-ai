@@ -505,10 +505,11 @@ export async function runApplyChunk(
     .limit(CHUNK_SIZE)
     .execute()) as ApplyRow[];
   const today = todayOf(deps.now());
+  const m1 = await m1Checkpoint(deps, ctx, rows);
   for (const row of rows) {
     await sql`savepoint import_row`.execute(trx);
     try {
-      await applyRow(deps, trx, ctx, batch.id, row, today, requestId);
+      await applyRow(deps, trx, ctx, batch.id, row, today, requestId, m1);
       await sql`release savepoint import_row`.execute(trx);
     } catch (e) {
       await sql`rollback to savepoint import_row`.execute(trx);
@@ -536,6 +537,40 @@ export async function runApplyChunk(
   return false;
 }
 
+/**
+ * FR-017b / FQ-3: fresh M1 read for every child that will receive S2 values in this chunk, taken right before the
+ * chunk writes anything. It runs BEFORE the chunk transaction takes the audit-chain lock: the gate opens its own
+ * transaction and records `consent.gate.denied`, which would otherwise wait on this job's lock (plan note).
+ * No cache: each chunk (≤ 100 rows, one transaction) reads again.
+ */
+async function m1Checkpoint(
+  deps: PipelineDeps,
+  ctx: TenantContext,
+  rows: ApplyRow[],
+): Promise<Map<string, boolean>> {
+  const out = new Map<string, boolean>();
+  for (const row of rows) {
+    const n = row.normalized as StagedRow | null;
+    if (row.status !== "duplicate" || row.decision !== "fill_empty" || !n?.profile?.length) continue;
+    const studentId = fillTarget(row);
+    if (!studentId || out.has(studentId)) continue;
+    try {
+      const cp = await openConsentCheckpoint(deps.db, ctx, studentId, ["M1_EDUCATION_RECORD"]);
+      await cp.assertStillAllowed();
+      out.set(studentId, true);
+    } catch (e) {
+      if (!(e instanceof ConsentWithdrawnDuringJobError)) throw e;
+      out.set(studentId, false);
+    }
+  }
+  return out;
+}
+
+const fillTarget = (row: ApplyRow) =>
+  (row.duplicate_candidates as DuplicateRef[]).find(
+    (d) => d.kind === "existing" && d.inScope && d.selected && d.studentId,
+  )?.studentId;
+
 async function applyRow(
   deps: PipelineDeps,
   trx: Transaction<DB>,
@@ -544,6 +579,7 @@ async function applyRow(
   row: ApplyRow,
   today: string,
   requestId: string,
+  m1: Map<string, boolean>,
 ): Promise<void> {
   const n = row.normalized as StagedRow | null;
   const rejected = [...((row.rejected_fields as RejectedField[]) ?? [])];
@@ -570,21 +606,13 @@ async function applyRow(
     );
     result = "created";
   } else {
-    const studentId = (row.duplicate_candidates as DuplicateRef[]).find(
-      (d) => d.kind === "existing" && d.inScope && d.selected && d.studentId,
-    )?.studentId;
+    const studentId = fillTarget(row);
     if (!studentId) throw new Error("fill_target_missing");
     let items: ImportProfileItem[] = [];
     if (n.profile?.length) {
-      try {
-        // FR-017b: fresh M1 read right before writing S2 for this child.
-        const cp = await openConsentCheckpoint(deps.db, ctx, studentId, ["M1_EDUCATION_RECORD"]);
-        await cp.assertStillAllowed();
+      if (m1.get(studentId) === true)
         items = n.profile.map((p) => ({ kind: p.kind, content: p.content, sourceCode: p.sourceCode }));
-      } catch (e) {
-        if (!(e instanceof ConsentWithdrawnDuringJobError)) throw e;
-        dropProfile("consent_withdrawn");
-      }
+      else dropProfile("consent_withdrawn");
     }
     const out = await importApi.fillEmptyFromImport(
       trx,
