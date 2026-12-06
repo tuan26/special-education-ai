@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { dbAs } from "../../support/db.ts";
 import { TEST_JOB_RING } from "../../support/http.ts";
 import { us1World, type Us1World } from "../../support/us1.ts";
-import { enqueueDraftPurge } from "../../../src/modules/students/index.ts";
+import { uuidv7 } from "uuidv7";
+import { createOrg } from "../../support/fixtures.ts";
+import { enqueuePlatformJob } from "../../../src/modules/platform/index.ts";
+import { enqueueDraftPurge, PURGE_DRAFTS_DAILY_JOB } from "../../../src/modules/students/index.ts";
 
 // T044 (FR-082a): server drafts are visible to their creator only, never get a student code, and are purged by the
 // `students.purge_drafts` job 7 days after the last change.
@@ -98,5 +101,57 @@ describe("student drafts", () => {
       .where("id", "in", [old, fresh])
       .execute();
     expect(left.map((r) => r.id)).toEqual([fresh]);
+  });
+
+  it("daily platform job (T050) purges expired drafts of EVERY organization through the definer function", async () => {
+    const other = await createOrg(admin, "NhapKhac");
+    const draft = (orgId: string, userId: string, expired: boolean) => ({
+      id: uuidv7(),
+      organization_id: orgId,
+      created_by: userId,
+      payload: JSON.stringify({ fullName: "Nháp (GIẢ LẬP)" }),
+      expires_at: new Date(Date.now() + (expired ? -60_000 : 86400_000)),
+    });
+    const rows = [
+      draft(w.org.orgId, w.org.managerAUserId, true),
+      draft(w.org.orgId, w.org.managerAUserId, false),
+      draft(other.orgId, other.ownerUserId, true),
+      draft(other.orgId, other.ownerUserId, false),
+    ];
+    await admin.insertInto("student_profile_drafts").values(rows).execute();
+    const r = await enqueuePlatformJob(
+      w.env.queue,
+      TEST_JOB_RING,
+      "scheduler",
+      PURGE_DRAFTS_DAILY_JOB,
+      {},
+      {
+        idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
+      },
+    );
+    expect(r.deduplicated).toBe(false);
+    // Same day again → deduplicated (one run per day across workers).
+    const again = await enqueuePlatformJob(
+      w.env.queue,
+      TEST_JOB_RING,
+      "scheduler",
+      PURGE_DRAFTS_DAILY_JOB,
+      {},
+      {
+        idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
+      },
+    );
+    expect(again.deduplicated).toBe(true);
+    expect(await w.env.drain()).toEqual([{ status: "done" }]);
+    const left = await admin
+      .selectFrom("student_profile_drafts")
+      .select("id")
+      .where(
+        "id",
+        "in",
+        rows.map((x) => x.id),
+      )
+      .execute();
+    expect(left.map((x) => x.id).sort()).toEqual([rows[1]!.id, rows[3]!.id].sort());
   });
 });

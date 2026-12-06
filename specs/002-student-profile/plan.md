@@ -386,6 +386,36 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `app_owner` sở hữu, chỉ gọi từ runbook có yêu cầu dữ liệu (FR-018a) đã duyệt; guard cho phép DELETE/UPDATE-xóa-nội-dung khi
     biến phiên giao dịch cục bộ do chính hàm đó đặt; thay nội dung bằng dấu "đã xóa theo yêu cầu <id>" (giữ khung dấu vết: ai, khi
     nào, loại), audit `student.erased` chỉ với mã. Chưa triển khai trong đợt 2c.
+- (Triển khai Lane A đợt 2 — T050, US2 T059–T067, 2026-12-06)
+  - **T050 — lịch dọn nháp hằng ngày:** job **nền tảng** `students.purge_drafts_daily` (không tổ chức, actor `scheduler`,
+    `app_job`), worker xếp hàng mỗi giờ với khóa idempotent theo ngày (cùng cơ chế `audit.verify_chain`, vì pg-boss schedule bị
+    tắt do role runtime không có quyền DDL) → chạy một lần/ngày dù nhiều worker. Job chỉ gọi hàm `SECURITY DEFINER` hẹp
+    `students_platform_purge_drafts()` (migration 0022): chỉ `app_job`, **bắt buộc không có** ngữ cảnh tổ chức, lặp qua từng tổ
+    chức xóa nháp `expires_at < now()`, trả về số lượng (không ID, không nội dung). Job tenant `students.purge_drafts` giữ lại để
+    chạy theo yêu cầu cho một tổ chức. Chọn một hàm lặp thay vì job nền tảng xếp N job tenant vì handler không có hàng đợi trong
+    ngữ cảnh và việc xóa nháp không cần ngữ cảnh người dùng. Test: `drafts.test.ts` (2 tổ chức, trùng ngày bị bỏ),
+    `rls-fail-closed.test.ts` (`app_user` bị từ chối, `app_job` có ngữ cảnh tổ chức bị từ chối).
+  - **T063 — thẻ trẻ (`GET /students/{id}/teacher-card`):** cần `student.read_minimal` + S0 (không có → 404 + audit như trẻ
+    ngoài phạm vi). Phần hồ sơ cần S2 **và** `profile.read`; người chỉ có S0 (chuyên gia phạm vi chi nhánh chưa phân công, HC,
+    hoặc khi M1 bị rút) nhận `profileVisible: false`, danh sách rỗng, vẫn thấy người phụ trách — để tab Tổng quan không lỗi
+    và giao diện nói rõ "chỉ xem được thông tin cơ bản" thay vì "Chưa có thông tin". Nội dung theo FQ-1: lưu ý an toàn (tất cả,
+    thiết yếu trước), 3 sở thích ("rất thích" trước rồi mới nhất), 3 điểm mạnh, 3 động lực, 3 cách hỗ trợ hữu ích, 3 hoạt
+    động/phương pháp đã áp dụng (+ `counts` tổng số), nhu cầu hỗ trợ đang áp dụng (tất cả, trần 20), lĩnh vực phát triển có
+    thông tin (`does_well`/`difficulties`, không `current_description`), tối đa 3 khuyến nghị đã chia sẻ chưa thu hồi (không
+    `source`), người phụ trách, tên liên hệ chính (GV qua `students_teacher_contact`; người có S1 đọc trực tiếp dưới RLS) + cờ
+    "Hạn chế". Không truy vấn S2F (lọc thêm `sensitivity = 'S2'`), S1 khác, S3M/S3; mục `needs_review`/`closed_hidden` (FR-018c)
+    không lên thẻ. Audit gộp `student.section.viewed` mục `teacher_card`. "Thêm ghi nhận nhanh" (FR-083) thuộc lane C (mục hồ
+    sơ), chưa có nút. Danh sách "Học sinh" của GV dùng `POST /students/search` (RLS đã giới hạn trẻ được phân công);
+    `GET /me/students` dành cho 005.
+  - **Thẻ trẻ ở 360 px (FR-083 "một màn hình"):** trên điện thoại 360x740, lưu ý an toàn + **3 mục quan trọng nhất** (sở thích
+    đầu, điểm mạnh đầu, nhu cầu hỗ trợ đầu — khối "Điều quan trọng nhất", chỉ hiện dưới `sm`) phải nằm trọn trên màn hình đầu,
+    tính tới mép trên thanh điều hướng dưới (~675 px); các phần đầy đủ (có nguồn) nằm tiếp theo và được cuộn. Để đạt: nhãn
+    nguồn của lưu ý an toàn nằm cùng dòng khi đủ chỗ, giảm padding thẻ trên điện thoại, ghi chú "Bản thử giao diện" (chỉ bản
+    giả lập) chuyển xuống cuối trang chi tiết, câu cảnh báo "Hạn chế" rút gọn. Kiểm bằng `stub-teacher-card.spec.ts` với trẻ
+    mẫu có 2 lưu ý an toàn + cảnh báo "Hạn chế". **Giới hạn:** 3 lưu ý an toàn dài + cảnh báo "Hạn chế" có thể đẩy khối "Điều
+    quan trọng nhất" xuống dưới mép (bản production không có ghi chú giả lập nên dư ~57 px); đo lại ở kiểm chứng 7 chi nhánh.
+  - **T065 web:** `listAssignments` gọi `?includeEnded=true` (Chủ TT/QL thấy lịch sử, vai trò khác vẫn chỉ hiệu lực);
+    phản hồi phân công/người có thể phân công/thẻ trẻ được kiểm bằng schema Zod của `packages/contracts`.
 
 ## Rủi ro và cách giảm thiểu
 

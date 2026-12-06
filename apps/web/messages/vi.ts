@@ -1198,11 +1198,17 @@ export const vi = {
       recommendationsTitle: "Khuyến nghị chuyên gia đã chia sẻ",
       recommendationFrom: "Theo {facility}, ngày {date}",
       contactTitle: "Liên hệ gia đình",
-      restrictedContact: "Có người không được nhận thông tin về trẻ. Hỏi quản lý trước khi trao đổi.",
+      restrictedContact: "Có người bị hạn chế nhận tin về trẻ — hỏi quản lý trước khi trao đổi.",
       empty: "Chưa có thông tin",
       quickAdd: "Thêm ghi nhận nhanh",
       veryMuch: "rất thích",
       usedAsReward: "dùng làm phần thưởng",
+      more: "và {count} mục khác ở tab Điểm mạnh và nhu cầu hỗ trợ",
+      domainsTitle: "Hồ sơ phát triển",
+      keyItemsTitle: "Điều quan trọng nhất",
+      domainsNone: "Chưa có lĩnh vực nào được ghi nhận.",
+      profileHidden:
+        "Bạn chỉ xem được thông tin cơ bản của trẻ này. Hồ sơ dạy học chỉ hiện với người được phân công phụ trách (hoặc khi gia đình chưa đồng ý mục đích Hồ sơ giáo dục).",
     },
     specialist: {
       title: "Góc nhìn chuyên gia",

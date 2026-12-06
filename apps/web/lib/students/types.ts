@@ -215,6 +215,20 @@ export interface TeacherCard {
   /** Primary contact for teachers (`GET /students/{id}/guardians` teacher view). */
   primaryContactName?: string;
   hasRestrictedGuardian?: boolean;
+  /**
+   * false = the caller sees the child (S0) but not the profile (no S2): lists are empty and the card says why instead
+   * of "Chưa có thông tin". Absent = visible (prototype data).
+   */
+  profileVisible?: boolean;
+  /** FQ-1: development domains that have information (task-relevant development profile). */
+  developmentDomains?: Pick<
+    DevelopmentDomain,
+    "domainCode" | "dataState" | "doesWell" | "difficulties" | "sourceCode" | "recordedOn"
+  >[];
+  /** Totals behind the top-3 lists ("+N mục khác"). */
+  counts?: Partial<
+    Record<"interests" | "strengths" | "motivators" | "helpfulSupports" | "appliedApproaches", number>
+  >;
 }
 
 export interface DevelopmentDomain {
