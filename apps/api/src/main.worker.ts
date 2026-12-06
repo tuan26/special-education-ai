@@ -22,6 +22,7 @@ import {
   SCAN_JOB,
 } from "./modules/platform/index.ts";
 import { createLogger } from "./shared/logger.ts";
+import { PURGE_DRAFTS_DAILY_JOB } from "./modules/students/index.ts";
 import { registerFeature002 } from "./startup.ts";
 
 /**
@@ -81,6 +82,8 @@ const schedule = (name: string, period: "day" | "hour") => {
 };
 schedule("audit.verify_chain", "day");
 schedule("ops.error_alert", "hour");
+// 002 T050 / FR-082a: expired server drafts of every organization (platform job, migration 0022).
+schedule(PURGE_DRAFTS_DAILY_JOB, "day");
 
 const shutdown = async () => {
   await boss.stop({ graceful: true });
