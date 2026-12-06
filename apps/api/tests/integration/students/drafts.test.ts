@@ -119,14 +119,28 @@ describe("student drafts", () => {
       draft(other.orgId, other.ownerUserId, false),
     ];
     await admin.insertInto("student_profile_drafts").values(rows).execute();
-    const r = await enqueuePlatformJob(w.env.queue, TEST_JOB_RING, "scheduler", PURGE_DRAFTS_DAILY_JOB, {}, {
-      idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
-    });
+    const r = await enqueuePlatformJob(
+      w.env.queue,
+      TEST_JOB_RING,
+      "scheduler",
+      PURGE_DRAFTS_DAILY_JOB,
+      {},
+      {
+        idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
+      },
+    );
     expect(r.deduplicated).toBe(false);
     // Same day again → deduplicated (one run per day across workers).
-    const again = await enqueuePlatformJob(w.env.queue, TEST_JOB_RING, "scheduler", PURGE_DRAFTS_DAILY_JOB, {}, {
-      idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
-    });
+    const again = await enqueuePlatformJob(
+      w.env.queue,
+      TEST_JOB_RING,
+      "scheduler",
+      PURGE_DRAFTS_DAILY_JOB,
+      {},
+      {
+        idempotencyKey: `${PURGE_DRAFTS_DAILY_JOB}:2026-12-10`,
+      },
+    );
     expect(again.deduplicated).toBe(true);
     expect(await w.env.drain()).toEqual([{ status: "done" }]);
     const left = await admin
