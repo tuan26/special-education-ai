@@ -18,8 +18,13 @@ export interface Us7World extends Us1World {
   drain(): Promise<void>;
 }
 
-export async function us7World(admin: Kysely<DB>, appDb: Kysely<DB>, label: string): Promise<Us7World> {
-  const w = await us1World(admin, appDb, label);
+export async function us7World(
+  admin: Kysely<DB>,
+  appDb: Kysely<DB>,
+  label: string,
+  opts: { logDestination?: NodeJS.WritableStream } = {},
+): Promise<Us7World> {
+  const w = await us1World(admin, appDb, label, opts);
   await admin.updateTable("branches").set({ name: "Chi nhánh 1" }).where("id", "=", w.org.branchA).execute();
   await admin.updateTable("branches").set({ name: "Chi nhánh 2" }).where("id", "=", w.org.branchB).execute();
   const now = () => w.env.clock.now();

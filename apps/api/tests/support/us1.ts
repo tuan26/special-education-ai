@@ -27,12 +27,17 @@ export type Us1Role =
   | "freeSpecialist"
   | "parent";
 
-export async function us1World(admin: Kysely<DB>, appDb: Kysely<DB>, label: string): Promise<Us1World> {
+export async function us1World(
+  admin: Kysely<DB>,
+  appDb: Kysely<DB>,
+  label: string,
+  opts: { logDestination?: NodeJS.WritableStream } = {},
+): Promise<Us1World> {
   const org = await createOrg(admin, label);
   const staff = await createStaff(admin, org, label);
   // Same startup wiring as the API process (access provider, consent directory, student jobs).
   registerStudentsModule({ db: appDb });
-  const env = await createTestApp(appDb);
+  const env = await createTestApp(appDb, undefined, opts);
   const users: Record<Us1Role, string> = {
     owner: org.ownerUserId,
     managerA: org.managerAUserId,
