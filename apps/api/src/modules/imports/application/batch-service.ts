@@ -682,9 +682,19 @@ export async function editRow(
       cells,
       row.has_formula,
     );
+    await bumpVersion(trx, id);
     await recordAudit(trx, audit(ctx, meta, "import.row_edited", id, { rowNumber }));
   });
   return getRow(deps, ctx, id, rowNumber);
+}
+
+/** Any change to the preview invalidates a confirmation prepared on the previous version (optimistic lock). */
+async function bumpVersion(trx: Transaction<DB>, id: string) {
+  await trx
+    .updateTable("import_batches")
+    .set({ version: sql`version + 1` })
+    .where("id", "=", id)
+    .execute();
 }
 
 async function getRow(deps: Deps, ctx: TenantContext, id: string, rowNumber: number) {
@@ -727,6 +737,7 @@ export async function decideRow(
       .set({ decision: body.decision, duplicate_candidates: JSON.stringify(candidates) })
       .where("id", "=", row.id)
       .execute();
+    await bumpVersion(trx, id);
   });
   return getRow(deps, ctx, id, rowNumber);
 }
