@@ -72,7 +72,10 @@
           "role_required",
           "lead_exists",
           "relationship_not_verified",
-          "method_locked"
+          "method_locked",
+          "file_rejected",
+          "branch_locked",
+          "undo_expired"
         ]
       },
       "HealthResponse": {
@@ -3454,6 +3457,1897 @@
           }
         },
         "required": ["recordId", "followupRequestId", "followupRequestIds", "states"],
+        "additionalProperties": false
+      },
+      "ConfirmImportRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["version"],
+        "additionalProperties": false
+      },
+      "ConfirmMappingRequest": {
+        "type": "object",
+        "properties": {
+          "mapping": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 500
+                },
+                "field": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "student.fullName",
+                    "student.lastName",
+                    "student.givenName",
+                    "student.preferredName",
+                    "student.dateOfBirth",
+                    "student.gender",
+                    "student.homeLanguage",
+                    "enrollment.branch",
+                    "enrollment.startsOn",
+                    "guardian.fullName",
+                    "guardian.phone",
+                    "guardian.email",
+                    "guardian.relation",
+                    "guardian.nameAndPhone",
+                    "profile.strength",
+                    "profile.interest",
+                    "profile.supportNeed"
+                  ]
+                }
+              },
+              "required": ["index", "field"],
+              "additionalProperties": false
+            }
+          },
+          "dateFormat": {
+            "default": "dmy",
+            "type": "string",
+            "enum": ["dmy", "ymd", "mdy", "auto"]
+          },
+          "s2SourceCodes": {
+            "default": {},
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "N2_EDUCATIONAL_ASSESSMENT",
+                "N3_TEACHER_OBSERVATION",
+                "N4_PARENT_REPORTED",
+                "N5_SPECIALIST_JUDGEMENT"
+              ]
+            }
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "saveAsTemplate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": ["mapping", "dateFormat", "s2SourceCodes"],
+        "additionalProperties": false
+      },
+      "CreateImportResponse": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["checking"]
+          }
+        },
+        "required": ["batchId", "status"],
+        "additionalProperties": false
+      },
+      "CreateMappingTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "mapping": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "field": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "student.fullName",
+                        "student.lastName",
+                        "student.givenName",
+                        "student.preferredName",
+                        "student.dateOfBirth",
+                        "student.gender",
+                        "student.homeLanguage",
+                        "enrollment.branch",
+                        "enrollment.startsOn",
+                        "guardian.fullName",
+                        "guardian.phone",
+                        "guardian.email",
+                        "guardian.relation",
+                        "guardian.nameAndPhone",
+                        "profile.strength",
+                        "profile.interest",
+                        "profile.supportNeed"
+                      ]
+                    }
+                  },
+                  "required": ["header", "field"],
+                  "additionalProperties": false
+                }
+              },
+              "dateFormat": {
+                "type": "string",
+                "enum": ["dmy", "ymd", "mdy", "auto"]
+              },
+              "s2SourceCodes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT"
+                  ]
+                }
+              }
+            },
+            "required": ["columns", "dateFormat", "s2SourceCodes"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["name", "mapping"],
+        "additionalProperties": false
+      },
+      "EditRowRequest": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        },
+        "required": ["values"],
+        "additionalProperties": false
+      },
+      "ImportBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "ready_for_review",
+              "importing",
+              "completed",
+              "partially_completed",
+              "failed",
+              "cancelled",
+              "undone"
+            ]
+          },
+          "fileFormat": {
+            "type": "string",
+            "enum": ["xlsx", "csv"]
+          },
+          "sheetName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "csvEncoding": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["utf-8", "windows-1258"]
+          },
+          "csvDelimiter": {
+            "nullable": true,
+            "type": "string",
+            "enum": [",", ";", "\t"]
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "warning": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "duplicate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "created": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rejectedFields": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "valid",
+              "warning",
+              "error",
+              "duplicate",
+              "created",
+              "filled",
+              "skipped",
+              "failed",
+              "rejectedFields"
+            ],
+            "additionalProperties": false
+          },
+          "failureCode": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "file_too_large",
+              "file_empty",
+              "file_rejected_macro",
+              "file_rejected_format",
+              "zip_limits",
+              "unreadable",
+              "malware",
+              "scan_failed",
+              "too_many_rows",
+              "no_header",
+              "sheet_not_found",
+              "real_data_locked"
+            ]
+          },
+          "failureMessage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mappingConfirmed": {
+            "type": "boolean"
+          },
+          "hasExternalLinks": {
+            "type": "boolean"
+          },
+          "previousImport": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "batchId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "completedAt": {
+                "type": "string"
+              }
+            },
+            "required": ["batchId", "completedAt"],
+            "additionalProperties": false
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "confirmedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "completedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "undoDeadline": {
+            "nullable": true,
+            "type": "string"
+          },
+          "undoneAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "canUndo": {
+            "type": "boolean"
+          },
+          "createdByMe": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "fileFormat",
+          "sheetName",
+          "csvEncoding",
+          "csvDelimiter",
+          "rowCount",
+          "counts",
+          "failureCode",
+          "failureMessage",
+          "mappingConfirmed",
+          "hasExternalLinks",
+          "previousImport",
+          "createdAt",
+          "confirmedAt",
+          "completedAt",
+          "undoDeadline",
+          "undoneAt",
+          "canUndo",
+          "createdByMe",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ImportBatchList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "checking",
+                    "ready_for_review",
+                    "importing",
+                    "completed",
+                    "partially_completed",
+                    "failed",
+                    "cancelled",
+                    "undone"
+                  ]
+                },
+                "fileFormat": {
+                  "type": "string",
+                  "enum": ["xlsx", "csv"]
+                },
+                "sheetName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "csvEncoding": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": ["utf-8", "windows-1258"]
+                },
+                "csvDelimiter": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [",", ";", "\t"]
+                },
+                "rowCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "valid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "warning": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "error": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "duplicate": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "created": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "filled": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "skipped": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "rejectedFields": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "valid",
+                    "warning",
+                    "error",
+                    "duplicate",
+                    "created",
+                    "filled",
+                    "skipped",
+                    "failed",
+                    "rejectedFields"
+                  ],
+                  "additionalProperties": false
+                },
+                "failureCode": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "file_too_large",
+                    "file_empty",
+                    "file_rejected_macro",
+                    "file_rejected_format",
+                    "zip_limits",
+                    "unreadable",
+                    "malware",
+                    "scan_failed",
+                    "too_many_rows",
+                    "no_header",
+                    "sheet_not_found",
+                    "real_data_locked"
+                  ]
+                },
+                "failureMessage": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "mappingConfirmed": {
+                  "type": "boolean"
+                },
+                "hasExternalLinks": {
+                  "type": "boolean"
+                },
+                "previousImport": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "completedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["batchId", "completedAt"],
+                  "additionalProperties": false
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "confirmedAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "completedAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "undoDeadline": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "undoneAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "canUndo": {
+                  "type": "boolean"
+                },
+                "createdByMe": {
+                  "type": "boolean"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "fileFormat",
+                "sheetName",
+                "csvEncoding",
+                "csvDelimiter",
+                "rowCount",
+                "counts",
+                "failureCode",
+                "failureMessage",
+                "mappingConfirmed",
+                "hasExternalLinks",
+                "previousImport",
+                "createdAt",
+                "confirmedAt",
+                "completedAt",
+                "undoDeadline",
+                "undoneAt",
+                "canUndo",
+                "createdByMe",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "ImportBatchStatus": {
+        "type": "string",
+        "enum": [
+          "checking",
+          "ready_for_review",
+          "importing",
+          "completed",
+          "partially_completed",
+          "failed",
+          "cancelled",
+          "undone"
+        ]
+      },
+      "ImportColumn": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "header": {
+            "type": "string"
+          },
+          "field": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "student.fullName",
+              "student.lastName",
+              "student.givenName",
+              "student.preferredName",
+              "student.dateOfBirth",
+              "student.gender",
+              "student.homeLanguage",
+              "enrollment.branch",
+              "enrollment.startsOn",
+              "guardian.fullName",
+              "guardian.phone",
+              "guardian.email",
+              "guardian.relation",
+              "guardian.nameAndPhone",
+              "profile.strength",
+              "profile.interest",
+              "profile.supportNeed"
+            ]
+          }
+        },
+        "required": ["index", "header", "field"],
+        "additionalProperties": false
+      },
+      "ImportCounts": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "warning": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "error": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "duplicate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "created": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "filled": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rejectedFields": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "valid",
+          "warning",
+          "error",
+          "duplicate",
+          "created",
+          "filled",
+          "skipped",
+          "failed",
+          "rejectedFields"
+        ],
+        "additionalProperties": false
+      },
+      "ImportCsvDelimiter": {
+        "type": "string",
+        "enum": [",", ";", "\t"]
+      },
+      "ImportCsvEncoding": {
+        "type": "string",
+        "enum": ["utf-8", "windows-1258"]
+      },
+      "ImportDateFormat": {
+        "type": "string",
+        "enum": ["dmy", "ymd", "mdy", "auto"]
+      },
+      "ImportDecision": {
+        "type": "string",
+        "enum": ["skip", "fill_empty", "create_new"]
+      },
+      "ImportDuplicateCandidate": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["existing", "in_file"]
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentCode": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "inScope": {
+            "type": "boolean"
+          },
+          "rowNumber": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["kind", "inScope"],
+        "additionalProperties": false
+      },
+      "ImportFailureCode": {
+        "type": "string",
+        "enum": [
+          "file_too_large",
+          "file_empty",
+          "file_rejected_macro",
+          "file_rejected_format",
+          "zip_limits",
+          "unreadable",
+          "malware",
+          "scan_failed",
+          "too_many_rows",
+          "no_header",
+          "sheet_not_found",
+          "real_data_locked"
+        ]
+      },
+      "ImportField": {
+        "type": "string",
+        "enum": [
+          "student.fullName",
+          "student.lastName",
+          "student.givenName",
+          "student.preferredName",
+          "student.dateOfBirth",
+          "student.gender",
+          "student.homeLanguage",
+          "enrollment.branch",
+          "enrollment.startsOn",
+          "guardian.fullName",
+          "guardian.phone",
+          "guardian.email",
+          "guardian.relation",
+          "guardian.nameAndPhone",
+          "profile.strength",
+          "profile.interest",
+          "profile.supportNeed"
+        ]
+      },
+      "ImportFileRejectedProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "number",
+            "enum": [422]
+          },
+          "code": {
+            "type": "string",
+            "enum": ["file_rejected"]
+          },
+          "errors": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "enum": ["file"]
+                },
+                "message": {
+                  "type": "string",
+                  "enum": [
+                    "file_too_large",
+                    "file_empty",
+                    "file_rejected_macro",
+                    "file_rejected_format",
+                    "zip_limits",
+                    "unreadable",
+                    "malware",
+                    "scan_failed",
+                    "too_many_rows",
+                    "no_header",
+                    "sheet_not_found",
+                    "real_data_locked"
+                  ]
+                }
+              },
+              "required": ["path", "message"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["type", "title", "status", "code", "errors"],
+        "additionalProperties": false
+      },
+      "ImportMappingTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mapping": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "field": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "student.fullName",
+                        "student.lastName",
+                        "student.givenName",
+                        "student.preferredName",
+                        "student.dateOfBirth",
+                        "student.gender",
+                        "student.homeLanguage",
+                        "enrollment.branch",
+                        "enrollment.startsOn",
+                        "guardian.fullName",
+                        "guardian.phone",
+                        "guardian.email",
+                        "guardian.relation",
+                        "guardian.nameAndPhone",
+                        "profile.strength",
+                        "profile.interest",
+                        "profile.supportNeed"
+                      ]
+                    }
+                  },
+                  "required": ["header", "field"],
+                  "additionalProperties": false
+                }
+              },
+              "dateFormat": {
+                "type": "string",
+                "enum": ["dmy", "ymd", "mdy", "auto"]
+              },
+              "s2SourceCodes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT"
+                  ]
+                }
+              }
+            },
+            "required": ["columns", "dateFormat", "s2SourceCodes"],
+            "additionalProperties": false
+          },
+          "createdByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "name", "mapping", "createdByMe"],
+        "additionalProperties": false
+      },
+      "ImportMappingTemplateList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "header": {
+                            "type": "string"
+                          },
+                          "field": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "student.fullName",
+                              "student.lastName",
+                              "student.givenName",
+                              "student.preferredName",
+                              "student.dateOfBirth",
+                              "student.gender",
+                              "student.homeLanguage",
+                              "enrollment.branch",
+                              "enrollment.startsOn",
+                              "guardian.fullName",
+                              "guardian.phone",
+                              "guardian.email",
+                              "guardian.relation",
+                              "guardian.nameAndPhone",
+                              "profile.strength",
+                              "profile.interest",
+                              "profile.supportNeed"
+                            ]
+                          }
+                        },
+                        "required": ["header", "field"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "dateFormat": {
+                      "type": "string",
+                      "enum": ["dmy", "ymd", "mdy", "auto"]
+                    },
+                    "s2SourceCodes": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": [
+                          "N2_EDUCATIONAL_ASSESSMENT",
+                          "N3_TEACHER_OBSERVATION",
+                          "N4_PARENT_REPORTED",
+                          "N5_SPECIALIST_JUDGEMENT"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["columns", "dateFormat", "s2SourceCodes"],
+                  "additionalProperties": false
+                },
+                "createdByMe": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "name", "mapping", "createdByMe"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "ImportRejectedField": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "columnHeader": {
+            "nullable": true,
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["consent_missing", "consent_withdrawn"]
+          },
+          "messageVi": {
+            "type": "string"
+          }
+        },
+        "required": ["column", "columnHeader", "field", "reason", "messageVi"],
+        "additionalProperties": false
+      },
+      "ImportRejectionCode": {
+        "type": "string",
+        "enum": ["consent_missing", "consent_withdrawn"]
+      },
+      "ImportResult": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "ready_for_review",
+              "importing",
+              "completed",
+              "partially_completed",
+              "failed",
+              "cancelled",
+              "undone"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "warning": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "duplicate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "created": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rejectedFields": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "valid",
+              "warning",
+              "error",
+              "duplicate",
+              "created",
+              "filled",
+              "skipped",
+              "failed",
+              "rejectedFields"
+            ],
+            "additionalProperties": false
+          },
+          "rejectedFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "column": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "columnHeader": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string",
+                  "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["consent_missing", "consent_withdrawn"]
+                }
+              },
+              "required": ["rowNumber", "column", "columnHeader", "field", "reason"],
+              "additionalProperties": false
+            }
+          },
+          "failedRows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "messageVi": {
+                  "type": "string"
+                }
+              },
+              "required": ["rowNumber", "messageVi"],
+              "additionalProperties": false
+            }
+          },
+          "manualUndo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "studentId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["rowNumber", "studentId", "reasons"],
+              "additionalProperties": false
+            }
+          },
+          "undoDeadline": {
+            "nullable": true,
+            "type": "string"
+          },
+          "guidanceVi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "batchId",
+          "status",
+          "counts",
+          "rejectedFields",
+          "failedRows",
+          "manualUndo",
+          "undoDeadline",
+          "guidanceVi"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": ["valid", "warning", "error", "duplicate"]
+          },
+          "cells": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "columnHeader": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "student.fullName",
+                    "student.lastName",
+                    "student.givenName",
+                    "student.preferredName",
+                    "student.dateOfBirth",
+                    "student.gender",
+                    "student.homeLanguage",
+                    "enrollment.branch",
+                    "enrollment.startsOn",
+                    "guardian.fullName",
+                    "guardian.phone",
+                    "guardian.email",
+                    "guardian.relation",
+                    "guardian.nameAndPhone",
+                    "profile.strength",
+                    "profile.interest",
+                    "profile.supportNeed"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["error", "warning"]
+                },
+                "messageVi": {
+                  "type": "string"
+                }
+              },
+              "required": ["column", "columnHeader", "code", "severity", "messageVi"],
+              "additionalProperties": false
+            }
+          },
+          "rejectedFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "columnHeader": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string",
+                  "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["consent_missing", "consent_withdrawn"]
+                },
+                "messageVi": {
+                  "type": "string"
+                }
+              },
+              "required": ["column", "columnHeader", "field", "reason", "messageVi"],
+              "additionalProperties": false
+            }
+          },
+          "hasFormula": {
+            "type": "boolean"
+          },
+          "duplicateCandidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["existing", "in_file"]
+                },
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "studentCode": {
+                  "type": "string"
+                },
+                "branchName": {
+                  "type": "string"
+                },
+                "inScope": {
+                  "type": "boolean"
+                },
+                "rowNumber": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["kind", "inScope"],
+              "additionalProperties": false
+            }
+          },
+          "decision": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["skip", "fill_empty", "create_new"]
+          },
+          "targetStudentId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "result": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["created", "filled", "skipped", "failed"]
+          },
+          "appliedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "rowNumber",
+          "status",
+          "cells",
+          "issues",
+          "rejectedFields",
+          "hasFormula",
+          "duplicateCandidates",
+          "decision",
+          "targetStudentId",
+          "result",
+          "appliedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ImportRowIssue": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "columnHeader": {
+            "nullable": true,
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "student.fullName",
+              "student.lastName",
+              "student.givenName",
+              "student.preferredName",
+              "student.dateOfBirth",
+              "student.gender",
+              "student.homeLanguage",
+              "enrollment.branch",
+              "enrollment.startsOn",
+              "guardian.fullName",
+              "guardian.phone",
+              "guardian.email",
+              "guardian.relation",
+              "guardian.nameAndPhone",
+              "profile.strength",
+              "profile.interest",
+              "profile.supportNeed"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["error", "warning"]
+          },
+          "messageVi": {
+            "type": "string"
+          }
+        },
+        "required": ["column", "columnHeader", "code", "severity", "messageVi"],
+        "additionalProperties": false
+      },
+      "ImportRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["valid", "warning", "error", "duplicate"]
+                },
+                "cells": {
+                  "nullable": true,
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "column": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "columnHeader": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "student.fullName",
+                          "student.lastName",
+                          "student.givenName",
+                          "student.preferredName",
+                          "student.dateOfBirth",
+                          "student.gender",
+                          "student.homeLanguage",
+                          "enrollment.branch",
+                          "enrollment.startsOn",
+                          "guardian.fullName",
+                          "guardian.phone",
+                          "guardian.email",
+                          "guardian.relation",
+                          "guardian.nameAndPhone",
+                          "profile.strength",
+                          "profile.interest",
+                          "profile.supportNeed"
+                        ]
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": ["error", "warning"]
+                      },
+                      "messageVi": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["column", "columnHeader", "code", "severity", "messageVi"],
+                    "additionalProperties": false
+                  }
+                },
+                "rejectedFields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "column": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "columnHeader": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": ["consent_missing", "consent_withdrawn"]
+                      },
+                      "messageVi": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["column", "columnHeader", "field", "reason", "messageVi"],
+                    "additionalProperties": false
+                  }
+                },
+                "hasFormula": {
+                  "type": "boolean"
+                },
+                "duplicateCandidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["existing", "in_file"]
+                      },
+                      "studentId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "studentCode": {
+                        "type": "string"
+                      },
+                      "branchName": {
+                        "type": "string"
+                      },
+                      "inScope": {
+                        "type": "boolean"
+                      },
+                      "rowNumber": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": ["kind", "inScope"],
+                    "additionalProperties": false
+                  }
+                },
+                "decision": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": ["skip", "fill_empty", "create_new"]
+                },
+                "targetStudentId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "result": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": ["created", "filled", "skipped", "failed"]
+                },
+                "appliedAt": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rowNumber",
+                "status",
+                "cells",
+                "issues",
+                "rejectedFields",
+                "hasFormula",
+                "duplicateCandidates",
+                "decision",
+                "targetStudentId",
+                "result",
+                "appliedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "ImportRowResult": {
+        "type": "string",
+        "enum": ["created", "filled", "skipped", "failed"]
+      },
+      "ImportRowStatus": {
+        "type": "string",
+        "enum": ["valid", "warning", "error", "duplicate"]
+      },
+      "ImportRowsQuery": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["valid", "warning", "error", "duplicate"]
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": ["limit"],
+        "additionalProperties": false
+      },
+      "ImportS2Field": {
+        "type": "string",
+        "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
+      },
+      "ImportS2SourceCode": {
+        "type": "string",
+        "enum": [
+          "N2_EDUCATIONAL_ASSESSMENT",
+          "N3_TEACHER_OBSERVATION",
+          "N4_PARENT_REPORTED",
+          "N5_SPECIALIST_JUDGEMENT"
+        ]
+      },
+      "ImportSheets": {
+        "type": "object",
+        "properties": {
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selected": {
+            "nullable": true,
+            "type": "string"
+          },
+          "csvEncoding": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["utf-8", "windows-1258"]
+          },
+          "csvDelimiter": {
+            "nullable": true,
+            "type": "string",
+            "enum": [",", ";", "\t"]
+          }
+        },
+        "required": ["sheets", "selected", "csvEncoding", "csvDelimiter"],
+        "additionalProperties": false
+      },
+      "MappingSuggestion": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "header": {
+                  "type": "string"
+                },
+                "field": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "student.fullName",
+                    "student.lastName",
+                    "student.givenName",
+                    "student.preferredName",
+                    "student.dateOfBirth",
+                    "student.gender",
+                    "student.homeLanguage",
+                    "enrollment.branch",
+                    "enrollment.startsOn",
+                    "guardian.fullName",
+                    "guardian.phone",
+                    "guardian.email",
+                    "guardian.relation",
+                    "guardian.nameAndPhone",
+                    "profile.strength",
+                    "profile.interest",
+                    "profile.supportNeed"
+                  ]
+                },
+                "forbidden": {
+                  "type": "boolean"
+                },
+                "suggested": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "student.fullName",
+                    "student.lastName",
+                    "student.givenName",
+                    "student.preferredName",
+                    "student.dateOfBirth",
+                    "student.gender",
+                    "student.homeLanguage",
+                    "enrollment.branch",
+                    "enrollment.startsOn",
+                    "guardian.fullName",
+                    "guardian.phone",
+                    "guardian.email",
+                    "guardian.relation",
+                    "guardian.nameAndPhone",
+                    "profile.strength",
+                    "profile.interest",
+                    "profile.supportNeed"
+                  ]
+                }
+              },
+              "required": ["index", "header", "field", "forbidden", "suggested"],
+              "additionalProperties": false
+            }
+          },
+          "dateFormat": {
+            "type": "string",
+            "enum": ["dmy", "ymd", "mdy", "auto"]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "student.fullName",
+                    "student.lastName",
+                    "student.givenName",
+                    "student.preferredName",
+                    "student.dateOfBirth",
+                    "student.gender",
+                    "student.homeLanguage",
+                    "enrollment.branch",
+                    "enrollment.startsOn",
+                    "guardian.fullName",
+                    "guardian.phone",
+                    "guardian.email",
+                    "guardian.relation",
+                    "guardian.nameAndPhone",
+                    "profile.strength",
+                    "profile.interest",
+                    "profile.supportNeed"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "s2": {
+                  "type": "boolean"
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["field", "label", "s2", "allowed"],
+              "additionalProperties": false
+            }
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["columns", "dateFormat", "fields", "templates"],
+        "additionalProperties": false
+      },
+      "RowDecisionRequest": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["skip", "fill_empty", "create_new"]
+          },
+          "targetStudentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["decision"],
+        "additionalProperties": false
+      },
+      "SelectSheetRequest": {
+        "type": "object",
+        "properties": {
+          "sheetName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "csvEncoding": {
+            "type": "string",
+            "enum": ["utf-8", "windows-1258"]
+          },
+          "csvDelimiter": {
+            "type": "string",
+            "enum": [",", ";", "\t"]
+          }
+        },
+        "required": ["sheetName"],
         "additionalProperties": false
       }
     }

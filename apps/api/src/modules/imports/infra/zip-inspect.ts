@@ -81,7 +81,8 @@ export async function inspectZip(buf: Buffer, limits: ZipLimits = ZIP_LIMITS): P
           entry.uncompressedSize / Math.max(entry.compressedSize, 1) > limits.maxRatio
         )
           return fail("zip_limits");
-        if (name.endsWith("vbaproject.bin") || name.endsWith("vbadata.xml")) return fail("file_rejected_macro");
+        if (name.endsWith("vbaproject.bin") || name.endsWith("vbadata.xml"))
+          return fail("file_rejected_macro");
         if (name === "xl/workbook.bin") return fail("file_rejected_format");
         if (name === "xl/workbook.xml") hasWorkbookXml = true;
         if (name.startsWith("xl/externallinks/")) hasExternalLinks = true;
@@ -91,7 +92,9 @@ export async function inspectZip(buf: Buffer, limits: ZipLimits = ZIP_LIMITS): P
               if (/macroenabled/i.test(data.toString("utf8"))) return fail("file_rejected_macro");
               zip.readEntry();
             })
-            .catch((e: unknown) => reject(e instanceof ZipRejectedError ? e : new ZipRejectedError("unreadable")));
+            .catch((e: unknown) =>
+              reject(e instanceof ZipRejectedError ? e : new ZipRejectedError("unreadable")),
+            );
           return;
         }
         zip.readEntry();

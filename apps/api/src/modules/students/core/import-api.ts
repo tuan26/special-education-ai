@@ -45,7 +45,8 @@ export interface ImportStudentInput {
   gender?: Gender | undefined;
   preferredName?: string | undefined;
   homeLanguage?: string | undefined;
-  guardian?: { fullName: string; phone: string; email?: string | undefined; relationType: RelationType } | undefined;
+  guardian?:
+    { fullName: string; phone: string; email?: string | undefined; relationType: RelationType } | undefined;
 }
 
 export interface ImportResultRefs {
@@ -251,7 +252,11 @@ async function addProfileItems(
 
 /** The child already created from this import row, if any (retry after an interruption, FR-060). */
 async function createdFromRow(trx: Transaction<DB>, rowId: string): Promise<string | null> {
-  const s = await trx.selectFrom("students").select("id").where("import_row_id", "=", rowId).executeTakeFirst();
+  const s = await trx
+    .selectFrom("students")
+    .select("id")
+    .where("import_row_id", "=", rowId)
+    .executeTakeFirst();
   return s?.id ?? null;
 }
 
@@ -267,7 +272,8 @@ async function createFromImport(
   if (again) return { studentId: again, guardianIds: [], relationshipIds: [], profileItemIds: [] };
   const id = newId();
   const fullName = normalizeDisplayName(input.fullName);
-  const code = (await sql<{ code: string }>`select students_allocate_code() as code`.execute(trx)).rows[0]!.code;
+  const code = (await sql<{ code: string }>`select students_allocate_code() as code`.execute(trx)).rows[0]!
+    .code;
   await trx
     .insertInto("students")
     .values({
@@ -325,7 +331,15 @@ async function createFromImport(
   });
   const refs: ImportResultRefs = { studentId: id, guardianIds: [], relationshipIds: [], profileItemIds: [] };
   if (input.guardian) {
-    const g = await addGuardian(trx, ctx, meta, { studentId: id, branchId: input.branchId }, input.guardian, ref, true);
+    const g = await addGuardian(
+      trx,
+      ctx,
+      meta,
+      { studentId: id, branchId: input.branchId },
+      input.guardian,
+      ref,
+      true,
+    );
     if (g) {
       refs.guardianIds.push(g.guardianId);
       refs.relationshipIds.push(g.relationshipId);
@@ -436,7 +450,11 @@ async function listDependentsOf(
   for (const c of children) {
     const reasons: string[] = [];
     const id = c.studentId;
-    const s = await trx.selectFrom("students").select(["version", "enrollment_status"]).where("id", "=", id).executeTakeFirst();
+    const s = await trx
+      .selectFrom("students")
+      .select(["version", "enrollment_status"])
+      .where("id", "=", id)
+      .executeTakeFirst();
     if (!s) {
       out.set(id, ["not_visible"]);
       continue;

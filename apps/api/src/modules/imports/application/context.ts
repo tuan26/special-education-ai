@@ -74,7 +74,9 @@ export async function jobTenantContext(job: JobRunContext, requestId: string): P
     userId: job.actor.id,
     organizationId: job.organizationId,
     activeRole: job.activeRole as OrgRole,
-    scopes: assignments.map((a): Scope => (a.branch_id ? { kind: "branch", branchId: a.branch_id } : { kind: "org" })),
+    scopes: assignments.map((a): Scope =>
+      a.branch_id ? { kind: "branch", branchId: a.branch_id } : { kind: "org" },
+    ),
     requestId,
     mfaVerified: true,
     lastAuthAt: new Date(0),

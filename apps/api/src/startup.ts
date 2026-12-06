@@ -12,6 +12,7 @@ import {
   type MalwareScanner,
 } from "./modules/platform/index.ts";
 import { registerConsentJobs } from "./modules/consent/index.ts";
+import { registerImportJobs } from "./modules/imports/index.ts";
 import { registerStudentsModule } from "./modules/students/index.ts";
 
 /**
@@ -55,4 +56,12 @@ export function registerFeature002(deps: {
   });
   registerBundleJobs({ storage: deps.storage, now: deps.now });
   registerConsentJobs(); // US3 T078: consent.dsr_due_reminders
+  // US7 T132: import_source file purpose + imports.inspect/validate/apply/undo/purge.
+  registerImportJobs({
+    db: deps.db,
+    storage: deps.storage,
+    queue: deps.queue,
+    ring: deps.ring,
+    now: deps.now,
+  });
 }

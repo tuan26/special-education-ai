@@ -145,7 +145,9 @@ export const MappingSuggestion = z.object({
 });
 
 export const ConfirmMappingRequest = z.object({
-  mapping: z.array(z.object({ index: z.number().int().nonnegative().max(500), field: ImportField.nullable() })).max(500),
+  mapping: z
+    .array(z.object({ index: z.number().int().nonnegative().max(500), field: ImportField.nullable() }))
+    .max(500),
   dateFormat: ImportDateFormat.default("dmy"),
   s2SourceCodes: z.partialRecord(ImportS2Field, ImportS2SourceCode).default({}),
   templateId: z.uuid().optional(),
@@ -258,5 +260,6 @@ export const ImportFileRejectedProblem = z.object({
   title: z.string(),
   status: z.literal(422),
   code: z.literal("file_rejected"),
-  reason: ImportFailureCode,
+  /** `errors[0].message` carries the machine-readable failure code (ImportFailureCode); never the file content. */
+  errors: z.array(z.object({ path: z.literal("file"), message: ImportFailureCode })).min(1),
 });

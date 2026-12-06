@@ -3,7 +3,11 @@ import type { DB } from "../../../db/types.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit } from "../../audit/index.ts";
 import { can, type TenantContext } from "../../authz/index.ts";
-import { checkProcessing, ConsentWithdrawnDuringJobError, openConsentCheckpoint } from "../../consent/index.ts";
+import {
+  checkProcessing,
+  ConsentWithdrawnDuringJobError,
+  openConsentCheckpoint,
+} from "../../consent/index.ts";
 import { type FileStorage, notifyUser, readFileContentTx } from "../../platform/index.ts";
 import {
   importApi,
@@ -14,13 +18,7 @@ import {
   normalizePhoneVN,
   normalizeVietnameseName,
 } from "../../students/index.ts";
-import {
-  type BatchMapping,
-  isS2Field,
-  S2_KIND,
-  type S2Field,
-  type S2SourceCode,
-} from "../domain/fields.ts";
+import { type BatchMapping, isS2Field, S2_KIND, type S2Field, type S2SourceCode } from "../domain/fields.ts";
 import { headerKey } from "../domain/mapping.ts";
 import {
   type BranchRef,
@@ -46,7 +44,13 @@ export const CHUNK_SIZE = 100;
 const ROW_REMOVED = "row_removed";
 
 export type StagedRow = NormalizedRow & {
-  profile?: { field: S2Field; column: number; kind: ImportProfileItem["kind"]; content: string; sourceCode: string }[];
+  profile?: {
+    field: S2Field;
+    column: number;
+    kind: ImportProfileItem["kind"];
+    content: string;
+    sourceCode: string;
+  }[];
 };
 
 export interface RejectedField {
@@ -81,6 +85,7 @@ export interface BatchRow {
   version: number;
   row_count: number;
   purged_at: Date | null;
+  mapping_confirmed_at: Date | null;
 }
 
 export interface PipelineDeps {
@@ -110,13 +115,18 @@ export async function loadBatch(trx: Transaction<DB>, id: string): Promise<Batch
       "version",
       "row_count",
       "purged_at",
+      "mapping_confirmed_at",
     ])
     .where("id", "=", id)
     .executeTakeFirst()) as BatchRow | undefined;
 }
 
 /** Source bytes; refuses anything that is not scanned clean (FR-051a) through the platform read gate. */
-export async function readSource(trx: Transaction<DB>, storage: FileStorage, batch: BatchRow): Promise<Buffer> {
+export async function readSource(
+  trx: Transaction<DB>,
+  storage: FileStorage,
+  batch: BatchRow,
+): Promise<Buffer> {
   if (!batch.source_file_id) throw new ReadError("unreadable");
   const { content } = await readFileContentTx(trx, storage, batch.source_file_id);
   const parts: Buffer[] = [];
@@ -138,7 +148,10 @@ export async function readBatchSheet(
   });
 }
 
-export async function loadBranches(trx: Transaction<DB>, ctx: TenantContext): Promise<Map<string, BranchRef>> {
+export async function loadBranches(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+): Promise<Map<string, BranchRef>> {
   const rows = await trx.selectFrom("branches").select(["id", "name", "status"]).execute();
   return new Map(
     rows.map((b) => [
@@ -249,7 +262,8 @@ async function evaluateRow(
   const hasError = issues.some((i) => i.severity === "error");
   if (duplicates.some((d) => d.kind === "existing" && d.inScope))
     issues.push(issue("duplicate_existing", "warning", null));
-  else if (duplicates.some((d) => d.kind === "in_file")) issues.push(issue("duplicate_in_file", "warning", null));
+  else if (duplicates.some((d) => d.kind === "in_file"))
+    issues.push(issue("duplicate_in_file", "warning", null));
   const status: Evaluated["status"] = hasError
     ? "error"
     : duplicates.length
@@ -274,7 +288,10 @@ const rowValues = (orgId: string, batchId: string, rowNumber: number, e: Evaluat
 });
 
 export const cellsOf = (cells: readonly string[]) =>
-  Object.fromEntries(cells.map((c, i) => [String(i), c]).filter(([, c]) => c !== "")) as Record<string, string>;
+  Object.fromEntries(cells.map((c, i) => [String(i), c]).filter(([, c]) => c !== "")) as Record<
+    string,
+    string
+  >;
 
 /** imports.validate: writes every staging row (S2 already filtered), duplicates, counts → ready_for_review. */
 export async function runValidate(
@@ -291,7 +308,11 @@ export async function runValidate(
     await failBatch(trx, batch.id, e instanceof ReadError ? e.code : "unreadable");
     return;
   }
-  const env = { branches: await loadBranches(trx, ctx), today: todayOf(deps.now()), firstRowOfKey: new Map() };
+  const env = {
+    branches: await loadBranches(trx, ctx),
+    today: todayOf(deps.now()),
+    firstRowOfKey: new Map(),
+  };
   const seen: number[] = [];
   for (const r of sheet.rows) {
     const e = await evaluateRow(trx, deps.db, ctx, mapping, cellsOf(r.cells), r.rowNumber, r.hasFormula, env);
@@ -363,12 +384,12 @@ export async function revalidateRow(
   }
   const env = { branches: await loadBranches(trx, ctx), today: todayOf(deps.now()), firstRowOfKey };
   const e = await evaluateRow(trx, deps.db, ctx, mapping, cells, rowNumber, hasFormula, env);
-  const { organization_id: _o, batch_id: _b, row_number: _r, ...values } = rowValues(
-    ctx.organizationId,
-    batch.id,
-    rowNumber,
-    e,
-  );
+  const {
+    organization_id: _o,
+    batch_id: _b,
+    row_number: _r,
+    ...values
+  } = rowValues(ctx.organizationId, batch.id, rowNumber, e);
   await trx
     .updateTable("import_rows")
     .set({ ...values, edited_by: ctx.userId, edited_at: deps.now() })
@@ -403,17 +424,27 @@ export async function refreshCounts(trx: Transaction<DB>, batchId: string): Prom
       count(*) filter (where result = 'failed') as failed,
       coalesce(sum(jsonb_array_length(rejected_fields)), 0) as "rejectedFields"
     from import_rows
-    where batch_id = ${batchId} and not (issues @> ${JSON.stringify([{ code: ROW_REMOVED }])}::jsonb)`.execute(trx);
+    where batch_id = ${batchId} and not (issues @> ${JSON.stringify([{ code: ROW_REMOVED }])}::jsonb)`.execute(
+    trx,
+  );
   const row = r.rows[0]!;
   const counts = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)])) as unknown as Counts;
-  await trx.updateTable("import_batches").set({ counts: JSON.stringify(counts) }).where("id", "=", batchId).execute();
+  await trx
+    .updateTable("import_batches")
+    .set({ counts: JSON.stringify(counts) })
+    .where("id", "=", batchId)
+    .execute();
   return counts;
 }
 
 export async function failBatch(trx: Transaction<DB>, batchId: string, code: string): Promise<void> {
   await trx
     .updateTable("import_batches")
-    .set({ status: "failed", failure_code: code.replace(/[^a-z_]/g, "_").slice(0, 50), version: sql`version + 1` })
+    .set({
+      status: "failed",
+      failure_code: code.replace(/[^a-z_]/g, "_").slice(0, 50),
+      version: sql`version + 1`,
+    })
     .where("id", "=", batchId)
     .execute();
   await releaseLocks(trx, batchId);
@@ -526,11 +557,17 @@ async function applyRow(
     for (const p of n?.profile ?? []) rejected.push({ column: p.column, field: p.field, code });
   };
   if (!n || decision === "skip") {
-    result = "skipped";
+    // Nothing to write: the row stays "skipped".
   } else if (decision === "create_new") {
     // A child created now has no M1: its S2 values are rejected (FQ-3).
     dropProfile("consent_missing");
-    refs = await importApi.createFromImport(trx, ctx, { ...n.student, ...n.enrollment, guardian: n.guardian }, ref, m);
+    refs = await importApi.createFromImport(
+      trx,
+      ctx,
+      { ...n.student, ...n.enrollment, guardian: n.guardian },
+      ref,
+      m,
+    );
     result = "created";
   } else {
     const studentId = (row.duplicate_candidates as DuplicateRef[]).find(
@@ -627,9 +664,12 @@ async function finishApply(
     outcome: "success",
     after: { status, rowCount: batch.row_count, validRows: done, errorRows: c.error + c.failed },
   });
-  await notifyUser(trx, ctx, { userId: batch.created_by, kind: "import.finished", refType: "import_batch", refId: batch.id }).catch(
-    () => undefined,
-  );
+  await notifyUser(trx, ctx, {
+    userId: batch.created_by,
+    kind: "import.finished",
+    refType: "import_batch",
+    refId: batch.id,
+  }).catch(() => undefined);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -665,12 +705,19 @@ export async function runUndo(
       ...((r.issues as RowIssue[]) ?? []),
       { column: null, code: "undo_manual", severity: "warning", messageVi: "", reasons: m.reasons },
     ];
-    await trx.updateTable("import_rows").set({ issues: JSON.stringify(issues) }).where("id", "=", m.rowId).execute();
+    await trx
+      .updateTable("import_rows")
+      .set({ issues: JSON.stringify(issues) })
+      .where("id", "=", m.rowId)
+      .execute();
   }
   for (const id of outcome.reverted)
     await trx
       .updateTable("import_rows")
-      .set({ filled_fields: null, result_refs: sql`coalesce(result_refs, '{}'::jsonb) || '{"undone": true}'::jsonb` })
+      .set({
+        filled_fields: null,
+        result_refs: sql`coalesce(result_refs, '{}'::jsonb) || '{"undone": true}'::jsonb`,
+      })
       .where("id", "=", id)
       .execute();
   await trx

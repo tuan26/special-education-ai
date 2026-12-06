@@ -6,8 +6,16 @@ import {
   precheckUpload,
   UploadRejectedError,
 } from "../../../src/modules/imports/application/upload-check.ts";
-import { MAX_DATA_ROWS, ReadError, spreadsheetReader } from "../../../src/modules/imports/infra/xlsx-reader.ts";
-import { countInflatedBytes, inspectZip, ZIP_LIMITS } from "../../../src/modules/imports/infra/zip-inspect.ts";
+import {
+  MAX_DATA_ROWS,
+  ReadError,
+  spreadsheetReader,
+} from "../../../src/modules/imports/infra/xlsx-reader.ts";
+import {
+  countInflatedBytes,
+  inspectZip,
+  ZIP_LIMITS,
+} from "../../../src/modules/imports/infra/zip-inspect.ts";
 import { fakeScanner } from "../../../src/modules/platform/index.ts";
 import {
   buildSpreadsheet,
@@ -63,14 +71,20 @@ describe("format by content", () => {
     const vba = await zip([CT, WB, { name: "xl/vbaProject.bin", data: Buffer.from("inert GIA LAP") }]);
     expect(await code(precheckUpload(vba))).toBe("file_rejected_macro");
     const ct = await zip([
-      { name: "[Content_Types].xml", data: Buffer.from("<Types>application/vnd.ms-excel.sheet.macroEnabled.main+xml</Types>") },
+      {
+        name: "[Content_Types].xml",
+        data: Buffer.from("<Types>application/vnd.ms-excel.sheet.macroEnabled.main+xml</Types>"),
+      },
       WB,
     ]);
     expect(await code(precheckUpload(ct))).toBe("file_rejected_macro");
   });
 
   it("refuses .xls (OLE compound file) and .xlsb (binary workbook) and random binary", async () => {
-    const ole = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(600)]);
+    const ole = Buffer.concat([
+      Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+      Buffer.alloc(600),
+    ]);
     expect(await code(precheckUpload(ole))).toBe("file_rejected_format");
     const xlsb = await zip([CT, { name: "xl/workbook.bin", data: Buffer.from("bin") }]);
     expect(await code(precheckUpload(xlsb))).toBe("file_rejected_format");
@@ -89,7 +103,11 @@ describe("format by content", () => {
 
 describe("ZIP limits (R2-11) — checked on the central directory, then with a real byte counter", () => {
   it("refuses more than 2,000 entries", async () => {
-    const entries = [CT, WB, ...Array.from({ length: 2_000 }, (_, i) => ({ name: `x/${i}.xml`, data: Buffer.from("a") }))];
+    const entries = [
+      CT,
+      WB,
+      ...Array.from({ length: 2_000 }, (_, i) => ({ name: `x/${i}.xml`, data: Buffer.from("a") })),
+    ];
     expect(await code(precheckUpload(await zip(entries, 1)))).toBe("zip_limits");
   });
 
@@ -98,7 +116,11 @@ describe("ZIP limits (R2-11) — checked on the central directory, then with a r
   });
 
   it("refuses a compression ratio above 100 even under 50 MB", async () => {
-    const bomb = await zip([CT, WB, { name: "xl/worksheets/sheet1.xml", data: Buffer.alloc(5 * 1024 * 1024) }]);
+    const bomb = await zip([
+      CT,
+      WB,
+      { name: "xl/worksheets/sheet1.xml", data: Buffer.alloc(5 * 1024 * 1024) },
+    ]);
     expect(await code(precheckUpload(bomb))).toBe("zip_limits");
   });
 
@@ -140,7 +162,9 @@ describe("reading stored values only", () => {
     const s = await spreadsheetReader.readSheet(buf, "xlsx", { sheetName: "Dữ liệu" });
     expect(s.header).toEqual(["Họ tên"]);
     expect(s.rows).toHaveLength(1);
-    expect(await code(spreadsheetReader.readSheet(buf, "xlsx", { sheetName: "Không có" }))).toBe("sheet_not_found");
+    expect(await code(spreadsheetReader.readSheet(buf, "xlsx", { sheetName: "Không có" }))).toBe(
+      "sheet_not_found",
+    );
   });
 
   it(`refuses more than ${MAX_DATA_ROWS} data rows (xlsx and csv)`, async () => {
@@ -152,7 +176,9 @@ describe("reading stored values only", () => {
     expect(await code(spreadsheetReader.readSheet(buf, "xlsx", {}))).toBe("too_many_rows");
     const ok = await spreadsheetReader.readSheet(buf, "xlsx", { maxRows: MAX_DATA_ROWS + 1 });
     expect(ok.rows).toHaveLength(MAX_DATA_ROWS + 1);
-    const csv = Buffer.from(["Họ tên", ...Array.from({ length: MAX_DATA_ROWS + 1 }, (_, i) => `Bé ${i}`)].join("\n"));
+    const csv = Buffer.from(
+      ["Họ tên", ...Array.from({ length: MAX_DATA_ROWS + 1 }, (_, i) => `Bé ${i}`)].join("\n"),
+    );
     expect(await code(spreadsheetReader.readSheet(csv, "csv", {}))).toBe("too_many_rows");
   });
 
@@ -165,8 +191,8 @@ describe("reading stored values only", () => {
 describe("malware", () => {
   it("EICAR is reported infected by the scanner used in tests (files.scan keeps it unreadable)", async () => {
     expect(await fakeScanner().scan(toStream(eicar()), { timeoutMs: 1000 })).toBe("infected");
-    expect(await fakeScanner().scan(toStream((await buildSpreadsheet("C")).buffer), { timeoutMs: 1000 })).toBe(
-      "clean",
-    );
+    expect(
+      await fakeScanner().scan(toStream((await buildSpreadsheet("C")).buffer), { timeoutMs: 1000 }),
+    ).toBe("clean");
   });
 });

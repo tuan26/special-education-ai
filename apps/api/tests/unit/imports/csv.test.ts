@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { decodeCsv, detectDelimiter, looksLikeText, parseCsv } from "../../../src/modules/imports/infra/csv.ts";
+import {
+  decodeCsv,
+  detectDelimiter,
+  looksLikeText,
+  parseCsv,
+} from "../../../src/modules/imports/infra/csv.ts";
 import { spreadsheetReader } from "../../../src/modules/imports/infra/xlsx-reader.ts";
 import { buildSpreadsheet } from "../../fixtures/imports/build.ts";
 
