@@ -920,7 +920,7 @@ export async function batchResult(deps: Deps, ctx: TenantContext, id: string) {
     const guidanceVi: string[] = [];
     if (rejectedFields.length)
       guidanceVi.push(
-        `${rejectedFields.length} trường điểm mạnh/sở thích/nhu cầu hỗ trợ chưa được nhập vì trẻ chưa có đồng ý M1. Sau khi ghi nhận đồng ý, nhập lại cùng tệp và chọn “Bổ sung trường trống” cho các dòng trùng — hệ thống không tạo mục trùng.`,
+        `${rejectedFields.length} trường điểm mạnh/sở thích/nhu cầu hỗ trợ chưa được nhập vì trẻ chưa có đồng ý lưu hồ sơ giáo dục. Sau khi ghi nhận đồng ý, nhập lại cùng tệp và chọn “Bổ sung trường trống” cho các dòng trùng — hệ thống không tạo mục trùng.`,
       );
     if (view.counts.error || failedRows.length)
       guidanceVi.push("Tải báo cáo lỗi (trong 24 giờ), sửa các dòng lỗi trong tệp rồi nhập lại.");

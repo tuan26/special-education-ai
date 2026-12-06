@@ -190,7 +190,8 @@ describe("S2 columns need M1 at apply time (FQ-3)", () => {
       ]),
     );
     expect(result.rejectedFields.every((f) => f.columnHeader)).toBe(true);
-    expect(result.guidanceVi.join(" ")).toMatch(/M1/);
+    expect(result.guidanceVi.join(" ")).toMatch(/đồng ý lưu hồ sơ giáo dục/);
+    expect(result.guidanceVi.join(" ")).not.toMatch(/\bM[1-5]\b/); // no internal codes in copy (FR-081a)
     expect(JSON.stringify(result)).not.toMatch(/BIMAT-/);
   });
 
