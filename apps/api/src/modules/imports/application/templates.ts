@@ -41,10 +41,10 @@ export const TEMPLATE_COLUMNS: { header: string; field: ImportField; note: strin
   {
     header: "Sở thích",
     field: "profile.interest",
-    note: "Chỉ được nhập cho trẻ đã có đồng ý M1 (hồ sơ giáo dục).",
+    note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục của gia đình.",
   },
-  { header: "Điểm mạnh", field: "profile.strength", note: "Chỉ được nhập cho trẻ đã có đồng ý M1." },
-  { header: "Nhu cầu hỗ trợ", field: "profile.supportNeed", note: "Chỉ được nhập cho trẻ đã có đồng ý M1." },
+  { header: "Điểm mạnh", field: "profile.strength", note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục." },
+  { header: "Nhu cầu hỗ trợ", field: "profile.supportNeed", note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục." },
 ];
 
 const EXAMPLES = [
@@ -91,8 +91,8 @@ export async function templateWorkbook(ctx: TenantContext): Promise<Buffer> {
     "Chỉ nhận .xlsx hoặc .csv, tối đa 5.000 dòng và 10 MB. Không nhập hồ sơ khám, chẩn đoán, đồng ý hay tệp.",
   ]);
   guide.addRow([
-    "Đồng ý M1",
-    "Cột Sở thích / Điểm mạnh / Nhu cầu hỗ trợ chỉ được áp cho trẻ đã có đồng ý M1. Trẻ mới tạo từ tệp sẽ bị từ chối các cột này; nhập lại sau khi ghi đồng ý.",
+    "Đồng ý lưu hồ sơ giáo dục",
+    "Cột Sở thích / Điểm mạnh / Nhu cầu hỗ trợ chỉ được áp cho trẻ đã có đồng ý lưu hồ sơ giáo dục. Trẻ mới tạo từ tệp sẽ bị từ chối các cột này; nhập lại sau khi ghi đồng ý.",
   ]);
   guide.addRow([]);
   guide.addRow(["Cột", "Cách điền"]).font = { bold: true };

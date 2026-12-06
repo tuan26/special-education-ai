@@ -86,9 +86,9 @@ export const MESSAGES: Record<string, (f?: ImportField) => string> = {
   over_18: () => "Trẻ trên 18 tuổi — kiểm tra lại ngày sinh.",
   s2_too_long: (f) => `${label(f!)} dài quá 500 ký tự nên không được nhập. Hãy rút gọn rồi nhập lại.`,
   consent_missing: (f) =>
-    `${label(f!)} chưa được nhập: trẻ chưa có đồng ý M1 (hồ sơ giáo dục). Ghi nhận đồng ý rồi nhập lại cột này.`,
+    `${label(f!)} chưa được nhập: trẻ chưa có đồng ý lưu hồ sơ giáo dục của gia đình. Ghi nhận đồng ý rồi nhập lại cột này.`,
   consent_withdrawn: (f) =>
-    `${label(f!)} chưa được nhập: đồng ý M1 không còn hiệu lực lúc nhập. Kiểm tra đồng ý rồi nhập lại cột này.`,
+    `${label(f!)} chưa được nhập: đồng ý lưu hồ sơ giáo dục không còn hiệu lực lúc nhập. Kiểm tra đồng ý rồi nhập lại cột này.`,
   not_permitted: (f) => `${label(f!)}: vai trò hiện tại không được nhập trường này.`,
   duplicate_existing: () =>
     "Có thể trùng với hồ sơ đã có. Chọn Bỏ qua, Bổ sung trường trống vào hồ sơ đã có, hoặc Tạo hồ sơ mới.",

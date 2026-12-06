@@ -198,7 +198,7 @@ describe("style A (xlsx, accented headers, dd/mm/yyyy) by the owner", () => {
     const result = ImportResult.parse((await owner.get(`/api/v1/imports/${batchId}/result`)).json());
     expect(result.counts.created).toBe(131);
     expect(result.rejectedFields.length).toBe(done.counts.rejectedFields);
-    expect(result.guidanceVi.join(" ")).toMatch(/đồng ý M1/);
+    expect(result.guidanceVi.join(" ")).toMatch(/đồng ý lưu hồ sơ giáo dục/);
   });
 
   it("US7-4: the same file again is recognised; every row matches an existing child → nothing created", async () => {
