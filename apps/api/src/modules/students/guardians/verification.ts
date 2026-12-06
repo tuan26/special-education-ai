@@ -1,6 +1,6 @@
-import type { Kysely } from "kysely";
+import type { Kysely, Transaction } from "kysely";
 import type { DB } from "../../../db/types.ts";
-import { AppError, NotFoundError } from "../../../shared/errors.ts";
+import { AppError, NotFoundError, ValidationError } from "../../../shared/errors.ts";
 import { recordAudit, recordAuditDetached } from "../../audit/index.ts";
 import { can, type TenantContext } from "../../authz/index.ts";
 import { assertCan, ConflictError, InvalidTransitionError } from "../core/tx.ts";
@@ -53,12 +53,10 @@ export function assertVerificationAllowed(
 function validateEvidence(input: VerificationInput): { evidence: string[]; note: string | null } {
   const evidence = [...new Set(input.evidenceTypes)];
   if (evidence.length === 0 || evidence.some((e) => !(EVIDENCE_TYPES as readonly string[]).includes(e)))
-    throw new AppError(422, "validation_failed", "Loại giấy tờ đối chiếu không hợp lệ", [
-      { path: "evidenceTypes", message: "Chọn ít nhất một loại giấy tờ trong danh mục" },
-    ]);
+    throw ValidationError([{ path: "evidenceTypes", message: "Chọn ít nhất một loại giấy tờ trong danh mục" }]);
   const note = input.note?.trim() ? input.note.trim() : null;
   if (note && note.length > 300)
-    throw new AppError(422, "validation_failed", "Ghi chú quá dài", [{ path: "note", message: "≤ 300 ký tự" }]);
+    throw ValidationError([{ path: "note", message: "Ghi chú tối đa 300 ký tự" }]);
   return { evidence, note };
 }
 
@@ -83,7 +81,7 @@ async function deny(db: Kysely<DB> | null, ctx: TenantContext, studentId: string
  * null = the caller audits the 404 itself (the consent routes do, through the ConsentSubjectDirectory port).
  */
 export async function verifyRelationshipInTx(
-  trx: Kysely<DB>,
+  trx: Transaction<DB>,
   auditDb: Kysely<DB> | null,
   ctx: TenantContext,
   meta: { ip: string; requestId: string },

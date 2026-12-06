@@ -108,7 +108,7 @@ export const studentsConsentDirectory: ConsentSubjectDirectory = {
     return "applied";
   },
   async verifyRelationship(db, ctx, meta, relationshipId, studentId, input) {
-    return verifyRelationshipInTx(db, null, ctx, meta, relationshipId, studentId, input);
+    return verifyRelationshipInTx(tx(db), null, ctx, meta, relationshipId, studentId, input);
   },
   async appendTimelineEvent(db, ctx, e) {
     await appendTimelineEvent(tx(db), ctx, {

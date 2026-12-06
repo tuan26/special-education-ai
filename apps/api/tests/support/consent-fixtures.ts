@@ -128,5 +128,11 @@ export const rlsConsentDirectory: ConsentSubjectDirectory = {
   async relationshipCanConsent() {
     return false;
   },
-  async onPurposeWithdrawn() {},
+  async onPurposeWithdrawn() {
+    return "applied" as const;
+  },
+  async verifyRelationship() {
+    throw new Error("not available in the test directory");
+  },
+  async appendTimelineEvent() {},
 };
