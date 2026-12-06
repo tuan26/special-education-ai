@@ -2590,14 +2590,7 @@
             "additionalProperties": {
               "type": "string",
               "enum": ["applied", "deferred"]
-            },
-            "required": [
-              "M1_EDUCATION_RECORD",
-              "M2_HEALTH_RECORD",
-              "M3_CHILD_PHOTO",
-              "M4_GUARDIAN_ONLINE_SHARING",
-              "M5_AI_PROCESSING"
-            ]
+            }
           },
           "states": {
             "type": "object",
