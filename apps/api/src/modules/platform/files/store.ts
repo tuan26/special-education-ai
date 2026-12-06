@@ -97,7 +97,9 @@ export async function inspectUpload(
   const data = await readLimited(input.bytes, rule.maxBytes);
   if (data.length === 0) throw bad("Tệp trống");
   const detected = await fileTypeFromBuffer(data);
-  const mime = detected?.mime === "image/heic-sequence" ? "image/heic" : detected?.mime;
+  const mime =
+    (detected?.mime === "image/heic-sequence" ? "image/heic" : detected?.mime) ??
+    (detected ? undefined : rule.detectTextType?.(data));
   if (!mime || !rule.contentTypes.includes(mime)) throw bad("Định dạng tệp không được hỗ trợ");
   const ext = input.declaredName?.match(/\.([A-Za-z0-9]{1,8})$/)?.[1]?.toLowerCase();
   if (ext && KNOWN_EXT.has(ext) && !(EXT[mime] ?? []).includes(ext))
