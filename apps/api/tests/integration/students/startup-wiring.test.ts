@@ -176,8 +176,29 @@ describe("studentsConsentDirectory (real adapter)", () => {
     ).toBe(false);
   });
 
-  it("onPurposeWithdrawn is implemented (T075): applied for the owner, deferred without S2/S3M (never silently skipped)", async () => {
+  it("onPurposeWithdrawn (T075, D-35): applied through the definer function only with an open follow-up; deferred otherwise", async () => {
     const owner = tctx(org.ownerUserId, "owner");
+    // No open withdrawal follow-up for the purpose: the definer function refuses, the result is "deferred" (never silent).
+    await expect(
+      asCtx(owner, (trx) =>
+        studentsConsentDirectory.onPurposeWithdrawn(trx, owner, w.studentId, "M2_HEALTH_RECORD"),
+      ),
+    ).resolves.toBe("deferred");
+    await admin
+      .insertInto("data_subject_requests")
+      .values({
+        id: crypto.randomUUID(),
+        organization_id: org.orgId,
+        student_id: w.studentId,
+        request_type: "withdrawal_followup",
+        related_purpose_code: "M2_HEALTH_RECORD",
+        requester_verified: true,
+        channel: "system",
+        received_on: "2026-12-02",
+        due_on: "2026-12-30",
+        created_by: org.ownerUserId,
+      })
+      .execute();
     await expect(
       asCtx(owner, (trx) =>
         studentsConsentDirectory.onPurposeWithdrawn(trx, owner, w.studentId, "M2_HEALTH_RECORD"),
@@ -186,7 +207,7 @@ describe("studentsConsentDirectory (real adapter)", () => {
     const teacher = tctx(staff.unassignedTeacherUserId, "teacher");
     await expect(
       asCtx(teacher, (trx) =>
-        studentsConsentDirectory.onPurposeWithdrawn(trx, teacher, w.studentId, "M1_EDUCATION_RECORD"),
+        studentsConsentDirectory.onPurposeWithdrawn(trx, teacher, w.studentId, "M2_HEALTH_RECORD"),
       ),
     ).resolves.toBe("deferred");
   });

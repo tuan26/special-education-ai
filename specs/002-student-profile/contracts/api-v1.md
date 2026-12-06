@@ -206,7 +206,7 @@ Schema Zod: `packages/contracts/src/v1/students/students.ts` (đã sinh vào `op
 `student.assignment.{started,ended}`, `guardian.{updated,relationship.created,relationship.updated,relationship.unverified,relationship.verified,relationship.restricted,relationship.ended,link.created,link.verified,link.rejected,link.revoked}`,
 `consent.{recorded,withdrawn,form_version_created,gate.denied,settings_updated}`, `dsr.{created,updated,closed}`,
 `student.s3.{meta_viewed,content_viewed,created,verified,unverifiable,corrected,superseded,access_opened,access_closed}`,
-`student.recommendation.{shared,updated,revoked}`, `student.profile.{domain_updated,item_added,item_updated,item_ended,family_priority_shared,section_state_set,essential_safety_set,consent_review_decided}`,
+`student.recommendation.{shared,updated,revoked}`, `student.profile.{domain_updated,item_added,item_updated,item_ended,family_priority_shared,section_state_set,essential_safety_set,consent_review_decided,consent_review_opened}`,
 `student.prior_assessment.created`, `student.document.{uploaded,downloaded,deleted}`, `file.malware_detected`,
 `import.{batch_created,mapping_confirmed,row_edited,file_replaced,confirmed,cancelled,completed,undone,error_report_downloaded}`,
 `transfer.{requested,accepted,rejected,cancelled,expired,applied}`, `export.student_bundle_requested`,

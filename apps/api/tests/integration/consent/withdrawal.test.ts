@@ -214,33 +214,50 @@ describe("withdrawing M1 (education record) — essential safety (FR-018c group 
     ]);
   });
 
-  it("admin staff may record the withdrawal: follow-up is 'deferred', then applied when the handler processes it", async () => {
+  it("admin staff may record the withdrawal: follow-up applied at once through the definer function (D-35)", async () => {
     const ww = await world();
-    const res = await withdraw("adminStaff", ww, ["M1_EDUCATION_RECORD"]);
+    const res = await withdraw("adminStaff", ww, ["M1_EDUCATION_RECORD", "M2_HEALTH_RECORD"]);
     expect(res.statusCode, res.body).toBe(201);
-    expect(res.json().followup).toEqual({ M1_EDUCATION_RECORD: "deferred" });
+    expect(res.json().followup).toEqual({ M1_EDUCATION_RECORD: "applied", M2_HEALTH_RECORD: "applied" });
     expect(
       (await checkProcessing(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, "M1_EDUCATION_RECORD"))
         .allowed,
     ).toBe(false);
-    const status = async () =>
-      (
-        await admin
-          .selectFrom("student_profile_items")
-          .select("consent_review_status")
-          .where("student_id", "=", ww.studentId)
-          .where("essential_safety", "=", true)
-          .executeTakeFirstOrThrow()
-      ).consent_review_status;
-    expect(await status()).toBe("none");
-    expect(await teacherSees(ww.studentId, "student_profile_items")).toHaveLength(0); // hidden anyway (RLS)
+    const note = await admin
+      .selectFrom("student_profile_items")
+      .select(["consent_review_status", "consent_review_owner_id"])
+      .where("student_id", "=", ww.studentId)
+      .where("essential_safety", "=", true)
+      .executeTakeFirstOrThrow();
+    expect(note.consent_review_status).toBe("needs_review");
+    // Review owner = the assignee of the open follow-up (default handler: a branch manager of the child's branch).
+    expect(note.consent_review_owner_id).toBe(w.org.managerAUserId);
+    const recs = await admin
+      .selectFrom("shared_recommendations")
+      .select(["revoked_reason", "revoked_by"])
+      .where("student_id", "=", ww.studentId)
+      .execute();
+    expect(recs.length).toBeGreaterThan(0);
+    expect(recs.every((r) => r.revoked_reason === "consent_withdrawn")).toBe(true);
+    expect(recs.every((r) => r.revoked_by === w.staff.adminStaffUserId)).toBe(true);
+    expect(await teacherSees(ww.studentId, "student_profile_items")).toHaveLength(0); // hidden until basis confirmed
+    // Audit with IDs/codes and counts only.
+    const opened = await auditRows(admin, w.org.orgId, "student.profile.consent_review_opened", ww.studentId);
+    expect(opened).toHaveLength(1);
+    expect(JSON.stringify(opened[0]!.after)).not.toMatch(/GIẢ LẬP/);
+    expect(await auditRows(admin, w.org.orgId, "student.recommendation.revoked", ww.studentId)).toHaveLength(
+      1,
+    );
+    // Processing the follow-up later is idempotent (nothing more to change, no second audit).
     const m = await w.as("managerA");
-    const patch = await m.patch(`/api/v1/data-requests/${res.json().followupRequestId}`, {
+    const patch = await m.patch(`/api/v1/data-requests/${res.json().followupRequestIds[0]}`, {
       status: "in_progress",
       version: 1,
     });
     expect(patch.statusCode, patch.body).toBe(200);
-    expect(await status()).toBe("needs_review");
+    expect(
+      await auditRows(admin, w.org.orgId, "student.profile.consent_review_opened", ww.studentId),
+    ).toHaveLength(1);
   });
 });
 

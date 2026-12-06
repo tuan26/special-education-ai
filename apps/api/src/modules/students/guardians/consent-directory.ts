@@ -1,8 +1,7 @@
 import { type Transaction, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
 import type { ConsentSubjectDirectory } from "../../consent/index.ts";
-import { loadStudentAccessFacts } from "../access/assert.ts";
-import { computeStudentLevels } from "../access/levels.ts";
+import { applyWithdrawalFollowup } from "../records/withdrawal-followup.ts";
 import { appendTimelineEvent } from "../timeline/timeline.ts";
 import { verifyRelationshipInTx } from "./verification.ts";
 
@@ -21,32 +20,13 @@ import { verifyRelationshipInTx } from "./verification.ts";
  *   the assignee of the open follow-up item (default: a branch manager of the child's branch), else the caller.
  *   Nothing is deleted. Other safety notes and group 2/3 data are hidden by RLS (data-model §3.1) — not touched here.
  *   M3/M4/M5: nothing to change in 002 rows (photo display and AI use read the gate at use time).
- *   When the caller's levels do not allow these UPDATEs under RLS (admin staff has no S2/S3M), returns "deferred"
- *   instead of silently changing nothing; the follow-up item then carries the work (consent re-runs this hook).
- *   Lane C (T093/T179) may move the recommendation/safety parts behind its own services; the rule stays here.
+ *   Founder D-35 (2026-12-06): applied through the narrow definer function `students_withdrawal_followup`
+ *   (records/withdrawal-followup.ts), so admin staff recording the withdrawal applies it at once. "deferred" only when
+ *   the function refuses the caller (not a manager role covering the child, no open follow-up item) — never silent.
  * - verifyRelationship: V1 verification (verification.ts) inside the consent transaction (FR-016a).
  * - appendTimelineEvent: S1 consent events of the students timeline (FR-046).
  */
 const tx = (db: unknown) => db as Transaction<DB>;
-
-async function reviewOwnerFor(
-  trx: Transaction<DB>,
-  studentId: string,
-  purpose: string,
-  fallback: string,
-): Promise<string> {
-  const r = await trx
-    .selectFrom("data_subject_requests")
-    .select("assignee_user_id")
-    .where("student_id", "=", studentId)
-    .where("request_type", "=", "withdrawal_followup")
-    .where("related_purpose_code", "=", purpose)
-    .where("status", "not in", ["completed", "rejected"])
-    .where("assignee_user_id", "is not", null)
-    .orderBy("created_at", "desc")
-    .executeTakeFirst();
-  return r?.assignee_user_id ?? fallback;
-}
 
 export const studentsConsentDirectory: ConsentSubjectDirectory = {
   async studentExistsInScope(db, ctx, studentId) {
@@ -73,39 +53,7 @@ export const studentsConsentDirectory: ConsentSubjectDirectory = {
   },
   async onPurposeWithdrawn(db, ctx, studentId, purpose) {
     if (purpose !== "M1_EDUCATION_RECORD" && purpose !== "M2_HEALTH_RECORD") return "applied";
-    const trx = tx(db);
-    const levels = computeStudentLevels(await loadStudentAccessFacts(trx, ctx, studentId));
-    const needed = purpose === "M2_HEALTH_RECORD" ? (["S2", "S3M"] as const) : (["S2"] as const);
-    if (!needed.every((l) => levels.has(l))) return "deferred";
-    const reviewOwner = await reviewOwnerFor(trx, studentId, purpose, ctx.userId);
-    if (purpose === "M2_HEALTH_RECORD")
-      await trx
-        .updateTable("shared_recommendations")
-        .set((eb) => ({
-          revoked_at: new Date(),
-          revoked_by: ctx.userId,
-          revoked_reason: "consent_withdrawn",
-          version: eb("version", "+", 1),
-        }))
-        .where("student_id", "=", studentId)
-        .where("revoked_at", "is", null)
-        .execute();
-    let q = trx
-      .updateTable("student_profile_items")
-      .set((eb) => ({
-        consent_review_status: "needs_review",
-        consent_review_owner_id: reviewOwner,
-        updated_by: ctx.userId,
-        version: eb("version", "+", 1),
-      }))
-      .where("student_id", "=", studentId)
-      .where("kind", "=", "safety_note")
-      .where("essential_safety", "=", true)
-      .where("status", "=", "active")
-      .where("consent_review_status", "=", "none");
-    if (purpose === "M2_HEALTH_RECORD") q = q.where(sql<boolean>`(details ->> 'hasHealthContent') = 'true'`);
-    await q.execute();
-    return "applied";
+    return applyWithdrawalFollowup(tx(db), ctx, studentId, purpose);
   },
   async verifyRelationship(db, ctx, meta, relationshipId, studentId, input) {
     return verifyRelationshipInTx(tx(db), null, ctx, meta, relationshipId, studentId, input);
