@@ -32,7 +32,10 @@ test("nhập Excel 5 bước và hoàn tác", async ({ page }, info) => {
 
   await page.getByRole("button", { name: /^Nhập \d+ dòng$/ }).click();
   await shot(page, info, G, "05-xac-nhan", { dialog: true });
-  await page.getByRole("alertdialog").getByRole("button", { name: /^Nhập \d+ dòng$/ }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: /^Nhập \d+ dòng$/ })
+    .click();
   await expect(page.getByRole("heading", { name: "Kết quả nhập" })).toBeVisible();
   await shot(page, info, G, "06-ket-qua", { full: true });
 

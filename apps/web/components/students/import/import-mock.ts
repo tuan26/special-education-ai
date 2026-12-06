@@ -318,8 +318,7 @@ export function createMockImportData(): ImportDataSource {
       await pause();
       const m = get(id);
       const row = m.rows.find((r) => r.rowNumber === n);
-      if (!row || row.status !== "duplicate")
-        throw new ApiError({ status: 400, code: "validation_failed" });
+      if (!row || row.status !== "duplicate") throw new ApiError({ status: 400, code: "validation_failed" });
       row.decision = decision;
       row.targetStudentId = decision === "fill_empty" ? (targetStudentId ?? null) : null;
       bump(m);
@@ -333,7 +332,8 @@ export function createMockImportData(): ImportDataSource {
         if (r.status === "error") continue;
         r.appliedAt = now();
         if (r.status === "duplicate")
-          r.result = r.decision === "create_new" ? "created" : r.decision === "fill_empty" ? "filled" : "skipped";
+          r.result =
+            r.decision === "create_new" ? "created" : r.decision === "fill_empty" ? "filled" : "skipped";
         else r.result = "created";
       }
       recount(m);

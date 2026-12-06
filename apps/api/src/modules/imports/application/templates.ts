@@ -43,8 +43,16 @@ export const TEMPLATE_COLUMNS: { header: string; field: ImportField; note: strin
     field: "profile.interest",
     note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục của gia đình.",
   },
-  { header: "Điểm mạnh", field: "profile.strength", note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục." },
-  { header: "Nhu cầu hỗ trợ", field: "profile.supportNeed", note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục." },
+  {
+    header: "Điểm mạnh",
+    field: "profile.strength",
+    note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục.",
+  },
+  {
+    header: "Nhu cầu hỗ trợ",
+    field: "profile.supportNeed",
+    note: "Chỉ được nhập cho trẻ đã có đồng ý lưu hồ sơ giáo dục.",
+  },
 ];
 
 const EXAMPLES = [

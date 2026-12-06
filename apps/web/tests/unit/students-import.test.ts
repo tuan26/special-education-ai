@@ -157,7 +157,9 @@ describe("synthetic backend (dev/test only)", () => {
     expect(rejected.length).toBeGreaterThan(0);
     for (const r of rejected) expect(r.cells?.[String(r.rejectedFields[0]!.column)]).toBeUndefined();
     const err = rows.find((r) => r.status === "error")!;
-    const fixed = await src.editRow(batchId, err.rowNumber, { [String(err.issues[0]!.column)]: "01/02/2020" });
+    const fixed = await src.editRow(batchId, err.rowNumber, {
+      [String(err.issues[0]!.column)]: "01/02/2020",
+    });
     expect(fixed.status).not.toBe("error");
     const dup = rows.find((r) => r.status === "duplicate")!;
     await src.decideRow(batchId, dup.rowNumber, "create_new");

@@ -37,7 +37,7 @@ const CODES_001 = [
 ];
 
 describe("ErrorCode (shared contract)", () => {
-  it("keeps every 001 code in order and only appends the 002 codes (T036, then US1/US2 T052/T064)", () => {
+  it("keeps every 001 code in order and only appends the 002 codes (T036, then US1/US2 T052/T064, US7 T135)", () => {
     expect(ErrorCode.options.slice(0, CODES_001.length)).toEqual(CODES_001);
     expect(ErrorCode.options.slice(CODES_001.length)).toEqual([
       "consent_required",
@@ -51,6 +51,9 @@ describe("ErrorCode (shared contract)", () => {
       "lead_exists",
       "relationship_not_verified",
       "method_locked",
+      "file_rejected",
+      "branch_locked",
+      "undo_expired",
     ]);
   });
 

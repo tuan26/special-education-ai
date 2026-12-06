@@ -20,13 +20,19 @@ import {
   type SourceCode,
   type Suggestion,
 } from "./import-data";
+import { PrototypeNotice } from "../prototype-notice";
 import { Card } from "./card";
 import { PreviewStep } from "./import-preview";
 import { ResultStep } from "./import-result";
 
 const t = vi.students.import;
 const MAX_BYTES = 10 * 1024 * 1024;
-const REQUIRED: Field[] = ["student.fullName", "student.dateOfBirth", "enrollment.branch", "enrollment.startsOn"];
+const REQUIRED: Field[] = [
+  "student.fullName",
+  "student.dateOfBirth",
+  "enrollment.branch",
+  "enrollment.startsOn",
+];
 const SOURCES = Object.keys(t.sources) as SourceCode[];
 const FINISHED = new Set(["completed", "partially_completed", "failed", "cancelled", "undone"]);
 
@@ -95,6 +101,7 @@ export function ImportFlow() {
           ))}
         </ol>
       </div>
+      <PrototypeNotice />
 
       {step === 0 ? (
         <UploadStep onUploaded={afterUpload} failed={batch?.status === "failed" ? batch : null} />
@@ -148,7 +155,13 @@ export function ImportFlow() {
   );
 }
 
-function UploadStep({ onUploaded, failed }: { onUploaded: (b: Batch) => Promise<void>; failed: Batch | null }) {
+function UploadStep({
+  onUploaded,
+  failed,
+}: {
+  onUploaded: (b: Batch) => Promise<void>;
+  failed: Batch | null;
+}) {
   const data = useImportData();
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
@@ -409,7 +422,10 @@ function MappingStep({ batch, role, headingRef, onBack, onDone }: StepProps & { 
         label={t.dateFormat}
         value={dateFormat}
         onChange={(e) => setDateFormat(e.target.value as DateFormat)}
-        options={(Object.keys(t.dateFormats) as DateFormat[]).map((f) => ({ value: f, label: t.dateFormats[f] }))}
+        options={(Object.keys(t.dateFormats) as DateFormat[]).map((f) => ({
+          value: f,
+          label: t.dateFormats[f],
+        }))}
       />
       {s2Mapped.length ? (
         <fieldset className="flex flex-col gap-3 rounded-control border border-line p-3">

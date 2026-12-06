@@ -68,7 +68,8 @@ export function PreviewStep({
   }, [load]);
 
   const refreshBatch = async () => onBatch(await data.getBatch(batch.id));
-  const replaceRow = (r: Row) => setRows((old) => old?.map((x) => (x.rowNumber === r.rowNumber ? r : x)) ?? null);
+  const replaceRow = (r: Row) =>
+    setRows((old) => old?.map((x) => (x.rowNumber === r.rowNumber ? r : x)) ?? null);
 
   const c = batch.counts;
   const extra = Object.values(decided).filter((d) => d !== "skip").length;
@@ -281,7 +282,11 @@ function PreviewRow({
     <li
       className={cn(
         "flex flex-col gap-1.5 rounded-control border p-3",
-        row.status === "error" ? "border-danger/40" : row.status === "warning" ? "border-warning/40" : "border-line",
+        row.status === "error"
+          ? "border-danger/40"
+          : row.status === "warning"
+            ? "border-warning/40"
+            : "border-line",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -292,7 +297,10 @@ function PreviewRow({
         <Badge tone={TONE[row.status]}>{t.rowStatus[row.status]}</Badge>
       </div>
       {row.issues.map((i, k) => (
-        <p key={`${i.code}-${i.column}-${k}`} className={cn("text-sm", i.severity === "error" && "text-danger")}>
+        <p
+          key={`${i.code}-${i.column}-${k}`}
+          className={cn("text-sm", i.severity === "error" && "text-danger")}
+        >
           {i.columnHeader ? format(t.issueAt, { column: i.columnHeader, message: i.messageVi }) : i.messageVi}
         </p>
       ))}

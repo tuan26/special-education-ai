@@ -28,10 +28,7 @@ export type Result = z.output<typeof ImportResult>;
 export type Field = Suggestion["columns"][number]["field"] & string;
 export type S2Field = "profile.strength" | "profile.interest" | "profile.supportNeed";
 export type SourceCode =
-  | "N2_EDUCATIONAL_ASSESSMENT"
-  | "N3_TEACHER_OBSERVATION"
-  | "N4_PARENT_REPORTED"
-  | "N5_SPECIALIST_JUDGEMENT";
+  "N2_EDUCATIONAL_ASSESSMENT" | "N3_TEACHER_OBSERVATION" | "N4_PARENT_REPORTED" | "N5_SPECIALIST_JUDGEMENT";
 export type DateFormat = "dmy" | "ymd" | "mdy" | "auto";
 export type RowStatus = Row["status"];
 export type Decision = "skip" | "fill_empty" | "create_new";
@@ -78,7 +75,8 @@ export const httpImportData: ImportDataSource = {
   selectSheet: (id, sheetName) => api.post(path(id, "/sheet"), { body: { sheetName }, schema: ImportBatch }),
   suggestion: (id, templateId) =>
     api.get(path(id, "/mapping-suggestion"), { query: { templateId }, schema: MappingSuggestion }),
-  confirmMapping: (id, input) => api.post(path(id, "/mapping"), { body: input, schema: CreateImportResponse }),
+  confirmMapping: (id, input) =>
+    api.post(path(id, "/mapping"), { body: input, schema: CreateImportResponse }),
   listRows: (id, q) =>
     api.get(path(id, "/rows"), {
       query: { status: q.status, cursor: q.cursor ?? undefined, limit: q.limit ?? 50 },
@@ -101,7 +99,8 @@ export const httpImportData: ImportDataSource = {
 
 const MOCK_TEMPLATE =
   "\uFEFFHọ và tên trẻ,Ngày sinh,Chi nhánh,Ngày bắt đầu học\r\nNguyễn Minh An (GIẢ LẬP),17/05/2020,Chi nhánh 1,01/09/2025\r\n";
-const MOCK_REPORT = "\uFEFFDòng,Cột,Mã lý do,Lý do,Giá trị ô lỗi\r\n4,Ngày sinh,invalid_date,Ngày sinh không hợp lệ (GIẢ LẬP),31/02/2020\r\n";
+const MOCK_REPORT =
+  "\uFEFFDòng,Cột,Mã lý do,Lý do,Giá trị ô lỗi\r\n4,Ngày sinh,invalid_date,Ngày sinh không hợp lệ (GIẢ LẬP),31/02/2020\r\n";
 
 /** One synthetic backend per page load, shared by every step (state lives in it, like a server). */
 let mockLoaded: Promise<ImportDataSource> | null = null;
@@ -109,8 +108,7 @@ let mockSource: ImportDataSource | null = null;
 
 function lazyMock(): ImportDataSource {
   if (mockSource) return mockSource;
-  let loaded = mockLoaded;
-  const get = () => (loaded ??= mockLoaded ??= import("./import-mock").then((m) => m.createMockImportData()));
+  const get = () => (mockLoaded ??= import("./import-mock").then((m) => m.createMockImportData()));
   const call =
     (key: keyof ImportDataSource) =>
     (...args: unknown[]) =>

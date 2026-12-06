@@ -96,11 +96,7 @@ export function ResultStep({
           {t.importing}
         </p>
       ) : null}
-      {notice ? (
-        <Alert tone="success">
-          {notice}
-        </Alert>
-      ) : null}
+      {notice ? <Alert tone="success">{notice}</Alert> : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {finished && t.resultStatus[status] ? (
         <p className="flex items-center gap-2 text-lg font-semibold">

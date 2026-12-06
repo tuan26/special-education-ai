@@ -1445,7 +1445,13 @@ export const vi = {
       rejectedHint:
         "Phần thông tin cơ bản của các trẻ này vẫn được nhập. Sau khi ghi đồng ý, nhập lại tệp để bổ sung các ô còn trống.",
       filterLabel: "Lọc dòng",
-      filters: { all: "Tất cả", error: "Có lỗi", duplicate: "Có thể trùng", warning: "Cần chú ý", valid: "Nhập được" },
+      filters: {
+        all: "Tất cả",
+        error: "Có lỗi",
+        duplicate: "Có thể trùng",
+        warning: "Cần chú ý",
+        valid: "Nhập được",
+      },
       noRows: "Không có dòng nào ở mục này.",
       loadMore: "Xem thêm dòng",
       row: "Dòng {row}",
