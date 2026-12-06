@@ -1,11 +1,5 @@
 import { parseDate } from "./dates.ts";
-import {
-  type BatchMapping,
-  FIELD_LABEL_VI,
-  type ImportField,
-  isS2Field,
-  type S2Field,
-} from "./fields.ts";
+import { type BatchMapping, FIELD_LABEL_VI, type ImportField, isS2Field, type S2Field } from "./fields.ts";
 import { headerKey } from "./mapping.ts";
 
 /**
@@ -16,12 +10,7 @@ import { headerKey } from "./mapping.ts";
  * Messages are Vietnamese, name the column and say how to fix (FR-058). An issue never repeats a cell value.
  */
 export type RelationType =
-  | "mother"
-  | "father"
-  | "grandparent"
-  | "sibling"
-  | "legal_guardian"
-  | "other_caregiver";
+  "mother" | "father" | "grandparent" | "sibling" | "legal_guardian" | "other_caregiver";
 export type Gender = "female" | "male" | "other";
 
 export interface RowIssue {
@@ -276,7 +265,8 @@ export function validateRow(
   let guardian: NormalizedRow["guardian"];
   const anyGuardian = Boolean(gName || gPhoneRaw || gEmailRaw || gRelRaw);
   const splitFailed = issues.some((i) => i.code === "cannot_split");
-  if (anyGuardian && splitFailed && gRelRaw && !relationOf(gRelRaw)) err("unknown_relation", "guardian.relation");
+  if (anyGuardian && splitFailed && gRelRaw && !relationOf(gRelRaw))
+    err("unknown_relation", "guardian.relation");
   if (anyGuardian && !splitFailed) {
     const phone = gPhoneRaw ? lookups.normalizePhone(gPhoneRaw) : null;
     const email = gEmailRaw ? lookups.normalizeEmail(gEmailRaw) : null;
@@ -284,7 +274,8 @@ export function validateRow(
     if (gPhoneRaw && !phone) err("invalid_phone", phoneField);
     if (gEmailRaw && !email) err("invalid_email", "guardian.email");
     if (gRelRaw && !relationType) err("unknown_relation", "guardian.relation");
-    if (!gName || !gPhoneRaw || !gRelRaw) err("guardian_incomplete", gName ? phoneField : "guardian.fullName");
+    if (!gName || !gPhoneRaw || !gRelRaw)
+      err("guardian_incomplete", gName ? phoneField : "guardian.fullName");
     else if (gName.length > 120) err("too_long", "guardian.fullName");
     if (gName && phone && relationType && gName.length <= 120)
       guardian = { fullName: gName, phone, relationType, ...(email ? { email } : {}) };

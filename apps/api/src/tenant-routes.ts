@@ -13,6 +13,7 @@ import {
   requestExport,
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
+import { importsRoutes } from "./modules/imports/index.ts";
 import { studentsRoutes } from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
@@ -32,6 +33,8 @@ export const ROUTE_RESOURCES_002 = [
   "assignment",
   "relationship",
   "data_request",
+  "import_batch",
+  "import_template",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -56,6 +59,7 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/consent",
   "/api/v1/data-requests",
   "/api/v1/imports",
+  "/api/v1/import-mapping-templates",
   "/api/v1/transfers",
   "/api/v1/documents",
 ] as const;
@@ -156,5 +160,6 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     // per-child checks (assertStudentLevel → 404 + audited access.denied) run inside the services.
     studentsRoutes(r, deps, res); // US1 (Lane A, T052)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
+    importsRoutes(r, deps, res); // US7 (Lane D, T135)
   });
 }

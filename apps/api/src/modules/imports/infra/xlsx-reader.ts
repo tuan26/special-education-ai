@@ -1,7 +1,21 @@
 import { Readable } from "node:stream";
 import ExcelJS from "exceljs";
-import { type CsvDelimiter, type CsvEncoding, CsvError, decodeCsv, detectDelimiter, looksLikeText, parseCsv } from "./csv.ts";
-import { countInflatedBytes, inspectZip, listWorkbookSheets, ZIP_LIMITS, ZipRejectedError } from "./zip-inspect.ts";
+import {
+  type CsvDelimiter,
+  type CsvEncoding,
+  CsvError,
+  decodeCsv,
+  detectDelimiter,
+  looksLikeText,
+  parseCsv,
+} from "./csv.ts";
+import {
+  countInflatedBytes,
+  inspectZip,
+  listWorkbookSheets,
+  ZIP_LIMITS,
+  ZipRejectedError,
+} from "./zip-inspect.ts";
 
 /**
  * SpreadsheetReader (T129, contracts/internal-interfaces.md §4, research R2-11): one interface over XLSX
@@ -65,7 +79,9 @@ const isZip = (b: Buffer) => b.length > 4 && b[0] === 0x50 && b[1] === 0x4b && b
  * Format by CONTENT (FR-056a): OLE (`.xls`, encrypted workbooks) → refused; ZIP → XLSX after the central-directory
  * pre-check (macro, `.xlsb`, limits); plain text → CSV; anything else → unsupported. Never trusts the file name.
  */
-export async function detectFormat(buf: Buffer): Promise<{ format: ImportFormat; hasExternalLinks: boolean }> {
+export async function detectFormat(
+  buf: Buffer,
+): Promise<{ format: ImportFormat; hasExternalLinks: boolean }> {
   if (buf.length >= 8 && buf.subarray(0, 8).equals(OLE_MAGIC)) throw new ReadError("file_rejected_format");
   if (isZip(buf)) {
     try {
@@ -156,7 +172,10 @@ async function readXlsx(buf: Buffer, opts: ReadOptions): Promise<SheetData> {
   return { header, headerRowNumber, rows };
 }
 
-function readCsv(buf: Buffer, opts: ReadOptions): SheetData & { encoding: CsvEncoding; delimiter: CsvDelimiter } {
+function readCsv(
+  buf: Buffer,
+  opts: ReadOptions,
+): SheetData & { encoding: CsvEncoding; delimiter: CsvDelimiter } {
   const maxRows = opts.maxRows ?? MAX_DATA_ROWS;
   const { text, encoding } = decodeCsv(buf, opts.csvEncoding ?? undefined);
   const delimiter = opts.csvDelimiter ?? detectDelimiter(text);

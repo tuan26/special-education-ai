@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../src/modules/imports/domain/dates.ts";
 import type { BatchMapping, ImportField } from "../../../src/modules/imports/domain/fields.ts";
 import { checkMapping, headerKey, suggestMapping } from "../../../src/modules/imports/domain/mapping.ts";
-import { splitNameAndPhone, validateRow, type ValidationLookups } from "../../../src/modules/imports/domain/validate.ts";
+import {
+  splitNameAndPhone,
+  validateRow,
+  type ValidationLookups,
+} from "../../../src/modules/imports/domain/validate.ts";
 import { normalizePhoneVN, normalizeVietnameseName } from "../../../src/modules/students/index.ts";
 import { buildSpreadsheet } from "../../fixtures/imports/build.ts";
 import { spreadsheetReader } from "../../../src/modules/imports/infra/xlsx-reader.ts";
@@ -60,9 +64,13 @@ describe("suggestMapping", () => {
     const cols = headers.map((header, index) => ({
       index,
       header,
-      field: (index === 4 ? "profile.supportNeed" : suggestMapping(headers).columns[index]!.field) as ImportField,
+      field: (index === 4
+        ? "profile.supportNeed"
+        : suggestMapping(headers).columns[index]!.field) as ImportField,
     }));
-    expect(checkMapping(cols, headers)).toContain("Cột chẩn đoán/hồ sơ khám không thể nhập; cột này sẽ bị bỏ qua");
+    expect(checkMapping(cols, headers)).toContain(
+      "Cột chẩn đoán/hồ sơ khám không thể nhập; cột này sẽ bị bỏ qua",
+    );
   });
 
   it("headerKey strips accents, đ, punctuation and case", () => {
@@ -123,7 +131,13 @@ describe("validateRow", () => {
     s2SourceCodes: { "profile.interest": "N4_PARENT_REPORTED" },
   });
   const cells = (...v: string[]) => Object.fromEntries(v.map((x, i) => [String(i), x]));
-  const base: ImportField[] = ["student.lastName", "student.givenName", "student.dateOfBirth", "enrollment.branch", "enrollment.startsOn"];
+  const base: ImportField[] = [
+    "student.lastName",
+    "student.givenName",
+    "student.dateOfBirth",
+    "enrollment.branch",
+    "enrollment.startsOn",
+  ];
 
   it("merges Họ + Tên, normalizes dates, keeps S2 values apart", () => {
     const r = validateRow(
@@ -147,7 +161,15 @@ describe("validateRow", () => {
     });
     expect(splitNameAndPhone("Trần Thị Mẹ")).toBeNull();
     const r = validateRow(
-      cells("Lê", "Bé (GIẢ LẬP)", "01/01/2021", "Chi nhánh 1", "01/09/2025", "Trần Thị Mẹ (GIẢ LẬP) - 0912345678", "Mẹ"),
+      cells(
+        "Lê",
+        "Bé (GIẢ LẬP)",
+        "01/01/2021",
+        "Chi nhánh 1",
+        "01/09/2025",
+        "Trần Thị Mẹ (GIẢ LẬP) - 0912345678",
+        "Mẹ",
+      ),
       mapping([...base, "guardian.nameAndPhone", "guardian.relation"]),
       lookups,
       { hasFormula: false },
@@ -161,7 +183,16 @@ describe("validateRow", () => {
 
   it("errors carry the column and a Vietnamese reason; the cell value is never repeated", () => {
     const r = validateRow(
-      cells("Lê", "Bé (GIẢ LẬP)", "31/02/2020", "Chi nhánh 2", "", "Trần Thị X (GIẢ LẬP)", "12345", "Hàng xóm"),
+      cells(
+        "Lê",
+        "Bé (GIẢ LẬP)",
+        "31/02/2020",
+        "Chi nhánh 2",
+        "",
+        "Trần Thị X (GIẢ LẬP)",
+        "12345",
+        "Hàng xóm",
+      ),
       mapping([...base, "guardian.fullName", "guardian.phone", "guardian.relation"]),
       lookups,
       { hasFormula: true },

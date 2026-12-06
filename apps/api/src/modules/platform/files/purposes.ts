@@ -22,6 +22,11 @@ export interface FilePurposeRule {
   maxBytes: number;
   /** Allowed content types, detected from CONTENT (magic bytes), never from the name. */
   contentTypes: string[];
+  /**
+   * 002 US7 (additive): content sniffing for formats without magic bytes (CSV), used only when the magic-byte
+   * detection finds nothing. Must still decide from content, never from the name.
+   */
+  detectTextType?: (data: Buffer) => string | undefined;
   scan: boolean;
   /** Images are re-encoded after a clean verdict (EXIF/GPS removed, HEIC → JPEG) before becoming readable. */
   normalizeImages?: boolean;

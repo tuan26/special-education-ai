@@ -781,6 +781,8 @@ export interface CrossOrgResources {
   assignment: string;
   relationship: string;
   data_request: string;
+  import_batch: string;
+  import_template: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -844,7 +846,45 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       created_by: org.ownerUserId,
     })
     .execute();
+  // US7 (Lane D): a batch of the owner with one staged row, and a mapping template.
+  const importBatch = uuidv7();
+  await admin
+    .insertInto("import_batches")
+    .values({
+      id: importBatch,
+      organization_id: org.orgId,
+      created_by: org.ownerUserId,
+      file_sha256: Buffer.alloc(32, 7),
+      file_format: "csv",
+      status: "ready_for_review",
+      counts: "{}",
+    })
+    .execute();
+  await admin
+    .insertInto("import_rows")
+    .values({
+      id: uuidv7(),
+      organization_id: org.orgId,
+      batch_id: importBatch,
+      row_number: 2,
+      raw: JSON.stringify({ "0": "Ma trận (GIẢ LẬP)" }),
+      status: "error",
+    })
+    .execute();
+  const importTemplate = uuidv7();
+  await admin
+    .insertInto("import_mapping_templates")
+    .values({
+      id: importTemplate,
+      organization_id: org.orgId,
+      name: `Mẫu ma trận ${importTemplate.slice(-6)}`,
+      mapping: JSON.stringify({ columns: [] }),
+      created_by: org.ownerUserId,
+    })
+    .execute();
   return {
+    import_batch: importBatch,
+    import_template: importTemplate,
     student,
     file,
     notification,
@@ -865,6 +905,9 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "data_exports",
   "guardian_relationships",
   "data_subject_requests",
+  "import_batches",
+  "import_rows",
+  "import_mapping_templates",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */
