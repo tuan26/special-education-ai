@@ -87,9 +87,9 @@ describe("withdrawing M2 (health record)", () => {
     expect(res.json().followup).toEqual({ M2_HEALTH_RECORD: "applied" });
 
     // Gate: blocked from the next call on.
-    expect(await checkProcessing(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, "M2_HEALTH_RECORD")).toEqual(
-      { allowed: false, reason: "consent_withdrawn" },
-    );
+    expect(
+      await checkProcessing(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, "M2_HEALTH_RECORD"),
+    ).toEqual({ allowed: false, reason: "consent_withdrawn" });
     // Follow-up item: system channel, runbook R4, due received_on + 30 days, handler = branch A manager.
     const fu = await admin
       .selectFrom("data_subject_requests")
@@ -120,11 +120,13 @@ describe("withdrawing M2 (health record)", () => {
     expect(await teacherSees(ww.studentId, "shared_recommendations")).toHaveLength(0);
 
     // Hidden: lead specialist loses S3M/S3; owner and the handler keep S3M.
-    expect(await levels(as(w.staff.leadSpecialistUserId, "specialist", w.org.branchA), ww.studentId)).not.toContain(
+    expect(
+      await levels(as(w.staff.leadSpecialistUserId, "specialist", w.org.branchA), ww.studentId),
+    ).not.toContain("S3M");
+    expect(await levels(as(w.org.ownerUserId, "owner"), ww.studentId)).toContain("S3M");
+    expect(await levels(as(w.org.managerAUserId, "branch_manager", w.org.branchA), ww.studentId)).toContain(
       "S3M",
     );
-    expect(await levels(as(w.org.ownerUserId, "owner"), ww.studentId)).toContain("S3M");
-    expect(await levels(as(w.org.managerAUserId, "branch_manager", w.org.branchA), ww.studentId)).toContain("S3M");
     // The essential note WITHOUT health content is not affected by M2.
     const note = await admin
       .selectFrom("student_profile_items")
@@ -155,16 +157,21 @@ describe("withdrawing M2 (health record)", () => {
     const res = await withdraw("managerA", ww, ["M2_HEALTH_RECORD"]);
     const id = res.json().followupRequestId as string;
     const owner = await w.as("owner");
-    const patch = await owner.patch(`/api/v1/data-requests/${id}`, { assigneeUserId: w.org.ownerUserId, version: 1 });
+    const patch = await owner.patch(`/api/v1/data-requests/${id}`, {
+      assigneeUserId: w.org.ownerUserId,
+      version: 1,
+    });
     expect(patch.statusCode, patch.body).toBe(200);
-    expect(await levels(as(w.org.managerAUserId, "branch_manager", w.org.branchA), ww.studentId)).not.toContain(
-      "S3M",
-    );
+    expect(
+      await levels(as(w.org.managerAUserId, "branch_manager", w.org.branchA), ww.studentId),
+    ).not.toContain("S3M");
   });
 
   it("a job that started before the withdrawal stops at its next checkpoint (FR-017b)", async () => {
     const ww = await world();
-    const cp = await openConsentCheckpoint(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, ["M2_HEALTH_RECORD"]);
+    const cp = await openConsentCheckpoint(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, [
+      "M2_HEALTH_RECORD",
+    ]);
     expect((await withdraw("owner", ww, ["M2_HEALTH_RECORD"])).statusCode).toBe(201);
     await expect(cp.assertStillAllowed()).rejects.toBeInstanceOf(ConsentWithdrawnDuringJobError);
   });
@@ -187,7 +194,9 @@ describe("withdrawing M1 (education record) — essential safety (FR-018c group 
       consent_review_owner_id: w.org.managerAUserId,
     });
     // Group 3 (other S2 items) untouched — only hidden.
-    expect(items.filter((i) => !i.essential_safety).every((i) => i.consent_review_status === "none")).toBe(true);
+    expect(items.filter((i) => !i.essential_safety).every((i) => i.consent_review_status === "none")).toBe(
+      true,
+    );
     expect(await teacherSees(ww.studentId, "student_profile_items")).toHaveLength(0);
     // The reviewer confirms the processing basis (Lane C endpoint later; same columns) → only that note reappears.
     await admin
@@ -200,7 +209,9 @@ describe("withdrawing M1 (education record) — essential safety (FR-018c group 
       })
       .where("id", "=", essential.id)
       .execute();
-    expect((await teacherSees(ww.studentId, "student_profile_items")).map((r) => r.id)).toEqual([essential.id]);
+    expect((await teacherSees(ww.studentId, "student_profile_items")).map((r) => r.id)).toEqual([
+      essential.id,
+    ]);
   });
 
   it("admin staff may record the withdrawal: follow-up is 'deferred', then applied when the handler processes it", async () => {
@@ -208,7 +219,10 @@ describe("withdrawing M1 (education record) — essential safety (FR-018c group 
     const res = await withdraw("adminStaff", ww, ["M1_EDUCATION_RECORD"]);
     expect(res.statusCode, res.body).toBe(201);
     expect(res.json().followup).toEqual({ M1_EDUCATION_RECORD: "deferred" });
-    expect((await checkProcessing(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, "M1_EDUCATION_RECORD")).allowed).toBe(false);
+    expect(
+      (await checkProcessing(appDb, as(w.org.ownerUserId, "owner"), ww.studentId, "M1_EDUCATION_RECORD"))
+        .allowed,
+    ).toBe(false);
     const status = async () =>
       (
         await admin
@@ -235,7 +249,9 @@ describe("refusals", () => {
     const ww = await world();
     const m4 = await withdraw("managerA", ww, ["M4_GUARDIAN_ONLINE_SHARING"]);
     expect(m4.statusCode, m4.body).toBe(409);
-    const other = await (await w.as("managerA")).post(`/api/v1/students/${ww.studentId}/consent-withdrawals`, {
+    const other = await (
+      await w.as("managerA")
+    ).post(`/api/v1/students/${ww.studentId}/consent-withdrawals`, {
       relationshipId: "00000000-0000-4000-8000-000000000000",
       purposes: ["M1_EDUCATION_RECORD"],
       method: "paper_signed",
@@ -250,7 +266,9 @@ describe("refusals", () => {
   it("teacher and specialist cannot record a withdrawal (404)", async () => {
     const ww = await world();
     for (const role of ["teacherA", "leadSpecialist"] as const) {
-      const res = await (await w.as(role)).post(`/api/v1/students/${ww.studentId}/consent-withdrawals`, {
+      const res = await (
+        await w.as(role)
+      ).post(`/api/v1/students/${ww.studentId}/consent-withdrawals`, {
         relationshipId: ww.relationshipId,
         purposes: ["M1_EDUCATION_RECORD"],
         method: "paper_signed",

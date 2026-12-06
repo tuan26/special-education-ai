@@ -1,13 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { Ban, Phone, ShieldCheck, ShieldQuestion, Smartphone, Star, UserRound } from "lucide-react";
-import { EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { ConsentSection, canConsent, usePermissions } from "@/components/students/consent/consent-section";
+import { IntakeFlow } from "@/components/students/intake-flow";
+import { Button } from "@/components/ui/button";
+import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import type { GuardianRelationship } from "@/lib/students/types";
-import { useStudentData } from "@/lib/students/use-student-data";
+import { STUDENT_DATA_KIND, useStudentData } from "@/lib/students/use-student-data";
 import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
+import { viConsent } from "@/messages/vi-consent";
 import { StatusBadge } from "../status-badge";
 
 const g = vi.students.guardians;
@@ -24,20 +29,55 @@ const phoneDisplay = (e164: string) => {
  */
 export function GuardiansTab({ studentId }: { studentId: string }) {
   const data = useStudentData();
-  const { state, retry } = useLoader(() => data.listGuardians(studentId));
+  const { state, retry, reload } = useLoader(() => data.listGuardians(studentId));
+  const perms = usePermissions();
+  const [intake, setIntake] = useState<GuardianRelationship | null>(null);
+  const [consentKey, setConsentKey] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
   if (state.status === "loading") return <PageSkeleton />;
   if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
   if (!state.data.length) return <EmptyState icon={UserRound} title={g.empty} body={g.emptyBody} />;
+  // US3 (T081/T082): the intake button only for roles that may both verify and record consent (owner / branch manager).
+  // The consent part talks to the real API only; the mock demo data (prototype) has no consent records.
+  const live = STUDENT_DATA_KIND === "http";
+  const canIntake = live && perms.verifyRelationship && perms.recordConsent;
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
-      {state.data.map((r) => (
-        <GuardianCard key={r.id} r={r} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      {notice ? <Alert tone="success">{notice}</Alert> : null}
+      <ul className="grid gap-3 lg:grid-cols-2">
+        {state.data.map((r) => (
+          <GuardianCard
+            key={r.id}
+            r={r}
+            onIntake={
+              canIntake && r.status === "active" && r.hasConsentAuthority && !canConsent(r)
+                ? () => setIntake(r)
+                : undefined
+            }
+          />
+        ))}
+      </ul>
+      {live ? (
+        <ConsentSection studentId={studentId} relationships={state.data} refreshKey={consentKey} />
+      ) : null}
+      {intake ? (
+        <IntakeFlow
+          studentId={studentId}
+          relationship={intake}
+          onClose={() => setIntake(null)}
+          onDone={() => {
+            setIntake(null);
+            setNotice(viConsent.intake.done);
+            setConsentKey((k) => k + 1);
+            void reload();
+          }}
+        />
+      ) : null}
+    </div>
   );
 }
 
-function GuardianCard({ r }: { r: GuardianRelationship }) {
+function GuardianCard({ r, onIntake }: { r: GuardianRelationship; onIntake?: () => void }) {
   const restricted = r.status === "restricted";
   const verified = r.verificationStatus === "verified";
   return (
@@ -114,6 +154,11 @@ function GuardianCard({ r }: { r: GuardianRelationship }) {
         ) : null}
       </dl>
       <p className="text-sm">{r.hasConsentAuthority ? g.consentAuthority : g.noConsentAuthority}</p>
+      {onIntake ? (
+        <Button variant="secondary" onClick={onIntake}>
+          {viConsent.intake.open}
+        </Button>
+      ) : null}
 
       <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
         <span className="flex items-center gap-1 font-semibold">

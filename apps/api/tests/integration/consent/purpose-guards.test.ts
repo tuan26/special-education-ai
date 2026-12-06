@@ -32,7 +32,9 @@ const owner = () => tctx(w.org.orgId, w.org.ownerUserId, "owner");
 const toActive = { status: "active", effectiveOn: "2026-12-02", reasonCode: "intake_done" };
 
 async function record(sid: string, rid: string, items: Parameters<typeof consentBody>[2]) {
-  const res = await (await w.as("managerA")).post(`/api/v1/students/${sid}/consents`, consentBody(rid, form, items));
+  const res = await (
+    await w.as("managerA")
+  ).post(`/api/v1/students/${sid}/consents`, consentBody(rid, form, items));
   expect(res.statusCode, res.body).toBe(201);
 }
 
@@ -111,7 +113,9 @@ describe("M2 — health record, M3 — photo", () => {
       code: "consent_required",
     });
     await record(sid, rels[0]!, { M3_CHILD_PHOTO: "granted" });
-    await expect(assertProcessing(appDb, owner(), sid, "M3_CHILD_PHOTO")).resolves.toEqual({ formVersionId: form });
+    await expect(assertProcessing(appDb, owner(), sid, "M3_CHILD_PHOTO")).resolves.toEqual({
+      formVersionId: form,
+    });
   });
 });
 

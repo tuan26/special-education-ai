@@ -75,7 +75,9 @@ describe("recording consent (FR-016)", () => {
 
   it("the DB trigger refuses a consent record from an unverified relationship for every writer (TC-28)", async () => {
     const { sid } = await childWithVerified(admin, w, "Trigger", 0);
-    const rid = await insertGuardianRelationship(admin, w.org.orgId, sid, w.org.ownerUserId, { verified: false });
+    const rid = await insertGuardianRelationship(admin, w.org.orgId, sid, w.org.ownerUserId, {
+      verified: false,
+    });
     await expect(
       admin
         .insertInto("consent_records")
@@ -161,9 +163,9 @@ describe("recording consent (FR-016)", () => {
     await expect(
       admin.updateTable("consent_records").set({ note: "sửa" }).where("id", "=", id).execute(),
     ).rejects.toThrow(/immutable/);
-    await expect(admin.deleteFrom("consent_record_items").where("record_id", "=", id).execute()).rejects.toThrow(
-      /immutable/,
-    );
+    await expect(
+      admin.deleteFrom("consent_record_items").where("record_id", "=", id).execute(),
+    ).rejects.toThrow(/immutable/);
   });
 
   it("admin staff records consent from a verified relationship; teacher / specialist / other branch cannot (404)", async () => {
@@ -217,7 +219,9 @@ describe("intake: verify the relationship then record consent in one transaction
 
   it("consent part invalid (purpose not in the form) → whole call rolled back: relationship stays unverified", async () => {
     const onlyM1 = (
-      await (await w.as("owner")).post("/api/v1/consent/form-versions", {
+      await (
+        await w.as("owner")
+      ).post("/api/v1/consent/form-versions", {
         versionLabel: `CHI-M1-${Date.now().toString(36)}`,
         bodyText: "MẪU — CHƯA DUYỆT PHÁP LÝ (GIẢ LẬP)",
         purposeVersions: [{ code: "M1_EDUCATION_RECORD", version: 1 }],

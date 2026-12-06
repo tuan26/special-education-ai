@@ -1,4 +1,8 @@
-import { ConsentFormVersionsResponse, ConsentPurposesResponse, OutdatedConsentsResponse } from "@sea/contracts";
+import {
+  ConsentFormVersionsResponse,
+  ConsentPurposesResponse,
+  OutdatedConsentsResponse,
+} from "@sea/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { dbAs } from "../../support/db.ts";
 import { auditRows, us1World, type Us1World } from "../../support/us1.ts";
@@ -31,9 +35,9 @@ describe("purposes and form versions", () => {
       "M4_GUARDIAN_ONLINE_SHARING",
       "M5_AI_PROCESSING",
     ]);
-    expect(items.every((p) => p.legalStatus === "sample" && p.descriptionVi.includes("MẪU — CHƯA DUYỆT PHÁP LÝ"))).toBe(
-      true,
-    );
+    expect(
+      items.every((p) => p.legalStatus === "sample" && p.descriptionVi.includes("MẪU — CHƯA DUYỆT PHÁP LÝ")),
+    ).toBe(true);
     expect(items.filter((p) => p.isAiProcessing).map((p) => p.code)).toEqual(["M5_AI_PROCESSING"]);
   });
 
@@ -96,7 +100,9 @@ describe("children with consent under an older version (FR-019)", () => {
       `/api/v1/students/${fresh.sid}/consents`,
       consentBody(fresh.rels[0]!, v2, { M1_EDUCATION_RECORD: "granted" }),
     );
-    const versions = ConsentFormVersionsResponse.parse((await owner.get("/api/v1/consent/form-versions")).json());
+    const versions = ConsentFormVersionsResponse.parse(
+      (await owner.get("/api/v1/consent/form-versions")).json(),
+    );
     expect(versions.items.find((f) => f.id === v1)!.supersededAt).not.toBeNull();
     expect(versions.items.find((f) => f.id === v2)!.supersededAt).toBeNull();
     // Old consent still valid.
@@ -115,7 +121,9 @@ describe("children with consent under an older version (FR-019)", () => {
     expect(mine.items.some((i) => i.studentId === oldA.sid)).toBe(true);
     expect(mine.items.some((i) => i.studentId === oldB.sid)).toBe(false); // branch B out of scope
 
-    const vsV1 = OutdatedConsentsResponse.parse((await owner.get(`/api/v1/consent/outdated?formVersionId=${v1}`)).json());
+    const vsV1 = OutdatedConsentsResponse.parse(
+      (await owner.get(`/api/v1/consent/outdated?formVersionId=${v1}`)).json(),
+    );
     expect(vsV1.items.some((i) => i.studentId === fresh.sid)).toBe(true);
     expect(vsV1.items.some((i) => i.studentId === oldA.sid)).toBe(false);
   });

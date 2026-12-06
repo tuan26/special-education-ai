@@ -47,7 +47,12 @@ export const WithdrawConsentRequest = z.object({
 });
 export type WithdrawConsentRequest = z.infer<typeof WithdrawConsentRequest>;
 
-export const EvidenceType = z.enum(["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]);
+export const EvidenceType = z.enum([
+  "birth_certificate",
+  "guardianship_decision",
+  "guardian_id_document",
+  "other",
+]);
 export const VerificationMethod = z.enum(["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]);
 
 /** FR-027: only evidence TYPES, never document numbers or copies. V2 is accepted by the schema, locked by the service. */
@@ -115,6 +120,8 @@ export const WithdrawConsentResponse = z.object({
   /** First follow-up item (contract api-v1 §4); one "withdrawal_followup" item is created per purpose. */
   followupRequestId: Uuid,
   followupRequestIds: z.array(Uuid),
+  /** Per purpose: "applied" (revoke / needs-review done now) or "deferred" (applied when the follow-up is processed). */
+  followup: z.record(PurposeCode, z.enum(["applied", "deferred"])).optional(),
   states: ConsentStatesView,
 });
 export const IntakeVerifyAndConsentResponse = z.object({
@@ -179,8 +186,20 @@ export const OutdatedConsentsResponse = z.object({
 });
 
 // ---- Data request register (FR-018a) ------------------------------------------------------------------------
-export const DataRequestType = z.enum(["access", "rectification", "export", "erasure", "withdrawal_followup"]);
-export const DataRequestStatus = z.enum(["new", "verifying_requester", "in_progress", "completed", "rejected"]);
+export const DataRequestType = z.enum([
+  "access",
+  "rectification",
+  "export",
+  "erasure",
+  "withdrawal_followup",
+]);
+export const DataRequestStatus = z.enum([
+  "new",
+  "verifying_requester",
+  "in_progress",
+  "completed",
+  "rejected",
+]);
 export const DataRequestChannel = z.enum(["in_person", "paper", "phone", "email", "system"]);
 export const RunbookStep = z.string().regex(/^R[1-6](\.[0-9]{1,2})?$/, "Bước runbook dạng R1…R6 hoặc R4.2");
 
