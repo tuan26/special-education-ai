@@ -781,6 +781,9 @@ export interface CrossOrgResources {
   assignment: string;
   relationship: string;
   data_request: string;
+  external_assessment: string;
+  shared_recommendation: string;
+  document: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -844,6 +847,72 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       created_by: org.ownerUserId,
     })
     .execute();
+  // US4 (Lane C): a verified external assessment with content, a shared recommendation and an S1 document.
+  const externalAssessment = uuidv7();
+  await admin
+    .insertInto("external_assessments")
+    .values({
+      id: externalAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      record_type: "developmental_assessment",
+      facility_name: "Phòng khám ma trận (GIẢ LẬP)",
+      facility_type: "clinic",
+      examined_on: "2025-06-01",
+      provided_by: "guardian",
+      created_by: org.ownerUserId,
+    })
+    .execute();
+  await admin
+    .insertInto("external_assessment_contents")
+    .values({
+      assessment_id: externalAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      verbatim_result: "Kết quả ma trận (GIẢ LẬP)",
+      recommendations_original: "Khuyến nghị ma trận (GIẢ LẬP)",
+    })
+    .execute();
+  await admin
+    .updateTable("external_assessments")
+    .set({
+      verification_status: "verified",
+      verified_by: org.managerAUserId,
+      verified_at: new Date(),
+      verification_document_type: "original",
+    })
+    .where("id", "=", externalAssessment)
+    .execute();
+  const sharedRecommendation = uuidv7();
+  await admin
+    .insertInto("shared_recommendations")
+    .values({
+      id: sharedRecommendation,
+      organization_id: org.orgId,
+      student_id: student,
+      assessment_id: externalAssessment,
+      text: "Khuyến nghị chia sẻ ma trận (GIẢ LẬP)",
+      facility_name: "Phòng khám ma trận (GIẢ LẬP)",
+      examined_on: "2025-06-01",
+      source_version: 1,
+      source_recommendations_sha256: Buffer.alloc(32, 3),
+      confirmed_faithful_at: new Date(),
+      shared_by: org.ownerUserId,
+    })
+    .execute();
+  const document = uuidv7();
+  await admin
+    .insertInto("student_documents")
+    .values({
+      id: document,
+      organization_id: org.orgId,
+      student_id: student,
+      doc_type: "administrative",
+      file_object_id: await insertFile(admin, org, "student_document"),
+      display_name: "Giấy tờ ma trận (GIẢ LẬP)",
+      uploaded_by: org.ownerUserId,
+    })
+    .execute();
   return {
     student,
     file,
@@ -853,6 +922,9 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     assignment,
     relationship,
     data_request: dataRequest,
+    external_assessment: externalAssessment,
+    shared_recommendation: sharedRecommendation,
+    document,
   };
 }
 
@@ -865,6 +937,10 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "data_exports",
   "guardian_relationships",
   "data_subject_requests",
+  "external_assessments",
+  "shared_recommendations",
+  "student_documents",
+  "sensitive_access_sessions",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */

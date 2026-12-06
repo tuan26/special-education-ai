@@ -45,6 +45,13 @@ export const ErrorCode = z.enum([
   // 002 US3 (T080, Lane B): consent from an unverified relationship, locked verification method (FR-016, FR-027b).
   "relationship_not_verified",
   "method_locked",
+  // 002 US4/US5 (Lane C, T095/T110): second-person verification, faithful-text confirmation, source changed while
+  // editing (FQ-7), source not verified, document is the basis of a record in effect (FR-053).
+  "second_verifier_required",
+  "confirmation_required",
+  "source_changed",
+  "source_not_verified",
+  "document_in_use",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

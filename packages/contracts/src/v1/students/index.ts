@@ -3,6 +3,17 @@ import { AssignableMember, StudentAssignment } from "./assignments.ts";
 import { AccessLevel, DevelopmentDomainCode, SourceCode } from "./common.ts";
 import { ProfileItem, TeacherCard } from "./teacher-card.ts";
 import {
+  CreateExternalAssessmentRequest,
+  ExternalAssessmentDetail,
+  ExternalAssessmentList,
+  OpenSensitiveAccessRequest,
+  SensitiveAccessLogItem,
+  SensitiveAccessSession,
+  ShareRecommendationRequest,
+  SharedRecommendation,
+  StudentDocument,
+} from "./records.ts";
+import {
   CreateStudentRequest,
   GuardianLookupResponse,
   GuardianRelationship,
@@ -17,6 +28,7 @@ export * from "./common.ts";
 export * from "./students.ts";
 export * from "./assignments.ts";
 export * from "./teacher-card.ts";
+export * from "./records.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -39,4 +51,13 @@ export const studentsComponents: Record<string, z.ZodType> = {
   AssignableMember,
   ProfileItem,
   TeacherCard,
+  CreateExternalAssessmentRequest,
+  ExternalAssessmentDetail,
+  ExternalAssessmentList,
+  OpenSensitiveAccessRequest,
+  SensitiveAccessSession,
+  SensitiveAccessLogItem,
+  ShareRecommendationRequest,
+  SharedRecommendation,
+  StudentDocument,
 };
