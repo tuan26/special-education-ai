@@ -416,6 +416,26 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     quan trọng nhất" xuống dưới mép (bản production không có ghi chú giả lập nên dư ~57 px); đo lại ở kiểm chứng 7 chi nhánh.
   - **T065 web:** `listAssignments` gọi `?includeEnded=true` (Chủ TT/QL thấy lịch sử, vai trò khác vẫn chỉ hiệu lực);
     phản hồi phân công/người có thể phân công/thẻ trẻ được kiểm bằng schema Zod của `packages/contracts`.
+  - **US7 nhập Excel (lane D, T121–T137):**
+    - Khối áp dụng = 1 job = 1 giao dịch ≤ 100 dòng, savepoint mỗi dòng; dòng lỗi → `row_failed`, không ghi log giá trị.
+      Chạy lại an toàn nhờ `students.import_row_id` UNIQUE + `import_rows.applied_at` (test giao lại job, mất dấu dòng).
+    - Điểm kiểm tra M1 (FR-017b) cho các trẻ nhận trường S2 được đọc mới **ở đầu mỗi khối, trước khi khối ghi bất cứ gì**:
+      gate ghi `consent.gate.denied` trong giao dịch riêng, nếu gọi sau khi khối đã ghi audit sẽ chờ khóa chuỗi audit của
+      chính job (deadlock). Không cache giữa các khối.
+    - Hủy khi đang nhập: không có cột `cancel_requested` → dùng `import_batches.failure_code = 'cancel_requested'`, kiểm
+      ở đầu mỗi khối; kết thúc `partially_completed` (đã có dòng áp dụng, hoàn tác được) hoặc `cancelled`.
+    - Báo cáo lỗi CSV sinh tại chỗ khi tải (BOM UTF-8, trung hòa `= + - @ tab CR`, không chứa giá trị S2), hết hạn 24 giờ
+      sau `mapping_confirmed_at`; không lưu tệp báo cáo.
+    - `imports.purge`: chưa có hàm fan-out đa tổ chức của nền tảng → mỗi lần người dùng mở danh sách/lô, enqueue job purge
+      của tổ chức (khóa idempotent theo ngày). Cần lịch hằng ngày toàn nền tảng khi có hàm fan-out.
+    - Sửa ô / chọn cách xử lý trùng tăng `import_batches.version` → xác nhận bằng phiên bản cũ bị 409 `version_conflict`.
+    - Hoàn tác: trường đã bổ sung được làm trống, mục S2/quan hệ nhập được kết thúc; **hồ sơ mới tạo chưa gỡ được** (bảng
+      `students` không có quyền DELETE, `timeline_events` chỉ ghi thêm) → liệt kê "xử lý tay" với lý do
+      `removal_unavailable`/`edited`/... Cần hàm SECURITY DEFINER hẹp của lane C (đã báo coordinator).
+    - Mẫu ánh xạ: chưa có xóa (bảng không có quyền DELETE). Mục S2 nhập: id lưu ở `import_rows.result_refs` vì
+      `student_profile_items.import_row_id` UNIQUE chỉ cho 1 mục/dòng.
+    - Web: luồng 5 bước dùng lớp dữ liệu riêng `components/students/import/import-data.ts` (schema Zod contracts; adapter
+      giả lập chỉ ở bản dev/test). Các phương thức nhập cũ của `StudentDataSource` (bản thử) không còn dùng.
 
 ## Rủi ro và cách giảm thiểu
 
