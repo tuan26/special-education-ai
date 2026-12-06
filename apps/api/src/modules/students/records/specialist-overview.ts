@@ -33,7 +33,13 @@ const SUMMARY: Record<string, string> = {
   "student.work.added": "Thêm sản phẩm của trẻ",
   "student.health_document.added": "Thêm tài liệu y tế",
 };
-const TARGETS = ["development_domain", "profile_item", "prior_assessment", "external_assessment", "student_document"];
+const TARGETS = [
+  "development_domain",
+  "profile_item",
+  "prior_assessment",
+  "external_assessment",
+  "student_document",
+];
 
 export async function getSpecialistOverview(
   deps: Deps,

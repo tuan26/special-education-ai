@@ -16,6 +16,7 @@ import { format, vi } from "@/messages/vi";
 import { CompletenessMeter } from "./completeness-meter";
 import { GuardiansTab } from "./guardians/guardians-tab";
 import { PrototypeNotice } from "./prototype-notice";
+import { RecordsTab } from "./records/records-tab";
 import { SpecialistOverviewView } from "./specialist-overview/specialist-overview";
 import { StatusBadge } from "./status-badge";
 import { StudentChip } from "./student-chip";
@@ -99,6 +100,9 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
           <OverviewTab student={s} role={role} manager={manager} />
         ) : tab === "guardians" ? (
           <GuardiansTab studentId={s.id} />
+        ) : data.kind === "http" ? (
+          // Lane C (US4/US5/US8): records tabs on the real API; permissions are decided by the server.
+          <RecordsTab tab={tab} studentId={s.id} permissions={session.permissions} />
         ) : (
           <EmptyState
             icon={Construction}
