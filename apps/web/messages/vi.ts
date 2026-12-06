@@ -1176,6 +1176,7 @@ export const vi = {
           "Có người giám hộ ở trạng thái “Hạn chế”: không cung cấp thông tin cho người này.",
         s3_unverified: "Có hồ sơ khám chờ xác minh.",
         needs_consent_review: "Có mục cần rà soát sau khi gia đình rút đồng ý.",
+        incomplete_required_groups: "Trẻ đang học nhưng hồ sơ còn thiếu nhóm thông tin cần thiết.",
       },
       tabSoon: "Phần này đang được hoàn thiện",
       tabSoonBody: "Nội dung “{tab}” sẽ có trong bản cập nhật tiếp theo.",

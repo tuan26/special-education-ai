@@ -104,7 +104,12 @@ export type StudentTab =
   "overview" | "guardians" | "external_records" | "development" | "strengths_needs" | "history" | "documents";
 
 export interface StudentWarning {
-  code: "no_consent_authority_guardian" | "restricted_guardian" | "s3_unverified" | "needs_consent_review";
+  code:
+    | "no_consent_authority_guardian"
+    | "restricted_guardian"
+    | "s3_unverified"
+    | "needs_consent_review"
+    | "incomplete_required_groups";
 }
 
 export interface StudentDetail extends StudentListItem {
