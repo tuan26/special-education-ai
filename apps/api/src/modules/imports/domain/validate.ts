@@ -275,7 +275,9 @@ export function validateRow(
   const gRelRaw = get("guardian.relation");
   let guardian: NormalizedRow["guardian"];
   const anyGuardian = Boolean(gName || gPhoneRaw || gEmailRaw || gRelRaw);
-  if (anyGuardian && !issues.some((i) => i.code === "cannot_split")) {
+  const splitFailed = issues.some((i) => i.code === "cannot_split");
+  if (anyGuardian && splitFailed && gRelRaw && !relationOf(gRelRaw)) err("unknown_relation", "guardian.relation");
+  if (anyGuardian && !splitFailed) {
     const phone = gPhoneRaw ? lookups.normalizePhone(gPhoneRaw) : null;
     const email = gEmailRaw ? lookups.normalizeEmail(gEmailRaw) : null;
     const relationType = gRelRaw ? relationOf(gRelRaw) : null;

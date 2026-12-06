@@ -45,6 +45,10 @@ export const ErrorCode = z.enum([
   // 002 US3 (T080, Lane B): consent from an unverified relationship, locked verification method (FR-016, FR-027b).
   "relationship_not_verified",
   "method_locked",
+  // 002 US7 (T135, Lane D): refused import file, one running import per branch, undo window passed.
+  "file_rejected",
+  "branch_locked",
+  "undo_expired",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
