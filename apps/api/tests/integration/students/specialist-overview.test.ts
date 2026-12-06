@@ -44,7 +44,7 @@ describe("specialist overview (T181)", () => {
     expect(o.completeness.total).toBe(8);
     expect(o.recentUpdates[0]).toMatchObject({
       summary: "Cập nhật hồ sơ phát triển",
-      target: "Lĩnh vực phát triển",
+      target: "development_domain",
     });
     const text = JSON.stringify(o);
     expect(text).not.toMatch(/Kết quả nguyên văn|Khuyến nghị nguyên văn/);

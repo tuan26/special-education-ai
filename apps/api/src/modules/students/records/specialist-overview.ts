@@ -33,13 +33,13 @@ const SUMMARY: Record<string, string> = {
   "student.work.added": "Thêm sản phẩm của trẻ",
   "student.health_document.added": "Thêm tài liệu y tế",
 };
-const TARGET: Record<string, string> = {
-  development_domain: "Lĩnh vực phát triển",
-  profile_item: "Mục hồ sơ",
-  prior_assessment: "Đánh giá giáo dục đã có",
-  external_assessment: "Hồ sơ khám",
-  student_document: "Tài liệu",
-};
+const TARGETS = [
+  "development_domain",
+  "profile_item",
+  "prior_assessment",
+  "external_assessment",
+  "student_document",
+];
 
 export async function getSpecialistOverview(
   deps: Deps,
@@ -115,7 +115,8 @@ export async function getSpecialistOverview(
         id: e.id,
         at: iso(e.recorded_at)!,
         ...(e.display_name ? { actorName: e.display_name } : {}),
-        target: TARGET[e.ref_type ?? ""] ?? "Hồ sơ",
+        // Code of the object kind (the screen renders its label); never record content.
+        target: TARGETS.includes(e.ref_type ?? "") ? e.ref_type! : "profile_item",
         summary: SUMMARY[e.event_type] ?? "Cập nhật hồ sơ",
         sourceCode: e.source_code as NonNullable<SpecialistOverview["recentUpdates"][number]["sourceCode"]>,
       })),

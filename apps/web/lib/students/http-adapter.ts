@@ -8,6 +8,7 @@ import {
   StudentDetail as StudentDetailSchema,
   StudentDraft as StudentDraftSchema,
   StudentSearchResponse,
+  SpecialistOverview as SpecialistOverviewSchema,
 } from "@sea/contracts";
 import { z } from "zod";
 import { api } from "@/lib/api/instance";
@@ -66,8 +67,42 @@ export const httpStudentData: StudentDataSource = {
   // US2 (T063): validated with the contract schema; the web type is the same shape (+ prototype-only optional fields).
   getTeacherCard: async (id): Promise<TeacherCard> =>
     api.get(`/students/${id}/teacher-card`, { schema: TeacherCardSchema }),
-  getSpecialistOverview: (id) =>
-    api.get(`/students/${id}/specialist-overview`, { schema: body<SpecialistOverview>() }),
+  // Lane C (T181): validated with the contract, then mapped to the screen model (metadata of verified records only).
+  getSpecialistOverview: async (id): Promise<SpecialistOverview> => {
+    const o = await api.get(`/students/${id}/specialist-overview`, { schema: SpecialistOverviewSchema });
+    return {
+      student: o.student,
+      domains: o.domains,
+      priorAssessments: o.priorAssessments.map((p) => ({
+        id: p.id,
+        assessorName: p.assessor,
+        assessedOn: p.assessedOn,
+        ...(p.toolName ? { toolName: p.toolName } : {}),
+        summary: p.summary,
+        isVerbatim: p.isVerbatim,
+        sourceCode: p.sourceCode,
+      })),
+      externalAssessments: (o.externalSummary ?? []).map((e) => ({
+        id: e.assessmentId,
+        recordType: e.recordType,
+        facilityName: e.facilityName,
+        examinedOn: e.examinedOn,
+        verificationStatus: "verified" as const,
+      })),
+      strengths: o.strengths,
+      supportNeeds: o.supportNeeds,
+      familyPriorities: o.familyPriorities ?? [],
+      appliedApproaches: o.appliedApproaches,
+      recentUpdates: o.recentUpdates.map((u) => ({
+        id: u.id,
+        at: u.at,
+        actorName: u.actorName ?? "",
+        target: u.target as SpecialistOverview["recentUpdates"][number]["target"],
+        summary: u.summary,
+        ...(u.sourceCode ? { sourceCode: u.sourceCode } : {}),
+      })),
+    };
+  },
   // S1 view (array). The teacher view (primary contact only) is shown on the teacher card, not in this tab.
   listGuardians: (id): Promise<GuardianRelationship[]> =>
     api.get(`/students/${id}/guardians`, { schema: z.array(GuardianRelationshipSchema) }),
