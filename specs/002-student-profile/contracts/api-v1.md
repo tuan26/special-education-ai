@@ -32,6 +32,51 @@
 | `GET/POST /student-drafts`, `PUT/DELETE /student-drafts/{id}` | payload nháp | nháp của chính mình | `student.draft.manage` | — |
 | `GET/PUT /settings/students` | `{ codePrefix, codePadding, secondVerifierRequired, version }` | | `student_settings.manage` | `student.settings_updated` |
 
+### 1a. Bổ sung khi triển khai US1 (Lane A, 2026-12-06) — chỉ thêm, không đổi nghĩa
+
+Schema Zod: `packages/contracts/src/v1/students/students.ts` (đã sinh vào `openapi.json`).
+
+- **Mã lỗi mới** (thêm vào cuối `ErrorCode`, mã 001 giữ nguyên thứ tự): `possible_duplicate` (409, body có thêm
+  `candidates[]`), `version_conflict` (409), `invalid_transition` (409 — chuyển trạng thái không hợp lệ; sửa/mở lại hồ sơ
+  "Đã nghỉ" bởi người không phải Chủ TT/QL; hồ sơ "Đã gộp"), `guardian_required` (422 — chuyển "Đang học" khi chưa có
+  người giám hộ "Hiệu lực", FR-010), `role_required` và `lead_exists` (US2, đã có trong bảng §2). `ProblemDetail` giữ
+  các trường mở rộng (`candidates`) để client đọc được.
+- `POST /students` trả `201 StudentDetail` (như `GET /students/{id}`). Người giám hộ tạo cùng trẻ: quan hệ `unverified`,
+  `isPrimaryContact = true`, `hasConsentAuthority = false` (đặt sau ở tab Người giám hộ, chờ NB-03).
+- `POST /students/{id}/status`: `reasonCode` ∈ `intake_done|family_request|health|moved|finished_program|returning|
+  admin_correction|other`. Đoạn theo học: `intake → active` cập nhật đoạn hiện hành; các chuyển khác đóng đoạn
+  (`ends_on = effectiveOn − 1`, lý do `paused|withdrawn|reopened`) và mở đoạn mới. `withdrawn`: phân công kết thúc và
+  liên kết phụ huynh bị thu hồi bằng trigger DB (migration 0021) cho mọi người ghi.
+- `GET /students/{id}/enrollments` → `{ items: [{ id, branchId, branchName, status, startsOn, endsOn?, endReasonCode? }] }`.
+- `GET /students/{id}/guardians`: S1 → mảng `GuardianRelationship`; giáo viên được phân công →
+  `{ primaryContactName, hasRestrictedGuardian }`. Tab "Người giám hộ" chỉ hiện với S1.
+- `POST /student-drafts`, `PUT /student-drafts/{id}`: body `{ payload }`; payload chỉ gồm trường của luồng tạo (schema
+  strict, giá trị rỗng bị client bỏ). `GET /student-drafts` → `{ items }`.
+- `POST /students/search`: `cursor` là chuỗi số (offset); `flags` chỉ có tác dụng với Chủ TT/QL/HC; mỗi dòng có
+  `completeness { done, total }` và (với vai trò quản lý) `flags[]` tính sẵn.
+- Resource route mới cho ma trận route: `draft` (`/student-drafts/{id}`), `assignment` (`/student-assignments/{id}`).
+- Phân công (US2): `GET /students/{id}/assignments` → mảng `StudentAssignment { id, membershipId, displayName, careRole,
+  startsOn, endsOn?, endReasonCode?, assignedByName? }`; mặc định chỉ phân công còn hiệu lực, `?includeEnded=true` trả
+  lịch sử đầy đủ (chỉ Chủ TT/QL; vai trò khác vẫn chỉ thấy phân công hiệu lực). `POST .../assignments` → `201
+  StudentAssignment`. `POST /student-assignments/{aid}/end` body `{ endsOn, reasonCode: "manual" }` → `200 { id, endsOn }`.
+  `GET /me/students` → `{ items: [{ id, studentCode, fullName, preferredName?, birthMonth, status, isSynthetic,
+  careRoles[] }] }`.
+
+**Bổ sung từ prototype web (chỉ thêm trường/route, triển khai ở story tương ứng):**
+
+- `GET /students/{id}/teacher-card` (US2, T063): thêm `motivators[]` (FR-039a) và `appliedApproaches[]` (FR-040a) —
+  `ProfileItem`, theo cùng mức như các mục khác của thẻ (S2).
+- `GET /students/{id}/specialist-overview` (US5): thêm `appliedApproaches[]` và `recentUpdates[]`
+  (`{ id, at, actorName, target, summary, sourceCode? }` — `summary` là câu cố định sinh từ `summary_key`, không bao giờ
+  là nội dung S3).
+- `GET /students/{id}/assignable-members?careRole=` (US2, T065): người ở chi nhánh hiện tại của trẻ có vai trò
+  `teacher`/`specialist` tương ứng `careRole` → `[{ membershipId, displayName, role, activeStudentCount }]`; quyền
+  `assignment.manage` + S1 với trẻ; không mở rộng `member.read`.
+- `GET /branches?purpose=transfer_target` (US10): **CHƯA thêm — cần founder quyết định.** Prototype muốn QL chi nhánh
+  thấy mọi chi nhánh của tổ chức (kèm trạng thái) để đề nghị chuyển; hiện `branch.read` của QL là `B` (chỉ phạm vi).
+  Thêm như vậy là nới quyền đọc (tên/trạng thái chi nhánh ngoài phạm vi) → thuộc chính sách quyền. Hiện API bỏ qua
+  tham số và trả chi nhánh trong phạm vi.
+
 ## 2. Phân công (students/core)
 
 | Method & Path | Body | Response | Quyền | Audit |

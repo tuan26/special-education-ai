@@ -1,5 +1,8 @@
 import {
+  AddAssignmentRequest,
   AddGuardianRequest,
+  AssignableMembersQuery,
+  EndAssignmentRequest,
   ChangeStatusRequest,
   CreateStudentRequest,
   GuardianLookupRequest,
@@ -13,6 +16,13 @@ import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { toProblem } from "../../../shared/errors.ts";
 import { assertStudentLevel } from "../access/assert.ts";
+import {
+  addAssignment,
+  endAssignment,
+  listAssignableMembers,
+  listAssignments,
+  listMyAssignedStudents,
+} from "../core/assignment-service.ts";
 import { createDraft, deleteDraft, listDrafts, updateDraft } from "../core/drafts.ts";
 import { PossibleDuplicateError } from "../core/duplicates.ts";
 import { getStudentSettings, updateStudentSettings } from "../core/settings.ts";
@@ -33,7 +43,7 @@ import { addGuardianToStudent, listGuardians, lookupGuardians } from "../guardia
  * id the body is parsed after the level check, so a request about another organization's child is a 404 whatever
  * its body (route matrix, SC-003).
  */
-type Res = (resource: "student" | "draft") => { config: { resource: string } };
+type Res = (resource: "student" | "draft" | "assignment") => { config: { resource: string } };
 const Id = z.object({ id: z.uuid() });
 const ctx = (req: FastifyRequest) => req.tenant!;
 const meta = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });
@@ -117,6 +127,28 @@ export function studentsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res):
     await deleteDraft(deps, ctx(req), idOf(req));
     return reply.code(204).send();
   });
+
+  // US2 (T064): assignments.
+  r.get("/api/v1/students/:id/assignments", res("student"), async (req) =>
+    listAssignments(deps, ctx(req), idOf(req), {
+      includeEnded: (req.query as { includeEnded?: string }).includeEnded === "true",
+    }),
+  );
+  r.post("/api/v1/students/:id/assignments", res("student"), async (req, reply) => {
+    const id = idOf(req);
+    await getStudentLevelGuard(deps, req, id, "S1");
+    const body = AddAssignmentRequest.parse(req.body);
+    return reply.code(201).send(await addAssignment(deps, ctx(req), id, body, meta(req)));
+  });
+  r.get("/api/v1/students/:id/assignable-members", res("student"), async (req) => {
+    const id = idOf(req);
+    await getStudentLevelGuard(deps, req, id, "S1");
+    return listAssignableMembers(deps, ctx(req), id, AssignableMembersQuery.parse(req.query).careRole);
+  });
+  r.post("/api/v1/student-assignments/:id/end", res("assignment"), async (req) =>
+    endAssignment(deps, ctx(req), idOf(req), () => EndAssignmentRequest.parse(req.body), meta(req)),
+  );
+  r.get("/api/v1/me/students", res("student"), async (req) => listMyAssignedStudents(deps, ctx(req)));
 
   r.get("/api/v1/settings/students", res("student"), async (req) => getStudentSettings(deps, ctx(req)));
   r.put("/api/v1/settings/students", res("student"), async (req) =>

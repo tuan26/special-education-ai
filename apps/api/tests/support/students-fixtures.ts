@@ -777,6 +777,7 @@ export interface CrossOrgResources {
   notification: string;
   export: string;
   draft: string;
+  assignment: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -818,12 +819,15 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       payload: JSON.stringify({ fullName: "Nháp ma trận (GIẢ LẬP)" }),
     })
     .execute();
-  return { student, file, notification, export: exportId, draft };
+  const teacherMembership = await membershipOf(admin, org.orgId, org.teacherAUserId);
+  const assignment = await assign(admin, org, student, teacherMembership, "teacher");
+  return { student, file, notification, export: exportId, draft, assignment };
 }
 
 const RESOURCE_SNAPSHOT_TABLES = [
   "students",
   "student_profile_drafts",
+  "student_assignments",
   "file_objects",
   "in_app_notifications",
   "data_exports",

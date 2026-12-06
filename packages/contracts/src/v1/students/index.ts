@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { AssignableMember, StudentAssignment } from "./assignments.ts";
 import { AccessLevel, DevelopmentDomainCode, SourceCode } from "./common.ts";
 import {
   CreateStudentRequest,
@@ -13,6 +14,7 @@ import {
 
 export * from "./common.ts";
 export * from "./students.ts";
+export * from "./assignments.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -31,4 +33,6 @@ export const studentsComponents: Record<string, z.ZodType> = {
   StudentDraft,
   GuardianRelationship,
   GuardianLookupResponse,
+  StudentAssignment,
+  AssignableMember,
 };

@@ -22,7 +22,14 @@ import type { ServiceDeps } from "./shared/deps.ts";
  * (fixtures: tests/support/students-fixtures.ts `crossOrgResources`). A lane adding a resource kind adds it here and
  * in that fixture.
  */
-export const ROUTE_RESOURCES_002 = ["student", "file", "notification", "export", "draft"] as const;
+export const ROUTE_RESOURCES_002 = [
+  "student",
+  "file",
+  "notification",
+  "export",
+  "draft",
+  "assignment",
+] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
 
@@ -30,6 +37,7 @@ const res = (resource: RouteResource002) => ({ config: { resource } });
 export const ROUTE_PREFIXES_002 = [
   "/api/v1/students",
   "/api/v1/student-drafts",
+  "/api/v1/student-assignments",
   "/api/v1/settings/students",
   "/api/v1/me/students",
   "/api/v1/me/student-access",
