@@ -12,7 +12,12 @@ import { z } from "zod";
 const DateOnly = z.iso.date();
 const Text = (max: number) => z.string().trim().max(max);
 
-export const ExternalRecordType = z.enum(["diagnosis", "developmental_assessment", "specialty_assessment", "other"]);
+export const ExternalRecordType = z.enum([
+  "diagnosis",
+  "developmental_assessment",
+  "specialty_assessment",
+  "other",
+]);
 export const ExternalSpecialty = z.enum(["language", "motor", "hearing", "vision", "other"]);
 export const FacilityType = z.enum(["hospital", "clinic", "assessment_center", "other"]);
 export const ProvidedBy = z.enum(["guardian", "facility_direct"]);
@@ -47,7 +52,11 @@ export const CreateExternalAssessmentRequest = z
 export type CreateExternalAssessmentRequest = z.infer<typeof CreateExternalAssessmentRequest>;
 
 export const CorrectExternalAssessmentRequest = z
-  .object({ reason: Text(300).min(1), content: ExternalAssessmentContentInput, documentIds: z.array(z.uuid()).max(10).default([]) })
+  .object({
+    reason: Text(300).min(1),
+    content: ExternalAssessmentContentInput,
+    documentIds: z.array(z.uuid()).max(10).default([]),
+  })
   .strict();
 export const VerifyExternalAssessmentRequest = z
   .object({ documentType: z.enum(["original", "certified_copy"]), note: Text(300).optional() })
@@ -124,7 +133,12 @@ export type ExternalAssessmentDetail = z.infer<typeof ExternalAssessmentDetail>;
 export const ExternalAssessmentList = z.object({
   items: z.array(ExternalAssessmentMeta),
   summary: z.array(
-    z.object({ recordType: ExternalRecordType, assessmentId: z.uuid(), facilityName: z.string(), examinedOn: DateOnly }),
+    z.object({
+      recordType: ExternalRecordType,
+      assessmentId: z.uuid(),
+      facilityName: z.string(),
+      examinedOn: DateOnly,
+    }),
   ),
   sensitiveAccess: z
     .object({ active: z.boolean(), expiresAt: z.iso.datetime().optional(), canOpen: z.boolean() })
