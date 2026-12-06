@@ -4,7 +4,12 @@ import { ValidationError } from "../../../shared/errors.ts";
 import { newId } from "../../../shared/ids.ts";
 import type { WithdrawalFollowupResult } from "../domain/directory.ts";
 import type { PurposeCode } from "../domain/purposes.ts";
-import { decisionFacts, loadStudentForWrite, NotGrantedError, type ConsentMethod } from "./consent-service.ts";
+import {
+  decisionFacts,
+  loadStudentForWrite,
+  NotGrantedError,
+  type ConsentMethod,
+} from "./consent-service.ts";
 import { createWithdrawalFollowup, defaultHandler } from "./data-requests.ts";
 import { type ConsentStates, getConsentStates } from "./gate.ts";
 import {
@@ -52,7 +57,8 @@ export async function recordWithdrawal(
   await assertChildAccess(deps.db, ctx, studentId, "consent.record");
   const now = deps.clock.now();
   const today = todayOf(now);
-  if (input.signedOn > today) throw ValidationError([{ path: "signedOn", message: "Ngày không được sau hôm nay" }]);
+  if (input.signedOn > today)
+    throw ValidationError([{ path: "signedOn", message: "Ngày không được sau hôm nay" }]);
   if (input.purposes.length === 0 || new Set(input.purposes).size !== input.purposes.length)
     throw ValidationError([{ path: "purposes", message: "Chọn ít nhất một mục đích, không trùng" }]);
   const directory = directoryOrDeny();
@@ -64,7 +70,9 @@ export async function recordWithdrawal(
     // Each purpose must currently be granted BY THIS relationship (its latest decision).
     const versions = new Map<PurposeCode, number>();
     for (const p of input.purposes) {
-      const latest = (await decisionFacts(trx, studentId, p)).find((f) => f.relationship_id === input.relationshipId);
+      const latest = (await decisionFacts(trx, studentId, p)).find(
+        (f) => f.relationship_id === input.relationshipId,
+      );
       if (!latest || latest.decision !== "granted") throw NotGrantedError();
       const item = await trx
         .selectFrom("consent_record_items")

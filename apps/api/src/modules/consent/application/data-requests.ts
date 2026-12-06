@@ -159,7 +159,8 @@ export async function listDataRequests(deps: Deps, ctx: TenantContext, q: DataRe
       query = query
         .where("d.status", "not in", CLOSED)
         .where("d.due_on", "<=", addDays(today, q.dueWithinDays));
-    if (q.assignee) query = query.where("d.assignee_user_id", "=", q.assignee === "me" ? ctx.userId : q.assignee);
+    if (q.assignee)
+      query = query.where("d.assignee_user_id", "=", q.assignee === "me" ? ctx.userId : q.assignee);
     if (q.studentId) query = query.where("d.student_id", "=", q.studentId);
     const rows = await query.orderBy("d.due_on").orderBy("d.created_at").limit(500).execute();
     return {
@@ -343,7 +344,9 @@ export async function createDataRequest(
       .where("id", "=", input.requesterRelationshipId)
       .executeTakeFirst();
     if (!rel || rel.student_id !== input.studentId)
-      throw ValidationError([{ path: "requesterRelationshipId", message: "Người yêu cầu không thuộc trẻ này" }]);
+      throw ValidationError([
+        { path: "requesterRelationshipId", message: "Người yêu cầu không thuộc trẻ này" },
+      ]);
     const { dueDays, warningDays } = await settingsOf(trx, ctx.organizationId);
     const id = newId();
     const status: DsrStatus = input.requesterVerified ? "new" : "verifying_requester";
@@ -410,13 +413,16 @@ export async function updateDataRequest(
     if (CLOSED.includes(r.status as DsrStatus)) throw InvalidTransitionError("Yêu cầu đã đóng");
     const followup = r.request_type === "withdrawal_followup";
     if (input.requesterVerified !== undefined && followup && !input.requesterVerified)
-      throw ValidationError([{ path: "requesterVerified", message: "Không áp dụng cho mục do hệ thống tạo" }]);
+      throw ValidationError([
+        { path: "requesterVerified", message: "Không áp dụng cho mục do hệ thống tạo" },
+      ]);
     const verified = input.requesterVerified ?? r.requester_verified;
     let status = (input.status ?? r.status) as DsrStatus;
     if (!verified && status === "in_progress")
       throw InvalidTransitionError("Cần xác minh người yêu cầu trước khi xử lý");
     if (!verified && status === "new") status = "verifying_requester";
-    if (input.assigneeUserId) await assertAssignable(trx, ctx.organizationId, r.current_branch_id, input.assigneeUserId);
+    if (input.assigneeUserId)
+      await assertAssignable(trx, ctx.organizationId, r.current_branch_id, input.assigneeUserId);
     const next = {
       assignee_user_id: input.assigneeUserId === undefined ? r.assignee_user_id : input.assigneeUserId,
       status,
@@ -447,7 +453,7 @@ export async function updateDataRequest(
     if (followup && isPurposeCode(r.related_purpose_code))
       await directoryOrDeny().onPurposeWithdrawn(trx, ctx, r.student_id, r.related_purpose_code);
     const { warningDays } = await settingsOf(trx, ctx.organizationId);
-    return toView((await baseQuery(trx).where("d.id", "=", id).executeTakeFirstOrThrow()), today, warningDays);
+    return toView(await baseQuery(trx).where("d.id", "=", id).executeTakeFirstOrThrow(), today, warningDays);
   });
 }
 
@@ -496,6 +502,6 @@ export async function closeDataRequest(
       requestId: meta.requestId,
     });
     const { warningDays } = await settingsOf(trx, ctx.organizationId);
-    return toView((await baseQuery(trx).where("d.id", "=", id).executeTakeFirstOrThrow()), today, warningDays);
+    return toView(await baseQuery(trx).where("d.id", "=", id).executeTakeFirstOrThrow(), today, warningDays);
   });
 }

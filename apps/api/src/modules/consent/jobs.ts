@@ -43,7 +43,12 @@ export function registerConsentJobs(): void {
 }
 
 /** Enqueues the reminders for one organization, once per day (idempotency key `orgId:date`). */
-export function enqueueDsrDueReminders(queue: JobQueue, ring: JobKeyRing, organizationId: string, day: string) {
+export function enqueueDsrDueReminders(
+  queue: JobQueue,
+  ring: JobKeyRing,
+  organizationId: string,
+  day: string,
+) {
   return enqueueSystemTenantJob(
     queue,
     ring,

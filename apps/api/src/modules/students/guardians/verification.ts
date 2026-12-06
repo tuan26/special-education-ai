@@ -45,7 +45,10 @@ export function assertVerificationAllowed(
   method: VerificationMethod,
   relationshipCount: number,
 ): void {
-  if (method !== "V1_IN_PERSON_ORIGINALS" && !(method === "V2_PRIOR_ENROLLMENT_RECORDS" && controls.guardianV2Enabled))
+  if (
+    method !== "V1_IN_PERSON_ORIGINALS" &&
+    !(method === "V2_PRIOR_ENROLLMENT_RECORDS" && controls.guardianV2Enabled)
+  )
     throw MethodLockedError();
   if (relationshipCount !== 1 && !controls.bulkVerificationEnabled) throw MethodLockedError();
 }
@@ -53,7 +56,9 @@ export function assertVerificationAllowed(
 function validateEvidence(input: VerificationInput): { evidence: string[]; note: string | null } {
   const evidence = [...new Set(input.evidenceTypes)];
   if (evidence.length === 0 || evidence.some((e) => !(EVIDENCE_TYPES as readonly string[]).includes(e)))
-    throw ValidationError([{ path: "evidenceTypes", message: "Chọn ít nhất một loại giấy tờ trong danh mục" }]);
+    throw ValidationError([
+      { path: "evidenceTypes", message: "Chọn ít nhất một loại giấy tờ trong danh mục" },
+    ]);
   const note = input.note?.trim() ? input.note.trim() : null;
   if (note && note.length > 300)
     throw ValidationError([{ path: "note", message: "Ghi chú tối đa 300 ký tự" }]);
@@ -61,17 +66,18 @@ function validateEvidence(input: VerificationInput): { evidence: string[]; note:
 }
 
 async function deny(db: Kysely<DB> | null, ctx: TenantContext, studentId: string | null): Promise<never> {
-  if (db) await recordAuditDetached(db, {
-    organizationId: ctx.organizationId,
-    actorType: "user",
-    actorUserId: ctx.userId,
-    action: "access.denied",
-    targetType: "student",
-    targetId: studentId,
-    outcome: "denied",
-    reason: "guardian.verify_relationship",
-    requestId: ctx.requestId,
-  }).catch(() => undefined);
+  if (db)
+    await recordAuditDetached(db, {
+      organizationId: ctx.organizationId,
+      actorType: "user",
+      actorUserId: ctx.userId,
+      action: "access.denied",
+      targetType: "student",
+      targetId: studentId,
+      outcome: "denied",
+      reason: "guardian.verify_relationship",
+      requestId: ctx.requestId,
+    }).catch(() => undefined);
   throw NotFoundError();
 }
 

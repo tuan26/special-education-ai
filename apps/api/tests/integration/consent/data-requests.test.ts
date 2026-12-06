@@ -236,9 +236,9 @@ describe("worklist (≤ 7 days / overdue)", () => {
     expect(
       (await enqueueDsrDueReminders(w.env.queue, TEST_JOB_RING, w.org.orgId, "2026-12-02")).deduplicated,
     ).toBe(true);
+    expect(w.env.queue.sent.some((s) => s.name === DSR_DUE_REMINDERS_JOB)).toBe(true);
     const outcomes = await w.env.drain();
     expect(outcomes.length).toBeGreaterThan(0);
-    expect(w.env.queue.sent.some((s) => s.name === DSR_DUE_REMINDERS_JOB)).toBe(true);
     const notes = await admin
       .selectFrom("in_app_notifications")
       .select(["kind", "ref_type", "ref_id"])

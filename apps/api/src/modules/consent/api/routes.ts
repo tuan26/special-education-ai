@@ -27,7 +27,12 @@ import {
   listDataRequests,
   updateDataRequest,
 } from "../application/data-requests.ts";
-import { createFormVersion, listFormVersions, listOutdatedConsents, listPurposes } from "../application/forms.ts";
+import {
+  createFormVersion,
+  listFormVersions,
+  listOutdatedConsents,
+  listPurposes,
+} from "../application/forms.ts";
 import { getDataRequestSettings, updateDataRequestSettings } from "../application/settings.ts";
 import {
   assertChildAccess,
@@ -162,14 +167,18 @@ export function consentRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): 
 export function consentPlatformRoutes(app: FastifyInstance, deps: ServiceDeps): void {
   app.register(async (r) => {
     r.addHook("preHandler", requirePlatformContext(deps));
-    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) => getOrgDataControls(deps, idOf(req)));
+    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) =>
+      getOrgDataControls(deps, idOf(req)),
+    );
     r.put("/api/v1/platform/organizations/:id/data-controls", async (req) => {
       const auth = await requireAuth(deps, req);
       requireRecentAuth(auth, deps.clock.now());
       const id = idOf(req);
       const parsed = SetDataControlsRequest.safeParse(req.body);
       if (!parsed.success)
-        throw ValidationError(parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
+        throw ValidationError(
+          parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+        );
       const body = parsed.data;
       return setOrgDataControls(deps, { userId: auth.user.id, ip: req.ip, requestId: req.id }, id, body);
     });

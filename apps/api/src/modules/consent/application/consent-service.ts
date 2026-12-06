@@ -224,7 +224,15 @@ export async function verifyAndRecordConsent(
   const directory = directoryOrDeny();
   const recordId = await inConsentTx(deps.db, ctx, async (trx) => {
     await directory.verifyRelationship(trx, ctx, meta, input.relationshipId, studentId, input.verification);
-    return recordConsentInTx(trx, ctx, meta, deps.clock.now(), studentId, input.relationshipId, input.consent);
+    return recordConsentInTx(
+      trx,
+      ctx,
+      meta,
+      deps.clock.now(),
+      studentId,
+      input.relationshipId,
+      input.consent,
+    );
   });
   return {
     relationshipId: input.relationshipId,

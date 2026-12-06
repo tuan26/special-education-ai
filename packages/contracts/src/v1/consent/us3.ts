@@ -121,7 +121,7 @@ export const WithdrawConsentResponse = z.object({
   followupRequestId: Uuid,
   followupRequestIds: z.array(Uuid),
   /** Per purpose: "applied" (revoke / needs-review done now) or "deferred" (applied when the follow-up is processed). */
-  followup: z.record(PurposeCode, z.enum(["applied", "deferred"])).optional(),
+  followup: z.partialRecord(PurposeCode, z.enum(["applied", "deferred"])).optional(),
   states: ConsentStatesView,
 });
 export const IntakeVerifyAndConsentResponse = z.object({
