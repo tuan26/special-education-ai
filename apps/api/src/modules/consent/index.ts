@@ -7,7 +7,8 @@ import "./audit.ts";
  *
  * Boundaries: `consent` must NOT import `students` (rule `consent-not-on-students`); it declares the
  * `ConsentSubjectDirectory` port, which `students` implements and registers at startup.
- * Gate core: T029. Recording consents/withdrawals, the data request register and routes: lane B (US3).
+ * Gate core: T029. Recording consents/withdrawals, the data request register, form versions, settings, platform
+ * data controls, the reminders job and routes: lane B (US3, T076–T080).
  */
 export const CONSENT_MODULE = "consent" as const;
 export { CONSENT_AUDIT_ACTIONS, type ConsentAuditAction } from "./audit.ts";
@@ -33,6 +34,9 @@ export {
   registerConsentSubjectDirectory,
   resetConsentSubjectDirectory,
   type ConsentSubjectDirectory,
+  type ConsentTimelineEvent,
+  type RelationshipVerificationInput,
+  type WithdrawalFollowupResult,
 } from "./domain/directory.ts";
 export {
   assertProcessing,
@@ -45,3 +49,20 @@ export {
   type DataControls,
   type GateDecision,
 } from "./application/gate.ts";
+// US3 (Lane B): routes, services and jobs.
+export { consentRoutes, consentPlatformRoutes } from "./api/routes.ts";
+export { recordConsent, verifyAndRecordConsent, getStudentConsents } from "./application/consent-service.ts";
+export { recordWithdrawal } from "./application/withdrawal.ts";
+export {
+  closeDataRequest,
+  createDataRequest,
+  listDataRequests,
+  updateDataRequest,
+} from "./application/data-requests.ts";
+export { getOrgDataControls, setOrgDataControls } from "./application/data-controls.ts";
+export {
+  CONSENT_REMINDER_ACTOR,
+  DSR_DUE_REMINDERS_JOB,
+  enqueueDsrDueReminders,
+  registerConsentJobs,
+} from "./jobs.ts";

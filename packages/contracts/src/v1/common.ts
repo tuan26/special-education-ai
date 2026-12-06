@@ -42,6 +42,9 @@ export const ErrorCode = z.enum([
   "guardian_required",
   "role_required",
   "lead_exists",
+  // 002 US3 (T080, Lane B): consent from an unverified relationship, locked verification method (FR-016, FR-027b).
+  "relationship_not_verified",
+  "method_locked",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

@@ -21,7 +21,7 @@ export type ConsentAuditAction = (typeof CONSENT_AUDIT_ACTIONS)[number];
 export const CONSENT_AUDIT_FIELDS = {
   consent_form_version: ["versionLabel", "effectiveFrom", "purposes", "status"],
   data_request: ["requestType", "status", "assigneeUserId", "dueOn", "studentId", "relationshipId", "reason"],
-  consent_settings: ["secondVerifierRequired", "version"],
+  consent_settings: ["secondVerifierRequired", "version", "dsrDueDays", "dsrWarningDays"],
   org_data_controls: ["realDataEnabled", "guardianV2Enabled", "bulkVerificationEnabled"],
 } as const;
 
