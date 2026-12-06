@@ -49,6 +49,8 @@ describe("ErrorCode (shared contract)", () => {
       "guardian_required",
       "role_required",
       "lead_exists",
+      "relationship_not_verified",
+      "method_locked",
     ]);
   });
 
