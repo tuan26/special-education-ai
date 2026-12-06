@@ -149,6 +149,43 @@ describe("TeacherCardView (FR-083)", () => {
   });
 });
 
+describe("TeacherCardView with real API fields (T066)", () => {
+  it("phone summary lists the 3 most important items; '+N' when more than the top 3 exist", () => {
+    const t = text(html(h(TeacherCardView, { card: { ...CARD, counts: { interests: 5 } } })));
+    expect(t).toContain("Điều quan trọng nhất");
+    expect(t).toContain("và 4 mục khác");
+  });
+  it("profile not visible (S0 only): no safety panel or profile lists, an explanation, people in charge kept", () => {
+    const t = text(
+      html(
+        h(TeacherCardView, {
+          card: { ...CARD, profileVisible: false, safetyNotes: [], interests: [], strengths: [] },
+        }),
+      ),
+    );
+    expect(t).toContain("Bạn chỉ xem được thông tin cơ bản");
+    expect(t).not.toContain("Lưu ý an toàn");
+    expect(t).not.toContain("Trẻ thích");
+    expect(t).toContain("Người phụ trách");
+    expect(t).toContain("Cô Mai Anh (GIẢ LẬP)");
+  });
+  it("development domains that have information are listed by name", () => {
+    const t = text(
+      html(
+        h(TeacherCardView, {
+          card: {
+            ...CARD,
+            developmentDomains: [{ domainCode: "COMMUNICATION", dataState: "has_data", doesWell: "Chỉ tay" }],
+          },
+        }),
+      ),
+    );
+    expect(t).toContain("Hồ sơ phát triển");
+    expect(t).toContain("Giao tiếp và ngôn ngữ");
+    expect(t).toContain("Chỉ tay");
+  });
+});
+
 describe("SpecialistOverviewView (FR-083b)", () => {
   it("lists the 9 domains with explicit data states", () => {
     const t = text(

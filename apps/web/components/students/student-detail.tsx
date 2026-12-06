@@ -67,7 +67,7 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
         {d.back}
       </Link>
 
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <StudentChip student={s} size="lg" headingLevel={1} />
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <StatusBadge kind="enrollment" value={s.status} />
@@ -82,8 +82,6 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
           ) : null}
         </div>
       </header>
-
-      <PrototypeNotice />
 
       {s.warnings.map((w) => (
         <Alert key={w.code} tone="warning">
@@ -109,6 +107,9 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
           />
         )}
       </Tabs>
+
+      {/* After the content so the teacher card keeps its first phone screen (FR-083); mock data only. */}
+      <PrototypeNotice />
     </div>
   );
 }
