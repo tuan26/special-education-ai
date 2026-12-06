@@ -53,6 +53,9 @@ services:
     image: clamav/clamav:1.4.3
     expose: ["3310"]
     volumes: ["clamavdb:/var/lib/clamav"]
+    # T176 benchmark: clamd ~0.95 GB resident, ~1.9 GB peak during a concurrent signature reload; 1536m OOMs on reload.
+    mem_limit: 2560m
+    memswap_limit: 2560m
     restart: unless-stopped
   postgres:
     build: { context: ../.., dockerfile: infra/docker/postgres.Dockerfile }

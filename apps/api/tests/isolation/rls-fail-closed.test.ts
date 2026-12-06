@@ -319,6 +319,22 @@ describe("002 tables fail closed (T008)", () => {
     ).rejects.toThrow(/tenant context required/);
   });
 
+  it("T050: the platform draft purge runs only as app_job WITHOUT an organization context", async () => {
+    await expect(
+      appJob.transaction().execute((trx) => sql`select students_platform_purge_drafts() as r`.execute(trx)),
+    ).resolves.toBeDefined();
+    await expect(
+      withDbContext(appJob, { organizationId: a.orgId, userId: null }, (trx) =>
+        sql`select students_platform_purge_drafts()`.execute(trx),
+      ),
+    ).rejects.toThrow(/platform context required/);
+    await expect(
+      withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" }, (trx) =>
+        sql`select students_platform_purge_drafts()`.execute(trx),
+      ),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it("a user-initiated job (app_job + signed activeRole) is subject to the same per-child RLS as the user", async () => {
     const asTeacher = { organizationId: a.orgId, userId: a.teacherAUserId, activeRole: "teacher" as const };
     const viaJob = await withDbContext(appJob, asTeacher, (trx) => countAll(trx, "student_profile_items"));

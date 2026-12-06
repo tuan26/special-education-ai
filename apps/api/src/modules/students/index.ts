@@ -47,7 +47,7 @@ export {
 export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/view-marks.ts";
 // US1 (Lane A): routes, services used by other modules (imports, Lane D), drafts purge job.
 export { studentsRoutes } from "./api/students-routes.ts";
-export { enqueueDraftPurge, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
+export { enqueueDraftPurge, PURGE_DRAFTS_DAILY_JOB, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
 export { normalizePhoneVN, normalizeVietnameseName } from "./core/normalize.ts";
 
 let registered = false;

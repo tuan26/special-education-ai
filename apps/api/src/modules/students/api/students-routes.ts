@@ -26,6 +26,7 @@ import {
 import { createDraft, deleteDraft, listDrafts, updateDraft } from "../core/drafts.ts";
 import { PossibleDuplicateError } from "../core/duplicates.ts";
 import { getStudentSettings, updateStudentSettings } from "../core/settings.ts";
+import { getTeacherCard } from "../core/teacher-card.ts";
 import {
   changeStatus,
   createStudent,
@@ -149,6 +150,9 @@ export function studentsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res):
     endAssignment(deps, ctx(req), idOf(req), () => EndAssignmentRequest.parse(req.body), meta(req)),
   );
   r.get("/api/v1/me/students", res("student"), async (req) => listMyAssignedStudents(deps, ctx(req)));
+  r.get("/api/v1/students/:id/teacher-card", res("student"), async (req) =>
+    getTeacherCard(deps, ctx(req), idOf(req)),
+  );
 
   r.get("/api/v1/settings/students", res("student"), async (req) => getStudentSettings(deps, ctx(req)));
   r.put("/api/v1/settings/students", res("student"), async (req) =>

@@ -386,6 +386,15 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `app_owner` sở hữu, chỉ gọi từ runbook có yêu cầu dữ liệu (FR-018a) đã duyệt; guard cho phép DELETE/UPDATE-xóa-nội-dung khi
     biến phiên giao dịch cục bộ do chính hàm đó đặt; thay nội dung bằng dấu "đã xóa theo yêu cầu <id>" (giữ khung dấu vết: ai, khi
     nào, loại), audit `student.erased` chỉ với mã. Chưa triển khai trong đợt 2c.
+- (Triển khai Lane A đợt 2 — T050, US2 T059–T067, 2026-12-06)
+  - **T050 — lịch dọn nháp hằng ngày:** job **nền tảng** `students.purge_drafts_daily` (không tổ chức, actor `scheduler`,
+    `app_job`), worker xếp hàng mỗi giờ với khóa idempotent theo ngày (cùng cơ chế `audit.verify_chain`, vì pg-boss schedule bị
+    tắt do role runtime không có quyền DDL) → chạy một lần/ngày dù nhiều worker. Job chỉ gọi hàm `SECURITY DEFINER` hẹp
+    `students_platform_purge_drafts()` (migration 0022): chỉ `app_job`, **bắt buộc không có** ngữ cảnh tổ chức, lặp qua từng tổ
+    chức xóa nháp `expires_at < now()`, trả về số lượng (không ID, không nội dung). Job tenant `students.purge_drafts` giữ lại để
+    chạy theo yêu cầu cho một tổ chức. Chọn một hàm lặp thay vì job nền tảng xếp N job tenant vì handler không có hàng đợi trong
+    ngữ cảnh và việc xóa nháp không cần ngữ cảnh người dùng. Test: `drafts.test.ts` (2 tổ chức, trùng ngày bị bỏ),
+    `rls-fail-closed.test.ts` (`app_user` bị từ chối, `app_job` có ngữ cảnh tổ chức bị từ chối).
 
 ## Rủi ro và cách giảm thiểu
 
