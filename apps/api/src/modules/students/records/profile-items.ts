@@ -202,6 +202,19 @@ export async function healthNotesHidden(
   return ["withdrawn", "conflict"].includes(r.rows[0]?.s ?? "");
 }
 
+/** FR-018c group 2 predicate shared by every reader (profile items, overview, teacher card, data contracts). */
+export function hiddenHealthNote(
+  r: { kind: string; details: unknown; essential_safety: boolean; consent_review_status: string },
+  hideHealth: boolean,
+): boolean {
+  return (
+    hideHealth &&
+    r.kind === "safety_note" &&
+    hasHealth(r.details) &&
+    !(r.essential_safety && r.consent_review_status === "basis_confirmed")
+  );
+}
+
 /** Items the caller may see, as views (RLS + consent review + FR-018c group 2), newest first. */
 export async function visibleItemViews(
   trx: Transaction<DB>,
@@ -212,13 +225,7 @@ export async function visibleItemViews(
 ): Promise<ProfileItemView[]> {
   const hideHealth = await healthNotesHidden(trx, ctx, studentId, levels);
   return (await loadItems(trx, studentId, q))
-    .filter(
-      (r) =>
-        !hideHealth ||
-        r.kind !== "safety_note" ||
-        !hasHealth(r.details) ||
-        (r.essential_safety && r.consent_review_status === "basis_confirmed"),
-    )
+    .filter((r) => !hiddenHealthNote(r, hideHealth))
     .map((r) => toItemView(r, ctx))
     .filter((v): v is ProfileItemView => v !== null);
 }

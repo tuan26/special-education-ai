@@ -6,6 +6,7 @@ import { can, type TenantContext } from "../../authz/index.ts";
 import { assertStudentLevel, getStudentLevels } from "../access/assert.ts";
 import { recordStudentView } from "../access/view-marks.ts";
 import { loadAssignees, type AssigneeRef } from "./read-model.ts";
+import { healthNotesHidden, hiddenHealthNote } from "../records/profile-items.ts";
 import { assertCan, inStudentTx, isoDate } from "./tx.ts";
 
 /**
@@ -153,7 +154,8 @@ export async function getTeacherCard(
     };
 
     if (profileVisible) {
-      await loadProfile(trx, studentId, card);
+      // FR-018c group 2 (Lane C helper): health safety notes hidden after an M2 withdrawal, same rule as everywhere.
+      await loadProfile(trx, studentId, card, await healthNotesHidden(trx, ctx, studentId, levels));
       await recordStudentView(trx, ctx, { studentId, section: "teacher_card", now: deps.clock.now() });
     }
     if (recommendationsVisible) {
@@ -197,7 +199,12 @@ export async function getTeacherCard(
   });
 }
 
-async function loadProfile(trx: Transaction<DB>, studentId: string, card: TeacherCardView): Promise<void> {
+async function loadProfile(
+  trx: Transaction<DB>,
+  studentId: string,
+  card: TeacherCardView,
+  hideHealth: boolean,
+): Promise<void> {
   const rows = await trx
     .selectFrom("student_profile_items")
     .select([
@@ -211,6 +218,7 @@ async function loadProfile(trx: Transaction<DB>, studentId: string, card: Teache
       "status",
       "recorded_on",
       "essential_safety",
+      "consent_review_status",
     ])
     .where("student_id", "=", studentId)
     .where("kind", "in", CARD_KINDS)
@@ -227,6 +235,7 @@ async function loadProfile(trx: Transaction<DB>, studentId: string, card: Teache
 
   const by = new Map<CardKind, CardItem[]>();
   for (const r of rows) {
+    if (hiddenHealthNote(r, hideHealth)) continue;
     const details = (r.details ?? {}) as Record<string, unknown>;
     const item: CardItem = {
       id: r.id,
