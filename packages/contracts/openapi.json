@@ -35,12 +35,20 @@
                   "type": "string"
                 }
               },
-              "required": ["path", "message"],
+              "required": [
+                "path",
+                "message"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["type", "title", "status", "code"],
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
         "additionalProperties": {}
       },
       "ErrorCode": {
@@ -70,7 +78,9 @@
           "invalid_transition",
           "guardian_required",
           "role_required",
-          "lead_exists"
+          "lead_exists",
+          "relationship_not_verified",
+          "method_locked"
         ]
       },
       "HealthResponse": {
@@ -78,15 +88,28 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok", "degraded"]
+            "enum": [
+              "ok",
+              "degraded"
+            ]
           }
         },
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "additionalProperties": false
       },
       "AccessLevel": {
         "type": "string",
-        "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
+        "enum": [
+          "S0",
+          "S1",
+          "S2",
+          "S2F",
+          "S3M",
+          "S3",
+          "P0"
+        ]
       },
       "SourceCode": {
         "type": "string",
@@ -146,7 +169,13 @@
           },
           "status": {
             "type": "string",
-            "enum": ["intake", "active", "paused", "withdrawn", "merged"]
+            "enum": [
+              "intake",
+              "active",
+              "paused",
+              "withdrawn",
+              "merged"
+            ]
           },
           "photoUrl": {
             "type": "string"
@@ -169,10 +198,19 @@
                 },
                 "careRole": {
                   "type": "string",
-                  "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
+                  "enum": [
+                    "lead_teacher",
+                    "teacher",
+                    "lead_specialist",
+                    "consulting_specialist"
+                  ]
                 }
               },
-              "required": ["membershipId", "displayName", "careRole"],
+              "required": [
+                "membershipId",
+                "displayName",
+                "careRole"
+              ],
               "additionalProperties": false
             }
           },
@@ -186,10 +224,15 @@
               },
               "total": {
                 "type": "number",
-                "enum": [8]
+                "enum": [
+                  8
+                ]
               }
             },
-            "required": ["done", "total"],
+            "required": [
+              "done",
+              "total"
+            ],
             "additionalProperties": false
           },
           "flags": {
@@ -238,7 +281,13 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["intake", "active", "paused", "withdrawn", "merged"]
+              "enum": [
+                "intake",
+                "active",
+                "paused",
+                "withdrawn",
+                "merged"
+              ]
             }
           },
           "careMembershipId": {
@@ -272,7 +321,9 @@
             "maximum": 100
           }
         },
-        "required": ["limit"],
+        "required": [
+          "limit"
+        ],
         "additionalProperties": false
       },
       "StudentDetail": {
@@ -307,7 +358,13 @@
           },
           "status": {
             "type": "string",
-            "enum": ["intake", "active", "paused", "withdrawn", "merged"]
+            "enum": [
+              "intake",
+              "active",
+              "paused",
+              "withdrawn",
+              "merged"
+            ]
           },
           "photoUrl": {
             "type": "string"
@@ -330,10 +387,19 @@
                 },
                 "careRole": {
                   "type": "string",
-                  "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
+                  "enum": [
+                    "lead_teacher",
+                    "teacher",
+                    "lead_specialist",
+                    "consulting_specialist"
+                  ]
                 }
               },
-              "required": ["membershipId", "displayName", "careRole"],
+              "required": [
+                "membershipId",
+                "displayName",
+                "careRole"
+              ],
               "additionalProperties": false
             }
           },
@@ -347,7 +413,9 @@
               },
               "total": {
                 "type": "number",
-                "enum": [8]
+                "enum": [
+                  8
+                ]
               },
               "missing": {
                 "type": "array",
@@ -371,12 +439,18 @@
                       "type": "string"
                     }
                   },
-                  "required": ["group"],
+                  "required": [
+                    "group"
+                  ],
                   "additionalProperties": false
                 }
               }
             },
-            "required": ["done", "total", "missing"],
+            "required": [
+              "done",
+              "total",
+              "missing"
+            ],
             "additionalProperties": false
           },
           "flags": {
@@ -400,11 +474,19 @@
           },
           "dobPrecision": {
             "type": "string",
-            "enum": ["day", "month"]
+            "enum": [
+              "day",
+              "month"
+            ]
           },
           "gender": {
             "type": "string",
-            "enum": ["female", "male", "other", "unspecified"]
+            "enum": [
+              "female",
+              "male",
+              "other",
+              "unspecified"
+            ]
           },
           "homeLanguage": {
             "type": "string"
@@ -453,7 +535,9 @@
                   ]
                 }
               },
-              "required": ["code"],
+              "required": [
+                "code"
+              ],
               "additionalProperties": false
             }
           },
@@ -495,7 +579,10 @@
           },
           "dobPrecision": {
             "type": "string",
-            "enum": ["day", "month"]
+            "enum": [
+              "day",
+              "month"
+            ]
           },
           "branchId": {
             "type": "string",
@@ -514,7 +601,12 @@
           },
           "gender": {
             "type": "string",
-            "enum": ["female", "male", "other", "unspecified"]
+            "enum": [
+              "female",
+              "male",
+              "other",
+              "unspecified"
+            ]
           },
           "homeLanguage": {
             "type": "string",
@@ -546,7 +638,14 @@
               },
               "relationType": {
                 "type": "string",
-                "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
+                "enum": [
+                  "mother",
+                  "father",
+                  "grandparent",
+                  "sibling",
+                  "legal_guardian",
+                  "other_caregiver"
+                ]
               },
               "guardianId": {
                 "type": "string",
@@ -554,7 +653,11 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
-            "required": ["fullName", "phone", "relationType"],
+            "required": [
+              "fullName",
+              "phone",
+              "relationType"
+            ],
             "additionalProperties": false
           },
           "duplicateAcknowledged": {
@@ -566,7 +669,13 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": ["fullName", "dateOfBirth", "dobPrecision", "branchId", "startsOn"],
+        "required": [
+          "fullName",
+          "dateOfBirth",
+          "dobPrecision",
+          "branchId",
+          "startsOn"
+        ],
         "additionalProperties": false
       },
       "PossibleDuplicateProblem": {
@@ -580,11 +689,15 @@
           },
           "status": {
             "type": "number",
-            "enum": [409]
+            "enum": [
+              409
+            ]
           },
           "code": {
             "type": "string",
-            "enum": ["possible_duplicate"]
+            "enum": [
+              "possible_duplicate"
+            ]
           },
           "candidates": {
             "type": "array",
@@ -606,12 +719,22 @@
                   "type": "boolean"
                 }
               },
-              "required": ["studentCode", "branchName", "inScope"],
+              "required": [
+                "studentCode",
+                "branchName",
+                "inScope"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["type", "title", "status", "code", "candidates"],
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "candidates"
+        ],
         "additionalProperties": false
       },
       "StudentDraft": {
@@ -637,7 +760,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": ["id", "payload", "updatedAt", "expiresAt"],
+        "required": [
+          "id",
+          "payload",
+          "updatedAt",
+          "expiresAt"
+        ],
         "additionalProperties": false
       },
       "GuardianRelationship": {
@@ -666,12 +794,22 @@
                 "type": "string"
               }
             },
-            "required": ["id", "fullName"],
+            "required": [
+              "id",
+              "fullName"
+            ],
             "additionalProperties": false
           },
           "relationType": {
             "type": "string",
-            "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
+            "enum": [
+              "mother",
+              "father",
+              "grandparent",
+              "sibling",
+              "legal_guardian",
+              "other_caregiver"
+            ]
           },
           "hasConsentAuthority": {
             "type": "boolean"
@@ -684,11 +822,18 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "restricted", "ended"]
+            "enum": [
+              "active",
+              "restricted",
+              "ended"
+            ]
           },
           "verificationStatus": {
             "type": "string",
-            "enum": ["unverified", "verified"]
+            "enum": [
+              "unverified",
+              "verified"
+            ]
           },
           "verifiedAt": {
             "type": "string",
@@ -710,13 +855,22 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["pending", "verified", "rejected", "revoked"]
+                  "enum": [
+                    "pending",
+                    "verified",
+                    "rejected",
+                    "revoked"
+                  ]
                 },
                 "accountName": {
                   "type": "string"
                 }
               },
-              "required": ["id", "status", "accountName"],
+              "required": [
+                "id",
+                "status",
+                "accountName"
+              ],
               "additionalProperties": false
             }
           }
@@ -757,7 +911,11 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "fullName", "phone"],
+              "required": [
+                "id",
+                "fullName",
+                "phone"
+              ],
               "additionalProperties": false
             }
           },
@@ -765,7 +923,10 @@
             "type": "boolean"
           }
         },
-        "required": ["inScope", "existsOutOfScope"],
+        "required": [
+          "inScope",
+          "existsOutOfScope"
+        ],
         "additionalProperties": false
       },
       "StudentAssignment": {
@@ -786,7 +947,12 @@
           },
           "careRole": {
             "type": "string",
-            "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
+            "enum": [
+              "lead_teacher",
+              "teacher",
+              "lead_specialist",
+              "consulting_specialist"
+            ]
           },
           "startsOn": {
             "type": "string",
@@ -805,7 +971,13 @@
             "type": "string"
           }
         },
-        "required": ["id", "membershipId", "displayName", "careRole", "startsOn"],
+        "required": [
+          "id",
+          "membershipId",
+          "displayName",
+          "careRole",
+          "startsOn"
+        ],
         "additionalProperties": false
       },
       "AssignableMember": {
@@ -821,7 +993,10 @@
           },
           "role": {
             "type": "string",
-            "enum": ["teacher", "specialist"]
+            "enum": [
+              "teacher",
+              "specialist"
+            ]
           },
           "activeStudentCount": {
             "type": "integer",
@@ -829,7 +1004,12 @@
             "maximum": 9007199254740991
           }
         },
-        "required": ["membershipId", "displayName", "role", "activeStudentCount"],
+        "required": [
+          "membershipId",
+          "displayName",
+          "role",
+          "activeStudentCount"
+        ],
         "additionalProperties": false
       },
       "PurposeCode": {
@@ -844,7 +1024,13 @@
       },
       "ConsentState": {
         "type": "string",
-        "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
+        "enum": [
+          "granted",
+          "refused",
+          "withdrawn",
+          "conflict",
+          "none"
+        ]
       },
       "ConsentDenyReason": {
         "type": "string",
@@ -868,11 +1054,16 @@
           },
           "status": {
             "type": "number",
-            "enum": [409]
+            "enum": [
+              409
+            ]
           },
           "code": {
             "type": "string",
-            "enum": ["consent_required", "real_data_locked"]
+            "enum": [
+              "consent_required",
+              "real_data_locked"
+            ]
           },
           "errors": {
             "type": "array",
@@ -883,7 +1074,9 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": ["purpose"]
+                      "enum": [
+                        "purpose"
+                      ]
                     },
                     "message": {
                       "type": "string",
@@ -896,7 +1089,10 @@
                       ]
                     }
                   },
-                  "required": ["path", "message"],
+                  "required": [
+                    "path",
+                    "message"
+                  ],
                   "additionalProperties": false
                 },
                 {
@@ -904,7 +1100,9 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": ["reason"]
+                      "enum": [
+                        "reason"
+                      ]
                     },
                     "message": {
                       "type": "string",
@@ -918,7 +1116,10 @@
                       ]
                     }
                   },
-                  "required": ["path", "message"],
+                  "required": [
+                    "path",
+                    "message"
+                  ],
                   "additionalProperties": false
                 }
               ]
@@ -927,7 +1128,2078 @@
             "maxItems": 2
           }
         },
-        "required": ["type", "title", "status", "code", "errors"],
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      "CloseDataRequestRequest": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "rejected"
+            ]
+          },
+          "resolutionNote": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "outcome",
+          "resolutionNote"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentDecisionInput": {
+        "type": "object",
+        "properties": {
+          "formVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "paper_signed",
+              "in_person_minutes",
+              "other_recorded"
+            ]
+          },
+          "signedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused"
+                  ]
+                }
+              },
+              "required": [
+                "purpose",
+                "decision"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "scanDocumentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "formVersionId",
+          "method",
+          "signedOn",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentFormVersionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "versionLabel": {
+            "type": "string"
+          },
+          "bodyText": {
+            "type": "string"
+          },
+          "purposeVersions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "code",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "supersededAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "versionLabel",
+          "bodyText",
+          "purposeVersions",
+          "isSample",
+          "effectiveFrom",
+          "supersededAt",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentFormVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "versionLabel": {
+                  "type": "string"
+                },
+                "bodyText": {
+                  "type": "string"
+                },
+                "purposeVersions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "M1_EDUCATION_RECORD",
+                          "M2_HEALTH_RECORD",
+                          "M3_CHILD_PHOTO",
+                          "M4_GUARDIAN_ONLINE_SHARING",
+                          "M5_AI_PROCESSING"
+                        ]
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "isSample": {
+                  "type": "boolean"
+                },
+                "effectiveFrom": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "supersededAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "versionLabel",
+                "bodyText",
+                "purposeVersions",
+                "isSample",
+                "effectiveFrom",
+                "supersededAt",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentItemInput": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "granted",
+              "refused"
+            ]
+          }
+        },
+        "required": [
+          "purpose",
+          "decision"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentMethod": {
+        "type": "string",
+        "enum": [
+          "paper_signed",
+          "in_person_minutes",
+          "other_recorded"
+        ]
+      },
+      "ConsentPurposeView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "titleVi": {
+            "type": "string"
+          },
+          "descriptionVi": {
+            "type": "string"
+          },
+          "legalStatus": {
+            "type": "string",
+            "enum": [
+              "sample",
+              "approved"
+            ]
+          },
+          "isAiProcessing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "version",
+          "titleVi",
+          "descriptionVi",
+          "legalStatus",
+          "isAiProcessing"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentPurposesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "titleVi": {
+                  "type": "string"
+                },
+                "descriptionVi": {
+                  "type": "string"
+                },
+                "legalStatus": {
+                  "type": "string",
+                  "enum": [
+                    "sample",
+                    "approved"
+                  ]
+                },
+                "isAiProcessing": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "version",
+                "titleVi",
+                "descriptionVi",
+                "legalStatus",
+                "isAiProcessing"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentRecordView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "decision",
+              "withdrawal"
+            ]
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "guardianName": {
+            "type": "string"
+          },
+          "formVersionId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "formVersionLabel": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formIsSample": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "paper_signed",
+              "in_person_minutes",
+              "other_recorded"
+            ]
+          },
+          "signedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "recordedByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "purposeVersion": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused",
+                    "withdrawn"
+                  ]
+                }
+              },
+              "required": [
+                "purpose",
+                "purposeVersion",
+                "decision"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "relationshipId",
+          "formVersionId",
+          "formVersionLabel",
+          "formIsSample",
+          "method",
+          "signedOn",
+          "recordedByName",
+          "createdAt",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentStatesView": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "granted",
+                "refused",
+                "withdrawn",
+                "conflict",
+                "none"
+              ]
+            },
+            "formVersionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "required": [
+          "M1_EDUCATION_RECORD",
+          "M2_HEALTH_RECORD",
+          "M3_CHILD_PHOTO",
+          "M4_GUARDIAN_ONLINE_SHARING",
+          "M5_AI_PROCESSING"
+        ]
+      },
+      "CreateConsentFormVersionRequest": {
+        "type": "object",
+        "properties": {
+          "versionLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "bodyText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "purposeVersions": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "code",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "isSample": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "versionLabel",
+          "bodyText",
+          "purposeVersions",
+          "effectiveFrom",
+          "isSample"
+        ],
+        "additionalProperties": false
+      },
+      "CreateDataRequestRequest": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "access",
+              "rectification",
+              "export",
+              "erasure"
+            ]
+          },
+          "requesterRelationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "in_person",
+              "paper",
+              "phone",
+              "email"
+            ]
+          },
+          "receivedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "requesterVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "studentId",
+          "type",
+          "requesterRelationshipId",
+          "channel",
+          "receivedOn",
+          "requesterVerified"
+        ],
+        "additionalProperties": false
+      },
+      "DataControlsView": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "realDataEnabled": {
+            "type": "boolean"
+          },
+          "guardianV2Enabled": {
+            "type": "boolean"
+          },
+          "bulkVerificationEnabled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizationId",
+          "realDataEnabled",
+          "guardianV2Enabled",
+          "bulkVerificationEnabled",
+          "reason",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "DataRequestAssignee": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "displayName",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "DataRequestAssigneesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "displayName",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "DataRequestChannel": {
+        "type": "string",
+        "enum": [
+          "in_person",
+          "paper",
+          "phone",
+          "email",
+          "system"
+        ]
+      },
+      "DataRequestListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "studentName": {
+                  "type": "string"
+                },
+                "isSynthetic": {
+                  "type": "boolean"
+                },
+                "requestType": {
+                  "type": "string",
+                  "enum": [
+                    "access",
+                    "rectification",
+                    "export",
+                    "erasure",
+                    "withdrawal_followup"
+                  ]
+                },
+                "requesterRelationshipId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "requesterName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "requesterVerified": {
+                  "type": "boolean"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "in_person",
+                    "paper",
+                    "phone",
+                    "email",
+                    "system"
+                  ]
+                },
+                "receivedOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "dueOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "dueState": {
+                  "type": "string",
+                  "enum": [
+                    "overdue",
+                    "due_soon",
+                    "ok",
+                    "closed"
+                  ]
+                },
+                "assigneeUserId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "assigneeName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "verifying_requester",
+                    "in_progress",
+                    "completed",
+                    "rejected"
+                  ]
+                },
+                "relatedPurposeCode": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "resolutionNote": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "runbookStep": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "closedAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "studentId",
+                "studentName",
+                "isSynthetic",
+                "requestType",
+                "requesterRelationshipId",
+                "requesterName",
+                "requesterVerified",
+                "channel",
+                "receivedOn",
+                "dueOn",
+                "dueState",
+                "assigneeUserId",
+                "assigneeName",
+                "status",
+                "relatedPurposeCode",
+                "resolutionNote",
+                "runbookStep",
+                "closedAt",
+                "version",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warningDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "canProcess": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "warningDays",
+          "canProcess"
+        ],
+        "additionalProperties": false
+      },
+      "DataRequestQuery": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "new",
+              "verifying_requester",
+              "in_progress",
+              "completed",
+              "rejected"
+            ]
+          },
+          "dueWithinDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "me"
+                ]
+              },
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            ]
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataRequestSettings": {
+        "type": "object",
+        "properties": {
+          "dsrDueDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "dsrWarningDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "dsrDueDays",
+          "dsrWarningDays"
+        ],
+        "additionalProperties": false
+      },
+      "DataRequestStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "verifying_requester",
+          "in_progress",
+          "completed",
+          "rejected"
+        ]
+      },
+      "DataRequestType": {
+        "type": "string",
+        "enum": [
+          "access",
+          "rectification",
+          "export",
+          "erasure",
+          "withdrawal_followup"
+        ]
+      },
+      "DataRequestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "isSynthetic": {
+            "type": "boolean"
+          },
+          "requestType": {
+            "type": "string",
+            "enum": [
+              "access",
+              "rectification",
+              "export",
+              "erasure",
+              "withdrawal_followup"
+            ]
+          },
+          "requesterRelationshipId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "requesterName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requesterVerified": {
+            "type": "boolean"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "in_person",
+              "paper",
+              "phone",
+              "email",
+              "system"
+            ]
+          },
+          "receivedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dueOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dueState": {
+            "type": "string",
+            "enum": [
+              "overdue",
+              "due_soon",
+              "ok",
+              "closed"
+            ]
+          },
+          "assigneeUserId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "assigneeName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "verifying_requester",
+              "in_progress",
+              "completed",
+              "rejected"
+            ]
+          },
+          "relatedPurposeCode": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "resolutionNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "runbookStep": {
+            "nullable": true,
+            "type": "string"
+          },
+          "closedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "studentName",
+          "isSynthetic",
+          "requestType",
+          "requesterRelationshipId",
+          "requesterName",
+          "requesterVerified",
+          "channel",
+          "receivedOn",
+          "dueOn",
+          "dueState",
+          "assigneeUserId",
+          "assigneeName",
+          "status",
+          "relatedPurposeCode",
+          "resolutionNote",
+          "runbookStep",
+          "closedAt",
+          "version",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "EvidenceType": {
+        "type": "string",
+        "enum": [
+          "birth_certificate",
+          "guardianship_decision",
+          "guardian_id_document",
+          "other"
+        ]
+      },
+      "IntakeVerifyAndConsentRequest": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "V1_IN_PERSON_ORIGINALS",
+                  "V2_PRIOR_ENROLLMENT_RECORDS"
+                ]
+              },
+              "evidenceTypes": {
+                "minItems": 1,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "birth_certificate",
+                    "guardianship_decision",
+                    "guardian_id_document",
+                    "other"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "method",
+              "evidenceTypes"
+            ],
+            "additionalProperties": false
+          },
+          "consent": {
+            "type": "object",
+            "properties": {
+              "formVersionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "paper_signed",
+                  "in_person_minutes",
+                  "other_recorded"
+                ]
+              },
+              "signedOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "items": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "M1_EDUCATION_RECORD",
+                        "M2_HEALTH_RECORD",
+                        "M3_CHILD_PHOTO",
+                        "M4_GUARDIAN_ONLINE_SHARING",
+                        "M5_AI_PROCESSING"
+                      ]
+                    },
+                    "decision": {
+                      "type": "string",
+                      "enum": [
+                        "granted",
+                        "refused"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "purpose",
+                    "decision"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "scanDocumentId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "formVersionId",
+              "method",
+              "signedOn",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "relationshipId",
+          "verification",
+          "consent"
+        ],
+        "additionalProperties": false
+      },
+      "IntakeVerifyAndConsentResponse": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "recordId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused",
+                    "withdrawn",
+                    "conflict",
+                    "none"
+                  ]
+                },
+                "formVersionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "required": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          }
+        },
+        "required": [
+          "relationshipId",
+          "recordId",
+          "states"
+        ],
+        "additionalProperties": false
+      },
+      "OutdatedConsentItem": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isSynthetic": {
+            "type": "boolean"
+          },
+          "formVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "formVersionLabel": {
+            "type": "string"
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "M1_EDUCATION_RECORD",
+                "M2_HEALTH_RECORD",
+                "M3_CHILD_PHOTO",
+                "M4_GUARDIAN_ONLINE_SHARING",
+                "M5_AI_PROCESSING"
+              ]
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "displayName",
+          "branchId",
+          "isSynthetic",
+          "formVersionId",
+          "formVersionLabel",
+          "purposes"
+        ],
+        "additionalProperties": false
+      },
+      "OutdatedConsentsQuery": {
+        "type": "object",
+        "properties": {
+          "formVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutdatedConsentsResponse": {
+        "type": "object",
+        "properties": {
+          "currentFormVersionId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "branchId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "isSynthetic": {
+                  "type": "boolean"
+                },
+                "formVersionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "formVersionLabel": {
+                  "type": "string"
+                },
+                "purposes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "M1_EDUCATION_RECORD",
+                      "M2_HEALTH_RECORD",
+                      "M3_CHILD_PHOTO",
+                      "M4_GUARDIAN_ONLINE_SHARING",
+                      "M5_AI_PROCESSING"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "studentId",
+                "displayName",
+                "branchId",
+                "isSynthetic",
+                "formVersionId",
+                "formVersionLabel",
+                "purposes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "currentFormVersionId",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "PurposeStateView": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "granted",
+              "refused",
+              "withdrawn",
+              "conflict",
+              "none"
+            ]
+          },
+          "formVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "PurposeVersionRef": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "code",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "RecordConsentRequest": {
+        "type": "object",
+        "properties": {
+          "formVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "paper_signed",
+              "in_person_minutes",
+              "other_recorded"
+            ]
+          },
+          "signedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "M1_EDUCATION_RECORD",
+                    "M2_HEALTH_RECORD",
+                    "M3_CHILD_PHOTO",
+                    "M4_GUARDIAN_ONLINE_SHARING",
+                    "M5_AI_PROCESSING"
+                  ]
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused"
+                  ]
+                }
+              },
+              "required": [
+                "purpose",
+                "decision"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "scanDocumentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "formVersionId",
+          "method",
+          "signedOn",
+          "items",
+          "relationshipId"
+        ],
+        "additionalProperties": false
+      },
+      "RecordConsentResponse": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused",
+                    "withdrawn",
+                    "conflict",
+                    "none"
+                  ]
+                },
+                "formVersionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "required": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          }
+        },
+        "required": [
+          "recordId",
+          "states"
+        ],
+        "additionalProperties": false
+      },
+      "RunbookStep": {
+        "type": "string",
+        "pattern": "^R[1-6](\\.[0-9]{1,2})?$"
+      },
+      "SetDataControlsRequest": {
+        "type": "object",
+        "properties": {
+          "realDataEnabled": {
+            "type": "boolean"
+          },
+          "guardianV2Enabled": {
+            "type": "boolean"
+          },
+          "bulkVerificationEnabled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "confirmText": {
+            "type": "string",
+            "enum": [
+              "XÁC NHẬN"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "confirmText"
+        ],
+        "additionalProperties": false
+      },
+      "StudentConsentsResponse": {
+        "type": "object",
+        "properties": {
+          "states": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused",
+                    "withdrawn",
+                    "conflict",
+                    "none"
+                  ]
+                },
+                "formVersionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "required": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "decision",
+                    "withdrawal"
+                  ]
+                },
+                "relationshipId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "guardianName": {
+                  "type": "string"
+                },
+                "formVersionId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "formVersionLabel": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "formIsSample": {
+                  "nullable": true,
+                  "type": "boolean"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "paper_signed",
+                    "in_person_minutes",
+                    "other_recorded"
+                  ]
+                },
+                "signedOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "recordedByName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "type": "string",
+                        "enum": [
+                          "M1_EDUCATION_RECORD",
+                          "M2_HEALTH_RECORD",
+                          "M3_CHILD_PHOTO",
+                          "M4_GUARDIAN_ONLINE_SHARING",
+                          "M5_AI_PROCESSING"
+                        ]
+                      },
+                      "purposeVersion": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "granted",
+                          "refused",
+                          "withdrawn"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "purposeVersion",
+                      "decision"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "relationshipId",
+                "formVersionId",
+                "formVersionLabel",
+                "formIsSample",
+                "method",
+                "signedOn",
+                "recordedByName",
+                "createdAt",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "states",
+          "history"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateDataRequestRequest": {
+        "type": "object",
+        "properties": {
+          "assigneeUserId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "verifying_requester",
+              "in_progress"
+            ]
+          },
+          "requesterVerified": {
+            "type": "boolean"
+          },
+          "runbookStep": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^R[1-6](\\.[0-9]{1,2})?$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "VerificationMethod": {
+        "type": "string",
+        "enum": [
+          "V1_IN_PERSON_ORIGINALS",
+          "V2_PRIOR_ENROLLMENT_RECORDS"
+        ]
+      },
+      "VerifyRelationshipRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "V1_IN_PERSON_ORIGINALS",
+              "V2_PRIOR_ENROLLMENT_RECORDS"
+            ]
+          },
+          "evidenceTypes": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "birth_certificate",
+                "guardianship_decision",
+                "guardian_id_document",
+                "other"
+              ]
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "method",
+          "evidenceTypes"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyRelationshipResponse": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "verified"
+            ]
+          },
+          "verificationMethod": {
+            "type": "string",
+            "enum": [
+              "V1_IN_PERSON_ORIGINALS",
+              "V2_PRIOR_ENROLLMENT_RECORDS"
+            ]
+          },
+          "verifiedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "relationshipId",
+          "verificationStatus",
+          "verificationMethod",
+          "verifiedAt"
+        ],
+        "additionalProperties": false
+      },
+      "WithdrawConsentRequest": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "purposes": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "M1_EDUCATION_RECORD",
+                "M2_HEALTH_RECORD",
+                "M3_CHILD_PHOTO",
+                "M4_GUARDIAN_ONLINE_SHARING",
+                "M5_AI_PROCESSING"
+              ]
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "paper_signed",
+              "in_person_minutes",
+              "other_recorded"
+            ]
+          },
+          "signedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "relationshipId",
+          "purposes",
+          "method",
+          "signedOn"
+        ],
+        "additionalProperties": false
+      },
+      "WithdrawConsentResponse": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "followupRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "followupRequestIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "followup": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "applied",
+                "deferred"
+              ]
+            },
+            "required": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "refused",
+                    "withdrawn",
+                    "conflict",
+                    "none"
+                  ]
+                },
+                "formVersionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "required": [
+              "M1_EDUCATION_RECORD",
+              "M2_HEALTH_RECORD",
+              "M3_CHILD_PHOTO",
+              "M4_GUARDIAN_ONLINE_SHARING",
+              "M5_AI_PROCESSING"
+            ]
+          }
+        },
+        "required": [
+          "recordId",
+          "followupRequestId",
+          "followupRequestIds",
+          "states"
+        ],
         "additionalProperties": false
       }
     }

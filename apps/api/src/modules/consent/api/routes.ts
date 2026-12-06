@@ -162,13 +162,11 @@ export function consentRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): 
 export function consentPlatformRoutes(app: FastifyInstance, deps: ServiceDeps): void {
   app.register(async (r) => {
     r.addHook("preHandler", requirePlatformContext(deps));
-    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) =>
-      getOrgDataControls(deps, Id.parse(req.params).id),
-    );
+    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) => getOrgDataControls(deps, idOf(req)));
     r.put("/api/v1/platform/organizations/:id/data-controls", async (req) => {
       const auth = await requireAuth(deps, req);
       requireRecentAuth(auth, deps.clock.now());
-      const { id } = Id.parse(req.params);
+      const id = idOf(req);
       const parsed = SetDataControlsRequest.safeParse(req.body);
       if (!parsed.success)
         throw ValidationError(parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));

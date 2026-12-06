@@ -70,7 +70,9 @@ describe("platform data controls", () => {
   });
 
   it("a reason and the typed confirmation are mandatory", async () => {
-    expect((await qt.put(url(), change({ confirmText: "ok", guardianV2Enabled: true }))).statusCode).toBe(400);
+    expect((await qt.put(url(), change({ confirmText: "ok", guardianV2Enabled: true }))).statusCode).toBe(
+      400,
+    );
     expect((await qt.put(url(), change({ reason: "", guardianV2Enabled: true }))).statusCode).toBe(400);
     expect(DataControlsView.parse((await qt.get(url())).json()).guardianV2Enabled).toBe(false);
   });
@@ -83,15 +85,23 @@ describe("platform data controls", () => {
 
   it("app_user cannot write org_data_controls nor call platform_set_data_controls", async () => {
     await expect(
-      withDbContext(appDb, { organizationId: w.org.orgId, userId: w.org.ownerUserId, activeRole: "owner" }, (trx) =>
-        sql`insert into org_data_controls (organization_id, guardian_v2_enabled, reason)
+      withDbContext(
+        appDb,
+        { organizationId: w.org.orgId, userId: w.org.ownerUserId, activeRole: "owner" },
+        (trx) =>
+          sql`insert into org_data_controls (organization_id, guardian_v2_enabled, reason)
             values (${w.org.orgId}::uuid, true, 'tự mở')
             on conflict (organization_id) do update set guardian_v2_enabled = true`.execute(trx),
       ),
     ).rejects.toThrow(/permission denied|row-level security/);
     await expect(
-      withDbContext(appDb, { organizationId: w.org.orgId, userId: w.org.ownerUserId, activeRole: "owner" }, (trx) =>
-        sql`select platform_set_data_controls(${w.org.orgId}::uuid, true, true, true, 'x', null)`.execute(trx),
+      withDbContext(
+        appDb,
+        { organizationId: w.org.orgId, userId: w.org.ownerUserId, activeRole: "owner" },
+        (trx) =>
+          sql`select platform_set_data_controls(${w.org.orgId}::uuid, true, true, true, 'x', null)`.execute(
+            trx,
+          ),
       ),
     ).rejects.toThrow(/permission denied/);
   });
@@ -108,7 +118,9 @@ describe("platform data controls", () => {
     expect(audit).toHaveLength(1);
     expect(audit[0]!.actor_type).toBe("platform_admin");
     const { rid } = await apiChildWithGuardian(w, "V2 Đã Mở");
-    const v2 = await (await w.as("managerA")).post(`/api/v1/guardian-relationships/${rid}/verify`, {
+    const v2 = await (
+      await w.as("managerA")
+    ).post(`/api/v1/guardian-relationships/${rid}/verify`, {
       ...verification,
       method: "V2_PRIOR_ENROLLMENT_RECORDS",
     });
@@ -119,7 +131,10 @@ describe("platform data controls", () => {
       .select(["verified_by", "verification_method", "evidence_types"])
       .where("id", "=", rid)
       .executeTakeFirstOrThrow();
-    expect(rel).toMatchObject({ verified_by: w.org.managerAUserId, verification_method: "V2_PRIOR_ENROLLMENT_RECORDS" });
+    expect(rel).toMatchObject({
+      verified_by: w.org.managerAUserId,
+      verification_method: "V2_PRIOR_ENROLLMENT_RECORDS",
+    });
     await qt.put(url(), change({ guardianV2Enabled: false }));
   });
 
@@ -137,7 +152,11 @@ describe("platform data controls", () => {
     expect(() => assertVerificationAllowed(locked, "V1_IN_PERSON_ORIGINALS", 2)).toThrow(/khóa/);
     expect(() => assertVerificationAllowed(locked, "V2_PRIOR_ENROLLMENT_RECORDS", 1)).toThrow(/khóa/);
     expect(() =>
-      assertVerificationAllowed({ guardianV2Enabled: true, bulkVerificationEnabled: true }, "V2_PRIOR_ENROLLMENT_RECORDS", 3),
+      assertVerificationAllowed(
+        { guardianV2Enabled: true, bulkVerificationEnabled: true },
+        "V2_PRIOR_ENROLLMENT_RECORDS",
+        3,
+      ),
     ).not.toThrow();
   });
 });

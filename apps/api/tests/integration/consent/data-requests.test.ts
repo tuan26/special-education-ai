@@ -48,14 +48,20 @@ describe("recording requests", () => {
       const res = await (await w.as(roles[i]!)).post("/api/v1/data-requests", body({ type: types[i] }));
       expect(res.statusCode, `${types[i]} ${res.body}`).toBe(201);
       const v = DataRequestView.parse(res.json());
-      expect(v).toMatchObject({ requestType: types[i], status: "new", dueOn: "2026-12-31", requesterVerified: true });
+      expect(v).toMatchObject({
+        requestType: types[i],
+        status: "new",
+        dueOn: "2026-12-31",
+        requesterVerified: true,
+      });
       expect(await auditRows(admin, w.org.orgId, "dsr.created", v.id)).toHaveLength(1);
     }
   });
 
   it("unverified requester → `verifying_requester`; cannot move to in_progress or be completed until verified", async () => {
-    const created = (await (await w.as("adminStaff")).post("/api/v1/data-requests", body({ requesterVerified: false })))
-      .json() as { id: string; status: string; version: number };
+    const created = (
+      await (await w.as("adminStaff")).post("/api/v1/data-requests", body({ requesterVerified: false }))
+    ).json() as { id: string; status: string; version: number };
     expect(created.status).toBe("verifying_requester");
     const m = await w.as("managerA");
     const prog = await m.patch(`/api/v1/data-requests/${created.id}`, { status: "in_progress", version: 1 });
@@ -72,14 +78,17 @@ describe("recording requests", () => {
       version: 1,
     });
     expect(verified.statusCode, verified.body).toBe(200);
-    expect(verified.json()).toMatchObject({ status: "in_progress", requesterVerified: true, runbookStep: "R1.2" });
+    expect(verified.json()).toMatchObject({
+      status: "in_progress",
+      requesterVerified: true,
+      runbookStep: "R1.2",
+    });
   });
 
   it("requester must be a guardian of THIS child; teacher / specialist / other branch cannot record (404)", async () => {
-    const wrong = await (await w.as("managerA")).post(
-      "/api/v1/data-requests",
-      body({ requesterRelationshipId: childB.rels[0] }),
-    );
+    const wrong = await (
+      await w.as("managerA")
+    ).post("/api/v1/data-requests", body({ requesterRelationshipId: childB.rels[0] }));
     expect(wrong.statusCode).toBe(400);
     for (const role of ["teacherA", "leadSpecialist", "managerB"] as const) {
       const res = await (await w.as(role)).post("/api/v1/data-requests", body());
@@ -90,16 +99,23 @@ describe("recording requests", () => {
 
 describe("processing and closing", () => {
   it("assign to the branch manager; only owner / branch manager may change or close; rejected needs a reason", async () => {
-    const created = (await (await w.as("adminStaff")).post("/api/v1/data-requests", body({ type: "erasure" }))).json() as {
+    const created = (
+      await (await w.as("adminStaff")).post("/api/v1/data-requests", body({ type: "erasure" }))
+    ).json() as {
       id: string;
     };
     const hc = await w.as("adminStaff");
-    expect((await hc.patch(`/api/v1/data-requests/${created.id}`, { status: "in_progress", version: 1 })).statusCode).toBe(
-      404,
-    );
     expect(
-      (await hc.post(`/api/v1/data-requests/${created.id}/close`, { outcome: "rejected", resolutionNote: "Không" }))
+      (await hc.patch(`/api/v1/data-requests/${created.id}`, { status: "in_progress", version: 1 }))
         .statusCode,
+    ).toBe(404);
+    expect(
+      (
+        await hc.post(`/api/v1/data-requests/${created.id}/close`, {
+          outcome: "rejected",
+          resolutionNote: "Không",
+        })
+      ).statusCode,
     ).toBe(404);
     const owner = await w.as("owner");
     // Assignee must be owner / branch manager of the child's branch.
@@ -114,9 +130,15 @@ describe("processing and closing", () => {
     });
     expect(ok.statusCode, ok.body).toBe(200);
     expect(ok.json().assigneeUserId).toBe(w.org.managerAUserId);
-    const stale = await owner.patch(`/api/v1/data-requests/${created.id}`, { status: "in_progress", version: 1 });
+    const stale = await owner.patch(`/api/v1/data-requests/${created.id}`, {
+      status: "in_progress",
+      version: 1,
+    });
     expect(stale.statusCode).toBe(409);
-    const noReason = await owner.post(`/api/v1/data-requests/${created.id}/close`, { outcome: "rejected", resolutionNote: "" });
+    const noReason = await owner.post(`/api/v1/data-requests/${created.id}/close`, {
+      outcome: "rejected",
+      resolutionNote: "",
+    });
     expect(noReason.statusCode).toBe(400);
     const closed = await owner.post(`/api/v1/data-requests/${created.id}/close`, {
       outcome: "rejected",
@@ -136,7 +158,9 @@ describe("processing and closing", () => {
   });
 
   it("assignee list = owner + managers of the child's branch", async () => {
-    const created = (await (await w.as("managerA")).post("/api/v1/data-requests", body())).json() as { id: string };
+    const created = (await (await w.as("managerA")).post("/api/v1/data-requests", body())).json() as {
+      id: string;
+    };
     const res = await (await w.as("managerA")).get(`/api/v1/data-requests/${created.id}/assignees`);
     expect(res.statusCode).toBe(200);
     const ids = (res.json().items as { userId: string }[]).map((i) => i.userId);
@@ -164,22 +188,30 @@ describe("worklist (≤ 7 days / overdue)", () => {
       dueState: string;
     };
     expect(later.dueState).toBe("ok");
-    const list = DataRequestListResponse.parse((await m.get("/api/v1/data-requests?status=open&dueWithinDays=7")).json());
+    const list = DataRequestListResponse.parse(
+      (await m.get("/api/v1/data-requests?status=open&dueWithinDays=7")).json(),
+    );
     const ids = list.items.map((i) => i.id);
     expect(ids).toContain(overdue.id);
     expect(ids).toContain(soon.id);
     expect(ids).not.toContain(later.id);
     expect(list.warningDays).toBe(7);
     expect(list.canProcess).toBe(true);
-    await (await w.as("owner")).patch(`/api/v1/data-requests/${soon.id}`, {
+    await (
+      await w.as("owner")
+    ).patch(`/api/v1/data-requests/${soon.id}`, {
       assigneeUserId: w.org.managerAUserId,
       version: 1,
     });
     const mine = (await m.get("/api/v1/data-requests?assignee=me")).json().items as { id: string }[];
     expect(mine.map((i) => i.id)).toContain(soon.id);
-    const other = (await (await w.as("managerB")).get("/api/v1/data-requests")).json().items as { studentId: string }[];
+    const other = (await (await w.as("managerB")).get("/api/v1/data-requests")).json().items as {
+      studentId: string;
+    }[];
     expect(other.some((i) => i.studentId === child.sid)).toBe(false);
-    const hcList = DataRequestListResponse.parse((await (await w.as("adminStaff")).get("/api/v1/data-requests")).json());
+    const hcList = DataRequestListResponse.parse(
+      (await (await w.as("adminStaff")).get("/api/v1/data-requests")).json(),
+    );
     expect(hcList.canProcess).toBe(false);
   });
 
@@ -190,16 +222,20 @@ describe("worklist (≤ 7 days / overdue)", () => {
   it("daily reminder job notifies assignees of due / overdue items with a fixed template (no child data)", async () => {
     registerConsentJobs();
     const m = await w.as("managerA");
-    const due = (await m.post("/api/v1/data-requests", body({ receivedOn: "2026-10-02" }))).json() as { id: string };
-    await (await w.as("owner")).patch(`/api/v1/data-requests/${due.id}`, {
+    const due = (await m.post("/api/v1/data-requests", body({ receivedOn: "2026-10-02" }))).json() as {
+      id: string;
+    };
+    await (
+      await w.as("owner")
+    ).patch(`/api/v1/data-requests/${due.id}`, {
       assigneeUserId: w.org.managerAUserId,
       version: 1,
     });
     const r = await enqueueDsrDueReminders(w.env.queue, TEST_JOB_RING, w.org.orgId, "2026-12-02");
     expect(r.deduplicated).toBe(false);
-    expect((await enqueueDsrDueReminders(w.env.queue, TEST_JOB_RING, w.org.orgId, "2026-12-02")).deduplicated).toBe(
-      true,
-    );
+    expect(
+      (await enqueueDsrDueReminders(w.env.queue, TEST_JOB_RING, w.org.orgId, "2026-12-02")).deduplicated,
+    ).toBe(true);
     const outcomes = await w.env.drain();
     expect(outcomes.length).toBeGreaterThan(0);
     expect(w.env.queue.sent.some((s) => s.name === DSR_DUE_REMINDERS_JOB)).toBe(true);
