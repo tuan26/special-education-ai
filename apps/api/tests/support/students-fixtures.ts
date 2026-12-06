@@ -1,6 +1,7 @@
 import { type Kysely, sql } from "kysely";
 import { uuidv7 } from "uuidv7";
 import type { DB } from "../../src/db/types.ts";
+import { insertGuardianRelationship } from "./consent-fixtures.ts";
 import { addMember, createUser, type OrgFixture } from "./fixtures.ts";
 
 /**
@@ -778,6 +779,8 @@ export interface CrossOrgResources {
   export: string;
   draft: string;
   assignment: string;
+  relationship: string;
+  data_request: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -821,7 +824,36 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     .execute();
   const teacherMembership = await membershipOf(admin, org.orgId, org.teacherAUserId);
   const assignment = await assign(admin, org, student, teacherMembership, "teacher");
-  return { student, file, notification, export: exportId, draft, assignment };
+  // US3 (Lane B): an UNVERIFIED relationship (a cross-organization verify would change it) and an open data request.
+  const relationship = await insertGuardianRelationship(admin, org.orgId, student, org.ownerUserId, {
+    verified: false,
+  });
+  const dataRequest = uuidv7();
+  await admin
+    .insertInto("data_subject_requests")
+    .values({
+      id: dataRequest,
+      organization_id: org.orgId,
+      student_id: student,
+      request_type: "access",
+      requester_relationship_id: relationship,
+      requester_verified: true,
+      channel: "paper",
+      received_on: "2026-11-20",
+      due_on: "2026-12-20",
+      created_by: org.ownerUserId,
+    })
+    .execute();
+  return {
+    student,
+    file,
+    notification,
+    export: exportId,
+    draft,
+    assignment,
+    relationship,
+    data_request: dataRequest,
+  };
 }
 
 const RESOURCE_SNAPSHOT_TABLES = [
@@ -831,6 +863,8 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "file_objects",
   "in_app_notifications",
   "data_exports",
+  "guardian_relationships",
+  "data_subject_requests",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */

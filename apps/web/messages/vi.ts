@@ -1466,6 +1466,9 @@ export const vi = {
     role_required:
       "Người này chưa có vai trò phù hợp ở chi nhánh của trẻ. Hãy gán vai trò trước khi phân công.",
     lead_exists: "Trẻ đã có người phụ trách chính cho vai trò này. Hãy kết thúc phân công cũ trước.",
+    relationship_not_verified:
+      "Quan hệ giám hộ chưa được xác minh, không còn hiệu lực hoặc không có thẩm quyền đồng ý. Hãy xác minh quan hệ trước.",
+    method_locked: "Phương thức xác minh này chưa được phê duyệt và đang bị khóa ở cấp nền tảng.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",

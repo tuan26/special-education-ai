@@ -176,13 +176,19 @@ describe("studentsConsentDirectory (real adapter)", () => {
     ).toBe(false);
   });
 
-  it("onPurposeWithdrawn refuses until the follow-up exists (never silently skipped)", async () => {
+  it("onPurposeWithdrawn is implemented (T075): applied for the owner, deferred without S2/S3M (never silently skipped)", async () => {
     const owner = tctx(org.ownerUserId, "owner");
     await expect(
       asCtx(owner, (trx) =>
         studentsConsentDirectory.onPurposeWithdrawn(trx, owner, w.studentId, "M2_HEALTH_RECORD"),
       ),
-    ).rejects.toThrow(/not implemented/);
+    ).resolves.toBe("applied");
+    const teacher = tctx(staff.unassignedTeacherUserId, "teacher");
+    await expect(
+      asCtx(teacher, (trx) =>
+        studentsConsentDirectory.onPurposeWithdrawn(trx, teacher, w.studentId, "M1_EDUCATION_RECORD"),
+      ),
+    ).resolves.toBe("deferred");
   });
 });
 
