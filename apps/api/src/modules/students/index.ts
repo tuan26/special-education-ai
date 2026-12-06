@@ -15,6 +15,7 @@ import type { Kysely } from "kysely";
 import type { DB } from "../../db/types.ts";
 import { registerConsentSubjectDirectory } from "../consent/index.ts";
 import { registerStudentAccessProvider } from "./access/assert.ts";
+import { registerStudentDocumentPurpose } from "./documents/document-service.ts";
 import { registerStudentPhotoPurpose } from "./documents/photo-purpose.ts";
 import { studentsConsentDirectory } from "./guardians/consent-directory.ts";
 import { registerStudentsJobs } from "./jobs.ts";
@@ -47,6 +48,16 @@ export {
 export { claimViewMark, recordStudentView, VIEW_MARK_WINDOW_MS } from "./access/view-marks.ts";
 // US1 (Lane A): routes, services used by other modules (imports, Lane D), drafts purge job.
 export { studentsRoutes } from "./api/students-routes.ts";
+// US4/US5/US8 (Lane C): records, documents, timeline routes.
+export { recordsRoutes } from "./api/records-routes.ts";
+export { profileRoutes } from "./api/profile-routes.ts";
+// Data contracts for later features (T109, internal-interfaces §2): run as the caller, no new permission.
+export {
+  getAiMinimalView,
+  getPlanningProfile,
+  getPseudonymLabel,
+  getStudentChip,
+} from "./records/data-contracts.ts";
 export { enqueueDraftPurge, PURGE_DRAFTS_DAILY_JOB, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
 export {
   normalizeDisplayName,
@@ -73,7 +84,8 @@ let registered = false;
 /**
  * Startup registrations of the students module (internal-interfaces §2 "Đăng ký lúc khởi động"), called once by
  * each process entry point (API and worker) with that process's own connection: SubjectAccessProvider "student",
- * the real ConsentSubjectDirectory, the `student_photo` file purpose (M3 checkpoint) and the students jobs.
+ * the real ConsentSubjectDirectory, the `student_photo` file purpose (M3 checkpoint), the `student_document`
+ * purpose (Lane C, scan + level-based read) and the students jobs.
  * Later calls are no-ops.
  */
 export function registerStudentsModule(deps: { db: Kysely<DB> }): void {
@@ -81,6 +93,7 @@ export function registerStudentsModule(deps: { db: Kysely<DB> }): void {
   registerStudentAccessProvider(deps.db);
   registerConsentSubjectDirectory(studentsConsentDirectory);
   registerStudentPhotoPurpose(deps.db);
+  registerStudentDocumentPurpose();
   registerStudentsJobs();
   registered = true;
 }

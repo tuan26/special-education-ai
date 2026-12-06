@@ -75,7 +75,12 @@
           "method_locked",
           "file_rejected",
           "branch_locked",
-          "undo_expired"
+          "undo_expired",
+          "second_verifier_required",
+          "confirmation_required",
+          "source_changed",
+          "source_not_verified",
+          "document_in_use"
         ]
       },
       "HealthResponse": {
@@ -454,7 +459,8 @@
                     "no_consent_authority_guardian",
                     "restricted_guardian",
                     "s3_unverified",
-                    "needs_consent_review"
+                    "needs_consent_review",
+                    "incomplete_required_groups"
                   ]
                 }
               },
@@ -1669,6 +1675,2656 @@
           "assignees",
           "sharedRecommendations"
         ],
+        "additionalProperties": false
+      },
+      "CreateExternalAssessmentRequest": {
+        "type": "object",
+        "properties": {
+          "recordType": {
+            "type": "string",
+            "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": ["language", "motor", "hearing", "vision", "other"]
+          },
+          "facilityName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": ["hospital", "clinic", "assessment_center", "other"]
+          },
+          "examinedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "providedBy": {
+            "type": "string",
+            "enum": ["guardian", "facility_direct"]
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "verbatimResult": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "isPartialTranscription": {
+                "default": false,
+                "type": "boolean"
+              },
+              "recommendationsOriginal": {
+                "type": "string",
+                "maxLength": 8000
+              },
+              "toolName": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "classificationCode": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "centerSpecialistNote": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "required": ["verbatimResult", "isPartialTranscription"],
+            "additionalProperties": false
+          },
+          "documentIds": {
+            "default": [],
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "supersedesId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "recordType",
+          "facilityName",
+          "facilityType",
+          "examinedOn",
+          "providedBy",
+          "content",
+          "documentIds"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalAssessmentDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "recordType": {
+            "type": "string",
+            "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": ["language", "motor", "hearing", "vision", "other"]
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": ["hospital", "clinic", "assessment_center", "other"]
+          },
+          "examinedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "providedBy": {
+            "type": "string",
+            "enum": ["guardian", "facility_direct"]
+          },
+          "sourceCode": {
+            "type": "string",
+            "enum": ["N1_EXTERNAL_PROFESSIONAL"]
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": ["unverified", "verified", "unverifiable", "superseded"]
+          },
+          "verifiedByName": {
+            "type": "string"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "verificationDocumentType": {
+            "type": "string",
+            "enum": ["original", "certified_copy"]
+          },
+          "correctsId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "supersededById": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "verbatimResult": {
+                "type": "string"
+              },
+              "isPartialTranscription": {
+                "type": "boolean"
+              },
+              "recommendationsOriginal": {
+                "type": "string"
+              },
+              "toolName": {
+                "type": "string"
+              },
+              "classificationCode": {
+                "type": "string"
+              },
+              "centerSpecialistNote": {
+                "type": "string"
+              },
+              "correctionReason": {
+                "type": "string"
+              }
+            },
+            "required": ["verbatimResult", "isPartialTranscription"],
+            "additionalProperties": false
+          },
+          "contentLocked": {
+            "type": "string",
+            "enum": ["reason_required"]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "docType": {
+                  "type": "string",
+                  "enum": [
+                    "external_assessment",
+                    "other_medical",
+                    "consent_form",
+                    "prior_education_record",
+                    "child_work",
+                    "administrative"
+                  ]
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "scanStatus": {
+                  "type": "string",
+                  "enum": ["pending", "clean", "infected", "failed"]
+                },
+                "uploadedByName": {
+                  "type": "string"
+                },
+                "uploadedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "inUse": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "docType", "displayName", "scanStatus", "uploadedByName", "uploadedAt"],
+              "additionalProperties": false
+            }
+          },
+          "canVerify": {
+            "type": "boolean"
+          },
+          "canShareRecommendation": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "recordType",
+          "facilityName",
+          "facilityType",
+          "examinedOn",
+          "providedBy",
+          "sourceCode",
+          "verificationStatus",
+          "createdByName",
+          "createdAt",
+          "version",
+          "canVerify",
+          "canShareRecommendation"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalAssessmentList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "recordType": {
+                  "type": "string",
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
+                },
+                "specialty": {
+                  "type": "string",
+                  "enum": ["language", "motor", "hearing", "vision", "other"]
+                },
+                "facilityName": {
+                  "type": "string"
+                },
+                "facilityType": {
+                  "type": "string",
+                  "enum": ["hospital", "clinic", "assessment_center", "other"]
+                },
+                "examinedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "providedBy": {
+                  "type": "string",
+                  "enum": ["guardian", "facility_direct"]
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": ["N1_EXTERNAL_PROFESSIONAL"]
+                },
+                "verificationStatus": {
+                  "type": "string",
+                  "enum": ["unverified", "verified", "unverifiable", "superseded"]
+                },
+                "verifiedByName": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "verificationDocumentType": {
+                  "type": "string",
+                  "enum": ["original", "certified_copy"]
+                },
+                "correctsId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "supersededById": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "recordType",
+                "facilityName",
+                "facilityType",
+                "examinedOn",
+                "providedBy",
+                "sourceCode",
+                "verificationStatus",
+                "createdByName",
+                "createdAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordType": {
+                  "type": "string",
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
+                },
+                "assessmentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "facilityName": {
+                  "type": "string"
+                },
+                "examinedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": ["recordType", "assessmentId", "facilityName", "examinedOn"],
+              "additionalProperties": false
+            }
+          },
+          "sensitiveAccess": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "canOpen": {
+                "type": "boolean"
+              }
+            },
+            "required": ["active", "canOpen"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["items", "summary"],
+        "additionalProperties": false
+      },
+      "OpenSensitiveAccessRequest": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "verify_record",
+              "data_request",
+              "complaint_or_safety",
+              "coordination_no_specialist",
+              "full_export"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          },
+          "dataRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["reasonCode", "note"],
+        "additionalProperties": false
+      },
+      "SensitiveAccessSession": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "verify_record",
+              "data_request",
+              "complaint_or_safety",
+              "coordination_no_specialist",
+              "full_export"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": ["sessionId", "studentId", "reasonCode", "startedAt", "expiresAt"],
+        "additionalProperties": false
+      },
+      "SensitiveAccessLogItem": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "verify_record",
+              "data_request",
+              "complaint_or_safety",
+              "coordination_no_specialist",
+              "full_export"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "activeRole": {
+            "type": "string",
+            "enum": ["owner", "branch_manager", "specialist"]
+          },
+          "note": {
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "endReason": {
+            "type": "string",
+            "enum": ["left", "expired", "switched_student", "logout"]
+          }
+        },
+        "required": [
+          "sessionId",
+          "studentId",
+          "reasonCode",
+          "startedAt",
+          "expiresAt",
+          "userId",
+          "userName",
+          "activeRole",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "ShareRecommendationRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "sourceVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "confirmFaithful": {
+            "type": "boolean"
+          }
+        },
+        "required": ["text", "sourceVersion"],
+        "additionalProperties": false
+      },
+      "SharedRecommendation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "examinedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "sharedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "assessmentId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "sourceVersion": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["assessmentId", "sourceVersion"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["id", "text", "facilityName", "examinedOn", "sharedAt", "version"],
+        "additionalProperties": false
+      },
+      "StudentDocument": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "docType": {
+            "type": "string",
+            "enum": [
+              "external_assessment",
+              "other_medical",
+              "consent_form",
+              "prior_education_record",
+              "child_work",
+              "administrative"
+            ]
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": ["pending", "clean", "infected", "failed"]
+          },
+          "uploadedByName": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inUse": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "docType", "displayName", "scanStatus", "uploadedByName", "uploadedAt"],
+        "additionalProperties": false
+      },
+      "DevelopmentProfile": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "dataState": {
+                  "type": "string",
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data"]
+                },
+                "currentDescription": {
+                  "type": "string"
+                },
+                "doesWell": {
+                  "type": "string"
+                },
+                "difficulties": {
+                  "type": "string"
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "updatedByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["domainCode", "dataState", "version"],
+              "additionalProperties": false
+            }
+          },
+          "canEdit": {
+            "type": "boolean"
+          }
+        },
+        "required": ["domains", "canEdit"],
+        "additionalProperties": false
+      },
+      "UpdateDevelopmentDomainRequest": {
+        "type": "object",
+        "properties": {
+          "dataState": {
+            "type": "string",
+            "enum": ["has_data", "unknown", "not_assessed", "no_data"]
+          },
+          "currentDescription": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "doesWell": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "difficulties": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "sourceCode": {
+            "type": "string",
+            "enum": [
+              "N2_EDUCATIONAL_ASSESSMENT",
+              "N3_TEACHER_OBSERVATION",
+              "N4_PARENT_REPORTED",
+              "N5_SPECIALIST_JUDGEMENT"
+            ]
+          },
+          "recordedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["dataState", "version"],
+        "additionalProperties": false
+      },
+      "CreateProfileItemRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "interest",
+              "motivator",
+              "support_need",
+              "safety_note",
+              "helpful_support",
+              "applied_approach",
+              "environment_factor",
+              "family_priority",
+              "milestone"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "domainCode": {
+            "type": "string",
+            "enum": [
+              "COMMUNICATION",
+              "SOCIAL_INTERACTION",
+              "PLAY_ENGAGEMENT",
+              "SELF_CARE",
+              "MOTOR",
+              "LEARNING_SKILLS",
+              "EMOTION_REGULATION",
+              "ADAPTIVE",
+              "SENSORY"
+            ]
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "sourceCode": {
+            "type": "string",
+            "enum": [
+              "N2_EDUCATIONAL_ASSESSMENT",
+              "N3_TEACHER_OBSERVATION",
+              "N4_PARENT_REPORTED",
+              "N5_SPECIALIST_JUDGEMENT"
+            ]
+          },
+          "recordedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "sharedWithTeachers": {
+            "type": "boolean"
+          }
+        },
+        "required": ["kind", "content"],
+        "additionalProperties": false
+      },
+      "ProfileItemsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sectionCode": {
+                  "type": "string",
+                  "enum": [
+                    "strengths",
+                    "interests",
+                    "motivators",
+                    "support_needs",
+                    "safety_notes",
+                    "helpful_supports",
+                    "applied_approaches",
+                    "environment_factors",
+                    "family_priorities"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data", "none_confirmed"]
+                }
+              },
+              "required": ["sectionCode", "state"],
+              "additionalProperties": false
+            }
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "quickAdd": {
+                "type": "boolean"
+              },
+              "editItems": {
+                "type": "boolean"
+              },
+              "shareFamilyPriority": {
+                "type": "boolean"
+              },
+              "markEssentialSafety": {
+                "type": "boolean"
+              },
+              "decideConsentReview": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "quickAdd",
+              "editItems",
+              "shareFamilyPriority",
+              "markEssentialSafety",
+              "decideConsentReview"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": ["items", "sections", "permissions"],
+        "additionalProperties": false
+      },
+      "Revision": {
+        "type": "object",
+        "properties": {
+          "revisionNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "changedByName": {
+            "type": "string"
+          },
+          "sourceCode": {
+            "type": "string",
+            "enum": [
+              "N1_EXTERNAL_PROFESSIONAL",
+              "N2_EDUCATIONAL_ASSESSMENT",
+              "N3_TEACHER_OBSERVATION",
+              "N4_PARENT_REPORTED",
+              "N5_SPECIALIST_JUDGEMENT",
+              "N6_AI_SUGGESTED",
+              "SYSTEM"
+            ]
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "diff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "change": {
+                  "type": "string",
+                  "enum": ["added", "removed", "changed"]
+                }
+              },
+              "required": ["field", "change"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["revisionNo", "changedAt", "snapshot", "diff"],
+        "additionalProperties": false
+      },
+      "PriorAssessment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "assessor": {
+            "type": "string"
+          },
+          "assessedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "toolName": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "isVerbatim": {
+            "type": "boolean"
+          },
+          "sourceCode": {
+            "type": "string",
+            "enum": ["N2_EDUCATIONAL_ASSESSMENT"]
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "correctsId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "correctionReason": {
+            "type": "string"
+          },
+          "correctedById": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": ["id", "assessor", "assessedOn", "summary", "isVerbatim", "sourceCode", "createdAt"],
+        "additionalProperties": false
+      },
+      "SpecialistOverview": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "preferredName": {
+                "type": "string"
+              },
+              "birthMonth": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "status": {
+                "type": "string"
+              },
+              "branchName": {
+                "type": "string"
+              },
+              "isSynthetic": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "fullName", "birthMonth", "status", "branchName", "isSynthetic"],
+            "additionalProperties": false
+          },
+          "safetyNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "motivators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "supportNeeds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "helpfulSupports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "appliedApproaches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "familyPriorities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "environmentFactors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "interest",
+                    "motivator",
+                    "support_need",
+                    "safety_note",
+                    "helpful_support",
+                    "applied_approach",
+                    "environment_factor",
+                    "family_priority",
+                    "milestone"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "ended"]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedWithTeachers": {
+                  "type": "boolean"
+                },
+                "familySensitive": {
+                  "type": "boolean"
+                },
+                "essentialSafety": {
+                  "type": "boolean"
+                },
+                "needsReview": {
+                  "type": "boolean"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "content",
+                "sourceCode",
+                "status",
+                "recordedOn",
+                "updatedAt",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domainCode": {
+                  "type": "string",
+                  "enum": [
+                    "COMMUNICATION",
+                    "SOCIAL_INTERACTION",
+                    "PLAY_ENGAGEMENT",
+                    "SELF_CARE",
+                    "MOTOR",
+                    "LEARNING_SKILLS",
+                    "EMOTION_REGULATION",
+                    "ADAPTIVE",
+                    "SENSORY"
+                  ]
+                },
+                "dataState": {
+                  "type": "string",
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data"]
+                },
+                "currentDescription": {
+                  "type": "string"
+                },
+                "doesWell": {
+                  "type": "string"
+                },
+                "difficulties": {
+                  "type": "string"
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "updatedByName": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["domainCode", "dataState", "version"],
+              "additionalProperties": false
+            }
+          },
+          "externalSummary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordType": {
+                  "type": "string",
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
+                },
+                "assessmentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "facilityName": {
+                  "type": "string"
+                },
+                "examinedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": ["recordType", "assessmentId", "facilityName", "examinedOn"],
+              "additionalProperties": false
+            }
+          },
+          "unverifiedExternalCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sharedRecommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "facilityName": {
+                  "type": "string"
+                },
+                "examinedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "sharedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "assessmentId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sourceVersion": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["assessmentId", "sourceVersion"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["id", "text", "facilityName", "examinedOn", "sharedAt", "version"],
+              "additionalProperties": false
+            }
+          },
+          "priorAssessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "assessor": {
+                  "type": "string"
+                },
+                "assessedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "toolName": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "isVerbatim": {
+                  "type": "boolean"
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": ["N2_EDUCATIONAL_ASSESSMENT"]
+                },
+                "documentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "correctsId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "correctionReason": {
+                  "type": "string"
+                },
+                "correctedById": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "createdByName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "assessor",
+                "assessedOn",
+                "summary",
+                "isVerbatim",
+                "sourceCode",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "number",
+                "enum": [8]
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "string"
+                    },
+                    "actionHint": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["group", "actionHint"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["done", "total", "missing"],
+            "additionalProperties": false
+          },
+          "recentUpdates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "actorName": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "sourceCode": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                }
+              },
+              "required": ["id", "at", "target", "summary"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "student",
+          "safetyNotes",
+          "strengths",
+          "interests",
+          "motivators",
+          "supportNeeds",
+          "helpfulSupports",
+          "appliedApproaches",
+          "domains",
+          "sharedRecommendations",
+          "priorAssessments",
+          "completeness",
+          "recentUpdates"
+        ],
+        "additionalProperties": false
+      },
+      "TimelinePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "ownerFeature": {
+                  "type": "string"
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "recordedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "N1_EXTERNAL_PROFESSIONAL",
+                    "N2_EDUCATIONAL_ASSESSMENT",
+                    "N3_TEACHER_OBSERVATION",
+                    "N4_PARENT_REPORTED",
+                    "N5_SPECIALIST_JUDGEMENT",
+                    "N6_AI_SUGGESTED",
+                    "SYSTEM"
+                  ]
+                },
+                "actorName": {
+                  "type": "string"
+                },
+                "summaryKey": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "refType": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "refId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "domainCode": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "milestoneText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "ownerFeature",
+                "occurredOn",
+                "recordedAt",
+                "source",
+                "summaryKey",
+                "params",
+                "refType",
+                "refId",
+                "domainCode"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
       "PurposeCode": {

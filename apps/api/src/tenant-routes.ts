@@ -14,7 +14,7 @@ import {
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
-import { studentsRoutes } from "./modules/students/index.ts";
+import { profileRoutes, recordsRoutes, studentsRoutes } from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -35,6 +35,12 @@ export const ROUTE_RESOURCES_002 = [
   "data_request",
   "import_batch",
   "import_template",
+  // US4/US5 (Lane C)
+  "external_assessment",
+  "shared_recommendation",
+  "document",
+  "profile_item",
+  "prior_assessment",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -62,6 +68,9 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/import-mapping-templates",
   "/api/v1/transfers",
   "/api/v1/documents",
+  "/api/v1/student-documents",
+  "/api/v1/shared-recommendations",
+  "/api/v1/prior-assessments",
 ] as const;
 export const isRoute002 = (url: string) =>
   ROUTE_PREFIXES_002.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
@@ -159,6 +168,8 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     // Lanes register their routes here (students/api, consent/api, imports/api) with `res(...)` on every route;
     // per-child checks (assertStudentLevel → 404 + audited access.denied) run inside the services.
     studentsRoutes(r, deps, res); // US1 (Lane A, T052)
+    recordsRoutes(r, deps, res); // US4 (Lane C)
+    profileRoutes(r, deps, res); // US5/US8 (Lane C)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
   });

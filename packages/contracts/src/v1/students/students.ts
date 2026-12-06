@@ -56,6 +56,7 @@ export const StudentWarningCode = z.enum([
   "restricted_guardian",
   "s3_unverified",
   "needs_consent_review",
+  "incomplete_required_groups",
 ]);
 
 export const AssigneeRef = z.object({

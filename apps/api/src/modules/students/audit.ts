@@ -50,6 +50,7 @@ export const STUDENT_AUDIT_ACTIONS = [
   "student.profile.section_state_set",
   "student.profile.essential_safety_set",
   "student.profile.consent_review_decided",
+  "student.profile.consent_review_opened",
   "student.prior_assessment.created",
   "student.document.uploaded",
   "student.document.downloaded",
@@ -98,6 +99,10 @@ export const STUDENT_AUDIT_FIELDS = [
   "dataRequestId",
   "exportId",
   "version",
+  "count",
+  "decision",
+  "essential",
+  "shared",
 ] as const;
 export const GUARDIAN_AUDIT_FIELDS = [
   "status",

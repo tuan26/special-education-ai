@@ -28,6 +28,7 @@ import {
   loadAssignees,
   tabsFor,
 } from "./read-model.ts";
+import { completenessWarning, type RecordsWarningCode, recordsWarnings } from "./completeness.ts";
 import {
   assertCan,
   InvalidTransitionError,
@@ -75,7 +76,7 @@ export interface StudentDetailView extends StudentListItemView {
   mergedIntoCode?: string;
   tabs: StudentTab[];
   completeness: Completeness;
-  warnings: { code: "no_consent_authority_guardian" | "restricted_guardian" }[];
+  warnings: { code: "no_consent_authority_guardian" | "restricted_guardian" | RecordsWarningCode }[];
   version: number;
 }
 
@@ -405,6 +406,11 @@ async function loadDetail(
     // FR-013: "Không cung cấp thông tin cho người này".
     if (rel.some((x) => x.status === "restricted")) view.warnings.push({ code: "restricted_guardian" });
   }
+  // Lane C (T108): FR-043a "thiếu nhóm cần thiết", pending external records, consent review items.
+  // Management warning (FR-043a: Tổng quan + danh sách việc QL) — not for teachers (no S1).
+  const incomplete = levels.has("S1") ? completenessWarning(r.enrollment_status, view.completeness) : null;
+  if (incomplete) view.warnings.push({ code: incomplete });
+  for (const code of await recordsWarnings(trx, ctx, id, levels)) view.warnings.push({ code });
   return view;
 }
 

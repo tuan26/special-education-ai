@@ -783,6 +783,11 @@ export interface CrossOrgResources {
   data_request: string;
   import_batch: string;
   import_template: string;
+  external_assessment: string;
+  shared_recommendation: string;
+  document: string;
+  profile_item: string;
+  prior_assessment: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -882,6 +887,97 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       created_by: org.ownerUserId,
     })
     .execute();
+  // US4 (Lane C): a verified external assessment with content, a shared recommendation and an S1 document.
+  const externalAssessment = uuidv7();
+  await admin
+    .insertInto("external_assessments")
+    .values({
+      id: externalAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      record_type: "developmental_assessment",
+      facility_name: "Phòng khám ma trận (GIẢ LẬP)",
+      facility_type: "clinic",
+      examined_on: "2025-06-01",
+      provided_by: "guardian",
+      created_by: org.ownerUserId,
+    })
+    .execute();
+  await admin
+    .insertInto("external_assessment_contents")
+    .values({
+      assessment_id: externalAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      verbatim_result: "Kết quả ma trận (GIẢ LẬP)",
+      recommendations_original: "Khuyến nghị ma trận (GIẢ LẬP)",
+    })
+    .execute();
+  await admin
+    .updateTable("external_assessments")
+    .set({
+      verification_status: "verified",
+      verified_by: org.managerAUserId,
+      verified_at: new Date(),
+      verification_document_type: "original",
+    })
+    .where("id", "=", externalAssessment)
+    .execute();
+  const sharedRecommendation = uuidv7();
+  await admin
+    .insertInto("shared_recommendations")
+    .values({
+      id: sharedRecommendation,
+      organization_id: org.orgId,
+      student_id: student,
+      assessment_id: externalAssessment,
+      text: "Khuyến nghị chia sẻ ma trận (GIẢ LẬP)",
+      facility_name: "Phòng khám ma trận (GIẢ LẬP)",
+      examined_on: "2025-06-01",
+      source_version: 1,
+      source_recommendations_sha256: Buffer.alloc(32, 3),
+      confirmed_faithful_at: new Date(),
+      shared_by: org.ownerUserId,
+    })
+    .execute();
+  const document = uuidv7();
+  await admin
+    .insertInto("student_documents")
+    .values({
+      id: document,
+      organization_id: org.orgId,
+      student_id: student,
+      doc_type: "administrative",
+      file_object_id: await insertFile(admin, org, "student_document"),
+      display_name: "Giấy tờ ma trận (GIẢ LẬP)",
+      uploaded_by: org.ownerUserId,
+    })
+    .execute();
+  // US5 (Lane C): a safety note (S2) and a prior educational assessment.
+  const profileItem = uuidv7();
+  await admin
+    .insertInto("student_profile_items")
+    .values({
+      id: profileItem,
+      organization_id: org.orgId,
+      student_id: student,
+      kind: "safety_note",
+      content: "Lưu ý ma trận (GIẢ LẬP)",
+      source_code: "N5_SPECIALIST_JUDGEMENT",
+    })
+    .execute();
+  const priorAssessment = uuidv7();
+  await admin
+    .insertInto("prior_educational_assessments")
+    .values({
+      id: priorAssessment,
+      organization_id: org.orgId,
+      student_id: student,
+      assessor: "Trường cũ ma trận (GIẢ LẬP)",
+      assessed_on: "2025-01-10",
+      summary: "Tóm tắt ma trận (GIẢ LẬP)",
+    })
+    .execute();
   return {
     import_batch: importBatch,
     import_template: importTemplate,
@@ -893,6 +989,11 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     assignment,
     relationship,
     data_request: dataRequest,
+    external_assessment: externalAssessment,
+    shared_recommendation: sharedRecommendation,
+    document,
+    profile_item: profileItem,
+    prior_assessment: priorAssessment,
   };
 }
 
@@ -908,6 +1009,14 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "import_batches",
   "import_rows",
   "import_mapping_templates",
+  "external_assessments",
+  "shared_recommendations",
+  "student_documents",
+  "sensitive_access_sessions",
+  "student_profile_items",
+  "development_profile_domains",
+  "prior_educational_assessments",
+  "record_revisions",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */

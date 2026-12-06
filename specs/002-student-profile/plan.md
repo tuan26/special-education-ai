@@ -230,6 +230,21 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
   (trẻ + `kind` + nội dung đã chuẩn hóa).
 - (Lần 3, FQ-5) Tệp mới lưu khóa `org/{orgId}/quarantine/{uuid}`; `clean` → chuyển sang khóa chính thức; `scan_status`
   dùng `failed` (thay `error`); `files.scan` có timeout (mặc định 60 giây/tệp) và `CLAMD_MAX_CONCURRENCY` (mặc định 1).
+- (Lane C, US5) Giáo viên (`profile.add_quick_items`) chỉ sửa/kết thúc **mục nhanh do chính mình tạo** (sở thích, điểm
+  mạnh, động lực, cách hỗ trợ hữu ích, mốc) với nguồn "Giáo viên quan sát" — theo FR-047 "sửa mốc giữ lịch sử"; mọi mục khác
+  chỉ Chuyên gia được phân công (`profile.edit_items`) sửa.
+- (Lane C, US5) Mong muốn của gia đình (tạo/sửa) và trạng thái nhóm `family_priorities` chỉ Chuyên gia **phụ trách**
+  (FR-044); cờ "chia sẻ với giáo viên" do Chuyên gia phụ trách, QL chi nhánh hoặc Chủ TT đặt.
+- (Lane C, US5) Trạng thái nhóm "Có thông tin" không đặt tay được — suy ra từ mục đang áp dụng (FR-043 "không suy đoán");
+  người có quyền chỉ đặt "Chưa biết / Chưa đánh giá / Chưa có thông tin" và "Không có lưu ý" (chỉ lưu ý an toàn); không
+  đặt được khi nhóm còn mục hiệu lực (409).
+- (Lane C, FR-018c nhóm 2) Sau khi rút/mâu thuẫn M2, lưu ý an toàn có nội dung sức khỏe (`details.hasHealthContent`) không
+  thuộc nhóm 1 (thiết yếu + căn cứ đã xác nhận) bị ẩn khỏi mọi người trừ Chủ TT và người xử lý (người còn `S3M`). Vì RLS giữ
+  mục này ở S2, quy tắc chạy ở tầng dịch vụ bằng **một hàm dùng chung** (`healthNotesHidden` + `hiddenHealthNote` trong
+  `records/profile-items.ts`) cho danh sách mục, góc nhìn chuyên gia, thẻ trẻ của giáo viên và data contract.
+- (Lane C, web) Các tab của trang trẻ dùng tham số `?tab=<slug tiếng Việt>` trong `student-detail.tsx` (thiết kế sẵn của
+  T055, Lane A), không tạo `page.tsx` riêng cho từng tab như đường dẫn ghi trong tasks.md; thành phần tab nằm ở
+  `apps/web/components/students/records/` và gọi API thật (client riêng như consent của Lane B).
 
 - (Triển khai Phase 1–2A, 2026-12-03) Các quyết định chi tiết khi viết migration 0014–0020 và T019:
   - Hàm mức truy cập: `app_student_levels_compute(student, apply_consent)` (definer, không cấp quyền) + hai vỏ
