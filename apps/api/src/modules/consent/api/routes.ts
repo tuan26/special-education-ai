@@ -15,7 +15,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
-import { AppError } from "../../../shared/errors.ts";
+import { AppError, ValidationError } from "../../../shared/errors.ts";
 import { requireAuth, requireRecentAuth } from "../../identity/index.ts";
 import { requirePlatformContext } from "../../tenancy/index.ts";
 import { getStudentConsents, recordConsent, verifyAndRecordConsent } from "../application/consent-service.ts";
@@ -162,14 +162,15 @@ export function consentRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): 
 export function consentPlatformRoutes(app: FastifyInstance, deps: ServiceDeps): void {
   app.register(async (r) => {
     r.addHook("preHandler", requirePlatformContext(deps));
-    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) =>
-      getOrgDataControls(deps, Id.parse(req.params).id),
-    );
+    r.get("/api/v1/platform/organizations/:id/data-controls", async (req) => getOrgDataControls(deps, idOf(req)));
     r.put("/api/v1/platform/organizations/:id/data-controls", async (req) => {
       const auth = await requireAuth(deps, req);
       requireRecentAuth(auth, deps.clock.now());
-      const { id } = Id.parse(req.params);
-      const body = SetDataControlsRequest.parse(req.body);
+      const id = idOf(req);
+      const parsed = SetDataControlsRequest.safeParse(req.body);
+      if (!parsed.success)
+        throw ValidationError(parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
+      const body = parsed.data;
       return setOrgDataControls(deps, { userId: auth.user.id, ip: req.ip, requestId: req.id }, id, body);
     });
   });
