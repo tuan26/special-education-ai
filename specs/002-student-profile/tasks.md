@@ -94,7 +94,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T038 [P] Web: mục điều hướng "Học sinh" (theo vai trò), thành phần `StudentChip` (FR-086), `SourceBadge`, `StatusBadge`, `SyntheticLabel` (huy hiệu có chữ, FR-084), chuỗi `messages/vi.ts`, trong `apps/web/components/students/` và `apps/web/lib/navigation.ts`
 - [X] T039 Chạy lại toàn bộ test 001 (unit, integration, isolation, security, E2E) sau thay đổi contract; ghi kết quả thật vào `specs/002-student-profile/acceptance-report.md` mục "Hồi quy 001"
 
-- [ ] T176 [P] Benchmark ClamAV theo research.md R2-09 (FQ-5): `clamd` và `clamscan` theo lô, đồng thời 1 và 2, trên cấu hình VM pilot với stack đầy đủ + dữ liệu giả lập; đo RAM đỉnh/nền, CPU, thời gian quét p50/p95 theo kích thước, độ dài hàng đợi, API p95 và SC-012 khi đang quét, OOM/swap; ghi số đo thật + kết luận vào `specs/002-student-profile/validation/clamav-benchmark.md`; nếu cần thêm RAM: lập đề xuất chi phí để founder duyệt — **không** tự nâng cấu hình (FR-051a). Sau T002 + T030, không chặn lane
+- [X] T176 [P] Benchmark ClamAV theo research.md R2-09 (FQ-5): `clamd` và `clamscan` theo lô, đồng thời 1 và 2, trên cấu hình VM pilot với stack đầy đủ + dữ liệu giả lập; đo RAM đỉnh/nền, CPU, thời gian quét p50/p95 theo kích thước, độ dài hàng đợi, API p95 và SC-012 khi đang quét, OOM/swap; ghi số đo thật + kết luận vào `specs/002-student-profile/validation/clamav-benchmark.md`; nếu cần thêm RAM: lập đề xuất chi phí để founder duyệt — **không** tự nâng cấu hình (FR-051a). Sau T002 + T030, không chặn lane
 
 **Checkpoint**: nền xong + `contracts/` merge → các lane A, B bắt đầu song song.
 
