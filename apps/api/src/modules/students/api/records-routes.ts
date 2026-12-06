@@ -29,6 +29,8 @@ import {
   listDocuments,
   uploadDocuments,
 } from "../documents/document-service.ts";
+import { STUDENT_PHOTO_MAX_BYTES } from "../documents/photo-purpose.ts";
+import { setStudentPhoto } from "../documents/photo-service.ts";
 import {
   assessmentStudent,
   correctExternalAssessment,
@@ -191,6 +193,32 @@ export function recordsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): 
     const type = StudentDocType.safeParse(docType);
     if (!type.success) throw ValidationError([{ path: "docType", message: "Chọn loại tài liệu" }]);
     return reply.code(201).send(await uploadDocuments(deps, ctx(req), id, type.data, files, meta(req)));
+  });
+  r.put("/api/v1/students/:id/photo", res("student"), async (req, reply) => {
+    const id = idOf(req);
+    await assertStudentLevel(deps.db, ctx(req), id, "S1");
+    if (!req.isMultipart()) throw ValidationError([{ path: "file", message: "Hãy chọn ảnh" }]);
+    let file: { bytes: Buffer; declaredName?: string } | undefined;
+    try {
+      for await (const part of req.parts({
+        limits: { fileSize: STUDENT_PHOTO_MAX_BYTES, files: 1, fields: 0 },
+      })) {
+        if (part.type !== "file") continue;
+        const bytes = await part.toBuffer();
+        if (part.file.truncated)
+          throw ValidationError([{ path: "file", message: "Ảnh quá lớn (tối đa 20 MB)" }]);
+        file = { bytes, declaredName: part.filename };
+      }
+    } catch (e) {
+      if (
+        (e as { statusCode?: number }).statusCode === 413 ||
+        (e as { code?: string }).code?.startsWith("FST_")
+      )
+        throw ValidationError([{ path: "file", message: "Chỉ một ảnh, tối đa 20 MB" }]);
+      throw e;
+    }
+    if (!file) throw ValidationError([{ path: "file", message: "Hãy chọn ảnh" }]);
+    return reply.code(201).send(await setStudentPhoto(deps, ctx(req), id, file, meta(req)));
   });
   r.get("/api/v1/students/:id/documents", res("student"), async (req) =>
     listDocuments(deps, ctx(req), idOf(req), DocumentsQuery.parse(req.query)),
