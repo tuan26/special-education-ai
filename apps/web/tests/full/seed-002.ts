@@ -71,3 +71,11 @@ export function pickChildren() {
   )[0];
   return { teacherChild, specialistChild: specialistChild ?? teacherChild };
 }
+
+export const membershipOf = (email: string) =>
+  psql(`SELECT m.id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = '${email}'`)[0]!;
+export const seedFormVersion = () =>
+  psql(`SELECT f.id FROM consent_form_versions f JOIN organizations o ON o.id = f.organization_id
+        WHERE o.name = '${SEED_ORG}' LIMIT 1`)[0]!;
+export const seedBranch = (name = "Cơ sở Hoàn Kiếm") =>
+  psql(`SELECT id FROM branches WHERE name = '${name}'`)[0]!;

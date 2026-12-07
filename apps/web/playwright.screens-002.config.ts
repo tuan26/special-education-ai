@@ -10,6 +10,8 @@ const PORT = Number(process.env.SCREENS_PORT ?? 3500);
 
 export default defineConfig({
   testDir: "tests/e2e/screenshots",
+  // These two groups need the real API (consent, records): playwright.full-002.config.ts.
+  testIgnore: /002-(dong-y-va-yeu-cau-du-lieu|ho-so-kham)\.spec\.ts/,
   workers: 1,
   retries: 0,
   timeout: 120_000,

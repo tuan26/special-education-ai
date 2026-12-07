@@ -14,15 +14,17 @@ figure{margin:0}img{width:100%;height:auto;border:1px solid var(--line);border-r
 .note{background:var(--card);border-left:3px solid var(--accent);padding:10px 14px;margin:0 0 16px;color:var(--muted)}
 @media (max-width:640px){.pair{grid-template-columns:1fr}.m{max-width:240px}}
 .extra{font-size:13px;margin-top:6px}.extra a{color:var(--accent)}</style></head><body><main>
-<h1>Giao diện Feature 002 — Hồ sơ trẻ (prototype dữ liệu giả lập)</h1>
-<p class="lead">27 màn hình × máy tính 1280 px và điện thoại 360 px (deviceScaleFactor 2), chụp ngày 2026-12-05 bằng Playwright trên bản build thật của web với adapter dữ liệu GIẢ LẬP, theo 4 vai trò: chủ trung tâm, quản lý chi nhánh, chuyên gia phụ trách, giáo viên. Bấm vào ảnh để xem cỡ gốc.</p>
-<p class="note">Prototype: dữ liệu đi qua lớp truy cập theo contract api-v1 của 002 nhưng chưa nối API thật, chưa kiểm chứng toàn hệ thống. Mọi tên trẻ, gia đình, nhân viên, chi nhánh đều bịa và có nhãn “GIẢ LẬP”. Ảnh điện thoại là đúng một màn hình; ảnh “cả trang” ở liên kết bên dưới. Tự thử: <code>docs/demo/feature-002-demo.md</code>.</p>
+<h1>Giao diện Feature 002 — Hồ sơ trẻ (dữ liệu giả lập)</h1>
+<p class="lead">Máy tính 1280 px và điện thoại 360 px (deviceScaleFactor 2), chụp lại ngày 2026-12-07 bằng Playwright. Năm nhóm đầu chạy trên bản build thật của web với adapter dữ liệu GIẢ LẬP; hai nhóm cuối (đồng ý, hồ sơ khám) chạy trên hệ thống thật với seed giả lập. Bấm vào ảnh để xem cỡ gốc.</p>
+<p class="note">Mọi tên trẻ, gia đình, nhân viên, chi nhánh đều bịa và có nhãn “GIẢ LẬP”. Ảnh điện thoại là đúng một màn hình; ảnh “cả trang” ở liên kết bên dưới (trên ảnh cả trang, thanh menu dưới cố định có thể nằm giữa ảnh). Tự thử: <code>docs/demo/feature-002-demo.md</code>.</p>
 <nav>
 <a href="#tao-va-quan-ly-tre">Quản lý: danh sách, tạo hồ sơ, người giám hộ, trạng thái màn hình (T183)</a>
 <a href="#tong-quan-giao-vien">Giáo viên: tổng quan trẻ; quản lý: phân công (T184)</a>
 <a href="#goc-nhin-chuyen-gia">Chuyên gia phụ trách: góc nhìn chuyên gia (T181, T187 — một phần)</a>
 <a href="#chuyen-chi-nhanh">Quản lý: chuyển chi nhánh (T189)</a>
-<a href="#nhap-excel">Quản lý: nhập danh sách từ Excel (T188 — bước 1–4)</a>
+<a href="#nhap-excel">Quản lý: nhập danh sách từ Excel (T188)</a>
+<a href="#dong-y-va-yeu-cau-du-lieu">Xác minh + đồng ý, rút đồng ý, sổ yêu cầu dữ liệu (T185 — hệ thống thật)</a>
+<a href="#ho-so-kham">Hồ sơ khám: mở có lý do, xác minh, chia sẻ khuyến nghị (T186 — hệ thống thật)</a>
 </nav>
 <section class="card" id="tao-va-quan-ly-tre"><h2>Quản lý: danh sách, tạo hồ sơ, người giám hộ, trạng thái màn hình (T183)</h2>
 <p>Chủ trung tâm: danh sách trẻ mọi chi nhánh — tìm không cần dấu, lọc chi nhánh/trạng thái, lọc nhanh, trạng thái theo học và mức đầy đủ hồ sơ; lối tắt chuyển chi nhánh, nhập Excel, tạo hồ sơ, việc cần làm.</p><div class="pair">
@@ -124,22 +126,104 @@ figure{margin:0}img{width:100%;height:auto;border:1px solid var(--line);border-r
 <figure class="m"><a href="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong.png"><img loading="lazy" src="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong.png" alt="Thành công: thông báo đã chuyển, cảnh báo biến mất, không còn đề nghị chờ. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
 </div>
 </section>
-<section class="card" id="nhap-excel"><h2>Quản lý: nhập danh sách từ Excel (T188 — bước 1–4)</h2>
-<p>Bước 1: tải tệp mẫu hoặc dùng tệp đang có.</p><div class="pair">
-<figure class="d"><a href="nhap-excel/desktop-1280-01-tai-mau.png"><img loading="lazy" src="nhap-excel/desktop-1280-01-tai-mau.png" alt="Bước 1: tải tệp mẫu hoặc dùng tệp đang có. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
-<figure class="m"><a href="nhap-excel/mobile-360-01-tai-mau.png"><img loading="lazy" src="nhap-excel/mobile-360-01-tai-mau.png" alt="Bước 1: tải tệp mẫu hoặc dùng tệp đang có. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+<section class="card" id="nhap-excel"><h2>Quản lý: nhập danh sách từ Excel (T188)</h2>
+<p>Bước 1: tải tệp mẫu hoặc chọn tệp đang có (.xlsx/.csv, tối đa 10 MB).</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-01-tai-tep-len.png"><img loading="lazy" src="nhap-excel/desktop-1280-01-tai-tep-len.png" alt="Bước 1: tải tệp mẫu hoặc chọn tệp đang có (.xlsx/.csv, tối đa 10 MB). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-01-tai-tep-len.png"><img loading="lazy" src="nhap-excel/mobile-360-01-tai-tep-len.png" alt="Bước 1: tải tệp mẫu hoặc chọn tệp đang có (.xlsx/.csv, tối đa 10 MB). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-01-tai-tep-len-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
 </div>
-<p>Bước 2: chọn tệp (.xlsx/.csv, tối đa 10 MB).</p><div class="pair">
-<figure class="d"><a href="nhap-excel/desktop-1280-02-tai-tep-len.png"><img loading="lazy" src="nhap-excel/desktop-1280-02-tai-tep-len.png" alt="Bước 2: chọn tệp (.xlsx/.csv, tối đa 10 MB). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
-<figure class="m"><a href="nhap-excel/mobile-360-02-tai-tep-len.png"><img loading="lazy" src="nhap-excel/mobile-360-02-tai-tep-len.png" alt="Bước 2: chọn tệp (.xlsx/.csv, tối đa 10 MB). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+<p>Bước 2: chọn trang tính có danh sách trẻ.</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-02-chon-trang-tinh.png"><img loading="lazy" src="nhap-excel/desktop-1280-02-chon-trang-tinh.png" alt="Bước 2: chọn trang tính có danh sách trẻ. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-02-chon-trang-tinh.png"><img loading="lazy" src="nhap-excel/mobile-360-02-chon-trang-tinh.png" alt="Bước 2: chọn trang tính có danh sách trẻ. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
 </div>
 <p>Bước 3: hệ thống đoán sẵn cột; kiểm tra 4 cột bắt buộc.</p><div class="pair">
 <figure class="d"><a href="nhap-excel/desktop-1280-03-ghep-cot.png"><img loading="lazy" src="nhap-excel/desktop-1280-03-ghep-cot.png" alt="Bước 3: hệ thống đoán sẵn cột; kiểm tra 4 cột bắt buộc. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
 <figure class="m"><a href="nhap-excel/mobile-360-03-ghep-cot.png"><img loading="lazy" src="nhap-excel/mobile-360-03-ghep-cot.png" alt="Bước 3: hệ thống đoán sẵn cột; kiểm tra 4 cột bắt buộc. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-03-ghep-cot-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
 </div>
-<p>Bước 4: xem trước — số dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị); lỗi kèm lý do dễ hiểu.</p><div class="pair">
-<figure class="d"><a href="nhap-excel/desktop-1280-04-xem-truoc-tu-choi.png"><img loading="lazy" src="nhap-excel/desktop-1280-04-xem-truoc-tu-choi.png" alt="Bước 4: xem trước — số dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị); lỗi kèm lý do dễ hiểu. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
-<figure class="m"><a href="nhap-excel/mobile-360-04-xem-truoc-tu-choi.png"><img loading="lazy" src="nhap-excel/mobile-360-04-xem-truoc-tu-choi.png" alt="Bước 4: xem trước — số dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị); lỗi kèm lý do dễ hiểu. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-04-xem-truoc-tu-choi-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+<p>Bước 4: xem trước — dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị).</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-04-xem-truoc-tu-choi.png"><img loading="lazy" src="nhap-excel/desktop-1280-04-xem-truoc-tu-choi.png" alt="Bước 4: xem trước — dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-04-xem-truoc-tu-choi.png"><img loading="lazy" src="nhap-excel/mobile-360-04-xem-truoc-tu-choi.png" alt="Bước 4: xem trước — dòng nhập được/cần chú ý/có lỗi; ô bị từ chối vì chưa có đồng ý chỉ hiện dòng, cột, lý do (không hiện giá trị). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-04-xem-truoc-tu-choi-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Bước 5: xác nhận nhập, nêu rõ số hồ sơ sẽ tạo và cập nhật.</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-05-xac-nhan.png"><img loading="lazy" src="nhap-excel/desktop-1280-05-xac-nhan.png" alt="Bước 5: xác nhận nhập, nêu rõ số hồ sơ sẽ tạo và cập nhật. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-05-xac-nhan.png"><img loading="lazy" src="nhap-excel/mobile-360-05-xac-nhan.png" alt="Bước 5: xác nhận nhập, nêu rõ số hồ sơ sẽ tạo và cập nhật. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Kết quả lô nhập: số dòng đã nhập, bỏ qua, trường bị từ chối kèm lý do.</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-06-ket-qua.png"><img loading="lazy" src="nhap-excel/desktop-1280-06-ket-qua.png" alt="Kết quả lô nhập: số dòng đã nhập, bỏ qua, trường bị từ chối kèm lý do. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-06-ket-qua.png"><img loading="lazy" src="nhap-excel/mobile-360-06-ket-qua.png" alt="Kết quả lô nhập: số dòng đã nhập, bỏ qua, trường bị từ chối kèm lý do. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-06-ket-qua-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Hoàn tác lô nhập có xác nhận hậu quả.</p><div class="pair">
+<figure class="d"><a href="nhap-excel/desktop-1280-07-hoan-tac.png"><img loading="lazy" src="nhap-excel/desktop-1280-07-hoan-tac.png" alt="Hoàn tác lô nhập có xác nhận hậu quả. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="nhap-excel/mobile-360-07-hoan-tac.png"><img loading="lazy" src="nhap-excel/mobile-360-07-hoan-tac.png" alt="Hoàn tác lô nhập có xác nhận hậu quả. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="nhap-excel/mobile-360-07-hoan-tac-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+</section>
+<section class="card" id="dong-y-va-yeu-cau-du-lieu"><h2>Quản lý chi nhánh: xác minh + đồng ý, rút đồng ý, sổ yêu cầu dữ liệu (T185)</h2>
+<p class="note">Chụp trên HỆ THỐNG THẬT (web build, API, worker, PostgreSQL) với seed giả lập, ngày 2026-12-07. Trẻ và người giám hộ được tạo qua API thật để có quan hệ chưa xác minh có thẩm quyền đồng ý (giao diện tạo hồ sơ chưa đặt được cờ này — đã báo cáo).</p>
+<p>Tab Người giám hộ: quan hệ chưa xác minh, đồng ý theo mục đích đều “Chưa ghi nhận”, nút “Xác minh và ghi đồng ý”.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-01-quan-he-chua-xac-minh.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-01-quan-he-chua-xac-minh.png" alt="Tab Người giám hộ: quan hệ chưa xác minh, đồng ý theo mục đích đều “Chưa ghi nhận”, nút “Xác minh và ghi đồng ý”. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-01-quan-he-chua-xac-minh.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-01-quan-he-chua-xac-minh.png" alt="Tab Người giám hộ: quan hệ chưa xác minh, đồng ý theo mục đích đều “Chưa ghi nhận”, nút “Xác minh và ghi đồng ý”. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-01-quan-he-chua-xac-minh-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Luồng tiếp nhận bước 1/2: chọn phương thức gặp trực tiếp và loại giấy tờ đã đối chiếu (không nhập số giấy tờ).</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-02-tiep-nhan-buoc-1-xac-minh.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-02-tiep-nhan-buoc-1-xac-minh.png" alt="Luồng tiếp nhận bước 1/2: chọn phương thức gặp trực tiếp và loại giấy tờ đã đối chiếu (không nhập số giấy tờ). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-02-tiep-nhan-buoc-1-xac-minh.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-02-tiep-nhan-buoc-1-xac-minh.png" alt="Luồng tiếp nhận bước 1/2: chọn phương thức gặp trực tiếp và loại giấy tờ đã đối chiếu (không nhập số giấy tờ). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Bước 2/2: quyết định riêng từng mục đích, không có “đồng ý tất cả”; văn bản mẫu ghi rõ “MẪU — CHƯA DUYỆT PHÁP LÝ”.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-03-tiep-nhan-buoc-2-dong-y.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-03-tiep-nhan-buoc-2-dong-y.png" alt="Bước 2/2: quyết định riêng từng mục đích, không có “đồng ý tất cả”; văn bản mẫu ghi rõ “MẪU — CHƯA DUYỆT PHÁP LÝ”. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-03-tiep-nhan-buoc-2-dong-y.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-03-tiep-nhan-buoc-2-dong-y.png" alt="Bước 2/2: quyết định riêng từng mục đích, không có “đồng ý tất cả”; văn bản mẫu ghi rõ “MẪU — CHƯA DUYỆT PHÁP LÝ”. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Sau khi lưu: quan hệ đã xác minh, huy hiệu đồng ý theo từng mục đích bằng chữ.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-04-huy-hieu-dong-y-theo-muc-dich.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-04-huy-hieu-dong-y-theo-muc-dich.png" alt="Sau khi lưu: quan hệ đã xác minh, huy hiệu đồng ý theo từng mục đích bằng chữ. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-04-huy-hieu-dong-y-theo-muc-dich.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-04-huy-hieu-dong-y-theo-muc-dich.png" alt="Sau khi lưu: quan hệ đã xác minh, huy hiệu đồng ý theo từng mục đích bằng chữ. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-04-huy-hieu-dong-y-theo-muc-dich-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Rút đồng ý: chỉ mục đích đang đồng ý; liệt kê hậu quả; phải xác nhận đã đọc.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-05-rut-dong-y-hau-qua.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-05-rut-dong-y-hau-qua.png" alt="Rút đồng ý: chỉ mục đích đang đồng ý; liệt kê hậu quả; phải xác nhận đã đọc. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-05-rut-dong-y-hau-qua.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-05-rut-dong-y-hau-qua.png" alt="Rút đồng ý: chỉ mục đích đang đồng ý; liệt kê hậu quả; phải xác nhận đã đọc. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Sau khi rút: huy hiệu “Đã rút đồng ý”, lịch sử ghi nhận.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-06-sau-rut-dong-y.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-06-sau-rut-dong-y.png" alt="Sau khi rút: huy hiệu “Đã rút đồng ý”, lịch sử ghi nhận. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-06-sau-rut-dong-y.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-06-sau-rut-dong-y.png" alt="Sau khi rút: huy hiệu “Đã rút đồng ý”, lịch sử ghi nhận. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-06-sau-rut-dong-y-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Ghi nhận yêu cầu dữ liệu của người giám hộ (truy cập, chỉnh sửa, xuất, xóa).</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-07-ghi-nhan-yeu-cau-du-lieu.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-07-ghi-nhan-yeu-cau-du-lieu.png" alt="Ghi nhận yêu cầu dữ liệu của người giám hộ (truy cập, chỉnh sửa, xuất, xóa). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-07-ghi-nhan-yeu-cau-du-lieu.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-07-ghi-nhan-yeu-cau-du-lieu.png" alt="Ghi nhận yêu cầu dữ liệu của người giám hộ (truy cập, chỉnh sửa, xuất, xóa). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Sổ yêu cầu dữ liệu: mục “Xử lý sau rút đồng ý” do hệ thống tạo, có hạn, người xử lý, bước runbook.</p><div class="pair">
+<figure class="d"><a href="dong-y-va-yeu-cau-du-lieu/desktop-1280-08-so-yeu-cau-du-lieu.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/desktop-1280-08-so-yeu-cau-du-lieu.png" alt="Sổ yêu cầu dữ liệu: mục “Xử lý sau rút đồng ý” do hệ thống tạo, có hạn, người xử lý, bước runbook. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-08-so-yeu-cau-du-lieu.png"><img loading="lazy" src="dong-y-va-yeu-cau-du-lieu/mobile-360-08-so-yeu-cau-du-lieu.png" alt="Sổ yêu cầu dữ liệu: mục “Xử lý sau rút đồng ý” do hệ thống tạo, có hạn, người xử lý, bước runbook. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="dong-y-va-yeu-cau-du-lieu/mobile-360-08-so-yeu-cau-du-lieu-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+</section>
+<section class="card" id="ho-so-kham"><h2>Hồ sơ khám: siêu dữ liệu, mở có lý do, người thứ hai xác minh, chia sẻ khuyến nghị (T186)</h2>
+<p class="note">Chụp trên HỆ THỐNG THẬT với seed giả lập, ngày 2026-12-07. Hồ sơ khám được thêm qua API thật vì tab chưa có biểu mẫu thêm (đã báo cáo); mọi bước còn lại qua giao diện.</p>
+<p>Chuyên gia phụ trách: danh sách hồ sơ khám (loại, cơ sở, ngày khám) với trạng thái “Chờ xác minh”.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-01-sieu-du-lieu-cho-xac-minh.png"><img loading="lazy" src="ho-so-kham/desktop-1280-01-sieu-du-lieu-cho-xac-minh.png" alt="Chuyên gia phụ trách: danh sách hồ sơ khám (loại, cơ sở, ngày khám) với trạng thái “Chờ xác minh”. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-01-sieu-du-lieu-cho-xac-minh.png"><img loading="lazy" src="ho-so-kham/mobile-360-01-sieu-du-lieu-cho-xac-minh.png" alt="Chuyên gia phụ trách: danh sách hồ sơ khám (loại, cơ sở, ngày khám) với trạng thái “Chờ xác minh”. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Chuyên gia phụ trách xem nội dung chép nguyên văn; không tự xác minh được hồ sơ mình nhập.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-02-chuyen-gia-xem-noi-dung.png"><img loading="lazy" src="ho-so-kham/desktop-1280-02-chuyen-gia-xem-noi-dung.png" alt="Chuyên gia phụ trách xem nội dung chép nguyên văn; không tự xác minh được hồ sơ mình nhập. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-02-chuyen-gia-xem-noi-dung.png"><img loading="lazy" src="ho-so-kham/mobile-360-02-chuyen-gia-xem-noi-dung.png" alt="Chuyên gia phụ trách xem nội dung chép nguyên văn; không tự xác minh được hồ sơ mình nhập. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ho-so-kham/mobile-360-02-chuyen-gia-xem-noi-dung-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Chủ trung tâm: chỉ thấy siêu dữ liệu; nội dung cần “Mở nội dung có lý do”.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-03-chu-tt-chi-thay-sieu-du-lieu.png"><img loading="lazy" src="ho-so-kham/desktop-1280-03-chu-tt-chi-thay-sieu-du-lieu.png" alt="Chủ trung tâm: chỉ thấy siêu dữ liệu; nội dung cần “Mở nội dung có lý do”. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-03-chu-tt-chi-thay-sieu-du-lieu.png"><img loading="lazy" src="ho-so-kham/mobile-360-03-chu-tt-chi-thay-sieu-du-lieu.png" alt="Chủ trung tâm: chỉ thấy siêu dữ liệu; nội dung cần “Mở nội dung có lý do”. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Hộp thoại mở có lý do: chọn lý do, ghi chú 10–200 ký tự; mở trong 30 phút và được ghi nhật ký.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-04-mo-co-ly-do.png"><img loading="lazy" src="ho-so-kham/desktop-1280-04-mo-co-ly-do.png" alt="Hộp thoại mở có lý do: chọn lý do, ghi chú 10–200 ký tự; mở trong 30 phút và được ghi nhật ký. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-04-mo-co-ly-do.png"><img loading="lazy" src="ho-so-kham/mobile-360-04-mo-co-ly-do.png" alt="Hộp thoại mở có lý do: chọn lý do, ghi chú 10–200 ký tự; mở trong 30 phút và được ghi nhật ký. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Đang mở có lý do: xem nội dung, nút “Xác minh (đã đối chiếu bản gốc)” cho người thứ hai.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-05-noi-dung-va-xac-minh-nguoi-thu-hai.png"><img loading="lazy" src="ho-so-kham/desktop-1280-05-noi-dung-va-xac-minh-nguoi-thu-hai.png" alt="Đang mở có lý do: xem nội dung, nút “Xác minh (đã đối chiếu bản gốc)” cho người thứ hai. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-05-noi-dung-va-xac-minh-nguoi-thu-hai.png"><img loading="lazy" src="ho-so-kham/mobile-360-05-noi-dung-va-xac-minh-nguoi-thu-hai.png" alt="Đang mở có lý do: xem nội dung, nút “Xác minh (đã đối chiếu bản gốc)” cho người thứ hai. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ho-so-kham/mobile-360-05-noi-dung-va-xac-minh-nguoi-thu-hai-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Chuyên gia biên tập câu chữ chia sẻ cho giáo viên và xác nhận không làm sai lệch nội dung.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-06-bien-tap-chia-se-khuyen-nghi.png"><img loading="lazy" src="ho-so-kham/desktop-1280-06-bien-tap-chia-se-khuyen-nghi.png" alt="Chuyên gia biên tập câu chữ chia sẻ cho giáo viên và xác nhận không làm sai lệch nội dung. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-06-bien-tap-chia-se-khuyen-nghi.png"><img loading="lazy" src="ho-so-kham/mobile-360-06-bien-tap-chia-se-khuyen-nghi.png" alt="Chuyên gia biên tập câu chữ chia sẻ cho giáo viên và xác nhận không làm sai lệch nội dung. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ho-so-kham/mobile-360-06-bien-tap-chia-se-khuyen-nghi-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Tab Tài liệu: tệp vừa tải lên ở trạng thái “Đang kiểm tra an toàn tệp” (cách ly + quét).</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-07-tai-lieu-dang-kiem-tra.png"><img loading="lazy" src="ho-so-kham/desktop-1280-07-tai-lieu-dang-kiem-tra.png" alt="Tab Tài liệu: tệp vừa tải lên ở trạng thái “Đang kiểm tra an toàn tệp” (cách ly + quét). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-07-tai-lieu-dang-kiem-tra.png"><img loading="lazy" src="ho-so-kham/mobile-360-07-tai-lieu-dang-kiem-tra.png" alt="Tab Tài liệu: tệp vừa tải lên ở trạng thái “Đang kiểm tra an toàn tệp” (cách ly + quét). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ho-so-kham/mobile-360-07-tai-lieu-dang-kiem-tra-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Giáo viên: thẻ trẻ hiện khuyến nghị đã chia sẻ “Theo [cơ sở], ngày …”, không bao giờ hiện nội dung hồ sơ khám.</p><div class="pair">
+<figure class="d"><a href="ho-so-kham/desktop-1280-08-giao-vien-thay-khuyen-nghi-da-chia-se.png"><img loading="lazy" src="ho-so-kham/desktop-1280-08-giao-vien-thay-khuyen-nghi-da-chia-se.png" alt="Giáo viên: thẻ trẻ hiện khuyến nghị đã chia sẻ “Theo [cơ sở], ngày …”, không bao giờ hiện nội dung hồ sơ khám. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ho-so-kham/mobile-360-08-giao-vien-thay-khuyen-nghi-da-chia-se.png"><img loading="lazy" src="ho-so-kham/mobile-360-08-giao-vien-thay-khuyen-nghi-da-chia-se.png" alt="Giáo viên: thẻ trẻ hiện khuyến nghị đã chia sẻ “Theo [cơ sở], ngày …”, không bao giờ hiện nội dung hồ sơ khám. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ho-so-kham/mobile-360-08-giao-vien-thay-khuyen-nghi-da-chia-se-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
 </div>
 </section>
 </main></body></html>

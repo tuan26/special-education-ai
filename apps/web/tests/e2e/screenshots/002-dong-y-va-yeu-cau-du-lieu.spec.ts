@@ -11,7 +11,11 @@ test.use({ storageState: stateFile("manager") });
 test("xác minh, đồng ý, rút đồng ý, sổ yêu cầu dữ liệu", async ({ page }, info) => {
   const branch = psql(`SELECT id FROM branches WHERE name = 'Cơ sở Hoàn Kiếm'`)[0]!;
   await page.goto("/hoc-sinh");
-  const sid = await childWithGuardian(page, branch, `Đỗ An Nhiên ${info.project.name === "mobile-360" ? "Một" : "Hai"}`);
+  const sid = await childWithGuardian(
+    page,
+    branch,
+    `Đỗ An Nhiên ${info.project.name === "mobile-360" ? "Một" : "Hai"}`,
+  );
 
   await page.goto(`/hoc-sinh/${sid}?tab=nguoi-giam-ho`);
   await expect(page.getByText("Chưa xác minh").first()).toBeVisible();
@@ -46,7 +50,11 @@ test("xác minh, đồng ý, rút đồng ý, sổ yêu cầu dữ liệu", asyn
   await page.keyboard.press("Escape");
 
   await page.goto("/yeu-cau-du-lieu");
-  await page.getByRole("button", { name: "Đang mở" }).or(page.getByRole("tab", { name: "Đang mở" })).first().click();
+  await page
+    .getByRole("button", { name: "Đang mở" })
+    .or(page.getByRole("tab", { name: "Đang mở" }))
+    .first()
+    .click();
   await expect(page.getByText(/Đỗ An Nhiên/).first()).toBeVisible();
   await shot(page, info, G, "08-so-yeu-cau-du-lieu", { full: true });
 });

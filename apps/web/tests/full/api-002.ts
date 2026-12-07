@@ -38,3 +38,38 @@ export async function childWithGuardian(page: Page, branchId: string, label: str
   if (g.status !== 201) throw new Error(`guardian ${g.status} ${g.body}`);
   return studentId;
 }
+
+/** Verifies the relationship and records M1–M3 through the real intake endpoint (form version of the seed org). */
+export async function verifyAndConsent(page: Page, studentId: string, formVersionId: string) {
+  const rels = JSON.parse(
+    (await apiFromPage(page, "GET", `/api/v1/students/${studentId}/guardians`)).body,
+  ) as {
+    id: string;
+  }[];
+  const r = await apiFromPage(page, "POST", `/api/v1/students/${studentId}/intake/verify-and-consent`, {
+    relationshipId: rels[0]!.id,
+    verification: {
+      method: "V1_IN_PERSON_ORIGINALS",
+      evidenceTypes: ["birth_certificate", "guardian_id_document"],
+    },
+    consent: {
+      formVersionId,
+      method: "paper_signed",
+      signedOn: "2026-12-01",
+      items: ["M1_EDUCATION_RECORD", "M2_HEALTH_RECORD", "M3_CHILD_PHOTO"].map((purpose) => ({
+        purpose,
+        decision: "granted",
+      })),
+    },
+  });
+  if (r.status !== 201) throw new Error(`intake ${r.status} ${r.body}`);
+}
+
+export async function assignStaff(page: Page, studentId: string, membershipId: string, careRole: string) {
+  const r = await apiFromPage(page, "POST", `/api/v1/students/${studentId}/assignments`, {
+    membershipId,
+    careRole,
+    startsOn: "2026-12-01",
+  });
+  if (r.status !== 201) throw new Error(`assign ${r.status} ${r.body}`);
+}
