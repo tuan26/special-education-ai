@@ -35,7 +35,10 @@ Mật khẩu seed nằm trong tài liệu seed. **Không** ghi mật khẩu lên
 ### 1.2. Dữ liệu đưa cho người thử
 
 - **Thẻ dữ liệu giả lập in sẵn**, mỗi người một thẻ, có nhãn "GIẢ LẬP". Thẻ ghi họ tên trẻ, ngày sinh, giới tính, chi nhánh, một người giám hộ (họ tên, quan hệ, SĐT dạng `09xx xxx xxx` không có thật) và một tệp PDF mẫu cho N6. Người thử **không** dùng tên học sinh hay phụ huynh thật (bộ kit §2.2).
-- **N3:** dùng 3 tệp giả lập trong `apps/api/tests/fixtures/imports/`. Mỗi tệp có khoảng 150 dòng, đã cài sẵn lỗi và dòng trùng, và có định dạng cột khác mẫu.
+- **N3:** dùng 3 tệp giả lập do `apps/api/tests/fixtures/imports/build.ts` sinh ra. Mỗi tệp có 150 dòng: 10 dòng lỗi, 6 dòng trùng với hồ sơ đã có, 3 cặp trùng trong tệp. Ba tệp gồm 2 tệp `.xlsx` và 1 tệp `.csv`, với tiêu đề cột và định dạng ngày khác nhau. Xuất các tệp ra máy dùng cho buổi kiểm thử trước khi bắt đầu; tên trẻ trong tệp đều có hậu tố "(GIẢ LẬP)".
+  Cần lưu ý hai điểm:
+  - Cột chi nhánh trong tệp ghi "Chi nhánh 1" và "Chi nhánh 2", nhưng seed dùng tên khác. Đổi cột này thành tên chi nhánh của seed.
+  - 6 hồ sơ `EXISTING_PROFILES` không có sẵn trong seed. Phải tạo trước buổi thử, nếu không thì sẽ không có trùng với hồ sơ đã có.
 - **N2:** trước buổi, phân công cho giáo viên và chuyên gia 2–3 trẻ đã có lưu ý an toàn, sở thích, điểm mạnh và nhu cầu hỗ trợ. Seed đã có các trẻ như vậy.
 
 ### 1.3. Vai trò trong buổi
