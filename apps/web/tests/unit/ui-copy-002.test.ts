@@ -125,3 +125,13 @@ describe("rendered teacher card", () => {
     expect(text).not.toMatch(RAW_STATE);
   });
 });
+
+describe("access log shows words, not codes (FR-081a)", () => {
+  it("maps level denials, consent and sensitive-access reasons and sections", async () => {
+    const { reasonLabel, sectionLabel } = await import("@/components/students/access-log");
+    for (const code of ["student_level:S2", "student_level:S3M:apply", "consent_withdrawn", "verify_record"])
+      expect(reasonLabel(code), code).not.toMatch(INTERNAL_CODE);
+    expect(reasonLabel("student_level:S2")).not.toContain("student_level");
+    expect(sectionLabel("external_records")).toBe("Hồ sơ khám");
+  });
+});
