@@ -126,8 +126,8 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T053 [P] [US1] Web danh sách "Học sinh" (tìm ≥ 2 ký tự, bộ lọc FR-009, trạng thái rỗng/tải/lỗi) = màn hình quản lý FR-009a: trạng thái hồ sơ (theo học + đầy đủ), lối tắt phân công/chuyển chi nhánh/nhập Excel, "hồ sơ thiếu thông tin", không xếp hạng, trong `apps/web/app/(app)/hoc-sinh/page.tsx`
 - [X] T054 [P] [US1] Web luồng tạo 3 bước (Thông tin trẻ → Người giám hộ "Bổ sung sau" → Xem lại), tự lưu nháp, cảnh báo trùng, ≤ 7 trường/màn hình, trong `apps/web/app/(app)/hoc-sinh/tao-moi/page.tsx` và `apps/web/components/students/create-wizard/`
 - [X] T055 [US1] Web trang chi tiết 7 tab (ẩn tab không quyền) + tab Tổng quan + lịch sử theo học, trong `apps/web/app/(app)/hoc-sinh/[id]/layout.tsx` và `apps/web/app/(app)/hoc-sinh/[id]/page.tsx` (FR-083a); `warnings[]` trên Tổng quan và danh sách việc QL: trẻ "Đang học" thiếu quan hệ "Hiệu lực" có thẩm quyền đồng ý (FR-014); nhóm cảnh báo khác do T064 (FR-024) và T108 (FR-043a) bổ sung vào cùng `warnings[]`
-- [ ] T056 [US1] Nháp offline IndexedDB (chỉ S0–S2, không tệp, xóa khi đăng xuất/7 ngày/mất quyền) + route `GET /me/student-access`, trong `apps/web/lib/offline/drafts.ts` và `apps/api/src/modules/students/api/students-routes.ts`; test `apps/web/tests/unit/offline-drafts.test.ts` (TC-18, FR-073)
-- [ ] T057 [US1] E2E tạo trẻ trên 360 px (≤ 3 bước, trạng thái "Đã lưu trên máy / Đã đồng bộ"), trong `apps/web/tests/e2e/stub-students-create.spec.ts`
+- [X] T056 [US1] Nháp offline IndexedDB (chỉ S0–S2, không tệp, xóa khi đăng xuất/7 ngày/mất quyền) + route `GET /me/student-access`, trong `apps/web/lib/offline/drafts.ts` và `apps/api/src/modules/students/api/students-routes.ts`; test `apps/web/tests/unit/offline-drafts.test.ts` (TC-18, FR-073)
+- [X] T057 [US1] E2E tạo trẻ trên 360 px (≤ 3 bước, trạng thái "Đã lưu trên máy / Đã đồng bộ"), trong `apps/web/tests/e2e/stub-students-create.spec.ts`
 - [ ] T183 [P] [US1] Ảnh chụp giao diện thực tế nhóm "tao-va-quan-ly-tre" (danh sách/quản lý, tạo trẻ 3 bước, nháp, chi tiết Tổng quan) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-tao-va-quan-ly-tre.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T057 (DoD 10)
 
 **Checkpoint**: US1 demo được với seed giả lập → bắt đầu buổi prototype đầu (T168).
@@ -265,7 +265,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 
 - [X] T116 [US6] Dịch vụ liên kết (`data-model.md guardian_account_links.status`, `.verified_by`, `.revoke_reason_code`) + thông báo trong ứng dụng (FR-030), trong `apps/api/src/modules/students/guardians/account-links.ts`; phát sự kiện liên kết (FR-046)
 - [X] T117 [US6] Chuyển "Hạn chế"/kết thúc quan hệ (`guardian_relationships.status`, `.restriction_reason_code`), cảnh báo "Không cung cấp thông tin cho người này", trong `apps/api/src/modules/students/guardians/relationship-lifecycle.ts` (FR-013)
-- [ ] T118 [US6] `GET /me/children`, `listInfoRecipients`, `listVerifiedChildrenOfCurrentParent` + routes liên kết, trong `apps/api/src/modules/students/api/guardian-routes.ts` và `packages/contracts/src/v1/students/guardians.ts` (FR-029)
+- [X] T118 [US6] `GET /me/children`, `listInfoRecipients`, `listVerifiedChildrenOfCurrentParent` + routes liên kết, trong `apps/api/src/modules/students/api/guardian-routes.ts` và `packages/contracts/src/v1/students/guardians.ts` (FR-029)
 - [X] T119 [P] [US6] Web tab Người giám hộ: liên kết tài khoản, xác minh, từ chối, thu hồi, cảnh báo "Hạn chế", trong `apps/web/components/students/guardians/`
 - [X] T120 [P] [US6] Web "Con của tôi" (P0, "Đang chờ trung tâm xác minh"), trong `apps/web/app/(app)/con-cua-toi/page.tsx` (FR-029)
 
@@ -349,7 +349,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T152 [P] [US11] Test gói trọn bộ: JSON + CSV + PDF + tệp gốc sạch; S3 chỉ khi có phiên mở có lý do (lý do 5); lý do bắt buộc; audit, trong `apps/api/tests/integration/students/bundle-export.test.ts` (FR-066)
 - [X] T153 [US11] Exporter danh sách `students.list|guardians|enrollments|assignments|consents|profile`, trong `apps/api/src/modules/students/export/list-exporters.ts` (FR-065, FR-068)
 - [X] T154 [US11] Exporter bí danh hóa `students.pseudonymized`, trong `apps/api/src/modules/students/export/pseudonymized.ts`
-- [ ] T155 [US11] Exporter gói trọn bộ + PDF tóm tắt (pdfkit, font tự host, nhãn GIẢ LẬP), trong `apps/api/src/modules/students/export/bundle.ts`
+- [X] T155 [US11] Exporter gói trọn bộ + PDF tóm tắt (pdfkit, font tự host, nhãn GIẢ LẬP), trong `apps/api/src/modules/students/export/bundle.ts`
 - [X] T156 [P] [US11] Web chọn loại xuất và xuất trọn bộ một trẻ (lý do, xác thực lại), trong `apps/web/components/students/export-dialog.tsx`
 
 ---

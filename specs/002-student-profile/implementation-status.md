@@ -47,7 +47,8 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | Lane A2 — D-35 (gộp, xóa nhầm, hoàn tác nhập, dọn export hết hạn), US10 chuyển CN + D-36 | T043, T051, T132, T133, T146–T149 (chưa: T056, T057, T189) | Xong, đã tích hợp; migration 0026 (cửa sổ bảo trì theo transaction) | merge `a019baf` | xem dòng tích hợp A2+E |
 | Lane E — US6 liên kết phụ huynh + Con của tôi, US9 nhật ký truy cập, US11 xuất dữ liệu | T113–T117, T119, T120, T142–T145, T150–T154, T156. Chưa: T118 (tên người phụ trách trong "Con của tôi" luôn rỗng — cần hàm definer), T155 (tải gói trọn bộ chưa kiểm lại quyền với đúng trẻ — `data_exports` thiếu cột trẻ) | Xong, đã tích hợp | merge `78c7963` | xem dòng tích hợp A2+E |
 | Tích hợp A2+E | | Xong | `78c7963` | unit 229, integration 458, isolation 104, security 65, web 114; typecheck, lint, depcruise, format đạt. 1 lần chạy trước đó có 1 test chập chờn (`idempotency-undo` hủy sau kiểm tra, "unreadable"); chạy lại đạt — cần điều tra |
-| Tiếp theo | T118/T155 (migration nhỏ), test chập chờn, Phase cuối T157–T165, T182, ảnh T183–T187/T189, T056/T057 | | — | — |
+| Lane F — T118, T155, lọc chi nhánh khi xuất, sửa test chập chờn (gốc: `purge_after` theo đồng hồ app, so với `now()` của DB — sẽ hỏng mọi test nhập từ 2026-12-09), T056/T057 nháp offline | Xong | Xong, đã tích hợp; migration 0027–0029 | merge sau `7ff73c9` | unit 229, integration 470, isolation 112, security 65, web 122; typecheck, lint, depcruise, format đạt |
+| Lane G — Phase cuối (T157–T165, T182) + ảnh T183–T187/T189 | Đang chạy | — | checkpoint `agent/002-lane-g` | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
@@ -63,6 +64,7 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
   - HEIC chưa thử với ảnh thật (môi trường không có bộ mã hóa HEIC); thử trước pilot.
   - Sau T176: tự phục hồi + cảnh báo khi clamd chết mà container vẫn chạy; cảnh báo khi số lần quét `failed` tăng; production phải tới được database.clamav.net (cảnh báo khi DB cũ > 7 ngày); đo SC-012 khi có route danh sách.
   - Nhập Excel: lịch dọn `imports.purge` mọi tổ chức (hiện xếp khi mở danh sách lô); chưa có cột `cancel_requested` (dùng `failure_code`); mỗi dòng một mục hồ sơ (UNIQUE `import_row_id`).
+  - Rà soát các so sánh khác giữa đồng hồ app và `now()` của DB trước G3.
   - Web: gỡ 4 phương thức nhập cũ trong `lib/students/*` (không còn dùng).
   - Audit `ops.manual_erasure`, `ops.manual_split` (runbook R3, R6) — cần trước G3.
   - Dọn dẹp tệp export hết hạn; zip bomb trong `imports.inspect`; đường xóa dữ liệu trong các bảng append-only (FR-064). Xem `plan.md`.
