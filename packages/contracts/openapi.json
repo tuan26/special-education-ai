@@ -4408,7 +4408,7 @@
           },
           "reasonCode": {
             "type": "string",
-            "enum": ["family_moved", "family_request", "program_fit", "capacity", "admin_correction", "other"]
+            "enum": ["family_moved", "closer_to_home", "schedule", "branch_closing", "other"]
           },
           "reasonNote": {
             "type": "string",
@@ -4461,6 +4461,9 @@
           },
           "studentName": {
             "type": "string"
+          },
+          "studentIsSynthetic": {
+            "type": "boolean"
           },
           "fromBranchId": {
             "type": "string",
@@ -4575,6 +4578,9 @@
                 },
                 "studentName": {
                   "type": "string"
+                },
+                "studentIsSynthetic": {
+                  "type": "boolean"
                 },
                 "fromBranchId": {
                   "type": "string",

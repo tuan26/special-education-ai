@@ -36,10 +36,9 @@ export const DependentDataCode = z.enum([
 
 export const TransferReasonCode = z.enum([
   "family_moved",
-  "family_request",
-  "program_fit",
-  "capacity",
-  "admin_correction",
+  "closer_to_home",
+  "schedule",
+  "branch_closing",
   "other",
 ]);
 export const TransferStatus = z.enum(["pending", "accepted", "rejected", "expired", "cancelled", "applied"]);
@@ -66,6 +65,8 @@ export const BranchTransfer = z.object({
   /** S0 of the child, shown to the deciding destination manager (FR-079). */
   studentCode: z.string().optional(),
   studentName: z.string().optional(),
+  /** FR-069 "GIẢ LẬP" label, with the name. */
+  studentIsSynthetic: z.boolean().optional(),
   fromBranchId: z.uuid(),
   fromBranchName: z.string(),
   toBranchId: z.uuid(),

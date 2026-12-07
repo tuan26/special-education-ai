@@ -338,7 +338,11 @@ export type TransferReason = "family_moved" | "closer_to_home" | "schedule" | "b
 
 export interface BranchTransfer {
   id: string;
-  student: Pick<StudentListItem, "id" | "fullName" | "preferredName" | "birthMonth" | "isSynthetic">;
+  /**
+   * The child's S0 identity. Absent when the caller cannot see the child yet (destination manager before the
+   * transfer, FR-079): the screen then shows a neutral label.
+   */
+  student?: Pick<StudentListItem, "id" | "fullName" | "preferredName" | "birthMonth" | "isSynthetic">;
   fromBranchName: string;
   toBranchName: string;
   effectiveOn: string;
@@ -346,6 +350,10 @@ export interface BranchTransfer {
   status: "pending" | "accepted" | "rejected" | "expired" | "cancelled" | "applied";
   requestedByName: string;
   createdAt: string;
+  /** What the caller may do (API); absent in the synthetic adapter → role permission decides. */
+  canDecide?: boolean;
+  /** FR-079: linked parent accounts that need a parent role at the destination (after applying). */
+  parentRoleReminder?: number;
 }
 
 export interface TransferRequestInput {
