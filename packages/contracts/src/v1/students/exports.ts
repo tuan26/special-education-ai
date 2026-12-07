@@ -18,8 +18,14 @@ export const ExportRequest = z
   .object({
     exportKey: z.enum(["org_admin", "audit_events", ...StudentExportKey.options]),
     format: z.enum(["csv", "xlsx"]),
+    /** Student list exports only: narrows to one branch inside the caller's scope (contracts api-v1 §9). */
+    branchId: z.uuid().optional(),
   })
-  .strict();
+  .strict()
+  .refine((r) => r.branchId === undefined || r.exportKey.startsWith("students."), {
+    path: ["branchId"],
+    message: "Chỉ dữ liệu xuất về trẻ mới lọc được theo chi nhánh",
+  });
 export const ExportCreated = z.object({ id: z.uuid(), status: z.literal("queued") });
 
 export const FullExportReasonCode = z.enum([

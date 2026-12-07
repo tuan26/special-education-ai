@@ -89,8 +89,9 @@ export const dateText = (v: Date | string | null | undefined): string => {
 };
 
 /** Children the requester can see in the export (S0 rows under RLS), with their branch name. */
-export async function visibleChildren(trx: Transaction<DB>) {
-  return trx
+/** Children visible to the caller (RLS), optionally narrowed to one branch (POST /exports `branchId?`). */
+export async function visibleChildren(trx: Transaction<DB>, branchId?: string) {
+  let q = trx
     .selectFrom("students as s")
     .innerJoin("branches as b", "b.id", "s.current_branch_id")
     .select([
@@ -104,10 +105,9 @@ export async function visibleChildren(trx: Transaction<DB>) {
       "s.current_branch_id",
       "b.name as branch_name",
     ])
-    .where("s.enrollment_status", "<>", "merged")
-    .orderBy("b.name")
-    .orderBy("s.student_code")
-    .execute();
+    .where("s.enrollment_status", "<>", "merged");
+  if (branchId) q = q.where("s.current_branch_id", "=", branchId);
+  return q.orderBy("b.name").orderBy("s.student_code").execute();
 }
 
 export async function consentStateOf(

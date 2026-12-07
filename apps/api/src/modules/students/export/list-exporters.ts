@@ -1,7 +1,7 @@
 import type { Transaction } from "kysely";
 import type { DB } from "../../../db/types.ts";
 import type { TenantContext } from "../../authz/index.ts";
-import type { Sheet } from "../../platform/index.ts";
+import type { ExportOptions, Sheet } from "../../platform/index.ts";
 import {
   auditChildrenIncluded,
   CARE_ROLE_LABEL,
@@ -30,7 +30,8 @@ import {
 export interface ListExporter {
   key: string;
   action: "export.students_list";
-  build(trx: Transaction<DB>, ctx: TenantContext): Promise<Sheet[]>;
+  branchFilter: true;
+  build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions): Promise<Sheet[]>;
 }
 
 const childCols = [
@@ -49,9 +50,10 @@ async function withChildren(
   trx: Transaction<DB>,
   ctx: TenantContext,
   key: string,
+  options: ExportOptions,
   fn: (children: Child[], byId: Map<string, Child>) => Promise<Sheet[]>,
 ): Promise<Sheet[]> {
-  const children = await visibleChildren(trx);
+  const children = await visibleChildren(trx, options.branchId);
   const sheets = await fn(children, new Map(children.map((c) => [c.id, c])));
   await auditChildrenIncluded(trx, ctx, key, children);
   return sheets;
@@ -64,8 +66,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.list",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.list", async (children) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.list", options, async (children) => {
         const details = await trx
           .selectFrom("student_details")
           .select(["student_id", "date_of_birth", "gender", "home_language", "group_label"])
@@ -102,8 +105,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.guardians",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.guardians", async (children, byId) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.guardians", options, async (children, byId) => {
         const rows = await trx
           .selectFrom("guardian_relationships as r")
           .innerJoin("guardians as g", "g.id", "r.guardian_id")
@@ -156,8 +160,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.enrollments",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.enrollments", async (children, byId) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.enrollments", options, async (children, byId) => {
         const rows = await trx
           .selectFrom("enrollments as e")
           .innerJoin("branches as b", "b.id", "e.branch_id")
@@ -192,8 +197,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.assignments",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.assignments", async (children, byId) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.assignments", options, async (children, byId) => {
         const rows = await trx
           .selectFrom("student_assignments as a")
           .innerJoin("memberships as m", "m.id", "a.membership_id")
@@ -227,8 +233,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.consents",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.consents", async (children) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.consents", options, async (children) => {
         const rows: Record<string, unknown>[] = [];
         for (const c of children) {
           const row: Record<string, unknown> = childCells(c);
@@ -247,8 +254,9 @@ export const LIST_EXPORTERS: ListExporter[] = [
   {
     key: "students.profile",
     action: "export.students_list",
-    build: (trx, ctx) =>
-      withChildren(trx, ctx, "students.profile", async (children, byId) => {
+    branchFilter: true,
+    build: (trx, ctx, options) =>
+      withChildren(trx, ctx, "students.profile", options, async (children, byId) => {
         const domains = await trx
           .selectFrom("development_profile_domains")
           .select([

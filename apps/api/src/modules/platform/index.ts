@@ -41,6 +41,7 @@ export {
   exportDownloadLink,
   EXPORT_TTL_MS,
   type Exporter,
+  type ExportOptions,
 } from "./export/export.ts";
 export { registerAuditExporter } from "./export/audit-exporter.ts";
 export { EXPORT_CLEANUP_JOB } from "./export/cleanup.ts";
