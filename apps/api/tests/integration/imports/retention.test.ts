@@ -144,12 +144,12 @@ describe("source file and staging purge (FR-061)", () => {
     const before = await admin
       .selectFrom("import_batches as b")
       .innerJoin("file_objects as f", "f.id", "b.source_file_id")
-      .select(["b.purge_after", "f.id as fileId", "f.storage_key"])
+      .select(["b.purge_after", "b.created_at", "f.id as fileId", "f.storage_key"])
       .where("b.id", "=", batchId)
       .executeTakeFirstOrThrow();
-    // purge_after = upload time (application clock, test start 2026-12-02T01:00Z) + 7 days.
-    const delta = new Date(before.purge_after).getTime() - new Date("2026-12-02T01:00:00Z").getTime();
-    expect(Math.abs(delta - 7 * 24 * 3600_000)).toBeLessThan(3600_000);
+    // purge_after = upload time + 7 days, both on the DATABASE clock (the clock imports_job_purge compares with).
+    const delta = new Date(before.purge_after).getTime() - new Date(before.created_at).getTime();
+    expect(delta).toBe(7 * 24 * 3600_000);
     expect(w.env.storage.files.has(before.storage_key)).toBe(true);
     // The purge function compares with the database clock: move the deadline into the past (= 7 days later).
     await admin
