@@ -101,9 +101,13 @@ export const PSEUDONYMIZED_EXPORTER = {
     const children = await visibleChildren(trx);
     const ids = children.length ? children.map((c) => c.id) : ["00000000-0000-0000-0000-000000000000"];
     const genders = new Map(
-      (await trx.selectFrom("student_details").select(["student_id", "gender"]).where("student_id", "in", ids).execute()).map(
-        (d) => [d.student_id, d.gender],
-      ),
+      (
+        await trx
+          .selectFrom("student_details")
+          .select(["student_id", "gender"])
+          .where("student_id", "in", ids)
+          .execute()
+      ).map((d) => [d.student_id, d.gender]),
     );
     const domains = await trx
       .selectFrom("development_profile_domains")
@@ -120,7 +124,8 @@ export const PSEUDONYMIZED_EXPORTER = {
     const input: PseudoInput[] = [];
     for (const c of children) {
       const consents: Record<string, string> = {};
-      for (const p of PURPOSES) consents[p] = CONSENT_LABEL[await consentStateOf(trx, c.id, p)] ?? CONSENT_LABEL.none!;
+      for (const p of PURPOSES)
+        consents[p] = CONSENT_LABEL[await consentStateOf(trx, c.id, p)] ?? CONSENT_LABEL.none!;
       input.push({
         ageMonths: ageInMonths(c.birth_month, now),
         gender: GENDER_LABEL[genders.get(c.id) ?? "unspecified"] ?? GENDER_LABEL.unspecified!,

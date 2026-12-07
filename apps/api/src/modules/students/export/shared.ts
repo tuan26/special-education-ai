@@ -110,8 +110,14 @@ export async function visibleChildren(trx: Transaction<DB>) {
     .execute();
 }
 
-export async function consentStateOf(trx: Transaction<DB>, studentId: string, purpose: string): Promise<string> {
-  const r = await sql<{ s: string }>`select consent_purpose_state(${studentId}::uuid, ${purpose}) as s`.execute(trx);
+export async function consentStateOf(
+  trx: Transaction<DB>,
+  studentId: string,
+  purpose: string,
+): Promise<string> {
+  const r = await sql<{
+    s: string;
+  }>`select consent_purpose_state(${studentId}::uuid, ${purpose}) as s`.execute(trx);
   return r.rows[0]?.s ?? "none";
 }
 

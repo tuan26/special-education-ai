@@ -57,7 +57,8 @@ async function withChildren(
   return sheets;
 }
 
-const ids = (children: Child[]) => (children.length ? children.map((c) => c.id) : ["00000000-0000-0000-0000-000000000000"]);
+const ids = (children: Child[]) =>
+  children.length ? children.map((c) => c.id) : ["00000000-0000-0000-0000-000000000000"];
 
 export const LIST_EXPORTERS: ListExporter[] = [
   {
@@ -250,7 +251,14 @@ export const LIST_EXPORTERS: ListExporter[] = [
       withChildren(trx, ctx, "students.profile", async (children, byId) => {
         const domains = await trx
           .selectFrom("development_profile_domains")
-          .select(["student_id", "domain_code", "data_state", "current_description", "source_code", "recorded_on"])
+          .select([
+            "student_id",
+            "domain_code",
+            "data_state",
+            "current_description",
+            "source_code",
+            "recorded_on",
+          ])
           .where("student_id", "in", ids(children))
           .orderBy("student_id")
           .orderBy("domain_code")
