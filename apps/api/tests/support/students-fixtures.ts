@@ -788,6 +788,7 @@ export interface CrossOrgResources {
   document: string;
   profile_item: string;
   prior_assessment: string;
+  transfer: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -978,7 +979,26 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       summary: "Tóm tắt ma trận (GIẢ LẬP)",
     })
     .execute();
+  // US10 (Lane A2): a pending branch transfer of that child (branch A → B).
+  const transfer = uuidv7();
+  await admin
+    .insertInto("branch_transfers")
+    .values({
+      id: transfer,
+      organization_id: org.orgId,
+      student_id: student,
+      from_branch_id: org.branchA,
+      to_branch_id: org.branchB,
+      effective_on: "2026-12-20",
+      reason_code: "family_moved",
+      status: "pending",
+      requested_by: org.ownerUserId,
+      kept_assignment_ids: [],
+      expires_at: new Date(Date.now() + 14 * 86400_000),
+    })
+    .execute();
   return {
+    transfer,
     import_batch: importBatch,
     import_template: importTemplate,
     student,

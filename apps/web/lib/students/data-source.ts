@@ -50,8 +50,8 @@ export interface StudentDataSource {
   /** POST /student-assignments/{aid}/end */
   endAssignment(assignmentId: string, input: { endsOn: string; reasonCode: "manual" }): Promise<void>;
   /**
-   * GET /branches (001), limited to the caller's scope. `transfer_target`: every branch of the organisation with its
-   * status (a branch manager may propose a transfer to another branch) — not in api-v1.md yet, lane A decides.
+   * GET /branches (001), limited to the caller's scope. `transfer_target` (founder D-36): the ACTIVE branches of the
+   * organisation, id + name only, for the destination of a transfer request.
    */
   listBranches(purpose?: "transfer_target"): Promise<BranchOption[]>;
   /** POST /students */

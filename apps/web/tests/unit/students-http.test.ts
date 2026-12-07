@@ -177,3 +177,58 @@ describe("Vietnamese error messages", () => {
     expect(messageForCode("file_not_ready")).toMatch(/kiểm tra an toàn/);
   });
 });
+
+describe("http student adapter (US10 transfers, T149)", () => {
+  const transfer = {
+    id: "0190aaaa-0000-7000-8000-0000000000a1",
+    studentId: ID,
+    fromBranchId: BRANCH,
+    fromBranchName: "CN1 (GIẢ LẬP)",
+    toBranchId: "0190aaaa-0000-7000-8000-0000000000b2",
+    toBranchName: "CN2 (GIẢ LẬP)",
+    effectiveOn: "2026-12-10",
+    reasonCode: "family_moved",
+    status: "pending",
+    requestedByName: "Quản lý (GIẢ LẬP)",
+    expiresAt: "2026-12-16T00:00:00.000Z",
+    createdAt: "2026-12-02T00:00:00.000Z",
+    keptAssignmentIds: [],
+    canDecide: true,
+    canCancel: false,
+  };
+
+  it("transfer targets (D-36) come as id + name; pending list hides the child when not visible", async () => {
+    const calls = stubFetch((url) =>
+      url.includes("/branches")
+        ? json(200, [{ id: BRANCH, name: "CN1 (GIẢ LẬP)" }])
+        : json(200, {
+            items: [transfer, { ...transfer, studentName: "Bé A (GIẢ LẬP)", studentIsSynthetic: true }],
+          }),
+    );
+    const branches = await httpStudentData.listBranches("transfer_target");
+    expect(calls[0]!.url).toContain("purpose=transfer_target");
+    expect(branches).toEqual([{ id: BRANCH, name: "CN1 (GIẢ LẬP)", status: "active" }]);
+    const list = await httpStudentData.listTransfers();
+    expect(calls[1]!.url).toContain("/branch-transfers?status=pending");
+    expect(list[0]!.student).toBeUndefined();
+    expect(list[0]!.canDecide).toBe(true);
+    expect(list[1]!.student).toMatchObject({ id: ID, fullName: "Bé A (GIẢ LẬP)", isSynthetic: true });
+  });
+
+  it("request posts the contract body and returns the reminder count", async () => {
+    const calls = stubFetch(() => json(201, { ...transfer, status: "applied", parentRoleReminder: 1 }));
+    const r = await httpStudentData.requestTransfer(ID, {
+      toBranchId: transfer.toBranchId,
+      effectiveOn: "2026-12-10",
+      reasonCode: "family_moved",
+    });
+    expect(calls[0]!.url).toContain(`/students/${ID}/transfers`);
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({
+      toBranchId: transfer.toBranchId,
+      effectiveOn: "2026-12-10",
+      reasonCode: "family_moved",
+    });
+    expect(r.status).toBe("applied");
+    expect(r.parentRoleReminder).toBe(1);
+  });
+});

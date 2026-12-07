@@ -5,7 +5,9 @@ import {
   EndAssignmentRequest,
   ChangeStatusRequest,
   CreateStudentRequest,
+  DeleteStudentRequest,
   GuardianLookupRequest,
+  MergeStudentRequest,
   StudentDraftRequest,
   StudentSearchRequest,
   UpdateStudentRequest,
@@ -25,6 +27,9 @@ import {
 } from "../core/assignment-service.ts";
 import { createDraft, deleteDraft, listDrafts, updateDraft } from "../core/drafts.ts";
 import { PossibleDuplicateError } from "../core/duplicates.ts";
+import { deleteMistakenStudent, mergeStudents } from "../core/merge.ts";
+import { assertCan } from "../core/tx.ts";
+import { requireRecentAuth } from "../../identity/index.ts";
 import { getStudentSettings, updateStudentSettings } from "../core/settings.ts";
 import { getTeacherCard } from "../core/teacher-card.ts";
 import {
@@ -94,6 +99,25 @@ export function studentsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res):
     const id = idOf(req);
     await getStudentLevelGuard(deps, req, id, "S1");
     return changeStatus(deps, ctx(req), id, ChangeStatusRequest.parse(req.body), meta(req));
+  });
+
+  // T051 (FR-006, FR-064, D-35): 🔐 re-authentication ≤ 15 minutes, Ⓜ MFA (matrix), narrow definer functions.
+  r.post("/api/v1/students/:id/merge", res("student"), async (req) => {
+    const id = idOf(req);
+    await getStudentLevelGuard(deps, req, id, "S1");
+    const body = MergeStudentRequest.parse(req.body);
+    assertCan(ctx(req), "student.merge");
+    requireRecentAuth(req.auth!, deps.clock.now());
+    return mergeStudents(deps, ctx(req), id, body, meta(req));
+  });
+  r.delete("/api/v1/students/:id", res("student"), async (req, reply) => {
+    const id = idOf(req);
+    await getStudentLevelGuard(deps, req, id, "S1");
+    const body = DeleteStudentRequest.parse(req.body);
+    assertCan(ctx(req), "student.delete_mistaken");
+    requireRecentAuth(req.auth!, deps.clock.now());
+    await deleteMistakenStudent(deps, ctx(req), id, body, meta(req));
+    return reply.code(204).send();
   });
 
   r.get("/api/v1/students/:id/enrollments", res("student"), async (req) =>

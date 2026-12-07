@@ -325,10 +325,33 @@ describe("undo (FR-063)", () => {
     expect(b.status).toBe("undone");
     expect(b.canUndo).toBe(false);
     const result = ImportResult.parse((await owner.get(`/api/v1/imports/${batchId}/result`)).json());
-    expect(result.manualUndo).toHaveLength(created.length);
+    // FR-063 + D-35: children without data added after the import are removed (imports_undo_created_student);
+    // only the edited one is listed for manual handling.
+    expect(result.manualUndo).toHaveLength(1);
     const forEdited = result.manualUndo.find((m) => m.studentId === edited.id)!;
     expect(forEdited.reasons).toContain("edited");
-    expect(result.manualUndo.every((m) => m.reasons.length > 0)).toBe(true);
+    const left = await admin
+      .selectFrom("students")
+      .select("id")
+      .where("import_batch_id", "=", batchId)
+      .execute();
+    expect(left.map((s) => s.id)).toEqual([edited.id]);
+    const removedIds = created.filter((c) => c.id !== edited.id).map((c) => c.id);
+    expect(removedIds.length).toBeGreaterThan(0);
+    for (const t of ["student_details", "enrollments", "timeline_events", "guardian_relationships"] as const)
+      expect(
+        await admin.selectFrom(t).select("student_id").where("student_id", "in", removedIds).execute(),
+        t,
+      ).toEqual([]);
+    const deletedAudit = await admin
+      .selectFrom("audit_events")
+      .select(["target_id", "reason", "after", "before"])
+      .where("action", "=", "student.deleted")
+      .where("target_id", "in", removedIds)
+      .execute();
+    expect(deletedAudit).toHaveLength(removedIds.length);
+    expect(deletedAudit.every((a) => a.reason === "import_undo")).toBe(true);
+    expect(JSON.stringify(deletedAudit)).not.toContain("GIẢ LẬP");
     // Undo again → 409.
     expect((await owner.post(`/api/v1/imports/${batchId}/undo`, {})).statusCode).toBe(409);
   });

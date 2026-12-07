@@ -10,7 +10,8 @@ import { auditRows, newChild, us1World, type Us1World } from "../../support/us1.
 
 // T043 (FR-003 → FR-008, FR-010, FR-014, SC-009): status transitions with effective date + reason; `active` needs a
 // guardian and consent M1; `withdrawn` is read-only for everyone but owner/branch manager, ends assignments and
-// revokes parent links; reopening creates a new enrollment segment. (Merge / delete-mistaken: see report — T051.)
+// revokes parent links; reopening creates a new enrollment segment. Merge / delete-mistaken (FR-006, FR-064): see
+// merge-delete.test.ts (T051, D-35).
 const admin = dbAs("admin");
 const appDb = dbAs("app_user");
 let w: Us1World;

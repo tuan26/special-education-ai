@@ -398,7 +398,7 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
       if (!t || t.status !== "pending") throw notFound();
       t.status = decision === "accept" ? "applied" : "rejected";
       if (decision === "accept") {
-        const s = state.students.find((x) => x.id === t.student.id);
+        const s = state.students.find((x) => x.id === t.student?.id);
         const to = MOCK_BRANCHES.find((b) => b.name === t.toBranchName);
         if (s && to) s.branch = to;
       }

@@ -451,6 +451,33 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
       `student_profile_items.import_row_id` UNIQUE chỉ cho 1 mục/dòng.
     - Web: luồng 5 bước dùng lớp dữ liệu riêng `components/students/import/import-data.ts` (schema Zod contracts; adapter
       giả lập chỉ ở bản dev/test). Các phương thức nhập cũ của `StudentDataSource` (bản thử) không còn dùng.
+- **Lane A2 (2026-12-07) — D-35, D-36, US10** (migration `0026_students_controlled_maintenance`):
+  - Cửa sổ bảo trì: bảng `maintenance_windows` (không vai trò ứng dụng nào đọc/ghi được) + `app_maintenance_active()`.
+    Trigger chỉ-ghi-thêm/bất biến (`append_only_guard`, `consent_immutable`, `ea_verifier_guard`, `ea_contents_immutable`)
+    chỉ cho qua khi một hàm definer hẹp mở cửa sổ cho đúng transaction của nó (đặt GUC không đủ để giả mạo).
+  - Gộp (`students_merge`): chuyển toàn bộ dữ liệu con (giám hộ, đồng ý, yêu cầu dữ liệu, hồ sơ khám + nội dung + tài
+    liệu, khuyến nghị, đánh giá trước, mục hồ sơ, phiên bản, dòng thời gian, phân công, phiên mở có lý do). Quy tắc xung
+    đột: quan hệ giám hộ trùng người → bản của hồ sơ bị gộp chuyển sang "ended"; chỉ giữ một liên hệ chính; liên kết phụ
+    huynh của quan hệ được chuyển → `pending`; phân công trùng/lead thứ hai → kết thúc (`manual`); lĩnh vực / trạng
+    thái mục (mỗi trẻ một dòng): hồ sơ giữ lại thắng, chỉ lấy nội dung của hồ sơ bị gộp khi hồ sơ giữ lại chưa có dữ
+    liệu — dòng còn lại vẫn đọc được trên hồ sơ "Đã gộp" (chỉ đọc). Đoạn theo học của hồ sơ bị gộp đóng `merged`, không
+    chuyển (tránh chồng đoạn); đề nghị chuyển chi nhánh đang mở bị hủy. Lý do là **mã** (`duplicate_profile` …) vì
+    audit không chứa nội dung.
+  - Xóa hồ sơ tạo nhầm (`students_delete_mistaken`): ≤ 7 ngày (theo `created_at` của DB), chặn khi có đồng ý, hồ sơ
+    khám/đánh giá trước, tài liệu, mục hồ sơ hoặc lĩnh vực có dữ liệu, khuyến nghị, yêu cầu dữ liệu, đề nghị chuyển,
+    liên kết phụ huynh, ảnh, hồ sơ khác đã gộp vào → `409 has_dependent_data` (mã lý do trong `errors`). Phân công,
+    người giám hộ (xóa nếu không còn quan hệ nào) và dòng thời gian được xóa cùng.
+  - Hoàn tác nhập (`imports_undo_created_student`): chỉ `app_job` với vai trò đã ký của người nhập, đúng lô, lô chưa
+    hoàn tác; hạn 48 giờ kiểm ở API (đồng hồ dịch vụ) trước khi xếp job. Chặn thêm khi có phân công, quan hệ không do
+    dòng nhập tạo, hồ sơ đã sửa. Audit `student.deleted` lý do `import_undo`.
+  - Mẫu ánh xạ: policy DELETE + quyền DELETE cho `app_user`; người tạo hoặc Chủ TT xóa.
+  - Dọn export hết hạn: job nền tảng `export.cleanup_expired_daily` (worker lên lịch hằng ngày) → xóa nội dung trong
+    storage rồi đánh dấu `expired`/`deleted_at`; audit nền tảng chỉ có số lượng.
+  - Chuyển chi nhánh: áp dụng trong DB (`students_transfer_apply_internal`) — dùng chung cho API (người duyệt, ngày
+    hiệu lực ≤ hôm nay), job hằng ngày `students.transfers_daily` (hết hạn 14 ngày, áp dụng đề nghị đã duyệt tới ngày)
+    và hàm job cũ. Thông báo nhắc cấp vai trò Phụ huynh (FR-079) gửi người duyệt, nội dung cố định. Mã lý do theo màn
+    hình: `family_moved|closer_to_home|schedule|branch_closing|other`. Lịch sử: `GET /students/{id}/transfers` (FR-080).
+  - D-36: `branches` (001) không có cột mã → `GET /branches?purpose=transfer_target` trả `{ id, name }` (câu hỏi mở).
 
 ## Rủi ro và cách giảm thiểu
 

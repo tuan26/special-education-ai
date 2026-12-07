@@ -81,6 +81,8 @@ export const TABLE_REGISTRY: Record<string, TableClass> = {
   import_rows: "tenant",
   import_mapping_templates: "tenant",
   import_branch_locks: "tenant",
+  // controlled maintenance window (0026, D-35): no application role can read or write it
+  maintenance_windows: "platform",
   // migration bookkeeping (no personal data)
   kysely_migration: "global",
   kysely_migration_lock: "global",

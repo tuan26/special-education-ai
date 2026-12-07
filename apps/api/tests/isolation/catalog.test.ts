@@ -52,7 +52,9 @@ describe("database catalog (TC-45)", () => {
       for (const p of appPolicies) {
         // An INSERT-only policy has no USING clause (002 data-model §3.2, §2.11): its WITH CHECK must restrict.
         if (p.cmd !== "INSERT") expect(p.qual ?? "", `${t} USING`).toContain("app_current_org()");
-        if (p.cmd !== "SELECT") expect(p.with_check ?? "", `${t} WITH CHECK`).toContain("app_current_org()");
+        // SELECT and DELETE policies cannot have a WITH CHECK clause (PostgreSQL); their USING restricts.
+        if (p.cmd !== "SELECT" && p.cmd !== "DELETE")
+          expect(p.with_check ?? "", `${t} WITH CHECK`).toContain("app_current_org()");
       }
     }
   });

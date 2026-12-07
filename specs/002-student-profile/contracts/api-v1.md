@@ -77,6 +77,22 @@ Schema Zod: `packages/contracts/src/v1/students/students.ts` (đã sinh vào `op
   chi nhánh đích; không trả trạng thái khác, số trẻ, nhân viên. Không có tham số `purpose` → hành vi cũ (`branch.read`
   theo phạm vi). Triển khai cùng US10 (Lane A).
 
+### 1b. Bổ sung khi triển khai Lane A2 (2026-12-07, D-35/D-36) — chỉ thêm
+
+Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
+
+- `POST /students/{id}/merge` 🔐Ⓜ body `{ mergeIntoId, reason: "duplicate_profile"|"duplicate_import"|"other" }` →
+  `200 { mergedId, mergedIntoId, moved: Record<kind, count> }`; hồ sơ đã gộp / cùng một trẻ → `409 invalid_transition`.
+- `DELETE /students/{id}` 🔐Ⓜ body `{ reason: "created_by_mistake"|"duplicate_entry"|"test_entry" }` → `204`;
+  `409 has_dependent_data` (mã mới, `errors[].message` = mã loại dữ liệu chặn); quá 7 ngày → `409 invalid_transition`.
+- `DELETE /import-mapping-templates/{id}` → `204` (người tạo hoặc Chủ TT; khác → 404).
+- Chuyển chi nhánh: `CreateTransferRequest.reasonCode` ∈ `family_moved|closer_to_home|schedule|branch_closing|other`;
+  response `BranchTransfer` (tên trẻ chỉ có khi người gọi thấy trẻ ở S0; `canDecide`, `canCancel`,
+  `parentRoleReminder`). `POST /branch-transfers/{tid}/accept` body `{ keepAssignmentIds? }`. Thêm
+  `GET /students/{id}/transfers` (lịch sử, S1 — FR-080). Resource route mới: `transfer` (`/branch-transfers/{id}`).
+- `GET /branches?purpose=transfer_target` → mảng `{ id, name }` (chưa có `code`: bảng `branches` không có cột mã —
+  chờ founder).
+
 ## 2. Phân công (students/core)
 
 | Method & Path | Body | Response | Quyền | Audit |

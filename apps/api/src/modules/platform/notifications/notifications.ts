@@ -25,6 +25,14 @@ export const NOTIFICATION_TEMPLATES = {
     title: "Có đề nghị chuyển chi nhánh chờ duyệt",
     body: "Một đề nghị chuyển chi nhánh đang chờ bạn xem xét.",
   },
+  "transfer.parent_role_needed": {
+    title: "Cần cấp vai trò Phụ huynh ở chi nhánh mới",
+    body: "Một trẻ vừa chuyển chi nhánh có tài khoản phụ huynh liên kết chưa có vai trò ở chi nhánh mới. Mở ứng dụng để cấp vai trò.",
+  },
+  "transfer.decided": {
+    title: "Đề nghị chuyển chi nhánh đã được xử lý",
+    body: "Một đề nghị chuyển chi nhánh của bạn vừa được chấp nhận, từ chối hoặc hết hạn. Mở ứng dụng để xem.",
+  },
   "dsr.due_soon": {
     title: "Yêu cầu dữ liệu sắp tới hạn",
     body: "Có yêu cầu dữ liệu sắp tới hạn xử lý. Mở sổ yêu cầu dữ liệu để xem.",

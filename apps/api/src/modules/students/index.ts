@@ -58,7 +58,14 @@ export {
   getPseudonymLabel,
   getStudentChip,
 } from "./records/data-contracts.ts";
-export { enqueueDraftPurge, PURGE_DRAFTS_DAILY_JOB, PURGE_DRAFTS_JOB, registerStudentsJobs } from "./jobs.ts";
+export {
+  enqueueDraftPurge,
+  PURGE_DRAFTS_DAILY_JOB,
+  PURGE_DRAFTS_JOB,
+  registerStudentsJobs,
+  TRANSFERS_DAILY_JOB,
+} from "./jobs.ts";
+export { transferRoutes } from "./api/transfer-routes.ts";
 export {
   normalizeDisplayName,
   normalizeEmail,

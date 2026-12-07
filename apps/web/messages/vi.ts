@@ -1466,6 +1466,7 @@ export const vi = {
           "student.enrollment.started": "Bắt đầu theo học",
           "student.enrollment.status_changed": "Đổi trạng thái theo học",
           "student.branch.transferred": "Chuyển chi nhánh",
+          "student.profile.merged": "Gộp hồ sơ trùng vào hồ sơ này",
           "student.assignment.started": "Bắt đầu phân công",
           "student.assignment.ended": "Kết thúc phân công",
           "student.assessment.added": "Thêm hồ sơ khám",
@@ -1586,6 +1587,10 @@ export const vi = {
       confirm: "Xác nhận chuyển",
       sentPending: "Đã gửi đề nghị chuyển {name}. Đang chờ chi nhánh mới duyệt.",
       sentApplied: "Đã chuyển {name} sang {to}.",
+      sentScheduled: "Đã duyệt chuyển {name} sang {to}. Hồ sơ sẽ chuyển vào ngày đã chọn.",
+      parentRoleReminder:
+        "{count} tài khoản phụ huynh liên kết chưa có vai trò Phụ huynh ở chi nhánh mới — hãy cấp vai trò trong mục Thành viên.",
+      childOtherBranch: "Trẻ ở chi nhánh khác (xem hồ sơ sau khi chuyển)",
       sameBranch: "Trẻ đang ở chi nhánh này rồi.",
       currentBranch: "Đang ở: {branch}",
       emptyStudents: "Không có trẻ nào để chuyển.",
@@ -1800,6 +1805,8 @@ export const vi = {
     source_changed: "Hồ sơ gốc vừa thay đổi. Vui lòng xem lại hồ sơ gốc trước khi lưu.",
     source_not_verified: "Chỉ chia sẻ khuyến nghị từ hồ sơ khám đã được xác minh.",
     document_in_use: "Tài liệu đang là căn cứ của hồ sơ khám còn hiệu lực nên không xóa được.",
+    has_dependent_data:
+      "Hồ sơ đã có dữ liệu phát sinh (đồng ý, hồ sơ khám, tài liệu…) nên không xóa được. Hãy gộp hồ sơ hoặc chuyển sang Đã nghỉ.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",

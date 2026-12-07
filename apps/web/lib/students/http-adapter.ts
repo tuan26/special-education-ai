@@ -9,6 +9,9 @@ import {
   StudentDraft as StudentDraftSchema,
   StudentSearchResponse,
   SpecialistOverview as SpecialistOverviewSchema,
+  BranchTransfer as BranchTransferSchema,
+  BranchTransferList as BranchTransferListSchema,
+  TransferTargetBranchList,
 } from "@sea/contracts";
 import { z } from "zod";
 import { api } from "@/lib/api/instance";
@@ -44,6 +47,32 @@ const body = <T>() => z.custom<T>(() => true);
 const BranchList = z.object({
   items: z.array(z.object({ id: z.string(), name: z.string(), status: z.enum(["active", "inactive"]) })),
 });
+
+/** API transfer (contracts `BranchTransfer`) → screen model. The child's name is present only when visible (S0). */
+function toTransfer(t: z.infer<typeof BranchTransferSchema>): BranchTransfer {
+  return {
+    id: t.id,
+    ...(t.studentName
+      ? {
+          student: {
+            id: t.studentId,
+            fullName: t.studentName,
+            birthMonth: "",
+            isSynthetic: t.studentIsSynthetic ?? false,
+          },
+        }
+      : {}),
+    fromBranchName: t.fromBranchName,
+    toBranchName: t.toBranchName,
+    effectiveOn: t.effectiveOn,
+    reasonCode: t.reasonCode as BranchTransfer["reasonCode"],
+    status: t.status,
+    requestedByName: t.requestedByName ?? "",
+    createdAt: t.createdAt,
+    canDecide: t.canDecide,
+    ...(t.parentRoleReminder !== undefined ? { parentRoleReminder: t.parentRoleReminder } : {}),
+  };
+}
 
 /**
  * Draft payload = fields of the creation flow only (server schema is strict): empty values and the
@@ -122,10 +151,13 @@ export const httpStudentData: StudentDataSource = {
   endAssignment: async (aid, input) => {
     await api.post(`/student-assignments/${aid}/end`, { body: input });
   },
-  // `purpose=transfer_target` (all branches of the organization for a transfer, US10) is NOT served by 001 yet:
-  // the API ignores it and returns the caller's scope (open question in contracts/api-v1.md §1a).
+  // `purpose=transfer_target` (founder D-36): ACTIVE branches of the organization, id + name only.
   listBranches: async (purpose): Promise<BranchOption[]> => {
-    const r = await api.get("/branches", { ...(purpose ? { query: { purpose } } : {}), schema: BranchList });
+    if (purpose === "transfer_target") {
+      const targets = await api.get("/branches", { query: { purpose }, schema: TransferTargetBranchList });
+      return targets.map((b) => ({ id: b.id, name: b.name, status: "active" as const }));
+    }
+    const r = await api.get("/branches", { schema: BranchList });
     return r.items.map((b) => ({ id: b.id, name: b.name, status: b.status }));
   },
   createStudent: async (input): Promise<CreateStudentResult> => {
@@ -150,10 +182,15 @@ export const httpStudentData: StudentDataSource = {
       : await api.post("/student-drafts", req);
     return { ...d, payload: d.payload as Partial<CreateStudentInput> };
   },
-  listTransfers: () =>
-    api.get("/branch-transfers", { query: { status: "pending" }, schema: body<BranchTransfer[]>() }),
-  requestTransfer: (id, input) =>
-    api.post(`/students/${id}/transfers`, { body: input, schema: body<BranchTransfer>() }),
+  listTransfers: async () => {
+    const r = await api.get("/branch-transfers", {
+      query: { status: "pending" },
+      schema: BranchTransferListSchema,
+    });
+    return r.items.map(toTransfer);
+  },
+  requestTransfer: async (id, input) =>
+    toTransfer(await api.post(`/students/${id}/transfers`, { body: input, schema: BranchTransferSchema })),
   decideTransfer: async (tid, decision) => {
     await api.post(`/branch-transfers/${tid}/${decision}`, { body: {} });
   },

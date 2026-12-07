@@ -726,6 +726,7 @@ export async function runUndo(
       filled: r.filled_fields as FilledFields | null,
     })),
     meta(requestId),
+    batch.id,
   );
   for (const m of outcome.manual) {
     const r = rows.find((x) => x.id === m.rowId)!;
@@ -739,7 +740,7 @@ export async function runUndo(
       .where("id", "=", m.rowId)
       .execute();
   }
-  for (const id of outcome.reverted)
+  for (const id of [...outcome.reverted, ...outcome.removed])
     await trx
       .updateTable("import_rows")
       .set({
@@ -761,7 +762,7 @@ export async function runUndo(
     targetType: "import_batch",
     targetId: batch.id,
     outcome: "success",
-    after: { status: "undone", rowCount: rows.length },
+    after: { status: "undone", rowCount: rows.length, count: outcome.removed.length },
   });
 }
 

@@ -25,6 +25,8 @@ export const TIMELINE_TYPES_002: readonly TimelineEventTypeDef[] = [
   t("student.profile.created", "S0"),
   t("student.enrollment.started", "S0", ["status"]),
   t("student.enrollment.status_changed", "S0", ["fromStatus", "toStatus"]),
+  // Gộp hồ sơ trùng (FR-006, D-35): sự kiện trên hồ sơ giữ lại; ref = hồ sơ bị gộp
+  t("student.profile.merged", "S1"),
   // Chuyển chi nhánh
   t("student.branch.transferred", "S1", ["fromBranchId", "toBranchId"]),
   // Phân công
