@@ -12,6 +12,7 @@ import { registerFilePurpose } from "../files/purposes.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, type FileStorage } from "../files/storage.ts";
 import { enqueueTenantJob, registerJob } from "../jobs/jobs.ts";
 import { bundleExporterAction } from "./bundle-registry.ts";
+import { registerExportCleanupJob } from "./cleanup.ts";
 import { toCsv, toXlsx, type Sheet } from "./format.ts";
 
 /**
@@ -241,6 +242,8 @@ export async function exportDownloadLink(
 }
 
 export function registerExportJobs(deps: { storage: FileStorage | null; now: () => Date }) {
+  // Daily removal of expired export files (001 + 002 exports, migration 0026; scheduled by the worker).
+  registerExportCleanupJob({ storage: deps.storage });
   registerJob({
     name: "export.generate",
     tenantScoped: true,

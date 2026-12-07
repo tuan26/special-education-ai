@@ -43,6 +43,7 @@ export {
   type Exporter,
 } from "./export/export.ts";
 export { registerAuditExporter } from "./export/audit-exporter.ts";
+export { EXPORT_CLEANUP_JOB } from "./export/cleanup.ts";
 export { neutralize, toCsv, toXlsx, type Sheet } from "./export/format.ts";
 export { sanitizeImage, type UploadPurpose } from "./files/upload.ts";
 export { registerErrorAlertJob, ERROR_ALERT_THRESHOLD } from "./jobs/error-alert.ts";
