@@ -788,6 +788,7 @@ export interface CrossOrgResources {
   document: string;
   profile_item: string;
   prior_assessment: string;
+  guardian_link: string;
 }
 
 export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Promise<CrossOrgResources> {
@@ -978,6 +979,20 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
       summary: "Tóm tắt ma trận (GIẢ LẬP)",
     })
     .execute();
+  // US6 (Lane E): a PENDING parent account link (a cross-organization verify/reject/revoke would change it).
+  const guardianLink = uuidv7();
+  const ownerMembership = await membershipOf(admin, org.orgId, org.ownerUserId);
+  await admin
+    .insertInto("guardian_account_links")
+    .values({
+      id: guardianLink,
+      organization_id: org.orgId,
+      relationship_id: relationship,
+      membership_id: ownerMembership,
+      status: "pending",
+      created_by: org.ownerUserId,
+    })
+    .execute();
   return {
     import_batch: importBatch,
     import_template: importTemplate,
@@ -994,6 +1009,7 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     document,
     profile_item: profileItem,
     prior_assessment: priorAssessment,
+    guardian_link: guardianLink,
   };
 }
 
@@ -1017,6 +1033,7 @@ const RESOURCE_SNAPSHOT_TABLES = [
   "development_profile_domains",
   "prior_educational_assessments",
   "record_revisions",
+  "guardian_account_links",
 ] as const;
 
 /** Serialized state of the route-resource rows of `orgId` (unchanged after cross-organization attempts). */

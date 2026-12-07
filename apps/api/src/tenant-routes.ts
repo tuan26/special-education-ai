@@ -14,7 +14,12 @@ import {
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
-import { profileRoutes, recordsRoutes, studentsRoutes } from "./modules/students/index.ts";
+import {
+  guardianLinksRoutes,
+  profileRoutes,
+  recordsRoutes,
+  studentsRoutes,
+} from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -41,6 +46,8 @@ export const ROUTE_RESOURCES_002 = [
   "document",
   "profile_item",
   "prior_assessment",
+  // US6 / US11 (Lane E)
+  "guardian_link",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -71,6 +78,9 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/student-documents",
   "/api/v1/shared-recommendations",
   "/api/v1/prior-assessments",
+  // US6 (Lane E)
+  "/api/v1/guardian-account-links",
+  "/api/v1/me/children",
 ] as const;
 export const isRoute002 = (url: string) =>
   ROUTE_PREFIXES_002.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
@@ -172,5 +182,6 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     profileRoutes(r, deps, res); // US5/US8 (Lane C)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
+    guardianLinksRoutes(r, deps, res); // US6 (Lane E, T118)
   });
 }

@@ -56,6 +56,8 @@ export const ErrorCode = z.enum([
   "source_changed",
   "source_not_verified",
   "document_in_use",
+  // 002 US6 (Lane E): the account holder cannot verify their own parent link (FR-027).
+  "self_verification",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
