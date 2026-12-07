@@ -1,11 +1,12 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { Lock, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextAreaField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -43,7 +44,7 @@ export function ExternalRecordsTab({ studentId }: { studentId: string }) {
   const canCreate = useCurrentSession().session.permissions.includes("s3.create");
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   const list = state.data;
   const access = list.sensitiveAccess;
 

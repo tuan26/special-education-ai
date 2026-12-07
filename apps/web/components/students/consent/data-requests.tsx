@@ -1,5 +1,6 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { ClipboardList, ExternalLink, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,7 @@ import { SyntheticLabel } from "@/components/students/synthetic-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -92,7 +93,7 @@ export function DataRequestRegister({ studentId }: { studentId?: string }) {
           <Skeleton className="h-36" />
         </div>
       ) : state.status === "error" ? (
-        <ErrorState body={state.message} onRetry={retry} />
+        <StudentErrorState message={state.message} onRetry={retry} />
       ) : (
         <>
           {!state.data.canProcess ? <Alert tone="info">{d.readOnly}</Alert> : null}

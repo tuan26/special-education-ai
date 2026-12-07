@@ -1121,6 +1121,10 @@ export const vi = {
       assign: "Phân công",
       clearFilters: "Bỏ lọc",
     },
+    gate: {
+      consentTitle: "Cần đồng ý của gia đình",
+      realDataTitle: "Chưa bật dữ liệu thật",
+    },
     create: {
       title: "Tạo hồ sơ trẻ",
       steps: ["Thông tin trẻ", "Người giám hộ", "Xem lại"],

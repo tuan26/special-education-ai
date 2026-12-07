@@ -1,12 +1,13 @@
 "use client";
 
+import { StudentErrorState } from "./student-error";
 import { ArrowLeft, Construction, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
 import { Button } from "@/components/ui/button";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { Tabs } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/format";
 import type { SpecialistOverview, StudentDetail, StudentTab, TeacherCard } from "@/lib/students/types";
@@ -53,7 +54,7 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
   const requested = tabFromSlug(params.get("tab"));
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   const s = state.data;
   const tab: StudentTab = requested && s.tabs.includes(requested) ? requested : "overview";
   const manager = role === "owner" || role === "branch_manager" || role === "admin_staff";
@@ -134,6 +135,7 @@ function OverviewTab({
   const [card, setCard] = useState<TeacherCard | null>(null);
   const [overview, setOverview] = useState<SpecialistOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -144,7 +146,7 @@ function OverviewTab({
     if (role === "specialist" || role === "owner" || role === "branch_manager")
       data.getSpecialistOverview(student.id).then(
         (o) => alive && setOverview(o),
-        (e: Error) => alive && role === "specialist" && setError(e.message),
+        (e: Error) => alive && role === "specialist" && setOverviewError(e.message),
       );
     return () => {
       alive = false;
@@ -152,7 +154,9 @@ function OverviewTab({
   }, [data, student.id, role]);
 
   // Managers always get the record summary (code, branch, completeness), even when the teacher card cannot load.
-  if (error && !manager) return <ErrorState body={error} />;
+  if (error && !manager) return <StudentErrorState message={error} />;
+  // Without the teacher card, a specialist sees the overview refusal itself (e.g. "Cần đồng ý của gia đình").
+  if (!card && overviewError && !manager) return <StudentErrorState message={overviewError} />;
   if (!card && !error) return <PageSkeleton />;
 
   // Specialist (FR-083b): safety first, then the planning view; teacher-card lists are inside it.
@@ -162,6 +166,8 @@ function OverviewTab({
         <SafetyPanel card={card} />
         {overview ? (
           <SpecialistOverviewView data={overview} missing={student.completeness.missing} />
+        ) : overviewError ? (
+          <StudentErrorState message={overviewError} />
         ) : (
           <PageSkeleton />
         )}

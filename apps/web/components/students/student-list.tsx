@@ -1,12 +1,13 @@
 "use client";
 
+import { StudentErrorState } from "./student-error";
 import { ArrowRightLeft, FileSpreadsheet, GraduationCap, Plus, Search, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
 import { Button } from "@/components/ui/button";
 import { StudentListExportButton } from "./export-dialog";
-import { EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField } from "@/components/ui/field";
 import { toApiError } from "@/lib/forms";
 import { cn } from "@/lib/cn";
@@ -236,7 +237,7 @@ export function StudentList() {
       {load.status === "loading" ? (
         <PageSkeleton />
       ) : load.status === "error" ? (
-        <ErrorState body={load.message} onRetry={() => setNonce((n) => n + 1)} />
+        <StudentErrorState message={load.message} onRetry={() => setNonce((n) => n + 1)} />
       ) : load.items.length === 0 ? (
         filtered ? (
           <EmptyState

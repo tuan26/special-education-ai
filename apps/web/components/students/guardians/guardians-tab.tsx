@@ -1,11 +1,12 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { useState, type ReactNode } from "react";
 import { Ban, Phone, ShieldCheck, ShieldQuestion, Smartphone, Star, UserRound } from "lucide-react";
 import { ConsentSection, canConsent, usePermissions } from "@/components/students/consent/consent-section";
 import { IntakeFlow } from "@/components/students/intake-flow";
 import { Button } from "@/components/ui/button";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import type { GuardianRelationship } from "@/lib/students/types";
@@ -38,7 +39,7 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
   const [consentKey, setConsentKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   if (!state.data.length) return <EmptyState icon={UserRound} title={g.empty} body={g.emptyBody} />;
   // US3 (T081/T082): the intake button only for roles that may both verify and record consent (owner / branch manager).
   // The consent part talks to the real API only; the mock demo data (prototype) has no consent records.

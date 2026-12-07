@@ -1,11 +1,12 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -58,7 +59,7 @@ export function AssignmentsScreen({ studentId }: { studentId: string }) {
     data.listAssignable(studentId, careRole).then(setPeople, () => setPeople([]));
   }, [data, studentId, careRole]);
 
-  if (loadError) return <ErrorState body={loadError} />;
+  if (loadError) return <StudentErrorState message={loadError} />;
   if (!student || !list) return <PageSkeleton />;
 
   const current = list.filter((x) => !x.endsOn);

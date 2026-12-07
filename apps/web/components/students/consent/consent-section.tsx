@@ -1,5 +1,6 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import {
   CircleCheck,
   CircleDashed,
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, ErrorState, Skeleton } from "@/components/ui/feedback";
+import { Alert, Skeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -127,7 +128,7 @@ export function ConsentSection({
           ))}
         </div>
       ) : state.status === "error" ? (
-        <ErrorState body={state.message} onRetry={retry} />
+        <StudentErrorState message={state.message} onRetry={retry} />
       ) : (
         <>
           {PURPOSES.some((p) => state.data.states[p]?.state === "conflict") ? (

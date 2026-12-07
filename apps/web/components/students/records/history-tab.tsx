@@ -1,8 +1,9 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -64,7 +65,7 @@ export function HistoryTab({ studentId, canAddMilestone }: { studentId: string; 
   const [error, setError] = useState<string | null>(null);
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   const items = [...state.data.items, ...more];
 
   return (
