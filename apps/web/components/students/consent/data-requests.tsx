@@ -71,14 +71,15 @@ export function DataRequestRegister({ studentId }: { studentId?: string }) {
         <p className="text-ink-muted">{d.intro}</p>
       </div>
 
-      <div role="group" aria-label={d.title} className="flex gap-2 overflow-x-auto pb-1">
+      {/* Wraps onto several lines on narrow screens (360 px) instead of being cut off (Lane H, h). */}
+      <div role="group" aria-label={d.title} className="flex flex-wrap gap-2">
         {(Object.keys(d.filter) as Filter[]).map((f) => (
           <Button
             key={f}
             variant={filter === f ? "primary" : "secondary"}
             aria-pressed={filter === f}
             onClick={() => choose(f)}
-            className="shrink-0"
+            className="max-w-full text-left whitespace-normal"
           >
             {format(d.filter[f], { days: warningDays })}
           </Button>
