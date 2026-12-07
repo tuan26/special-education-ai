@@ -2,6 +2,7 @@
 
 import { Building2 } from "lucide-react";
 import { ManagementOverview } from "@/components/management/overview";
+import { MyChildrenView } from "@/components/students/my-children";
 import { RecoveryBanner } from "@/components/shell/recovery-banner";
 import { useCurrentSession } from "@/components/shell/session-gate";
 import { EmptyState } from "@/components/ui/feedback";
@@ -44,6 +45,8 @@ export default function HomePage() {
       <RecoveryBanner session={session} />
       {group === "management" ? (
         <ManagementOverview />
+      ) : group === "parent" ? (
+        <MyChildrenView />
       ) : (
         <EmptyState title={copy.emptyTitle} body={copy.emptyBody} />
       )}

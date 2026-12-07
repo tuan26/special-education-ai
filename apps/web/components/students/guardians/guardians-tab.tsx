@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Ban, Phone, ShieldCheck, ShieldQuestion, Smartphone, Star, UserRound } from "lucide-react";
 import { ConsentSection, canConsent, usePermissions } from "@/components/students/consent/consent-section";
 import { IntakeFlow } from "@/components/students/intake-flow";
@@ -14,6 +14,7 @@ import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
 import { viConsent } from "@/messages/vi-consent";
 import { StatusBadge } from "../status-badge";
+import { AccountLinksSection } from "./links-section";
 
 const g = vi.students.guardians;
 
@@ -49,6 +50,17 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
           <GuardianCard
             key={r.id}
             r={r}
+            links={
+              live ? (
+                <AccountLinksSection
+                  relationship={r}
+                  onChanged={(msg) => {
+                    setNotice(msg);
+                    void reload();
+                  }}
+                />
+              ) : undefined
+            }
             onIntake={
               canIntake && r.status === "active" && r.hasConsentAuthority && !canConsent(r)
                 ? () => setIntake(r)
@@ -77,7 +89,16 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
   );
 }
 
-function GuardianCard({ r, onIntake }: { r: GuardianRelationship; onIntake?: () => void }) {
+function GuardianCard({
+  r,
+  onIntake,
+  links,
+}: {
+  r: GuardianRelationship;
+  onIntake?: () => void;
+  /** Lane E (T119): live account-link section; the static list below stays for the synthetic prototype. */
+  links?: ReactNode;
+}) {
   const restricted = r.status === "restricted";
   const verified = r.verificationStatus === "verified";
   return (
@@ -160,24 +181,26 @@ function GuardianCard({ r, onIntake }: { r: GuardianRelationship; onIntake?: () 
         </Button>
       ) : null}
 
-      <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
-        <span className="flex items-center gap-1 font-semibold">
-          <Smartphone className="size-4" aria-hidden />
-          {g.accountTitle}
-        </span>
-        {r.accountLinks.length ? (
-          <ul className="flex flex-col gap-1">
-            {r.accountLinks.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center gap-2">
-                <span>{l.accountName}</span>
-                <StatusBadge kind="link" value={l.status} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <span className="text-ink-muted">{g.accountNone}</span>
-        )}
-      </div>
+      {links ?? (
+        <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
+          <span className="flex items-center gap-1 font-semibold">
+            <Smartphone className="size-4" aria-hidden />
+            {g.accountTitle}
+          </span>
+          {r.accountLinks.length ? (
+            <ul className="flex flex-col gap-1">
+              {r.accountLinks.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-center gap-2">
+                  <span>{l.accountName}</span>
+                  <StatusBadge kind="link" value={l.status} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="text-ink-muted">{g.accountNone}</span>
+          )}
+        </div>
+      )}
     </li>
   );
 }

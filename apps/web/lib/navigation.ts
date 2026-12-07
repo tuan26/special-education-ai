@@ -114,7 +114,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
     { key: "profile", label: n.profile, href: "/ca-nhan", icon: "user", module: null },
   ],
   parent: [
-    { key: "child", label: n.parent.myChild, href: "/", icon: "child", module: null },
+    { key: "child", label: n.parent.myChild, href: "/con-cua-toi", icon: "child", module: null },
     { key: "progress", label: n.parent.progress, href: "/tien-bo", icon: "progress", module: "progress" },
     { key: "reports", label: n.parent.reports, href: "/bao-cao", icon: "reports", module: "reports" },
     {

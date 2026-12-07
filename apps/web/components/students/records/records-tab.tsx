@@ -1,6 +1,7 @@
 "use client";
 
 import type { StudentTab } from "@/lib/students/types";
+import { AccessLogSection } from "../access-log";
 import { DevelopmentTab } from "./development-tab";
 import { DocumentsTab } from "./documents-tab";
 import { ExternalRecordsTab } from "./external-records-tab";
@@ -37,7 +38,13 @@ export function RecordsTab({
     case "strengths_needs":
       return <StrengthsTab studentId={studentId} />;
     case "history":
-      return <HistoryTab studentId={studentId} canAddMilestone={can("profile.add_quick_items")} />;
+      return (
+        <div className="flex flex-col gap-6">
+          <HistoryTab studentId={studentId} canAddMilestone={can("profile.add_quick_items")} />
+          {/* Lane E (T145): access history for owner / branch manager. */}
+          {can("access_log.read") ? <AccessLogSection studentId={studentId} /> : null}
+        </div>
+      );
     default:
       return null;
   }

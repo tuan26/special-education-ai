@@ -3,6 +3,7 @@
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useReauth } from "@/components/shell/reauth";
+import { studentExportLabel } from "@/components/students/export-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/field";
@@ -21,7 +22,8 @@ import { useActor } from "./use-actor";
 const t = vi.exports;
 const POLL_MS = 3000;
 
-const datasetLabel = (k: ExportJob["exportKey"]) => (k === "org_admin" ? t.datasetOrg : t.datasetAudit);
+const datasetLabel = (k: ExportJob["exportKey"]) =>
+  k === "org_admin" ? t.datasetOrg : k === "audit_events" ? t.datasetAudit : studentExportLabel(k);
 const STATUS: Record<
   ExportJob["status"],
   { label: string; tone: "info" | "success" | "warning" | "neutral" }
