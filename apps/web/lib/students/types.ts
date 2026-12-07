@@ -131,9 +131,6 @@ export interface GuardianInput {
   phone: string;
   relationType: RelationType;
   guardianId?: string;
-  /** FR-012 flags of the first guardian (optional; server default: no authority, may be contacted). */
-  hasConsentAuthority?: boolean;
-  mayBeContacted?: boolean;
 }
 
 export interface CreateStudentInput {
@@ -305,8 +302,6 @@ export interface GuardianRelationship {
   verificationStatus: "unverified" | "verified";
   verifiedAt?: string;
   verifiedByName?: string;
-  /** Optimistic-lock version for PATCH /guardian-relationships/{rid}. */
-  version: number;
   accountLinks: {
     id: string;
     status: "pending" | "verified" | "rejected" | "revoked";

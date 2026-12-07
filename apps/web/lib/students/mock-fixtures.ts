@@ -443,7 +443,6 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       verificationStatus: "verified",
       verifiedAt: "2026-09-08T02:00:00Z",
       verifiedByName: "Quản lý Hoa Sen (GIẢ LẬP)",
-      version: 1,
       accountLinks: [{ id: id(3201), status: "verified", accountName: "me.bin" }],
     },
     {
@@ -455,7 +454,6 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       isPrimaryContact: false,
       status: "active",
       verificationStatus: "unverified",
-      version: 1,
       accountLinks: [{ id: id(3202), status: "pending", accountName: "bo.bin" }],
     },
     {
@@ -467,7 +465,6 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       isPrimaryContact: false,
       status: "restricted",
       verificationStatus: "unverified",
-      version: 1,
       accountLinks: [],
     },
   ],

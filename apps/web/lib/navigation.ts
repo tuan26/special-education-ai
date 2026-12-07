@@ -8,9 +8,6 @@ import { vi } from "@/messages/vi";
  * - the active role has its `permission` (any of the listed actions, from GET /session `permissions`), and
  * - its page is built (`available !== false`).
  * So the UI never offers a feature that is not built or not allowed.
- *
- * Student records ("Học sinh", "Yêu cầu dữ liệu") belong to the always-on `core` module (spec 002: "002 không
- * thêm khóa module mới"), so they are gated by permission only.
  */
 export type NavGroup = "teacher" | "specialist" | "parent" | "management";
 
@@ -65,7 +62,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       label: n.teacher.students,
       href: "/hoc-sinh",
       icon: "students",
-      module: null,
+      module: "students",
       permission: STUDENT_READ,
     },
     {
@@ -94,7 +91,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       label: n.specialist.students,
       href: "/hoc-sinh",
       icon: "students",
-      module: null,
+      module: "students",
       permission: STUDENT_READ,
     },
     {
@@ -146,7 +143,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       label: n.manager.students,
       href: "/hoc-sinh",
       icon: "students",
-      module: null,
+      module: "students",
       permission: STUDENT_READ,
     },
     {
@@ -154,7 +151,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       label: n.manager.dataRequests,
       href: "/yeu-cau-du-lieu",
       icon: "review",
-      module: null,
+      module: "students",
       permission: ["dsr.record", "dsr.process"],
     },
     {

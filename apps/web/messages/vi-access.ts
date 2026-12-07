@@ -45,16 +45,6 @@ export const viAccess = {
     },
   },
   relationship: {
-    edit: "Sửa quan hệ",
-    editTitle: "Sửa quan hệ giám hộ",
-    editBody: "Cập nhật loại quan hệ, quyền đồng ý và cách liên hệ của người này.",
-    reverifyWarning:
-      "Quan hệ đang “Đã xác minh”. Nếu đổi loại quan hệ hoặc quyền đồng ý, quan hệ sẽ trở về “Chưa xác minh” và cần xác minh lại trực tiếp.",
-    primaryContact: "Là liên hệ chính của trẻ",
-    save: "Lưu thay đổi",
-    saved: "Đã lưu thay đổi quan hệ giám hộ.",
-    savedUnverified: "Đã lưu. Quan hệ trở về “Chưa xác minh”, cần xác minh lại trực tiếp.",
-    noChange: "Chưa có thay đổi nào.",
     restrict: "Hạn chế",
     restrictTitle: "Hạn chế quan hệ giám hộ",
     restrictBody:

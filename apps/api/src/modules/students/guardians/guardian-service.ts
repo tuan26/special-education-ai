@@ -58,7 +58,6 @@ export interface GuardianRelationshipView {
   verificationStatus: "unverified" | "verified";
   verifiedAt?: string;
   verifiedByName?: string;
-  version: number;
   accountLinks: {
     id: string;
     status: "pending" | "verified" | "rejected" | "revoked";
@@ -192,7 +191,6 @@ async function loadRelationships(
       "r.status",
       "r.verification_status",
       "r.verified_at",
-      "r.version",
       "vu.display_name as verified_by_name",
       "g.id as guardian_id",
       "g.full_name",
@@ -234,7 +232,6 @@ async function loadRelationships(
     verificationStatus: r.verification_status as GuardianRelationshipView["verificationStatus"],
     ...(r.verified_at ? { verifiedAt: new Date(r.verified_at).toISOString() } : {}),
     ...(r.verified_by_name ? { verifiedByName: r.verified_by_name } : {}),
-    version: r.version,
     accountLinks: links
       .filter((l) => l.relationship_id === r.id)
       .map((l) => ({

@@ -125,17 +125,12 @@ export const StudentDetail = StudentListItem.extend({
 });
 export type StudentDetail = z.infer<typeof StudentDetail>;
 
-/**
- * FR-082: the guardian step, if filled, needs exactly these 3 fields (or an existing guardian id). The FR-012 flags
- * are optional (additive, Lane H): omitted → no consent authority, may be contacted (previous behaviour).
- */
+/** FR-082: the guardian step, if filled, needs exactly these 3 fields (or an existing guardian id). */
 export const GuardianInput = z.object({
   fullName: Text(120).min(1),
   phone: Text(20).min(8),
   relationType: RelationType,
   guardianId: z.uuid().optional(),
-  hasConsentAuthority: z.boolean().optional(),
-  mayBeContacted: z.boolean().optional(),
 });
 
 export const CreateStudentRequest = z
@@ -284,8 +279,6 @@ export const GuardianRelationship = z.object({
   verificationStatus: z.enum(["unverified", "verified"]),
   verifiedAt: z.iso.datetime().optional(),
   verifiedByName: z.string().optional(),
-  /** Optimistic-lock version for PATCH /guardian-relationships/{rid} (additive, Lane H). */
-  version: z.number().int().min(1),
   accountLinks: z.array(
     z.object({
       id: z.uuid(),

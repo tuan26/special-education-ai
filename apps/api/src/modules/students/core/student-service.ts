@@ -95,14 +95,7 @@ export interface CreateStudentInput {
   groupLabel?: string | undefined;
   adminNote?: string | undefined;
   guardian?:
-    | {
-        fullName: string;
-        phone: string;
-        relationType: RelationType;
-        guardianId?: string | undefined;
-        hasConsentAuthority?: boolean | undefined;
-        mayBeContacted?: boolean | undefined;
-      }
+    | { fullName: string; phone: string; relationType: RelationType; guardianId?: string | undefined }
     | undefined;
   duplicateAcknowledged?: boolean | undefined;
   draftId?: string | undefined;
@@ -259,8 +252,8 @@ export async function createStudent(
             ? { guardianId: existingGuardianId }
             : { guardian: { fullName: input.guardian.fullName, phone: input.guardian.phone } }),
           relationType: input.guardian.relationType,
-          hasConsentAuthority: input.guardian.hasConsentAuthority ?? false,
-          mayBeContacted: input.guardian.mayBeContacted ?? true,
+          hasConsentAuthority: false,
+          mayBeContacted: true,
           isPrimaryContact: true,
         },
       );

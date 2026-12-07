@@ -10,7 +10,6 @@ import {
   type RejectGuardianLinkRequest,
   type RestrictRelationshipRequest,
   type RevokeGuardianLinkRequest,
-  type UpdateRelationshipRequest,
 } from "@sea/contracts";
 import type { z } from "zod";
 import { api } from "@/lib/api/instance";
@@ -47,9 +46,6 @@ export const linksApi = {
       body,
       schema: RelationshipStateResponse,
     }),
-  /** PATCH with the read model's `version` (optimistic lock; a stale version → 409 version_conflict). */
-  update: (relationshipId: string, body: In<typeof UpdateRelationshipRequest>) =>
-    api.patch(`/guardian-relationships/${relationshipId}`, { body, schema: RelationshipStateResponse }),
   end: (relationshipId: string, body: In<typeof EndRelationshipRequest>) =>
     api.post(`/guardian-relationships/${relationshipId}/end`, { body, schema: RelationshipStateResponse }),
   myChildren: () => api.get("/me/children", { schema: MyChildrenResponse }),
