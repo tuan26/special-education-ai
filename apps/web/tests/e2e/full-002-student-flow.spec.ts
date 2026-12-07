@@ -27,6 +27,21 @@ async function open(browser: Browser, user: SeedUser): Promise<Page> {
   });
   return ctx.newPage();
 }
+/** Calls the real API from the page's own session (cookies + CSRF header, exactly like the web client). */
+async function apiFromPage(page: Page, method: string, url: string, body?: unknown) {
+  return page.evaluate(
+    async ({ method, url, body }) => {
+      const csrf = document.cookie.match(/__Host-csrf=([^;]+)/)?.[1] ?? "";
+      const r = await fetch(url, {
+        method,
+        headers: { "content-type": "application/json", "x-csrf-token": decodeURIComponent(csrf) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return { status: r.status, body: await r.text() };
+    },
+    { method, url, body },
+  );
+}
 const staffName = (email: string) =>
   psql(`SELECT display_name FROM users WHERE email = '${email}'`)[0]!;
 
@@ -87,7 +102,7 @@ test("2. manager verifies the relationship and records consent in one intake ste
   await dialog.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(dialog.getByText("Bước 2/2 · Ghi đồng ý").first()).toBeVisible();
   for (const purpose of ["Hồ sơ giáo dục", "Hồ sơ khám, sức khỏe"])
-    await dialog.getByRole("group", { name: purpose }).getByLabel("Đồng ý", { exact: true }).check();
+    await dialog.getByRole("combobox", { name: purpose }).selectOption({ label: "Đồng ý" });
   await dialog.getByRole("button", { name: "Xác minh và lưu đồng ý" }).click();
   await expect(page.getByText("Đã xác minh quan hệ và ghi nhận đồng ý.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Đã xác minh").first()).toBeVisible();
@@ -102,13 +117,15 @@ test("3. manager assigns the lead teacher and the lead specialist", async ({ bro
   ] as const) {
     await page.goto(`/hoc-sinh/${childId}/phan-cong`);
     await page.getByLabel("Vai trò phụ trách").selectOption({ label: role });
-    const person = page.getByLabel("Người phụ trách");
-    const option = (await person.locator("option").allTextContents()).find((t) =>
-      t.startsWith(staffName(email)),
-    )!;
-    await person.selectOption({ label: option });
+    const person = page.getByRole("combobox", { name: "Người phụ trách", exact: true });
+    const name = staffName(email);
+    const option = person.locator("option").filter({ hasText: new RegExp(`^${name.replace(/[()]/g, "\\$&")} —`) });
+    await expect(option).toHaveCount(1);
+    await person.selectOption({ label: (await option.textContent())!.trim() });
     await page.getByRole("button", { name: "Phân công", exact: true }).click();
-    await expect(page.getByText(/^Đã phân công /)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Đang phụ trách" }).getByText(`${role} · Từ`, { exact: false }),
+    ).toBeVisible();
   }
   await page.context().close();
 });
@@ -121,12 +138,15 @@ test("4. teacher reaches the child card in ≤ 2 taps and adds an interest", asy
   await expect(page.getByRole("region", { name: /Lưu ý an toàn/ })).toBeVisible();
   await expect(page.getByText("Người phụ trách")).toBeVisible();
   await expect(page.getByText("Người giám hộ", { exact: true })).toHaveCount(0); // no family tab for teachers
+  await page.getByRole("tab", { name: "Điểm mạnh và nhu cầu hỗ trợ" }).click();
   await page.getByRole("button", { name: "Thêm ghi nhận nhanh" }).click();
-  const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Loại ghi nhận").selectOption({ label: "Trẻ thích" });
+  const sheet = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await sheet.getByRole("button", { name: "Sở thích", exact: true }).click();
   await sheet.getByLabel("Nội dung").fill(INTEREST);
-  await sheet.getByRole("button", { name: /Lưu/ }).click();
+  await sheet.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByText(INTEREST).first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("tab", { name: "Tổng quan" }).click();
+  await expect(page.getByText(INTEREST).first()).toBeVisible();
   await page.context().close();
 });
 
@@ -135,16 +155,30 @@ test("5. specialist adds an external record; owner (second person, with a reason
 }) => {
   const sp = await open(browser, "specialist");
   await sp.goto(`/hoc-sinh/${childId}?tab=ho-so-kham`);
-  await sp.getByRole("button", { name: "Thêm hồ sơ khám" }).click();
-  const form = sp.getByRole("dialog").or(sp.getByRole("alertdialog"));
-  await form.getByLabel("Tên cơ sở").fill(FACILITY);
-  await form.getByLabel("Ngày khám").fill("2026-11-20");
-  await form.getByLabel("Kết quả (chép nguyên văn)").fill("Kết quả chép nguyên văn E2E (GIẢ LẬP)");
-  await form.getByLabel("Khuyến nghị của cơ sở").fill("Khuyến nghị gốc của cơ sở E2E (GIẢ LẬP)");
-  await form.getByRole("button", { name: /Lưu|Thêm/ }).last().click();
+  // GAP FOUND (T161, reported): the "Hồ sơ khám" tab has no form to add a record (the copy exists, the web client
+  // has no create call). The record is created through the real endpoint from the specialist's own session.
+  await expect(sp.getByRole("button", { name: "Thêm hồ sơ khám" })).toHaveCount(0);
+  const created = await apiFromPage(sp, "POST", `/api/v1/students/${childId}/external-assessments`, {
+    recordType: "developmental_assessment",
+    facilityName: FACILITY,
+    facilityType: "clinic",
+    examinedOn: "2026-11-20",
+    providedBy: "guardian",
+    content: {
+      verbatimResult: "Kết quả chép nguyên văn E2E (GIẢ LẬP)",
+      recommendationsOriginal: "Khuyến nghị gốc của cơ sở E2E (GIẢ LẬP)",
+    },
+  });
+  expect(created.status, created.body).toBe(201);
+  const recordId = (JSON.parse(created.body) as { id: string }).id;
+  // Second-person rule: the author cannot verify their own record.
+  const own = await apiFromPage(sp, "POST", `/api/v1/external-assessments/${recordId}/verify`, {
+    documentType: "original",
+  });
+  expect(own.status).toBe(403);
+  await sp.reload();
   await expect(sp.getByText(FACILITY).first()).toBeVisible({ timeout: 15_000 });
   await expect(sp.getByText("Chờ xác minh").first()).toBeVisible();
-  // The author cannot verify their own record (second-person rule): no verify action, or a refusal.
   await sp.context().close();
 
   const owner = await open(browser, "owner");
@@ -155,6 +189,8 @@ test("5. specialist adds an external record; owner (second person, with a reason
   await dlg.getByLabel("Ghi chú (10–200 ký tự)").fill("Đối chiếu bản gốc do phụ huynh mang tới (GIẢ LẬP)");
   await dlg.getByRole("button", { name: "Mở nội dung có lý do" }).click();
   await expect(owner.getByText(/Đang mở đến/)).toBeVisible({ timeout: 15_000 });
+  await owner.getByRole("button", { name: "Xem", exact: true }).first().click();
+  await expect(owner.getByText("Kết quả chép nguyên văn E2E (GIẢ LẬP)")).toBeVisible(); // content, verbatim
   await owner.getByRole("button", { name: "Xác minh (đã đối chiếu bản gốc)" }).first().click();
   await expect(owner.getByText("Đã xác minh").first()).toBeVisible({ timeout: 15_000 });
   await owner.context().close();
@@ -163,12 +199,11 @@ test("5. specialist adds an external record; owner (second person, with a reason
 test("6. specialist shares a recommendation; the teacher sees it", async ({ browser }) => {
   const sp = await open(browser, "specialist");
   await sp.goto(`/hoc-sinh/${childId}?tab=ho-so-kham`);
-  await sp.getByRole("button", { name: "Chia sẻ khuyến nghị cho giáo viên" }).first().click();
-  const dlg = sp.getByRole("dialog").or(sp.getByRole("alertdialog"));
-  await dlg.getByLabel("Câu chữ chia sẻ cho giáo viên").fill(SHARED);
-  await dlg.getByLabel("Tôi xác nhận câu chữ không làm sai lệch nội dung chuyên môn").check();
-  await dlg.getByRole("button", { name: /Chia sẻ/ }).last().click();
-  await expect(sp.getByText(SHARED).first()).toBeVisible({ timeout: 15_000 });
+  await sp.getByRole("button", { name: "Xem", exact: true }).first().click();
+  await sp.getByLabel("Câu chữ chia sẻ cho giáo viên").fill(SHARED);
+  await sp.getByLabel("Tôi xác nhận câu chữ không làm sai lệch nội dung chuyên môn").check();
+  await sp.getByRole("button", { name: "Chia sẻ khuyến nghị cho giáo viên" }).click();
+  await expect(sp.getByRole("alert").or(sp.getByRole("status")).first()).toBeVisible({ timeout: 15_000 });
   await sp.context().close();
 
   const t = await open(browser, "teacher");

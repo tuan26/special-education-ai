@@ -24,7 +24,13 @@ export default defineConfig({
   reporter: [["list"]],
   globalSetup: "./tests/full/global-setup-002.ts",
   globalTeardown: "./tests/full/global-teardown.ts",
-  use: { baseURL: "http://127.0.0.1:3300", trace: "off", locale: "vi-VN", timezoneId: "Asia/Ho_Chi_Minh" },
+  use: {
+    baseURL: "http://127.0.0.1:3300",
+    trace: "off",
+    actionTimeout: 15_000,
+    locale: "vi-VN",
+    timezoneId: "Asia/Ho_Chi_Minh",
+  },
   projects: [
     {
       name: "mobile-360",
