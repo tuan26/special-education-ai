@@ -38,11 +38,18 @@ type Deps = { db: Kysely<DB>; clock: { now(): Date }; jobs: { queue: JobQueue; r
 export async function requestBundleExport(
   deps: Deps,
   ctx: TenantContext,
-  input: { exportKey: string; params: Record<string, string> },
+  input: {
+    exportKey: string;
+    params: Record<string, string>;
+    /** Required for exporters with `canDownload` (single-child bundles, 002 T155). */
+    subject?: { studentId: string; levels: readonly string[] };
+  },
   meta: { ip: string; requestId: string },
 ) {
   assertExportAction(ctx, input.exportKey);
-  if (!getBundleExporter(input.exportKey)) throw new Error("not a bundle exporter");
+  const exporter = getBundleExporter(input.exportKey);
+  if (!exporter) throw new Error("not a bundle exporter");
+  if (exporter.canDownload && !input.subject) throw new Error("bundle subject required");
   const params = Params.parse(input.params);
   const id = newId();
   await withDbContext(
@@ -62,6 +69,9 @@ export async function requestBundleExport(
           error_code: null,
           completed_at: null,
           expires_at: null,
+          ...(input.subject
+            ? { student_id: input.subject.studentId, student_levels: [...input.subject.levels] }
+            : {}),
         })
         .execute();
       await recordAudit(trx, {

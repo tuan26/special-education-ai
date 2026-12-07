@@ -191,7 +191,6 @@ export async function createBatch(
     throw e;
   }
   const id = newId();
-  const now = deps.clock.now();
   await inImportTx(deps.db, ctx, async (trx) => {
     // US7-6: a non-synthetic organization without the platform switch cannot import (FR-069).
     const org = await trx
@@ -225,7 +224,8 @@ export async function createBatch(
         status: "checking",
         mapping: checked.hasExternalLinks ? JSON.stringify({ hasExternalLinks: true }) : null,
         counts: "{}",
-        purge_after: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+        // purge_after: column default now() + 7 days. It must come from the DATABASE clock, the clock
+        // `imports_job_purge()` compares it with (an application-clock value purged fresh batches under skew).
       })
       .execute();
     await recordAudit(

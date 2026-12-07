@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import type { Transaction } from "kysely";
 import type { DB } from "../../../db/types.ts";
 import type { TenantContext } from "../../authz/index.ts";
-import type { Sheet } from "../../platform/index.ts";
+import type { ExportOptions, Sheet } from "../../platform/index.ts";
 import {
   auditChildrenIncluded,
   CONSENT_LABEL,
@@ -97,8 +97,9 @@ export function ageInMonths(birthMonth: Date | string, now: Date): number {
 export const PSEUDONYMIZED_EXPORTER = {
   key: "students.pseudonymized",
   action: "export.students_pseudonymized" as const,
-  async build(trx: Transaction<DB>, ctx: TenantContext): Promise<Sheet[]> {
-    const children = await visibleChildren(trx);
+  branchFilter: true,
+  async build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions = {}): Promise<Sheet[]> {
+    const children = await visibleChildren(trx, options.branchId);
     const ids = children.length ? children.map((c) => c.id) : ["00000000-0000-0000-0000-000000000000"];
     const genders = new Map(
       (

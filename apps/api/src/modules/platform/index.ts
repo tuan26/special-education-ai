@@ -41,6 +41,7 @@ export {
   exportDownloadLink,
   EXPORT_TTL_MS,
   type Exporter,
+  type ExportOptions,
 } from "./export/export.ts";
 export { registerAuditExporter } from "./export/audit-exporter.ts";
 export { EXPORT_CLEANUP_JOB } from "./export/cleanup.ts";
@@ -92,5 +93,6 @@ export {
   TEST_ONLY_resetBundleExporters,
   type BundleEntry,
   type BundleExporter,
+  type BundleSubject,
 } from "./export/bundle-registry.ts";
 export { requestBundleExport, registerBundleJobs, BUNDLE_JOB, MAX_BUNDLE_BYTES } from "./export/bundle.ts";

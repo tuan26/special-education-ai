@@ -11,7 +11,7 @@ import { can, type Action, type Scope, type TenantContext } from "../../authz/in
 import { registerFilePurpose } from "../files/purposes.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, type FileStorage } from "../files/storage.ts";
 import { enqueueTenantJob, registerJob } from "../jobs/jobs.ts";
-import { bundleExporterAction } from "./bundle-registry.ts";
+import { bundleExporterAction, getBundleExporter } from "./bundle-registry.ts";
 import { registerExportCleanupJob } from "./cleanup.ts";
 import { toCsv, toXlsx, type Sheet } from "./format.ts";
 
@@ -20,10 +20,16 @@ import { toCsv, toXlsx, type Sheet } from "./format.ts";
  * tenant job as the requester, re-checking that the requester still holds the role. Files are kept 24 h and
  * only the requester can download them, through a signed link valid 5 minutes.
  */
+export interface ExportOptions {
+  /** Only for exporters with `branchFilter` (002 student lists, POST /exports `branchId?`). */
+  branchId?: string;
+}
 export interface Exporter {
   key: string;
   action: Action;
-  build(trx: Transaction<DB>, ctx: TenantContext): Promise<Sheet[]>;
+  /** True when the exporter narrows to `options.branchId` (002 student lists). 001 exporters omit it. */
+  branchFilter?: boolean;
+  build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions): Promise<Sheet[]>;
 }
 const exporters = new Map<string, Exporter>();
 export function registerExporter(e: Exporter) {
@@ -63,6 +69,35 @@ function assertExport(ctx: TenantContext, key: string): Exporter {
   return e;
 }
 
+type SubjectRow = { export_key: string; student_id: string | null; student_levels: string[] | null };
+
+/**
+ * 002 T155 (founder rule "kiểm quyền lúc tạo và lúc tải"): a single-child bundle is re-checked against THAT child
+ * with the requester's current level. `trx` must carry the active role. Other exports → true.
+ */
+async function bundleSubjectAllowed(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  e: SubjectRow,
+): Promise<boolean> {
+  const b = getBundleExporter(e.export_key);
+  if (!b?.canDownload) return true;
+  return b.canDownload(trx, ctx, { studentId: e.student_id, levels: e.student_levels });
+}
+
+const subjectDenied = (ctx: TenantContext, exportId: string, requestId: string, ip?: string) => ({
+  organizationId: ctx.organizationId,
+  actorType: "user" as const,
+  actorUserId: ctx.userId,
+  action: "access.denied",
+  outcome: "denied" as const,
+  targetType: "export",
+  targetId: exportId,
+  reason: "export_download:student_access",
+  ...(ip ? { ipAddress: ip } : {}),
+  requestId,
+});
+
 /**
  * File purposes of exports (002 T030 registry; same rule as the 001 download.ts branch): only the requester,
  * not expired, and still allowed to export that dataset with the current role. Never scanned (generated).
@@ -79,16 +114,20 @@ const exportFileRule = {
   async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {
     const exp = await trx
       .selectFrom("data_exports")
-      .select(["requested_by", "expires_at", "export_key"])
+      .select(["id", "requested_by", "expires_at", "export_key", "student_id", "student_levels"])
       .where("file_object_id", "=", file.id)
       .executeTakeFirst();
-    return !!(
+    if (!(
       exp &&
       exp.requested_by === ctx.userId &&
       exp.expires_at &&
       exp.expires_at.getTime() > at.now.getTime() &&
       exportAllowed(ctx, exp.export_key)
-    );
+    ))
+      return false;
+    if (await bundleSubjectAllowed(trx, ctx, exp)) return true;
+    await recordAudit(trx, subjectDenied(ctx, exp.id, ctx.requestId));
+    return false;
   },
 };
 registerFilePurpose("data_export", exportFileRule);
@@ -97,12 +136,24 @@ registerFilePurpose("student_bundle_export", exportFileRule);
 export async function requestExport(
   deps: Deps,
   ctx: TenantContext,
-  input: { exportKey: string; format: "csv" | "xlsx" },
+  input: { exportKey: string; format: "csv" | "xlsx"; branchId?: string | undefined },
   meta: Meta,
 ) {
-  assertExport(ctx, input.exportKey);
+  const exporter = assertExport(ctx, input.exportKey);
+  const branchId = input.branchId;
+  if (branchId !== undefined) {
+    if (!exporter.branchFilter)
+      throw ValidationError([{ path: "branchId", message: "Dữ liệu xuất này không lọc theo chi nhánh" }]);
+    // The branch must be in the caller's scope (branch manager: their own) and exist in the organization.
+    const d = can(ctx, exporter.action, { branchId });
+    if (!d.allowed) throw NotFoundError();
+  }
   const id = newId();
   await withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
+    if (branchId !== undefined) {
+      const b = await trx.selectFrom("branches").select("id").where("id", "=", branchId).executeTakeFirst();
+      if (!b) throw NotFoundError();
+    }
     await trx
       .insertInto("data_exports")
       .values({
@@ -126,7 +177,8 @@ export async function requestExport(
       outcome: "success",
       targetType: "export",
       targetId: id,
-      reason: `${input.exportKey}:${input.format}`,
+      reason: `${input.exportKey}:${input.format}${branchId ? ":branch" : ""}`,
+      ...(branchId ? { branchId, after: { branchId } } : {}),
       ipAddress: meta.ip,
       requestId: meta.requestId,
     });
@@ -136,7 +188,7 @@ export async function requestExport(
     deps.jobs.ring,
     ctx,
     "export.generate",
-    { exportId: id, role: ctx.activeRole },
+    { exportId: id, role: ctx.activeRole, ...(branchId ? { branchId } : {}) },
     { idempotencyKey: `export:${id}` },
   );
   return { id, status: "queued" as const };
@@ -156,6 +208,8 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.completed_at",
         "d.expires_at",
         "d.requested_by",
+        "d.student_id",
+        "d.student_levels",
         "f.storage_key",
         "f.content_type",
         "f.id as file_id",
@@ -218,6 +272,15 @@ export async function exportDownloadLink(
     throw NotFoundError();
   // Re-check authorization at download time: the requester must still be allowed to export this data.
   assertExportAction(ctx, e.export_key);
+  const subjectOk = await withDbContext(
+    deps.db,
+    { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+    (trx) => bundleSubjectAllowed(trx, ctx, e),
+  );
+  if (!subjectOk) {
+    await recordAuditDetached(deps.db, subjectDenied(ctx, id, meta.requestId, meta.ip));
+    throw NotFoundError();
+  }
   await recordAuditDetached(deps.db, {
     organizationId: ctx.organizationId,
     actorType: "user",
@@ -247,7 +310,7 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
   registerJob({
     name: "export.generate",
     tenantScoped: true,
-    payload: z.object({ exportId: z.uuid(), role: z.string() }),
+    payload: z.object({ exportId: z.uuid(), role: z.string(), branchId: z.uuid().optional() }),
     async handler(jobCtx, p) {
       if (!deps.storage) throw new Error("file storage not configured");
       const trx = jobCtx.trx;
@@ -287,7 +350,13 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
         mfaVerified: true,
         lastAuthAt: deps.now(),
       };
-      if (!exporter || assignments.length === 0 || !can(ctx, exporter.action).allowed) {
+      const resource = p.branchId ? { branchId: p.branchId } : undefined;
+      if (
+        !exporter ||
+        assignments.length === 0 ||
+        (p.branchId && !exporter.branchFilter) ||
+        !can(ctx, exporter.action, resource).allowed
+      ) {
         await trx
           .updateTable("data_exports")
           .set({ status: "failed", error_code: "not_allowed", completed_at: deps.now() })
@@ -295,7 +364,7 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
           .execute();
         return;
       }
-      const sheets = await exporter.build(trx, ctx);
+      const sheets = await exporter.build(trx, ctx, p.branchId ? { branchId: p.branchId } : {});
       const data = exp.format === "csv" ? toCsv(sheets) : await toXlsx(sheets);
       const fileId = newId();
       const key = `org/${orgId}/data_export/${fileId}`;

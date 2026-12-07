@@ -127,8 +127,8 @@ export interface MyChild {
  * that child — nothing else (no S1+/records). Children of pending links are never shown; only their count
  * ("Đang chờ trung tâm xác minh").
  *
- * People in charge: `student_assignments` is readable from S0 only (RLS), so a P0 parent reads no row there and the
- * list is empty until the data layer exposes the names to P0 (reported to the main agent: needs a migration).
+ * People in charge: `student_assignments` is readable from S0 only (RLS), so the display names and care roles of the
+ * current assignees come from `students_parent_child_assignees` (migration 0027), which re-checks P0 on that child.
  */
 export async function getMyChildren(
   deps: Deps,
@@ -174,15 +174,13 @@ export async function getMyChildren(
         );
         consentStates[p] = asState(r.rows[0]?.s);
       }
-      const assignees = await trx
-        .selectFrom("student_assignments as a")
-        .innerJoin("memberships as am", "am.id", "a.membership_id")
-        .innerJoin("users as u", "u.id", "am.user_id")
-        .select(["u.display_name", "a.care_role"])
-        .where("a.student_id", "=", c.id)
-        .where("a.ends_on", "is", null)
-        .orderBy("a.care_role")
-        .execute();
+      // P0 reads no assignment row (RLS S0+): names + care roles only, through the narrow definer (migration 0027).
+      const assignees = (
+        await sql<{
+          display_name: string;
+          care_role: string;
+        }>`select display_name, care_role from students_parent_child_assignees(${c.id}::uuid)`.execute(trx)
+      ).rows;
       await recordStudentView(trx, ctx, { studentId: c.id, section: "my_child", now: deps.clock.now() });
       items.push({
         studentId: c.id,

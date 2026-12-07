@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { ErrorState, PageSkeleton } from "@/components/ui/feedback";
 import { useSession, type SessionView } from "@/lib/api/session";
 import { canSwitchRole, decideGate, ROUTES, type GateArea } from "@/lib/auth/routing";
+import { OfflineDraftsGuard } from "@/lib/offline/sync";
 import { vi } from "@/messages/vi";
 import { AppShell } from "./app-shell";
 import { PlatformShell } from "./platform-shell";
@@ -60,6 +61,8 @@ export function SessionGate({ area = "app", children }: { area?: GateArea; child
   const switchable = canSwitchRole(session);
   return (
     <SessionContext.Provider value={{ session, reload: state.reload, refresh: state.refresh }}>
+      {/* FR-073: erase offline drafts of children this person can no longer reach. */}
+      <OfflineDraftsGuard userId={session.user.id} activeRole={session.activeRole} />
       <ReauthProvider mfaEnabled={session.mfa.enabled}>
         {decision.shell === "platform" ? (
           <PlatformShell userName={session.user.displayName} canSwitchRole={switchable}>

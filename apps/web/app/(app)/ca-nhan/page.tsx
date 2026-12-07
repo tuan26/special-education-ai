@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { api } from "@/lib/api/instance";
 import { toApiError } from "@/lib/forms";
+import { clearDeviceDrafts } from "@/lib/offline/drafts";
 import { vi } from "@/messages/vi";
 
 /** Profile (ux-design.md §2.5): account, roles, security (password, 2FA, sessions, notifications), sign-out. */
@@ -32,6 +33,7 @@ export default function ProfilePage() {
     setError(null);
     try {
       await api.post("/auth/logout");
+      await clearDeviceDrafts(); // FR-073: offline drafts never outlive the session
       router.replace("/dang-nhap?da-dang-xuat=1");
     } catch (e) {
       setError(toApiError(e).message);
