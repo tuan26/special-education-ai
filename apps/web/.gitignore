@@ -6,3 +6,4 @@ test-results/
 tests/full/.state.json
 tests/full/.*.log
 tests/full/.seed.json
+tests/full/.auth-002-*

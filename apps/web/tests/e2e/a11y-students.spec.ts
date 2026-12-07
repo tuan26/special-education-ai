@@ -1,0 +1,133 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { pickChildren, stateFile, type SeedUser } from "../full/seed-002";
+
+// T160 (FR-081, SC-008): axe (WCAG 2.2 AA tags) on every Feature 002 screen, per role, at 360 px and 1280 px, against
+// the REAL stack seeded with synthetic data (playwright.full-002.config.ts). The same visit scans the rendered text
+// for internal codes and raw states (T182 / FR-081a, DOM part). Synthetic data only (GIẢ LẬP).
+const INTERNAL_CODE = /\b(S[0-3]|S2F|S3M|M[1-5]|N[1-6]|V[1-3])\b/;
+const RAW_STATE =
+  /\b(pending|failed|unverified|quarantined|consent_m1|lead_teacher|lead_specialist|not_found|internal_error|consent_required)\b/;
+
+const around = (text: string, re: RegExp) => {
+  const m = re.exec(text);
+  return m ? text.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, " ") : null;
+};
+
+async function check(page: Page, screen: string, opts: { dialog?: boolean } = {}) {
+  await page.waitForLoadState("networkidle");
+  // An open modal hides the page (aria-hidden), so the dialog is checked instead of the page heading.
+  const scope = opts.dialog
+    ? page.getByRole("dialog").or(page.getByRole("alertdialog"))
+    : page.locator("main");
+  if (opts.dialog) await expect(scope).toBeVisible();
+  else await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const violations = axe.violations.map(
+    (v) =>
+      `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target.join(" ")} — ${v.nodes[0]?.failureSummary?.split("\n")[1]?.trim() ?? ""}`,
+  );
+  expect.soft(violations, `axe ${screen}`).toEqual([]);
+  const text = await scope.first().innerText();
+  expect.soft(around(text, INTERNAL_CODE), `internal code on ${screen}`).toBeNull();
+  expect.soft(around(text, RAW_STATE), `raw state on ${screen}`).toBeNull();
+}
+
+const as = (user: SeedUser) => test.use({ storageState: stateFile(user) });
+const TABS = ["tong-quan", "nguoi-giam-ho", "ho-so-kham", "danh-gia", "diem-manh", "lich-su", "tai-lieu"];
+
+test.describe("owner", () => {
+  as("owner");
+  test("list, create, detail tabs, assignment, transfers, import, data requests, exports", async ({
+    page,
+  }) => {
+    const { specialistChild } = pickChildren();
+    await page.goto("/hoc-sinh");
+    await check(page, "danh sách (chủ TT)");
+    await page.goto("/hoc-sinh/tao-moi");
+    await check(page, "tạo hồ sơ bước 1");
+    for (const tab of TABS) {
+      await page.goto(`/hoc-sinh/${specialistChild}?tab=${tab}`);
+      await check(page, `chi tiết tab ${tab} (chủ TT)`);
+    }
+    await page.goto(`/hoc-sinh/${specialistChild}?tab=ho-so-kham`);
+    await page.getByRole("button", { name: "Mở nội dung có lý do" }).click();
+    await check(page, "hộp thoại mở có lý do", { dialog: true });
+    await page.keyboard.press("Escape");
+    await page.goto(`/hoc-sinh/${specialistChild}?tab=nguoi-giam-ho`);
+    await page.getByRole("button", { name: "Ghi nhận đồng ý" }).first().click();
+    await check(page, "ghi nhận đồng ý", { dialog: true });
+    await page.keyboard.press("Escape");
+    await page.goto(`/hoc-sinh/${specialistChild}/phan-cong`);
+    await check(page, "phân công");
+    await page.goto(`/hoc-sinh/${specialistChild}?tab=tong-quan`);
+    await page.getByRole("button", { name: "Xuất trọn bộ hồ sơ" }).click();
+    await check(page, "xuất trọn bộ hồ sơ", { dialog: true });
+    await page.keyboard.press("Escape");
+    for (const [path, name] of [
+      ["/hoc-sinh/chuyen-chi-nhanh", "chuyển chi nhánh"],
+      ["/hoc-sinh/nhap-du-lieu", "nhập Excel bước 1"],
+      ["/yeu-cau-du-lieu", "sổ yêu cầu dữ liệu"],
+      ["/cai-dat/xuat-du-lieu", "xuất dữ liệu"],
+    ] as const) {
+      await page.goto(path);
+      await check(page, name);
+    }
+  });
+});
+
+test.describe("branch manager", () => {
+  as("manager");
+  test("list and child detail", async ({ page }) => {
+    const { teacherChild } = pickChildren();
+    await page.goto("/hoc-sinh");
+    await check(page, "danh sách (quản lý CN)");
+    await page.goto(`/hoc-sinh/${teacherChild}?tab=nguoi-giam-ho`);
+    await check(page, "người giám hộ (quản lý CN)");
+  });
+});
+
+test.describe("teacher", () => {
+  as("teacher");
+  test("my children and the one-screen child card", async ({ page }) => {
+    const { teacherChild } = pickChildren();
+    await page.goto("/hoc-sinh");
+    await check(page, "học sinh của tôi (GV)");
+    for (const tab of ["tong-quan", "danh-gia", "diem-manh", "lich-su", "tai-lieu"]) {
+      await page.goto(`/hoc-sinh/${teacherChild}?tab=${tab}`);
+      await check(page, `thẻ trẻ tab ${tab} (GV)`);
+    }
+  });
+});
+
+test.describe("specialist", () => {
+  as("specialist");
+  test("specialist overview and records", async ({ page }) => {
+    const { specialistChild } = pickChildren();
+    for (const tab of TABS) {
+      await page.goto(`/hoc-sinh/${specialistChild}?tab=${tab}`);
+      await check(page, `chi tiết tab ${tab} (CG)`);
+    }
+  });
+});
+
+test.describe("admin staff", () => {
+  as("adminStaff");
+  test("list and guardians", async ({ page }) => {
+    const { teacherChild } = pickChildren();
+    await page.goto("/hoc-sinh");
+    await check(page, "danh sách (HC)");
+    await page.goto(`/hoc-sinh/${teacherChild}?tab=nguoi-giam-ho`);
+    await check(page, "người giám hộ (HC)");
+  });
+});
+
+test.describe("parent", () => {
+  as("parent");
+  test("my children", async ({ page }) => {
+    await page.goto("/con-cua-toi");
+    await check(page, "con của tôi (PH)");
+  });
+});
