@@ -12,7 +12,10 @@ export const AccessLogQuery = z
       .string()
       .regex(/^[a-z][a-z0-9_.]{1,79}$/)
       .optional(),
-    cursor: z.string().regex(/^\d{1,19}$/).optional(),
+    cursor: z
+      .string()
+      .regex(/^\d{1,19}$/)
+      .optional(),
     limit: z.coerce.number().int().min(1).max(100).default(50),
   })
   .strict();

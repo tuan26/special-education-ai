@@ -109,8 +109,7 @@ async function onManagedRelationship<T>(
 ): Promise<T> {
   assertCan(ctx, "guardian.manage");
   let deniedStudent: string | null = null;
-  let out: { value: T } | null = null;
-  out = await inStudentTx(deps, ctx, async (trx) => {
+  const out: { value: T } | null = await inStudentTx(deps, ctx, async (trx) => {
     const r = await loadForChange(trx, ctx, rid);
     if (!r) return null;
     if (!can(ctx, "guardian.manage", { branchId: r.current_branch_id }).allowed) {

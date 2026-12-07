@@ -39,7 +39,12 @@ export interface GuardianLinkView {
 export const SelfVerificationError = () =>
   new AppError(403, "self_verification", "Bạn không thể tự xác minh liên kết tài khoản của chính mình");
 
-async function deny(db: Kysely<DB>, ctx: TenantContext, studentId: string | null, action: Action): Promise<never> {
+async function deny(
+  db: Kysely<DB>,
+  ctx: TenantContext,
+  studentId: string | null,
+  action: Action,
+): Promise<never> {
   await recordAuditDetached(db, {
     organizationId: ctx.organizationId,
     actorType: "user",
@@ -60,7 +65,11 @@ function mapLinkDbError(err: unknown): unknown {
   if (code === "P0024")
     return new AppError(422, "role_required", "Tài khoản này chưa có vai trò Phụ huynh trong trung tâm");
   if (code === "P0022")
-    return new AppError(409, "relationship_not_verified", "Quan hệ giám hộ chưa được xác minh hoặc không còn hiệu lực");
+    return new AppError(
+      409,
+      "relationship_not_verified",
+      "Quan hệ giám hộ chưa được xác minh hoặc không còn hiệu lực",
+    );
   return err;
 }
 
@@ -164,7 +173,8 @@ export async function auditLink(
   ctx: Pick<TenantContext, "organizationId" | "userId">,
   meta: Meta | null,
   e: {
-    action: "guardian.link.created" | "guardian.link.verified" | "guardian.link.rejected" | "guardian.link.revoked";
+    action:
+      "guardian.link.created" | "guardian.link.verified" | "guardian.link.rejected" | "guardian.link.revoked";
     studentId: string;
     branchId: string;
     linkId: string;
@@ -258,8 +268,7 @@ export async function createAccountLink(
       deniedStudent = null;
       return null;
     }
-    if (!assertBranch(ctx, "guardian_link.create", rel.current_branch_id))
-      {
+    if (!assertBranch(ctx, "guardian_link.create", rel.current_branch_id)) {
       deniedStudent = rel.student_id;
       return null;
     }
@@ -325,7 +334,8 @@ export async function createAccountLink(
 async function linkForDecision(trx: Transaction<DB>, ctx: TenantContext, lid: string) {
   const l = await loadLink(trx, ctx, lid);
   if (!l) return { link: null, studentId: null };
-  if (!assertBranch(ctx, "guardian_link.decide", l.current_branch_id)) return { link: null, studentId: l.student_id };
+  if (!assertBranch(ctx, "guardian_link.decide", l.current_branch_id))
+    return { link: null, studentId: l.student_id };
   return { link: l, studentId: l.student_id };
 }
 
@@ -344,14 +354,15 @@ export async function verifyAccountLink(
     inStudentTx(deps, ctx, async (trx) => {
       const { link: l, studentId } = await linkForDecision(trx, ctx, lid);
       if (!l) {
-      deniedStudent = studentId;
-      return null;
-    }
+        deniedStudent = studentId;
+        return null;
+      }
       if (l.member_user_id === ctx.userId) {
         selfAttempt = { studentId: l.student_id, branchId: l.current_branch_id };
         return null;
       }
-      if (l.link_status !== "pending") throw InvalidTransitionError("Liên kết không ở trạng thái Chờ xác minh");
+      if (l.link_status !== "pending")
+        throw InvalidTransitionError("Liên kết không ở trạng thái Chờ xác minh");
       if (l.enrollment_status === "merged" || l.enrollment_status === "withdrawn")
         throw InvalidTransitionError("Hồ sơ chỉ đọc");
       if (l.status !== "active") throw InvalidTransitionError("Quan hệ giám hộ không ở trạng thái Hiệu lực");
@@ -365,7 +376,8 @@ export async function verifyAccountLink(
         });
       const evidence = [...new Set(input.evidenceTypes)];
       const note = input.note?.trim() ? input.note.trim() : null;
-      if (note && note.length > 300) throw ValidationError([{ path: "note", message: "Ghi chú tối đa 300 ký tự" }]);
+      if (note && note.length > 300)
+        throw ValidationError([{ path: "note", message: "Ghi chú tối đa 300 ký tự" }]);
       const res = await trx
         .updateTable("guardian_account_links")
         .set((eb) => ({
@@ -505,4 +517,28 @@ export async function revokeAccountLink(
     return loadLinkView(trx, lid);
   });
   return out ?? deny(deps.db, ctx, deniedStudent, "guardian_link.decide");
+}
+
+/**
+ * Route guard: the relationship / link must be visible to the caller (RLS S1) and in the action's branch scope before
+ * the body is even parsed, so a foreign or out-of-scope id is a 404 (+ audit) whatever the body.
+ */
+export async function assertRelationshipReachable(
+  deps: Deps,
+  ctx: TenantContext,
+  rid: string,
+  action: Action,
+): Promise<void> {
+  assertCan(ctx, action);
+  const r = await inStudentTx(deps, ctx, (trx) => loadRelationship(trx, ctx, rid));
+  if (!r) return deny(deps.db, ctx, null, action);
+  if (!assertBranch(ctx, action, r.current_branch_id)) return deny(deps.db, ctx, r.student_id, action);
+}
+
+export async function assertLinkReachable(deps: Deps, ctx: TenantContext, lid: string): Promise<void> {
+  assertCan(ctx, "guardian_link.decide");
+  const l = await inStudentTx(deps, ctx, (trx) => loadLink(trx, ctx, lid));
+  if (!l) return deny(deps.db, ctx, null, "guardian_link.decide");
+  if (!assertBranch(ctx, "guardian_link.decide", l.current_branch_id))
+    return deny(deps.db, ctx, l.student_id, "guardian_link.decide");
 }

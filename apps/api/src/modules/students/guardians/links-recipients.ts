@@ -130,7 +130,10 @@ export interface MyChild {
  * People in charge: `student_assignments` is readable from S0 only (RLS), so a P0 parent reads no row there and the
  * list is empty until the data layer exposes the names to P0 (reported to the main agent: needs a migration).
  */
-export async function getMyChildren(deps: Deps, ctx: TenantContext): Promise<{ items: MyChild[]; pendingLinks: number }> {
+export async function getMyChildren(
+  deps: Deps,
+  ctx: TenantContext,
+): Promise<{ items: MyChild[]; pendingLinks: number }> {
   assertCan(ctx, "guardian.read_my_children");
   return inStudentTx(deps, ctx, async (trx) => {
     const children = await trx
@@ -166,7 +169,9 @@ export async function getMyChildren(deps: Deps, ctx: TenantContext): Promise<{ i
     for (const c of children) {
       const consentStates: Record<string, ConsentStateCode> = {};
       for (const p of PURPOSES) {
-        const r = await sql<{ s: string }>`select consent_purpose_state(${c.id}::uuid, ${p}) as s`.execute(trx);
+        const r = await sql<{ s: string }>`select consent_purpose_state(${c.id}::uuid, ${p}) as s`.execute(
+          trx,
+        );
         consentStates[p] = asState(r.rows[0]?.s);
       }
       const assignees = await trx

@@ -22,7 +22,11 @@ export const ExportRequest = z
   .strict();
 export const ExportCreated = z.object({ id: z.uuid(), status: z.literal("queued") });
 
-export const FullExportReasonCode = z.enum(["guardian_access_request", "school_transfer", "other_legal_basis"]);
+export const FullExportReasonCode = z.enum([
+  "guardian_access_request",
+  "school_transfer",
+  "other_legal_basis",
+]);
 export const FullExportRequest = z
   .object({ reasonCode: FullExportReasonCode, dataRequestId: z.uuid().optional() })
   .strict();

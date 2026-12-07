@@ -51,7 +51,9 @@ export const CreateGuardianLinkRequest = z.object({ membershipId: z.uuid() }).st
 export const VerifyGuardianLinkRequest = z
   .object({
     /** Used only when the relationship itself is still unverified (FR-027a: both in one operation). */
-    method: z.enum(["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]).default("V1_IN_PERSON_ORIGINALS"),
+    method: z
+      .enum(["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"])
+      .default("V1_IN_PERSON_ORIGINALS"),
     evidenceTypes: z.array(EvidenceType).min(1).max(4),
     note: Text(300).min(1).optional(),
   })
