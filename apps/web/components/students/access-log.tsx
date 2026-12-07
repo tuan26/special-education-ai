@@ -1,12 +1,13 @@
 "use client";
 
+import { StudentErrorState } from "./student-error";
 import { useRef, useState } from "react";
 import { AccessLogPage } from "@sea/contracts";
 import { History } from "lucide-react";
 import type { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { TextField } from "@/components/ui/field";
 import { api } from "@/lib/api/instance";
 import { formatDateTime } from "@/lib/format";
@@ -87,7 +88,7 @@ export function AccessLogSection({ studentId }: { studentId: string }) {
         </Button>
       </form>
       {state.status === "loading" ? <PageSkeleton /> : null}
-      {state.status === "error" ? <ErrorState body={state.message} onRetry={retry} /> : null}
+      {state.status === "error" ? <StudentErrorState message={state.message} onRetry={retry} /> : null}
       {state.status === "ready" ? <AccessLogList items={[...state.data.items, ...more]} /> : null}
       {state.status === "ready" && cursor ? (
         <Button

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { completeMfaSetup } from "./helpers";
 import { ROOT, startStack, WEB_PORT } from "./stack";
-import { psql, SEED_ORG, SEED_PASSWORD, SEED_USERS, stateFile, type SeedUser } from "./seed-002";
+import { SEED_PASSWORD, SEED_USERS, stateFile, type SeedUser } from "./seed-002";
 import { seedPerfChildren } from "./perf-seed-002";
 
 /**
@@ -21,11 +21,6 @@ export default async function globalSetup() {
     env: { ...process.env, ...state.env },
     stdio: "pipe",
   });
-  // GAP FOUND (reported): the "students" module is never registered in the module catalog nor enabled by the
-  // seed, so the "Học sinh" navigation entry is hidden for every role. Enabled here for the synthetic org only.
-  psql(`INSERT INTO module_settings (organization_id, module_key, enabled)
-        SELECT id, 'students', true FROM organizations WHERE name = '${SEED_ORG}' AND is_synthetic
-        ON CONFLICT DO NOTHING`);
   if (process.env.SEED_1400 === "1") seedPerfChildren(state.env);
   const browser = await chromium.launch();
   try {

@@ -17,6 +17,9 @@ export interface GuardianForm {
   fullName: string;
   phone: string;
   relationType: RelationType | "";
+  /** FR-012: optional flags, asked in step 2 so the intake flow (verify → consent) can follow in the UI. */
+  hasConsentAuthority?: boolean;
+  mayBeContacted?: boolean;
 }
 
 const need = (field: string) => format(t.required, { field: field.toLowerCase() });

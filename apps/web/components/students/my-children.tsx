@@ -1,9 +1,10 @@
 "use client";
 
+import { StudentErrorState } from "./student-error";
 import { HeartHandshake } from "lucide-react";
 import type { StudentConsents } from "@/components/students/consent/api";
 import { ConsentBadges, PURPOSES } from "@/components/students/consent/consent-section";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { useLoader } from "@/lib/use-loader";
 import { format } from "@/messages/vi";
 import { viAccess } from "@/messages/vi-access";
@@ -25,7 +26,7 @@ export function consentBadgeStates(c: MyChild["consentStates"]): StudentConsents
 export function MyChildrenView() {
   const { state, retry } = useLoader(() => linksApi.myChildren());
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   return <MyChildrenContent data={state.data} />;
 }
 

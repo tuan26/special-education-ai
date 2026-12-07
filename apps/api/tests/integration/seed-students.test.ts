@@ -227,6 +227,16 @@ describe("seedStudentsSynthetic", () => {
     ).toBe(7);
   });
 
+  it("profile item text is Vietnamese: never a raw category code (Lane H, e)", async () => {
+    const org = r.organizationId;
+    const raw = await sql<{ content: string }>`select content from student_profile_items
+      where organization_id = ${org} and content ~ '[a-z]+_[a-z]+'`.execute(admin);
+    expect(raw.rows.map((x) => x.content)).toEqual([]);
+    const needs = await sql<{ content: string }>`select distinct content from student_profile_items
+      where organization_id = ${org} and kind = 'support_need' order by content`.execute(admin);
+    expect(needs.rows.map((x) => x.content)).toContain("Cần hỗ trợ kỹ năng tự phục vụ (GIẢ LẬP)");
+  });
+
   it("is idempotent: a second run adds nothing", async () => {
     const snapshot = async () =>
       Promise.all(

@@ -60,7 +60,13 @@ export function CreateWizard() {
     startsOn: today(),
     preferredName: "",
   });
-  const [guardian, setGuardian] = useState<GuardianForm>({ fullName: "", phone: "", relationType: "" });
+  const [guardian, setGuardian] = useState<GuardianForm>({
+    fullName: "",
+    phone: "",
+    relationType: "",
+    hasConsentAuthority: false,
+    mayBeContacted: true,
+  });
   const [guardianSkipped, setGuardianSkipped] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState<{ id: string; savedAt: string } | null>(null);
@@ -99,6 +105,8 @@ export function CreateWizard() {
             fullName: guardian.fullName.trim(),
             phone: guardian.phone.trim(),
             relationType: guardian.relationType as RelationType,
+            hasConsentAuthority: guardian.hasConsentAuthority ?? false,
+            mayBeContacted: guardian.mayBeContacted ?? true,
           },
         }
       : {}),
@@ -357,6 +365,17 @@ export function CreateWizard() {
               ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] })),
             ]}
           />
+          <CheckboxField
+            label={t.consentAuthority}
+            hint={t.consentAuthorityHint}
+            checked={guardian.hasConsentAuthority ?? false}
+            onChange={(e) => setGuardian({ ...guardian, hasConsentAuthority: e.target.checked })}
+          />
+          <CheckboxField
+            label={t.mayBeContacted}
+            checked={guardian.mayBeContacted ?? true}
+            onChange={(e) => setGuardian({ ...guardian, mayBeContacted: e.target.checked })}
+          />
           <WizardFooter draft={draftWhere} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="button" variant="ghost" onClick={() => setStep(0)}>
               {vi.common.back}
@@ -401,6 +420,17 @@ export function CreateWizard() {
                   : `${guardian.fullName} — ${vi.students.relation[guardian.relationType as RelationType]} — ${guardian.phone}`
               }
             />
+            {!guardianSkipped && guardian.fullName.trim() ? (
+              <ReviewRow
+                label={t.reviewFlags}
+                value={[
+                  guardian.hasConsentAuthority ? t.reviewConsentAuthority : t.reviewNoConsentAuthority,
+                  guardian.mayBeContacted === false
+                    ? t.reviewNotContacted
+                    : vi.students.guardians.contactable,
+                ].join(" · ")}
+              />
+            ) : null}
           </dl>
           {duplicate ? (
             <Alert tone="warning" title={t.duplicateTitle}>

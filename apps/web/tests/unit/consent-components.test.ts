@@ -28,6 +28,7 @@ const rel = (over: Partial<GuardianRelationship> = {}): GuardianRelationship => 
   isPrimaryContact: true,
   status: "active",
   verificationStatus: "verified",
+  version: 1,
   accountLinks: [],
   ...over,
 });

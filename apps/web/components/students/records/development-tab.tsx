@@ -1,9 +1,10 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Alert, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -36,7 +37,7 @@ export function DevelopmentTab({ studentId }: { studentId: string }) {
 
   if (profile.state.status === "loading") return <PageSkeleton />;
   if (profile.state.status === "error")
-    return <ErrorState body={profile.state.message} onRetry={profile.retry} />;
+    return <StudentErrorState message={profile.state.message} onRetry={profile.retry} />;
   const { domains, canEdit } = profile.state.data;
 
   return (

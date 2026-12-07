@@ -153,12 +153,14 @@ describe("http student adapter (US1)", () => {
           isPrimaryContact: true,
           status: "active",
           verificationStatus: "unverified",
+          version: 2,
           accountLinks: [],
         },
       ]),
     );
     const r = await httpStudentData.listGuardians(ID);
     expect(r[0]!.verificationStatus).toBe("unverified");
+    expect(r[0]!.version).toBe(2);
   });
 });
 

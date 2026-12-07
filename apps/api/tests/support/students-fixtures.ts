@@ -243,16 +243,20 @@ export async function assign(
   return id;
 }
 
-async function insertFile(admin: Kysely<DB>, org: OrgFixture, purpose: "student_document"): Promise<string> {
+async function insertFile(
+  admin: Kysely<DB>,
+  org: OrgFixture,
+  purpose: "student_document" | "import_source",
+): Promise<string> {
   const id = uuidv7();
   await admin
     .insertInto("file_objects")
     .values({
       id,
       organization_id: org.orgId,
-      storage_key: `org/${org.orgId}/student_document/${id}`,
+      storage_key: `org/${org.orgId}/${purpose}/${id}`,
       purpose,
-      content_type: "application/pdf",
+      content_type: purpose === "import_source" ? "text/csv" : "application/pdf",
       size_bytes: 10,
       sha256: Buffer.alloc(32, 1),
       created_by: org.ownerUserId,
@@ -678,10 +682,14 @@ export async function createStudentWorld(
     .execute();
 
   const importBatchId = uuidv7();
+  // Like a real batch, the fixture batch points at its source file row (Lane H, g); the blob itself is not stored,
+  // so reading it answers a controlled 409 "Không còn tệp gốc…".
+  const importSourceId = await insertFile(admin, org, "import_source");
   await admin
     .insertInto("import_batches")
     .values({
       id: importBatchId,
+      source_file_id: importSourceId,
       organization_id: org.orgId,
       created_by: org.managerAUserId,
       file_sha256: Buffer.alloc(32, 3),
@@ -855,10 +863,12 @@ export async function crossOrgResources(admin: Kysely<DB>, org: OrgFixture): Pro
     .execute();
   // US7 (Lane D): a batch of the owner with one staged row, and a mapping template.
   const importBatch = uuidv7();
+  const importBatchSource = await insertFile(admin, org, "import_source");
   await admin
     .insertInto("import_batches")
     .values({
       id: importBatch,
+      source_file_id: importBatchSource,
       organization_id: org.orgId,
       created_by: org.ownerUserId,
       file_sha256: Buffer.alloc(32, 7),

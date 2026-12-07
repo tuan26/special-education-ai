@@ -54,6 +54,16 @@ export const BRANCH_PROFILES: readonly {
 ];
 export type SupportCategory =
   "communication" | "sensory" | "behavior" | "motor" | "learning" | "daily_living" | "safety_health";
+/** Display text of each support category: the seed stores Vietnamese content, never the code (Lane H). */
+const SUPPORT_LABEL: Record<SupportCategory, string> = {
+  communication: "giao tiếp",
+  sensory: "điều hòa cảm giác",
+  behavior: "hành vi",
+  motor: "vận động",
+  learning: "học tập",
+  daily_living: "kỹ năng tự phục vụ",
+  safety_health: "an toàn và sức khỏe",
+};
 const DOMAINS = [
   "COMMUNICATION",
   "SOCIAL_INTERACTION",
@@ -767,7 +777,12 @@ async function writeChild(trx: Transaction<DB>, d: ChildDeps, c: PlannedChild): 
         category: "object",
       });
   for (const [j, cat] of c.supportNeeds.entries())
-    items.push({ key: `n${j}`, kind: "support_need", content: `Cần hỗ trợ ${cat} (GIẢ LẬP)`, category: cat });
+    items.push({
+      key: `n${j}`,
+      kind: "support_need",
+      content: `Cần hỗ trợ ${SUPPORT_LABEL[cat]} (GIẢ LẬP)`,
+      category: cat,
+    });
   for (const it of items)
     await trx
       .insertInto("student_profile_items")

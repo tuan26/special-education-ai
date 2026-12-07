@@ -1,17 +1,20 @@
 "use client";
 
-import { Lock, ShieldCheck } from "lucide-react";
+import { StudentErrorState } from "../student-error";
+import { Lock, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextAreaField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
 import { useLoader } from "@/lib/use-loader";
+import { useCurrentSession } from "@/components/shell/session-gate";
 import { format, vi } from "@/messages/vi";
 import { type ExternalDetail, recordsApi } from "./api";
+import { ExternalCreateForm } from "./external-create";
 
 const t = vi.students.records.external;
 type Reason = keyof typeof t.reasons;
@@ -35,9 +38,13 @@ export function ExternalRecordsTab({ studentId }: { studentId: string }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The button follows the role permission; the server re-checks S3M, consent M2 and the branch scope.
+  const canCreate = useCurrentSession().session.permissions.includes("s3.create");
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   const list = state.data;
   const access = list.sensitiveAccess;
 
@@ -59,6 +66,29 @@ export function ExternalRecordsTab({ studentId }: { studentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-ink-muted">{t.intro}</p>
+      {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {creating ? (
+        <ExternalCreateForm
+          studentId={studentId}
+          onCancel={() => setCreating(false)}
+          onCreated={() => {
+            setCreating(false);
+            setNotice(t.created);
+            void reload();
+          }}
+        />
+      ) : canCreate ? (
+        <Button
+          variant="secondary"
+          className="self-start"
+          onClick={() => {
+            setNotice(null);
+            setCreating(true);
+          }}
+        >
+          <Plus aria-hidden className="size-4" /> {t.add}
+        </Button>
+      ) : null}
       {list.summary.length ? (
         <section className="rounded-card border border-line bg-surface p-4 shadow-card">
           <h2 className="font-semibold">{t.summaryTitle}</h2>
