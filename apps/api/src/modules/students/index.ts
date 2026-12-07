@@ -51,6 +51,11 @@ export { studentsRoutes } from "./api/students-routes.ts";
 // US4/US5/US8 (Lane C): records, documents, timeline routes.
 export { recordsRoutes } from "./api/records-routes.ts";
 export { profileRoutes } from "./api/profile-routes.ts";
+// US11 (Lane E): exporters (lists, pseudonymized, full bundle of one child) and the full-export route.
+export { registerStudentExporters } from "./export/register.ts";
+export { studentExportRoutes } from "./export/export-routes.ts";
+export { FULL_BUNDLE_KEY } from "./export/bundle.ts";
+export { pseudonymize, PSEUDONYMIZED_NOTE, type PseudoInput } from "./export/pseudonymized.ts";
 // US9 (Lane E): per-child access history.
 export { accessLogRoutes } from "./access/access-log-routes.ts";
 export { getStudentAccessLog } from "./access/access-log.ts";

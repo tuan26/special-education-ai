@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { ExportRequest } from "@sea/contracts";
 import { z } from "zod";
 import { queryAuditEvents } from "./modules/audit/index.ts";
 import { requireRecentAuth } from "./modules/identity/index.ts";
@@ -15,6 +16,7 @@ import {
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
 import {
+  studentExportRoutes,
   accessLogRoutes,
   guardianLinksRoutes,
   profileRoutes,
@@ -157,9 +159,8 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     r.get("/api/v1/exports", async (req) => listOwnExports(deps, ctx(req)));
     r.post("/api/v1/exports", async (req, reply) => {
       requireRecentAuth(req.auth!, deps.clock.now());
-      const body = z
-        .object({ exportKey: z.enum(["org_admin", "audit_events"]), format: z.enum(["csv", "xlsx"]) })
-        .parse(req.body);
+      // 001 keys + 002 `students.*` keys (US11, contracts ExportRequest).
+      const body = ExportRequest.parse(req.body);
       return reply.code(201).send(await requestExport(deps, ctx(req), body, meta(req)));
     });
     r.get("/api/v1/exports/:id", res("export"), async (req) =>
@@ -185,5 +186,6 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
     guardianLinksRoutes(r, deps, res); // US6 (Lane E, T118)
     accessLogRoutes(r, deps, res); // US9 (Lane E, T144)
+    studentExportRoutes(r, deps, res); // US11 (Lane E, T155)
   });
 }
