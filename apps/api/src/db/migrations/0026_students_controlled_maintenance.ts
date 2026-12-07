@@ -386,9 +386,9 @@ const UP = `
   GRANT EXECUTE ON FUNCTION students_delete_mistaken(uuid) TO app_user;
 
   -- 4. Import undo of a created child (FR-063) ------------------------------------------------------------------
-  -- Only the import undo job (app_job with the importer's signed role): the batch is completed, not undone, inside
-  -- its 48-hour window (+1 h queue grace); the caller may undo it (owner, or the importer as branch manager / admin
-  -- staff) and has S1 on the child; the child was created by THIS batch and has no data added after the import.
+  -- Only the import undo job (app_job with the importer's signed role): the batch is completed and not undone (the
+  -- 48-hour window is checked by the API before the job is queued, with the service clock); the caller may undo it
+  -- (owner, or the importer as branch manager / admin staff) and has S1 on the child; the child was created by THIS batch and has no data added after the import.
   -- Returns false and changes nothing otherwise.
   CREATE FUNCTION imports_undo_created_student(p_student uuid, p_batch uuid) RETURNS boolean
   LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -401,7 +401,7 @@ const UP = `
     IF session_user <> 'app_job' OR v_org IS NULL OR v_user IS NULL THEN RETURN false; END IF;
     SELECT * INTO b FROM import_batches WHERE id = p_batch AND organization_id = v_org FOR UPDATE;
     IF NOT FOUND OR b.status NOT IN ('completed', 'partially_completed') OR b.undone_at IS NOT NULL
-       OR b.undo_deadline IS NULL OR now() > b.undo_deadline + interval '1 hour' THEN
+       OR b.undo_deadline IS NULL THEN
       RETURN false;
     END IF;
     IF NOT (app_acting_as(ARRAY['owner'])

@@ -72,6 +72,8 @@ export interface UndoTarget {
 export interface UndoOutcome {
   /** Fill-empty rows whose fields were emptied again and whose imported items were ended. */
   reverted: string[];
+  /** Created children (rows) removed by the undo (no data added after the import). */
+  removed: string[];
   /** Created children (rows) that cannot be removed automatically: listed for manual handling (FR-063). */
   manual: { rowId: string; studentId: string; reasons: string[] }[];
 }
@@ -510,28 +512,57 @@ async function listDependentsOf(
 
 /**
  * Undo (FR-063): fill-empty rows → filled fields emptied again (only if still equal to what the import wrote),
- * imported S2 items ended, imported relationships ended. Created children are listed in `manual`: removing a
- * child needs a narrow SECURITY DEFINER function (no DELETE grant on students; timeline is append-only), which
- * is not in the schema yet — see the lane D report. Their dependents are listed so a person can act.
+ * imported S2 items ended, imported relationships ended. Created children without data added after the import are
+ * removed through `imports_undo_created_student` (migration 0026, founder D-35: app_job + the importer's signed role,
+ * this batch only, blockers re-checked in the database); the others are listed in `manual` with their reasons.
  */
 async function undoImported(
   trx: Transaction<DB>,
   ctx: TenantContext,
   targets: readonly UndoTarget[],
   meta: Meta,
+  batchId?: string,
 ): Promise<UndoOutcome> {
-  const outcome: UndoOutcome = { reverted: [], manual: [] };
+  const outcome: UndoOutcome = { reverted: [], removed: [], manual: [] };
   const created = targets.filter((t) => t.result === "created");
   const deps = await listDependentsOf(
     trx,
     created.map((t) => ({ studentId: t.refs.studentId, ownItemIds: t.refs.profileItemIds })),
   );
-  for (const t of created)
+  for (const t of created) {
+    const reasons = deps.get(t.refs.studentId) ?? [];
+    if (reasons.length === 0 && batchId) {
+      const branch = await trx
+        .selectFrom("students")
+        .select("current_branch_id")
+        .where("id", "=", t.refs.studentId)
+        .executeTakeFirst();
+      const { rows } = await sql<{ ok: boolean }>`
+        select imports_undo_created_student(${t.refs.studentId}::uuid, ${batchId}::uuid) as ok`.execute(trx);
+      if (rows[0]?.ok) {
+        await recordAudit(trx, {
+          organizationId: ctx.organizationId,
+          branchId: branch?.current_branch_id ?? null,
+          actorType: "user",
+          actorUserId: ctx.userId,
+          action: "student.deleted",
+          targetType: "student",
+          targetId: t.refs.studentId,
+          outcome: "success",
+          reason: "import_undo",
+          ipAddress: meta.ip,
+          requestId: meta.requestId,
+        });
+        outcome.removed.push(t.rowId);
+        continue;
+      }
+    }
     outcome.manual.push({
       rowId: t.rowId,
       studentId: t.refs.studentId,
-      reasons: deps.get(t.refs.studentId)?.length ? deps.get(t.refs.studentId)! : ["removal_unavailable"],
+      reasons: reasons.length ? reasons : ["removal_unavailable"],
     });
+  }
   for (const t of targets.filter((x) => x.result === "filled")) {
     const id = t.refs.studentId;
     const s = await trx
