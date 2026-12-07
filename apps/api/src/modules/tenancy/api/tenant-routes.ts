@@ -4,7 +4,13 @@ import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { requireRecentAuth } from "../../identity/index.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { createBranch, listBranches, setBranchStatus, updateBranch } from "../application/branches.ts";
+import {
+  createBranch,
+  listBranches,
+  listTransferTargetBranches,
+  setBranchStatus,
+  updateBranch,
+} from "../application/branches.ts";
 import {
   createUsernameAccount,
   inviteByEmail,
@@ -128,13 +134,17 @@ export function tenancyTenantRoutes(
     });
     r.get("/api/v1/org/modules", async (req) => getModules(deps, ctx(req)));
 
-    r.get("/api/v1/branches", async (req) =>
-      listBranches(
-        deps,
-        ctx(req),
-        z.object({ status: z.enum(["active", "inactive"]).optional() }).parse(req.query),
-      ),
-    );
+    r.get("/api/v1/branches", async (req) => {
+      const q = z
+        .object({
+          status: z.enum(["active", "inactive"]).optional(),
+          // 002 D-36: destination branches for a transfer request (id + name of active branches only).
+          purpose: z.enum(["transfer_target"]).optional(),
+        })
+        .parse(req.query);
+      if (q.purpose === "transfer_target") return listTransferTargetBranches(deps, ctx(req));
+      return listBranches(deps, ctx(req), { status: q.status });
+    });
     r.post("/api/v1/branches", async (req, reply) => {
       const body = z
         .object({ name: Text(200).min(1), address: Text(500).nullish(), phone: Text(30).nullish() })

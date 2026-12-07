@@ -20,7 +20,15 @@ const t = vi.students.transfer;
 const REASONS = Object.keys(t.reasons) as TransferReason[];
 const today = () => new Date().toISOString().slice(0, 10);
 
-type Loaded = { students: StudentListItem[]; branches: BranchOption[]; pending: BranchTransfer[] };
+type Loaded = {
+  students: StudentListItem[];
+  /** Destinations (D-36: active branches of the organization). */
+  branches: BranchOption[];
+  /** Branches of the caller's scope with their status (warning for children left in an inactive branch). */
+  scopeBranches: BranchOption[];
+  pending: BranchTransfer[];
+};
+const childName = (p: BranchTransfer) => p.student?.fullName ?? t.childOtherBranch;
 
 /**
  * Branch transfers (T149 prototype, FR-078 → FR-080, FR-085): warning for children left in an inactive branch,
@@ -46,8 +54,14 @@ export function TransfersScreen() {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([data.search({}), data.listBranches("transfer_target"), data.listTransfers()]).then(
-      ([s, branches, pending]) => alive && setLoaded({ students: s.items, branches, pending }),
+    Promise.all([
+      data.search({}),
+      data.listBranches("transfer_target"),
+      data.listBranches(),
+      data.listTransfers(),
+    ]).then(
+      ([s, branches, scopeBranches, pending]) =>
+        alive && setLoaded({ students: s.items, branches, scopeBranches, pending }),
       (e: unknown) => alive && setLoadError(toApiError(e).message),
     );
     return () => {
@@ -74,7 +88,7 @@ export function TransfersScreen() {
       </Shell>
     );
 
-  const inactiveIds = new Set(loaded.branches.filter((b) => b.status === "inactive").map((b) => b.id));
+  const inactiveIds = new Set(loaded.scopeBranches.filter((b) => b.status === "inactive").map((b) => b.id));
   const stranded = loaded.students.filter((s) => inactiveIds.has(s.branchId) && s.status !== "withdrawn");
   const student = loaded.students.find((s) => s.id === form.studentId);
   const target = loaded.branches.find((b) => b.id === form.toBranchId);
@@ -104,11 +118,11 @@ export function TransfersScreen() {
         effectiveOn: form.effectiveOn,
         reasonCode: form.reasonCode as TransferReason,
       });
+      const msg =
+        r.status === "applied" ? t.sentApplied : r.status === "accepted" ? t.sentScheduled : t.sentPending;
       setNotice(
-        format(r.status === "applied" ? t.sentApplied : t.sentPending, {
-          name: student.fullName,
-          to: target.name,
-        }),
+        format(msg, { name: student.fullName, to: target.name }) +
+          (r.parentRoleReminder ? ` ${format(t.parentRoleReminder, { count: r.parentRoleReminder })}` : ""),
       );
       setConfirming(false);
       setForm({ studentId: "", toBranchId: "", effectiveOn: today(), reasonCode: "" });
@@ -128,7 +142,7 @@ export function TransfersScreen() {
       await data.decideTransfer(deciding.transfer.id, deciding.decision);
       setNotice(
         format(deciding.decision === "accept" ? t.accepted : t.rejected, {
-          name: deciding.transfer.student.fullName,
+          name: childName(deciding.transfer),
           to: deciding.transfer.toBranchName,
         }),
       );
@@ -168,7 +182,11 @@ export function TransfersScreen() {
                   key={p.id}
                   className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card"
                 >
-                  <StudentChip student={p.student} size="sm" />
+                  {p.student ? (
+                    <StudentChip student={p.student} size="sm" />
+                  ) : (
+                    <span className="font-semibold">{t.childOtherBranch}</span>
+                  )}
                   <div className="flex flex-col text-sm">
                     <span className="font-medium">
                       {format(t.fromTo, { from: p.fromBranchName, to: p.toBranchName })}
@@ -180,18 +198,18 @@ export function TransfersScreen() {
                       {format(t.requestedBy, { name: p.requestedByName })}
                     </span>
                   </div>
-                  {canDecide ? (
+                  {(p.canDecide ?? canDecide) ? (
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <Button onClick={() => setDeciding({ transfer: p, decision: "accept" })}>
                         {t.accept}
-                        <span className="sr-only"> {p.student.fullName}</span>
+                        <span className="sr-only"> {childName(p)}</span>
                       </Button>
                       <Button
                         variant="secondary"
                         onClick={() => setDeciding({ transfer: p, decision: "reject" })}
                       >
                         {t.reject}
-                        <span className="sr-only"> {p.student.fullName}</span>
+                        <span className="sr-only"> {childName(p)}</span>
                       </Button>
                     </div>
                   ) : null}
@@ -275,7 +293,7 @@ export function TransfersScreen() {
         open={deciding !== null}
         onOpenChange={(o) => (o ? undefined : setDeciding(null))}
         title={format(deciding?.decision === "reject" ? t.rejectTitle : t.acceptTitle, {
-          name: deciding?.transfer.student.fullName ?? "",
+          name: deciding ? childName(deciding.transfer) : "",
         })}
         description={format(deciding?.decision === "reject" ? t.rejectBody : t.acceptBody, {
           to: deciding?.transfer.toBranchName ?? "",

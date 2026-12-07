@@ -14,7 +14,7 @@ import {
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
-import { profileRoutes, recordsRoutes, studentsRoutes } from "./modules/students/index.ts";
+import { profileRoutes, recordsRoutes, studentsRoutes, transferRoutes } from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -41,6 +41,8 @@ export const ROUTE_RESOURCES_002 = [
   "document",
   "profile_item",
   "prior_assessment",
+  // US10 (Lane A2)
+  "transfer",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -67,6 +69,7 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/imports",
   "/api/v1/import-mapping-templates",
   "/api/v1/transfers",
+  "/api/v1/branch-transfers",
   "/api/v1/documents",
   "/api/v1/student-documents",
   "/api/v1/shared-recommendations",
@@ -170,6 +173,7 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     studentsRoutes(r, deps, res); // US1 (Lane A, T052)
     recordsRoutes(r, deps, res); // US4 (Lane C)
     profileRoutes(r, deps, res); // US5/US8 (Lane C)
+    transferRoutes(r, deps, res); // US10 (Lane A2, T148)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
   });

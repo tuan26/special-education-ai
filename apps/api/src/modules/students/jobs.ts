@@ -1,5 +1,6 @@
 import { sql } from "kysely";
 import { z } from "zod";
+import { recordAudit } from "../audit/index.ts";
 import { enqueueSystemTenantJob, registerJob, type JobKeyRing, type JobQueue } from "../platform/index.ts";
 
 /**
@@ -13,6 +14,12 @@ import { enqueueSystemTenantJob, registerJob, type JobKeyRing, type JobQueue } f
  */
 export const PURGE_DRAFTS_JOB = "students.purge_drafts";
 export const PURGE_DRAFTS_DAILY_JOB = "students.purge_drafts_daily";
+/**
+ * US10 (T147, FR-078/FR-079): daily PLATFORM job — pending transfers older than 14 days expire, accepted transfers
+ * whose effective date has come are applied (`students_platform_transfers_daily()`, migration 0026). Each handled
+ * transfer is audited (system actor; IDs / statuses only).
+ */
+export const TRANSFERS_DAILY_JOB = "students.transfers_daily";
 
 export function registerStudentsJobs(): void {
   registerJob({
@@ -31,6 +38,42 @@ export function registerStudentsJobs(): void {
     payload: z.object({}).strict(),
     async handler(ctx) {
       await sql`select students_platform_purge_drafts()`.execute(ctx.trx);
+    },
+  });
+  registerJob({
+    name: TRANSFERS_DAILY_JOB,
+    tenantScoped: false,
+    systemActors: ["scheduler"],
+    payload: z.object({}).strict(),
+    async handler(ctx) {
+      const { rows } = await sql<{
+        organization_id: string;
+        transfer_id: string;
+        student_id: string;
+        outcome: string;
+        parent_role_missing: number;
+      }>`select organization_id, transfer_id, student_id, outcome, parent_role_missing
+         from students_platform_transfers_daily()`.execute(ctx.trx);
+      // Audit rows belong to the transfer's organization: the transaction-local tenant context is narrowed to that
+      // organization for the audit insert only (audit_append checks it), then cleared again.
+      for (const r of rows) {
+        await sql`select set_config('app.org_id', ${r.organization_id}, true)`.execute(ctx.trx);
+        await recordAudit(ctx.trx, {
+          organizationId: r.organization_id,
+          actorType: "system",
+          action:
+            r.outcome === "applied"
+              ? "transfer.applied"
+              : r.outcome === "expired"
+                ? "transfer.expired"
+                : "transfer.cancelled",
+          targetType: "student",
+          targetId: r.student_id,
+          outcome: "success",
+          after: { transferId: r.transfer_id, status: r.outcome, count: r.parent_role_missing },
+        });
+        await sql`select set_config('app.org_id', '', true)`.execute(ctx.trx);
+      }
     },
   });
 }
