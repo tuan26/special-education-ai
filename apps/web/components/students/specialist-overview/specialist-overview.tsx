@@ -13,6 +13,10 @@ import { format, vi } from "@/messages/vi";
 import { SourceBadge } from "../source-badge";
 import { StatusBadge } from "../status-badge";
 
+/** Vietnamese label of an external record type code (never the raw code on screen). */
+const recordTypeLabel = (code: string) =>
+  (vi.students.records.external.recordTypes as Record<string, string>)[code] ?? code;
+
 const t = vi.students.specialist;
 const STATE_TONE: Record<DataState, "success" | "neutral" | "warning" | "info"> = {
   has_data: "success",
@@ -61,7 +65,7 @@ export function SpecialistOverviewView({
     ...data.externalAssessments.map((e) => ({
       id: e.id,
       date: e.examinedOn,
-      kind: e.recordType,
+      kind: recordTypeLabel(e.recordType),
       who: e.facilityName,
       detail: null,
       status: e.verificationStatus,

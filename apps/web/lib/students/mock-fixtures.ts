@@ -410,14 +410,14 @@ export const MOCK_EXTERNAL: Record<number, ExternalAssessmentMeta[]> = {
   1: [
     {
       id: id(7001),
-      recordType: "Khám phát triển",
+      recordType: "developmental_assessment",
       facilityName: "Phòng khám Nhi Mặt Trời (GIẢ LẬP)",
       examinedOn: "2026-04-03",
       verificationStatus: "verified",
     },
     {
       id: id(7002),
-      recordType: "Đánh giá ngôn ngữ",
+      recordType: "specialty_assessment",
       facilityName: "Trung tâm Ngôn ngữ Sao Mai (GIẢ LẬP)",
       examinedOn: "2026-10-21",
       verificationStatus: "unverified",
