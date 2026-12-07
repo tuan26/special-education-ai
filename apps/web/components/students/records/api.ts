@@ -14,6 +14,8 @@ import {
   StudentDocument,
   TimelinePage,
   UploadDocumentsResponse,
+  ExternalAssessmentMeta,
+  type CreateExternalAssessmentRequest,
   type CreatePriorAssessmentRequest,
   type CreateProfileItemRequest,
   type OpenSensitiveAccessRequest,
@@ -48,6 +50,9 @@ export const recordsApi = {
   // External assessments + access with reason (§5)
   listExternal: (sid: string) =>
     api.get(`/students/${sid}/external-assessments`, { schema: ExternalAssessmentList }),
+  /** Created "Chờ xác minh" (FR-033b); needs consent M2 and S3M (server). */
+  createExternal: (sid: string, body: z.input<typeof CreateExternalAssessmentRequest>) =>
+    api.post(`/students/${sid}/external-assessments`, { body, schema: ExternalAssessmentMeta }),
   getExternal: (id: string) => api.get(`/external-assessments/${id}`, { schema: ExternalAssessmentDetail }),
   verifyExternal: (id: string) =>
     api.post(`/external-assessments/${id}/verify`, { body: { documentType: "original" } }),
