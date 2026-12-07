@@ -42,8 +42,7 @@ async function apiFromPage(page: Page, method: string, url: string, body?: unkno
     { method, url, body },
   );
 }
-const staffName = (email: string) =>
-  psql(`SELECT display_name FROM users WHERE email = '${email}'`)[0]!;
+const staffName = (email: string) => psql(`SELECT display_name FROM users WHERE email = '${email}'`)[0]!;
 
 test("1. manager creates the child with a guardian (3 steps)", async ({ browser }) => {
   const page = await open(browser, "manager");
@@ -62,7 +61,10 @@ test("1. manager creates the child with a guardian (3 steps)", async ({ browser 
   await expect(page.getByText("Bước 3/3")).toBeVisible();
   await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
   await expect(page.getByText(/Đã tạo hồ sơ .* \(mã /)).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("link", { name: "Mở hồ sơ" }).or(page.getByRole("button", { name: "Mở hồ sơ" })).click();
+  await page
+    .getByRole("link", { name: "Mở hồ sơ" })
+    .or(page.getByRole("button", { name: "Mở hồ sơ" }))
+    .click();
   await page.waitForURL(/\/hoc-sinh\/[0-9a-f-]{36}/);
   childId = page.url().match(/hoc-sinh\/([0-9a-f-]{36})/)![1]!;
   await expect(page.getByText("Đang tiếp nhận").first()).toBeVisible();
@@ -119,7 +121,9 @@ test("3. manager assigns the lead teacher and the lead specialist", async ({ bro
     await page.getByLabel("Vai trò phụ trách").selectOption({ label: role });
     const person = page.getByRole("combobox", { name: "Người phụ trách", exact: true });
     const name = staffName(email);
-    const option = person.locator("option").filter({ hasText: new RegExp(`^${name.replace(/[()]/g, "\\$&")} —`) });
+    const option = person
+      .locator("option")
+      .filter({ hasText: new RegExp(`^${name.replace(/[()]/g, "\\$&")} —`) });
     await expect(option).toHaveCount(1);
     await person.selectOption({ label: (await option.textContent())!.trim() });
     await page.getByRole("button", { name: "Phân công", exact: true }).click();
@@ -133,7 +137,12 @@ test("3. manager assigns the lead teacher and the lead specialist", async ({ bro
 test("4. teacher reaches the child card in ≤ 2 taps and adds an interest", async ({ browser }) => {
   const page = await open(browser, "teacher");
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Điều hướng chính" }).locator("visible=true").getByRole("link", { name: /Học sinh/ }).first().click(); // tap 1
+  await page
+    .getByRole("navigation", { name: "Điều hướng chính" })
+    .locator("visible=true")
+    .getByRole("link", { name: /Học sinh/ })
+    .first()
+    .click(); // tap 1
   await page.getByRole("link", { name: new RegExp(CHILD.replace(/[()]/g, "\\$&")) }).click(); // tap 2
   await expect(page.getByRole("region", { name: /Lưu ý an toàn/ })).toBeVisible();
   await expect(page.getByText("Người phụ trách")).toBeVisible();
@@ -218,7 +227,9 @@ test("7. the timeline tells the story without content", async ({ browser }) => {
   const page = await open(browser, "manager");
   await page.goto(`/hoc-sinh/${childId}?tab=lich-su`);
   const main = page.locator("main");
-  await expect(main.getByText(/Tạo hồ sơ|Bắt đầu tiếp nhận|hồ sơ được tạo/i).first()).toBeVisible({ timeout: 15_000 });
+  await expect(main.getByText(/Tạo hồ sơ|Bắt đầu tiếp nhận|hồ sơ được tạo/i).first()).toBeVisible({
+    timeout: 15_000,
+  });
   const text = await main.innerText();
   expect(text).not.toContain("Kết quả chép nguyên văn E2E");
   expect(text).not.toMatch(/\b(S[0-3]|M[1-5]|N[1-6])\b/);

@@ -22,11 +22,27 @@ export const stateFile = (user: SeedUser) => join(HERE, `.auth-002-${user}.json`
 
 /** Read-only lookup in the throwaway E2E database (sea-e2e-pg) to pick synthetic records for a scenario. */
 export function psql(sql: string): string[] {
-  const state = JSON.parse(readFileSync(join(HERE, ".state.json"), "utf8")) as { env: Record<string, string> };
+  const state = JSON.parse(readFileSync(join(HERE, ".state.json"), "utf8")) as {
+    env: Record<string, string>;
+  };
   return execFileSync(
     "docker",
-    ["exec", "-e", `PGPASSWORD=${state.env.POSTGRES_SUPERUSER_PASSWORD}`, "sea-e2e-pg", "psql", "-U", "postgres",
-      "-d", "sea", "-At", "-F", "|", "-c", sql],
+    [
+      "exec",
+      "-e",
+      `PGPASSWORD=${state.env.POSTGRES_SUPERUSER_PASSWORD}`,
+      "sea-e2e-pg",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "sea",
+      "-At",
+      "-F",
+      "|",
+      "-c",
+      sql,
+    ],
     { stdio: "pipe" },
   )
     .toString()
@@ -40,7 +56,11 @@ export function pickChildren() {
   const base = `FROM students s JOIN branches b ON b.id = s.current_branch_id
     JOIN student_assignments a ON a.student_id = s.id AND a.ends_on IS NULL
     JOIN memberships m ON m.id = a.membership_id JOIN users u ON u.id = m.user_id
-    WHERE b.name = 'Cơ sở Hoàn Kiếm'`;
+    WHERE b.name = 'Cơ sở Hoàn Kiếm' AND s.full_name NOT LIKE '%E2E%'
+      AND EXISTS (SELECT 1 FROM consent_records r JOIN consent_record_items i ON i.record_id = r.id
+        WHERE r.student_id = s.id AND i.purpose_code = 'M1_EDUCATION_RECORD' AND i.decision = 'granted')
+      AND NOT EXISTS (SELECT 1 FROM consent_records r JOIN consent_record_items i ON i.record_id = r.id
+        WHERE r.student_id = s.id AND i.purpose_code = 'M1_EDUCATION_RECORD' AND i.decision = 'withdrawn')`;
   const teacherChild = psql(
     `SELECT s.id ${base} AND u.email = '${SEED_USERS.teacher}' AND a.care_role = 'lead_teacher' ORDER BY s.full_name LIMIT 1`,
   )[0]!;

@@ -21,9 +21,9 @@ BEGIN
       sid := gen_random_uuid();
       nm := 'Trẻ Hiệu Năng ' || b.n || '-' || i || ' (GIẢ LẬP)';
       INSERT INTO students (id, organization_id, student_code, full_name, name_search, birth_month,
-        current_branch_id, enrollment_status, pseudonym_label, is_synthetic, created_by)
+        current_branch_id, enrollment_status, is_synthetic, created_by)
       VALUES (sid, org, 'PF' || b.n || lpad(i::text, 4, '0'), nm, lower(unaccent_free(nm)),
-        date '2019-01-01' + ((i * 37) % 2000), b.id, 'active', upper(substr(md5(sid::text), 1, 10)), true, owner_id);
+        date_trunc('month', date '2019-01-01' + ((i * 37) % 2000))::date, b.id, 'active', true, owner_id);
       INSERT INTO student_details (student_id, organization_id, date_of_birth, dob_precision, gender, updated_by)
       VALUES (sid, org, date '2019-01-01' + ((i * 37) % 2000), 'day', 'unspecified', owner_id);
       INSERT INTO enrollments (id, organization_id, student_id, branch_id, status, starts_on, created_by)
@@ -42,9 +42,25 @@ SELECT count(*) AS total FROM students s JOIN organizations o ON o.id = s.organi
       'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydAAAAAAAAAAAAAAAAAEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYYD') $f$;`;
   const out = execFileSync(
     "docker",
-    ["exec", "-i", "-e", `PGPASSWORD=${env.POSTGRES_SUPERUSER_PASSWORD}`, "sea-e2e-pg", "psql", "-U", "postgres",
-      "-d", "sea", "-v", "ON_ERROR_STOP=1", "-At"],
-    { input: fn + sql.replace(/unaccent_free\(/g, "pg_temp.unaccent_free("), stdio: ["pipe", "pipe", "pipe"] },
+    [
+      "exec",
+      "-i",
+      "-e",
+      `PGPASSWORD=${env.POSTGRES_SUPERUSER_PASSWORD}`,
+      "sea-e2e-pg",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "sea",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At",
+    ],
+    {
+      input: fn + sql.replace(/unaccent_free\(/g, "pg_temp.unaccent_free("),
+      stdio: ["pipe", "pipe", "pipe"],
+    },
   ).toString();
   const total = Number(out.trim().split("\n").pop());
   if (total < 1400) throw new Error(`perf seed: only ${total} children`);

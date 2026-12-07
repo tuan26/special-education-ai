@@ -17,17 +17,24 @@ const around = (text: string, re: RegExp) => {
 async function check(page: Page, screen: string, opts: { dialog?: boolean } = {}) {
   await page.waitForLoadState("networkidle");
   // An open modal hides the page (aria-hidden), so the dialog is checked instead of the page heading.
-  const scope = opts.dialog ? page.getByRole("dialog").or(page.getByRole("alertdialog")) : page.locator("main");
+  const scope = opts.dialog
+    ? page.getByRole("dialog").or(page.getByRole("alertdialog"))
+    : page.locator("main");
   if (opts.dialog) await expect(scope).toBeVisible();
   else await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   const violations = axe.violations.map(
-    (v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target.join(" ")} — ${v.nodes[0]?.failureSummary?.split("\n")[1]?.trim() ?? ""}`,
+    (v) =>
+      `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target.join(" ")} — ${v.nodes[0]?.failureSummary?.split("\n")[1]?.trim() ?? ""}`,
   );
   expect.soft(violations, `axe ${screen}`).toEqual([]);
   const text = await scope.first().innerText();
+  // A screen that only shows its error state is not "checked": fail loudly instead.
+  expect
+    .soft(text.includes("Đã có lỗi xảy ra") ? text.slice(0, 120) : null, `error state on ${screen}`)
+    .toBeNull();
   expect.soft(around(text, INTERNAL_CODE), `internal code on ${screen}`).toBeNull();
   expect.soft(around(text, RAW_STATE), `raw state on ${screen}`).toBeNull();
 }
@@ -37,7 +44,9 @@ const TABS = ["tong-quan", "nguoi-giam-ho", "ho-so-kham", "danh-gia", "diem-manh
 
 test.describe("owner", () => {
   as("owner");
-  test("list, create, detail tabs, assignment, transfers, import, data requests, exports", async ({ page }) => {
+  test("list, create, detail tabs, assignment, transfers, import, data requests, exports", async ({
+    page,
+  }) => {
     const { specialistChild } = pickChildren();
     await page.goto("/hoc-sinh");
     await check(page, "danh sách (chủ TT)");
