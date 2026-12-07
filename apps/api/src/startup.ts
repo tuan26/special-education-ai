@@ -13,7 +13,7 @@ import {
 } from "./modules/platform/index.ts";
 import { registerConsentJobs } from "./modules/consent/index.ts";
 import { registerImportJobs } from "./modules/imports/index.ts";
-import { registerStudentsModule } from "./modules/students/index.ts";
+import { registerStudentExporters, registerStudentsModule } from "./modules/students/index.ts";
 
 /**
  * Feature 002 startup wiring shared by the API and the worker entry points (implementation-status "Việc nối còn
@@ -55,6 +55,7 @@ export function registerFeature002(deps: {
     now: deps.now,
   });
   registerBundleJobs({ storage: deps.storage, now: deps.now });
+  registerStudentExporters({ storage: deps.storage, now: deps.now }); // US11 (Lane E)
   registerConsentJobs(); // US3 T078: consent.dsr_due_reminders
   // US7 T132: import_source file purpose + imports.inspect/validate/apply/undo/purge.
   registerImportJobs({

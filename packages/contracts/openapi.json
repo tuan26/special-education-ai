@@ -81,7 +81,8 @@
           "source_changed",
           "source_not_verified",
           "document_in_use",
-          "has_dependent_data"
+          "has_dependent_data",
+          "self_verification"
         ]
       },
       "HealthResponse": {
@@ -4697,6 +4698,425 @@
           "required": ["id", "name"],
           "additionalProperties": false
         }
+      },
+      "RestrictRelationshipRequest": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": ["court_order", "guardian_request", "safety_concern", "other"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["reasonCode"],
+        "additionalProperties": false
+      },
+      "EndRelationshipRequest": {
+        "type": "object",
+        "properties": {
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": ["guardianship_changed", "guardian_request", "recorded_by_mistake", "other"]
+          }
+        },
+        "required": ["endsOn", "reasonCode"],
+        "additionalProperties": false
+      },
+      "UpdateRelationshipRequest": {
+        "type": "object",
+        "properties": {
+          "relationType": {
+            "type": "string",
+            "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
+          },
+          "hasConsentAuthority": {
+            "type": "boolean"
+          },
+          "mayBeContacted": {
+            "type": "boolean"
+          },
+          "isPrimaryContact": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["version"],
+        "additionalProperties": false
+      },
+      "RelationshipStateResponse": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "restricted", "ended"]
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": ["unverified", "verified"]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "affectedLinks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["relationshipId", "status", "verificationStatus", "version", "affectedLinks"],
+        "additionalProperties": false
+      },
+      "CreateGuardianLinkRequest": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["membershipId"],
+        "additionalProperties": false
+      },
+      "VerifyGuardianLinkRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "default": "V1_IN_PERSON_ORIGINALS",
+            "type": "string",
+            "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
+          },
+          "evidenceTypes": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": ["method", "evidenceTypes"],
+        "additionalProperties": false
+      },
+      "RejectGuardianLinkRequest": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": ["identity_not_confirmed", "not_this_guardian", "duplicate_request", "other"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": ["reasonCode"],
+        "additionalProperties": false
+      },
+      "RevokeGuardianLinkRequest": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": ["guardian_request", "account_deactivated", "manual"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": ["reasonCode"],
+        "additionalProperties": false
+      },
+      "GuardianLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "verified", "rejected", "revoked"]
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "revokeReasonCode": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": ["id", "relationshipId", "membershipId", "accountName", "status", "createdAt"],
+        "additionalProperties": false
+      },
+      "LinkableParentsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "membershipId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                }
+              },
+              "required": ["membershipId", "displayName"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "MyChildrenResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "preferredName": {
+                  "type": "string"
+                },
+                "branchName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["intake", "active", "paused"]
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "displayName": {
+                        "type": "string"
+                      },
+                      "careRole": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["displayName", "careRole"],
+                    "additionalProperties": false
+                  }
+                },
+                "consentStates": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
+                  }
+                },
+                "isSynthetic": {
+                  "type": "boolean"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
+                }
+              },
+              "required": [
+                "studentId",
+                "displayName",
+                "branchName",
+                "status",
+                "assignees",
+                "consentStates",
+                "isSynthetic",
+                "level"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pendingLinks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["items", "pendingLinks"],
+        "additionalProperties": false
+      },
+      "AccessLogPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "actorName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "actorType": {
+                  "type": "string",
+                  "enum": ["user", "system", "platform_admin"]
+                },
+                "action": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": ["success", "denied", "failure"]
+                },
+                "section": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "branchName": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": ["id", "occurredAt", "actorName", "actorType", "action", "outcome", "branchName"],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "ExportRequest": {
+        "type": "object",
+        "properties": {
+          "exportKey": {
+            "type": "string",
+            "enum": [
+              "org_admin",
+              "audit_events",
+              "students.list",
+              "students.guardians",
+              "students.enrollments",
+              "students.assignments",
+              "students.consents",
+              "students.profile",
+              "students.pseudonymized"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": ["csv", "xlsx"]
+          }
+        },
+        "required": ["exportKey", "format"],
+        "additionalProperties": false
+      },
+      "FullExportRequest": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": ["guardian_access_request", "school_transfer", "other_legal_basis"]
+          },
+          "dataRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["reasonCode"],
+        "additionalProperties": false
+      },
+      "FullExportCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["queued"]
+          },
+          "includesS3": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "status", "includesS3"],
+        "additionalProperties": false
       },
       "PurposeCode": {
         "type": "string",

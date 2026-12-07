@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { ExportRequest } from "@sea/contracts";
 import { z } from "zod";
 import { queryAuditEvents } from "./modules/audit/index.ts";
 import { requireRecentAuth } from "./modules/identity/index.ts";
@@ -14,7 +15,15 @@ import {
 } from "./modules/platform/index.ts";
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
-import { profileRoutes, recordsRoutes, studentsRoutes, transferRoutes } from "./modules/students/index.ts";
+import {
+  studentExportRoutes,
+  accessLogRoutes,
+  guardianLinksRoutes,
+  profileRoutes,
+  recordsRoutes,
+  studentsRoutes,
+  transferRoutes,
+} from "./modules/students/index.ts";
 import { tenancyTenantRoutes } from "./modules/tenancy/index.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
 
@@ -43,6 +52,8 @@ export const ROUTE_RESOURCES_002 = [
   "prior_assessment",
   // US10 (Lane A2)
   "transfer",
+  // US6 / US11 (Lane E)
+  "guardian_link",
 ] as const;
 export type RouteResource002 = (typeof ROUTE_RESOURCES_002)[number];
 const res = (resource: RouteResource002) => ({ config: { resource } });
@@ -74,6 +85,9 @@ export const ROUTE_PREFIXES_002 = [
   "/api/v1/student-documents",
   "/api/v1/shared-recommendations",
   "/api/v1/prior-assessments",
+  // US6 (Lane E)
+  "/api/v1/guardian-account-links",
+  "/api/v1/me/children",
 ] as const;
 export const isRoute002 = (url: string) =>
   ROUTE_PREFIXES_002.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
@@ -149,9 +163,8 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     r.get("/api/v1/exports", async (req) => listOwnExports(deps, ctx(req)));
     r.post("/api/v1/exports", async (req, reply) => {
       requireRecentAuth(req.auth!, deps.clock.now());
-      const body = z
-        .object({ exportKey: z.enum(["org_admin", "audit_events"]), format: z.enum(["csv", "xlsx"]) })
-        .parse(req.body);
+      // 001 keys + 002 `students.*` keys (US11, contracts ExportRequest).
+      const body = ExportRequest.parse(req.body);
       return reply.code(201).send(await requestExport(deps, ctx(req), body, meta(req)));
     });
     r.get("/api/v1/exports/:id", res("export"), async (req) =>
@@ -176,5 +189,8 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     transferRoutes(r, deps, res); // US10 (Lane A2, T148)
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
+    guardianLinksRoutes(r, deps, res); // US6 (Lane E, T118)
+    accessLogRoutes(r, deps, res); // US9 (Lane E, T144)
+    studentExportRoutes(r, deps, res); // US11 (Lane E, T155)
   });
 }

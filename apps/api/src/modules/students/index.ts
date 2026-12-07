@@ -51,6 +51,22 @@ export { studentsRoutes } from "./api/students-routes.ts";
 // US4/US5/US8 (Lane C): records, documents, timeline routes.
 export { recordsRoutes } from "./api/records-routes.ts";
 export { profileRoutes } from "./api/profile-routes.ts";
+// US11 (Lane E): exporters (lists, pseudonymized, full bundle of one child) and the full-export route.
+export { registerStudentExporters } from "./export/register.ts";
+export { studentExportRoutes } from "./export/export-routes.ts";
+export { FULL_BUNDLE_KEY } from "./export/bundle.ts";
+export { pseudonymize, PSEUDONYMIZED_NOTE, type PseudoInput } from "./export/pseudonymized.ts";
+// US9 (Lane E): per-child access history.
+export { accessLogRoutes } from "./access/access-log-routes.ts";
+export { getStudentAccessLog } from "./access/access-log.ts";
+// US6 (Lane E): parent account links, relationship lifecycle, information recipients (FR-013a), "Con của tôi".
+export { guardianLinksRoutes } from "./guardians/links-routes.ts";
+export {
+  getMyChildren,
+  listInfoRecipients,
+  listVerifiedChildrenOfCurrentParent,
+  type InfoRecipient,
+} from "./guardians/links-recipients.ts";
 // Data contracts for later features (T109, internal-interfaces §2): run as the caller, no new permission.
 export {
   getAiMinimalView,

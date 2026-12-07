@@ -24,6 +24,21 @@ import {
   UpdateDevelopmentDomainRequest,
 } from "./profile.ts";
 import {
+  CreateGuardianLinkRequest,
+  EndRelationshipRequest,
+  GuardianLink,
+  LinkableParentsResponse,
+  MyChildrenResponse,
+  RejectGuardianLinkRequest,
+  RelationshipStateResponse,
+  RestrictRelationshipRequest,
+  RevokeGuardianLinkRequest,
+  UpdateRelationshipRequest,
+  VerifyGuardianLinkRequest,
+} from "./guardians.ts";
+import { AccessLogPage } from "./access-log.ts";
+import { ExportRequest, FullExportCreated, FullExportRequest } from "./exports.ts";
+import {
   CreateStudentRequest,
   GuardianLookupResponse,
   GuardianRelationship,
@@ -52,6 +67,9 @@ export * from "./teacher-card.ts";
 export * from "./records.ts";
 export * from "./profile.ts";
 export * from "./transfers.ts";
+export * from "./guardians.ts";
+export * from "./access-log.ts";
+export * from "./exports.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -100,4 +118,20 @@ export const studentsComponents: Record<string, z.ZodType> = {
   BranchTransfer,
   BranchTransferList,
   TransferTargetBranchList,
+  // US6 / US9 / US11 (Lane E)
+  RestrictRelationshipRequest,
+  EndRelationshipRequest,
+  UpdateRelationshipRequest,
+  RelationshipStateResponse,
+  CreateGuardianLinkRequest,
+  VerifyGuardianLinkRequest,
+  RejectGuardianLinkRequest,
+  RevokeGuardianLinkRequest,
+  GuardianLink,
+  LinkableParentsResponse,
+  MyChildrenResponse,
+  AccessLogPage,
+  ExportRequest,
+  FullExportRequest,
+  FullExportCreated,
 };

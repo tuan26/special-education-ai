@@ -14,6 +14,7 @@ import { useStudentData } from "@/lib/students/use-student-data";
 import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
 import { CompletenessMeter } from "./completeness-meter";
+import { FullExportButton } from "./export-dialog";
 import { GuardiansTab } from "./guardians/guardians-tab";
 import { PrototypeNotice } from "./prototype-notice";
 import { RecordsTab } from "./records/records-tab";
@@ -73,6 +74,8 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <StatusBadge kind="enrollment" value={s.status} />
           {manager ? <span className="text-sm text-ink-muted">{s.branchName}</span> : null}
+          {/* Lane E (T156): full bundle of this child (owner / branch manager, re-auth). */}
+          {data.kind === "http" ? <FullExportButton studentId={s.id} /> : null}
           {canAssign ? (
             <Button asChild variant="secondary">
               <Link href={`/hoc-sinh/${s.id}/phan-cong`}>

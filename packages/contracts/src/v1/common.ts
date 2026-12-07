@@ -58,6 +58,8 @@ export const ErrorCode = z.enum([
   "document_in_use",
   // 002 US1 (Lane A2, D-35): delete-mistaken refused because the child already has data (FR-064).
   "has_dependent_data",
+  // 002 US6 (Lane E): the account holder cannot verify their own parent link (FR-027).
+  "self_verification",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

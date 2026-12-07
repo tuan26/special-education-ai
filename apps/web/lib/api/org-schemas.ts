@@ -116,8 +116,9 @@ export const AuditPage = z.object({ items: z.array(AuditEvent), nextCursor: z.st
 
 export const ExportJob = z.object({
   id: z.string(),
-  exportKey: z.enum(["org_admin", "audit_events"]),
-  format: z.enum(["csv", "xlsx"]),
+  // 002 adds student list keys and the per-child bundle (format "zip"); unknown keys must not break the list.
+  exportKey: z.string(),
+  format: z.string(),
   status: z.enum(["queued", "running", "ready", "failed", "expired"]),
   createdAt: z.string(),
   expiresAt: z.string().nullable(),
