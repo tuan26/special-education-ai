@@ -106,6 +106,13 @@ export function AccessLogSection({ studentId }: { studentId: string }) {
   );
 }
 
+/** FR-081a: words instead of internal codes ("student_level:S2" → role may not see this level). */
+export const sectionLabel = (code: string) => t.sections[code] ?? code;
+export function reasonLabel(code: string): string {
+  if (code.startsWith("student_level:")) return t.reasons.level_denied!;
+  return t.reasons[code] ?? code;
+}
+
 /** Pure list (unit-tested). */
 export function AccessLogList({ items }: { items: AccessLogEntry[] }) {
   if (!items.length) return <EmptyState icon={History} title={t.empty} />;
@@ -124,8 +131,8 @@ export function AccessLogList({ items }: { items: AccessLogEntry[] }) {
             <span>{formatDateTime(e.occurredAt)}</span>
             <span>{actorLabel(e)}</span>
             {e.branchName ? <span>{format(t.branch, { name: e.branchName })}</span> : null}
-            {e.section ? <span>{format(t.section, { name: e.section })}</span> : null}
-            {e.reason ? <span>{format(t.reason, { code: e.reason })}</span> : null}
+            {e.section ? <span>{format(t.section, { name: sectionLabel(e.section) })}</span> : null}
+            {e.reason ? <span>{format(t.reason, { code: reasonLabel(e.reason) })}</span> : null}
           </div>
         </li>
       ))}

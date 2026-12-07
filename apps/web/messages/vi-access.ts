@@ -108,6 +108,32 @@ export const viAccess = {
     branch: "Chi nhánh lúc đó: {name}",
     section: "Mục: {name}",
     reason: "Lý do: {code}",
+    /** FR-081a: known section / reason codes are shown in words; an unknown code falls back to itself. */
+    sections: {
+      basic: "Thông tin cơ bản",
+      development: "Đánh giá phát triển",
+      documents: "Tài liệu",
+      external_records: "Hồ sơ khám",
+      guardians: "Người giám hộ",
+      my_child: "Con của tôi",
+      profile: "Hồ sơ",
+      profile_items: "Điểm mạnh và nhu cầu hỗ trợ",
+      shared_recommendations: "Khuyến nghị đã chia sẻ",
+      specialist_overview: "Góc nhìn chuyên gia",
+      teacher_card: "Tổng quan trẻ",
+    } as Record<string, string>,
+    reasons: {
+      level_denied: "Vai trò không được xem mức thông tin này",
+      consent_withdrawn: "Gia đình đã rút đồng ý",
+      self_verification: "Người tạo hồ sơ không tự xác minh được",
+      relationship_changed: "Quan hệ giám hộ đã thay đổi",
+      import_undo: "Hoàn tác lô nhập",
+      verify_record: "Xác minh hồ sơ",
+      data_request: "Xử lý yêu cầu dữ liệu",
+      complaint_or_safety: "Khiếu nại hoặc an toàn của trẻ",
+      coordination_no_specialist: "Điều phối khi chưa có chuyên gia",
+      full_export: "Xuất trọn bộ hồ sơ",
+    } as Record<string, string>,
     outcome: { success: "Thành công", denied: "Bị từ chối", failure: "Lỗi" },
     action: {
       "student.viewed": "Xem hồ sơ",
@@ -131,7 +157,7 @@ export const viAccess = {
   exports: {
     open: "Xuất danh sách",
     title: "Xuất dữ liệu học sinh",
-    body: "Tệp chỉ người yêu cầu tải được và được giữ 24 giờ. Danh sách không bao giờ chứa thông tin nhạy cảm (S3).",
+    body: "Tệp chỉ người yêu cầu tải được và được giữ 24 giờ. Danh sách không bao giờ chứa thông tin nhạy cảm (hồ sơ khám).",
     dataset: "Loại dữ liệu",
     format: "Định dạng",
     xlsx: "Excel (.xlsx)",
@@ -156,7 +182,7 @@ export const viAccess = {
     fullBody:
       "Gói gồm dữ liệu JSON, các bảng CSV, bản tóm tắt PDF và tệp gốc đã kiểm tra an toàn. Cần nhập lại mật khẩu (và mã xác thực hai lớp).",
     fullS3:
-      'Thông tin nhạy cảm (S3) chỉ có trong gói khi bạn đang mở "xem có lý do" với lý do "Xuất trọn bộ hồ sơ".',
+      'Thông tin nhạy cảm (hồ sơ khám) chỉ có trong gói khi bạn đang mở "xem có lý do" với lý do "Xuất trọn bộ hồ sơ".',
     fullReason: "Lý do xuất",
     fullReasonCode: {
       guardian_access_request: "Người giám hộ yêu cầu bản sao hồ sơ",
@@ -164,6 +190,6 @@ export const viAccess = {
       other_legal_basis: "Cơ sở hợp pháp khác",
     },
     fullRequested: 'Đã gửi yêu cầu xuất trọn bộ. Tải gói ở "Cài đặt › Xuất dữ liệu" trong 24 giờ.',
-    fullRequestedS3: "Gói này có thông tin nhạy cảm (S3). Chỉ chia sẻ với người có quyền nhận.",
+    fullRequestedS3: "Gói này có thông tin nhạy cảm (hồ sơ khám). Chỉ chia sẻ với người có quyền nhận.",
   },
 } as const;

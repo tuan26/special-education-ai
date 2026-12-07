@@ -9,7 +9,8 @@ const PORT = Number(process.env.E2E_PORT ?? 3100);
 export default defineConfig({
   testDir: "tests/e2e",
   // Full-stack specs run with playwright.full.config.ts.
-  testIgnore: [/full-.*\.spec\.ts/, /screenshots\//],
+  // a11y-students.spec.ts needs the real seeded stack (playwright.full-002.config.ts).
+  testIgnore: [/full-.*\.spec\.ts/, /screenshots\//, /a11y-students\.spec\.ts/],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

@@ -8,6 +8,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: /full-.*\.spec\.ts/,
+  // full-002-* needs the synthetic seed and per-role sign-in (playwright.full-002.config.ts).
+  testIgnore: /full-002-.*\.spec\.ts/,
   fullyParallel: false,
   workers: 1,
   retries: 0,
