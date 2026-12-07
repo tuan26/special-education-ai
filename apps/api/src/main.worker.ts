@@ -20,6 +20,7 @@ import {
   registeredJobNames,
   runJob,
   SCAN_JOB,
+  EXPORT_CLEANUP_JOB,
 } from "./modules/platform/index.ts";
 import { createLogger } from "./shared/logger.ts";
 import { enqueueDueDsrRemindersForAllOrgs } from "./modules/consent/index.ts";
@@ -85,6 +86,8 @@ schedule("audit.verify_chain", "day");
 schedule("ops.error_alert", "hour");
 // 002 T050 / FR-082a: expired server drafts of every organization (platform job, migration 0022).
 schedule(PURGE_DRAFTS_DAILY_JOB, "day");
+// D-35: expired export files (001 + 002) are deleted from storage and marked expired (platform job, migration 0026).
+schedule(EXPORT_CLEANUP_JOB, "day");
 // 002 T078 / FR-018a: data-request due reminders, per organization with due requests (migration 0023, IDs only).
 const dsrReminders = () =>
   void enqueueDueDsrRemindersForAllOrgs(db, queue, ring, new Date().toISOString().slice(0, 10)).catch((err) =>

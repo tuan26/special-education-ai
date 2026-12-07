@@ -29,6 +29,7 @@ const GROUP_TYPES: Record<Exclude<Group, "all">, string[]> = {
     "student.enrollment.started",
     "student.enrollment.status_changed",
     "student.branch.transferred",
+    "student.profile.merged",
     "student.assignment.started",
     "student.assignment.ended",
   ],

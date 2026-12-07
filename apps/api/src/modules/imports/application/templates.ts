@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import type { ServiceDeps } from "../../../shared/deps.ts";
-import { AppError } from "../../../shared/errors.ts";
+import { AppError, NotFoundError } from "../../../shared/errors.ts";
 import { newId } from "../../../shared/ids.ts";
 import type { TenantContext } from "../../authz/index.ts";
 import { type BatchMapping, isS2Field, type ImportField } from "../domain/fields.ts";
@@ -169,5 +169,22 @@ export async function createTemplate(
       })
       .execute();
     return { id, name: body.name, mapping: body.mapping, createdByMe: true };
+  });
+}
+
+/**
+ * Deletes a mapping template (FR-057; migration 0026 DELETE grant + policy). The creator or the owner may delete it;
+ * batches that used it keep their own copy of the mapping (`mapping_template_id` → NULL).
+ */
+export async function deleteTemplate(deps: Deps, ctx: TenantContext, id: string): Promise<void> {
+  assertCan(ctx, "import.run");
+  await inImportTx(deps.db, ctx, async (trx) => {
+    const t = await trx
+      .selectFrom("import_mapping_templates")
+      .select(["id", "created_by"])
+      .where("id", "=", id)
+      .executeTakeFirst();
+    if (!t || (t.created_by !== ctx.userId && ctx.activeRole !== "owner")) throw NotFoundError();
+    await trx.deleteFrom("import_mapping_templates").where("id", "=", id).execute();
   });
 }

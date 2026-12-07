@@ -31,7 +31,7 @@ import {
   undoBatch,
 } from "../application/batch-service.ts";
 import { assertCan, inImportTx } from "../application/context.ts";
-import { createTemplate, listTemplates, templateWorkbook } from "../application/templates.ts";
+import { createTemplate, deleteTemplate, listTemplates, templateWorkbook } from "../application/templates.ts";
 import { IMPORT_MAX_BYTES, UPLOAD_REJECTION_VI } from "../application/upload-check.ts";
 
 /**
@@ -180,4 +180,9 @@ export function importsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res): 
   r.post("/api/v1/import-mapping-templates", res("import_template"), async (req, reply) =>
     reply.code(201).send(await createTemplate(deps, ctx(req), CreateMappingTemplateRequest.parse(req.body))),
   );
+  r.delete("/api/v1/import-mapping-templates/:id", res("import_template"), async (req, reply) => {
+    const p = z.object({ id: z.uuid() }).safeParse(req.params);
+    await deleteTemplate(deps, ctx(req), p.success ? p.data.id : "00000000-0000-0000-0000-000000000000");
+    return reply.code(204).send();
+  });
 }

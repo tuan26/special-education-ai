@@ -164,38 +164,38 @@ const UP = `
   DECLARE r text[] := '{}';
   BEGIN
     IF EXISTS (SELECT 1 FROM consent_records WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'consent'; END IF;
+      r := array_append(r, 'consent'); END IF;
     IF EXISTS (SELECT 1 FROM external_assessments WHERE organization_id = p_org AND student_id = p_student)
        OR EXISTS (SELECT 1 FROM prior_educational_assessments WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'assessment'; END IF;
+      r := array_append(r, 'assessment'); END IF;
     IF EXISTS (SELECT 1 FROM student_documents WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'document'; END IF;
+      r := array_append(r, 'document'); END IF;
     IF EXISTS (SELECT 1 FROM student_profile_items WHERE organization_id = p_org AND student_id = p_student
                AND import_row_id IS DISTINCT FROM p_import_row)
        OR EXISTS (SELECT 1 FROM development_profile_domains WHERE organization_id = p_org AND student_id = p_student
                   AND data_state = 'has_data')
        OR EXISTS (SELECT 1 FROM shared_recommendations WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'profile_item'; END IF;
+      r := array_append(r, 'profile_item'); END IF;
     IF EXISTS (SELECT 1 FROM data_subject_requests WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'data_request'; END IF;
+      r := array_append(r, 'data_request'); END IF;
     IF EXISTS (SELECT 1 FROM branch_transfers WHERE organization_id = p_org AND student_id = p_student) THEN
-      r := r || 'transfer'; END IF;
+      r := array_append(r, 'transfer'); END IF;
     IF EXISTS (SELECT 1 FROM guardian_account_links l JOIN guardian_relationships g ON g.id = l.relationship_id
                WHERE g.organization_id = p_org AND g.student_id = p_student) THEN
-      r := r || 'parent_link'; END IF;
+      r := array_append(r, 'parent_link'); END IF;
     IF EXISTS (SELECT 1 FROM students WHERE organization_id = p_org AND merged_into_id = p_student)
        OR EXISTS (SELECT 1 FROM students WHERE id = p_student AND photo_file_id IS NOT NULL) THEN
-      r := r || 'linked_record'; END IF;
+      r := array_append(r, 'linked_record'); END IF;
     IF p_import_row IS NOT NULL THEN
       -- Import undo is stricter: anything a person did after the import blocks it.
       IF EXISTS (SELECT 1 FROM student_assignments WHERE organization_id = p_org AND student_id = p_student) THEN
-        r := r || 'assignment'; END IF;
+        r := array_append(r, 'assignment'); END IF;
       IF EXISTS (SELECT 1 FROM guardian_relationships WHERE organization_id = p_org AND student_id = p_student
                  AND import_row_id IS DISTINCT FROM p_import_row) THEN
-        r := r || 'guardian'; END IF;
+        r := array_append(r, 'guardian'); END IF;
       IF EXISTS (SELECT 1 FROM students WHERE id = p_student AND (version > 1 OR enrollment_status <> 'intake'))
          OR (SELECT count(*) FROM enrollments WHERE student_id = p_student) > 1 THEN
-        r := r || 'edited'; END IF;
+        r := array_append(r, 'edited'); END IF;
     END IF;
     RETURN r;
   END $$;
@@ -307,7 +307,7 @@ const UP = `
         AND NOT EXISTS (SELECT 1 FROM development_profile_domains k WHERE k.student_id = p_target
                         AND k.domain_code = m.domain_code);
     GET DIAGNOSTICS n = ROW_COUNT; v_out := v_out || jsonb_build_object('profileDomains', n);
-    UPDATE student_profile_section_states k SET state = m.state, sensitivity = m.sensitivity,
+    UPDATE student_profile_section_states k SET state = m.state,
            confirmed_by = m.confirmed_by, updated_at = now()
       FROM student_profile_section_states m
       WHERE k.organization_id = v_org AND k.student_id = p_target AND m.student_id = p_source
@@ -386,9 +386,9 @@ const UP = `
   GRANT EXECUTE ON FUNCTION students_delete_mistaken(uuid) TO app_user;
 
   -- 4. Import undo of a created child (FR-063) ------------------------------------------------------------------
-  -- Only the import undo job (app_job with the importer's signed role): the batch is completed, not undone, inside
-  -- its 48-hour window (+1 h queue grace); the caller may undo it (owner, or the importer as branch manager / admin
-  -- staff) and has S1 on the child; the child was created by THIS batch and has no data added after the import.
+  -- Only the import undo job (app_job with the importer's signed role): the batch is completed and not undone (the
+  -- 48-hour window is checked by the API before the job is queued, with the service clock); the caller may undo it
+  -- (owner, or the importer as branch manager / admin staff) and has S1 on the child; the child was created by THIS batch and has no data added after the import.
   -- Returns false and changes nothing otherwise.
   CREATE FUNCTION imports_undo_created_student(p_student uuid, p_batch uuid) RETURNS boolean
   LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -401,7 +401,7 @@ const UP = `
     IF session_user <> 'app_job' OR v_org IS NULL OR v_user IS NULL THEN RETURN false; END IF;
     SELECT * INTO b FROM import_batches WHERE id = p_batch AND organization_id = v_org FOR UPDATE;
     IF NOT FOUND OR b.status NOT IN ('completed', 'partially_completed') OR b.undone_at IS NOT NULL
-       OR b.undo_deadline IS NULL OR now() > b.undo_deadline + interval '1 hour' THEN
+       OR b.undo_deadline IS NULL THEN
       RETURN false;
     END IF;
     IF NOT (app_acting_as(ARRAY['owner'])

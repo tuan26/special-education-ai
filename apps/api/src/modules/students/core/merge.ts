@@ -23,7 +23,11 @@ type Meta = { ip: string; requestId: string };
 
 export const HasDependentDataError = (reasons: string[]) =>
   Object.assign(
-    new AppError(409, "has_dependent_data", "Hồ sơ đã có dữ liệu phát sinh nên không thể xóa; hãy gộp hoặc để nghỉ"),
+    new AppError(
+      409,
+      "has_dependent_data",
+      "Hồ sơ đã có dữ liệu phát sinh nên không thể xóa; hãy gộp hoặc để nghỉ",
+    ),
     { errors: reasons.map((r) => ({ path: "dependent", message: r })) },
   );
 
