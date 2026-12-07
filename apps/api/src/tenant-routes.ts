@@ -15,6 +15,7 @@ import {
 import { consentRoutes } from "./modules/consent/index.ts";
 import { importsRoutes } from "./modules/imports/index.ts";
 import {
+  accessLogRoutes,
   guardianLinksRoutes,
   profileRoutes,
   recordsRoutes,
@@ -183,5 +184,6 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
     consentRoutes(r, deps, res); // US3 (Lane B, T080)
     importsRoutes(r, deps, res); // US7 (Lane D, T135)
     guardianLinksRoutes(r, deps, res); // US6 (Lane E, T118)
+    accessLogRoutes(r, deps, res); // US9 (Lane E, T144)
   });
 }
