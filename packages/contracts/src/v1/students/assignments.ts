@@ -40,3 +40,14 @@ export const MyStudentsResponse = z.object({
     }),
   ),
 });
+
+/**
+ * GET /me/student-access?since= (T056, FR-073, R2-16): IDs only, so the device can erase offline drafts of children
+ * the user can no longer reach. `revokedSince` = children whose own assignment or parent link ended at/after `since`
+ * and that are no longer accessible.
+ */
+export const StudentAccessQuery = z.object({ since: z.iso.datetime({ offset: true }).optional() }).strict();
+export const StudentAccessResponse = z.object({
+  accessibleStudentIds: z.array(z.uuid()),
+  revokedSince: z.array(z.uuid()),
+});

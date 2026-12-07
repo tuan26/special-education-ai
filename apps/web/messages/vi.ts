@@ -1142,7 +1142,9 @@ export const vi = {
       reviewTitle: "Kiểm tra lại trước khi lưu",
       guardianSkipped: "Chưa nhập — bổ sung sau",
       saveDraft: "Lưu nháp",
-      draftSaved: "Đã lưu nháp lúc {time}. Chỉ bạn thấy nháp này, tự xóa sau 7 ngày.",
+      draftSaved: "Đã lưu nháp lúc {time} · Đã đồng bộ. Chỉ bạn thấy nháp này, tự xóa sau 7 ngày.",
+      draftLocal:
+        "Đã lưu nháp lúc {time} · Đã lưu trên máy (đang mất mạng). Sẽ tự gửi khi có mạng; bị xóa khi đăng xuất hoặc sau 7 ngày.",
       submit: "Lưu hồ sơ",
       submitting: "Đang lưu hồ sơ…",
       created: "Đã tạo hồ sơ {name} (mã {code}).",
