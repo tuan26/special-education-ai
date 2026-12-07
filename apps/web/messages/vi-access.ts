@@ -131,7 +131,7 @@ export const viAccess = {
   exports: {
     open: "Xuất danh sách",
     title: "Xuất dữ liệu học sinh",
-    body: "Tệp chỉ người yêu cầu tải được và được giữ 24 giờ. Danh sách không bao giờ chứa thông tin nhạy cảm (S3).",
+    body: "Tệp chỉ người yêu cầu tải được và được giữ 24 giờ. Danh sách không bao giờ chứa thông tin nhạy cảm (hồ sơ khám).",
     dataset: "Loại dữ liệu",
     format: "Định dạng",
     xlsx: "Excel (.xlsx)",
@@ -156,7 +156,7 @@ export const viAccess = {
     fullBody:
       "Gói gồm dữ liệu JSON, các bảng CSV, bản tóm tắt PDF và tệp gốc đã kiểm tra an toàn. Cần nhập lại mật khẩu (và mã xác thực hai lớp).",
     fullS3:
-      'Thông tin nhạy cảm (S3) chỉ có trong gói khi bạn đang mở "xem có lý do" với lý do "Xuất trọn bộ hồ sơ".',
+      'Thông tin nhạy cảm (hồ sơ khám) chỉ có trong gói khi bạn đang mở "xem có lý do" với lý do "Xuất trọn bộ hồ sơ".',
     fullReason: "Lý do xuất",
     fullReasonCode: {
       guardian_access_request: "Người giám hộ yêu cầu bản sao hồ sơ",
@@ -164,6 +164,6 @@ export const viAccess = {
       other_legal_basis: "Cơ sở hợp pháp khác",
     },
     fullRequested: 'Đã gửi yêu cầu xuất trọn bộ. Tải gói ở "Cài đặt › Xuất dữ liệu" trong 24 giờ.',
-    fullRequestedS3: "Gói này có thông tin nhạy cảm (S3). Chỉ chia sẻ với người có quyền nhận.",
+    fullRequestedS3: "Gói này có thông tin nhạy cảm (hồ sơ khám). Chỉ chia sẻ với người có quyền nhận.",
   },
 } as const;
