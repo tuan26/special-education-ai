@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 import { uuidv7 } from "uuidv7";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { withDbContext } from "../../src/db/context.ts";
+import { type DbContext, withDbContext } from "../../src/db/context.ts";
 import { getMyChildren } from "../../src/modules/students/index.ts";
 import { fixedClock } from "../../src/shared/clock.ts";
 import { dbAs } from "../support/db.ts";
@@ -28,11 +28,7 @@ let staff: StaffFixture;
 let world: StudentWorld;
 
 type Row = { display_name: string; care_role: string };
-const call = (
-  db: typeof appDb,
-  ctx: { organizationId: string; userId: string; activeRole: string },
-  sid: string,
-) =>
+const call = (db: typeof appDb, ctx: DbContext, sid: string): Promise<Row[]> =>
   withDbContext(db, ctx, async (trx) => {
     const r = await sql<Row>`select * from students_parent_child_assignees(${sid}::uuid)`.execute(trx);
     return r.rows;
@@ -190,7 +186,7 @@ describe("students_parent_child_assignees (definer, P0 only)", () => {
       { organizationId: org.orgId, userId: org.ownerUserId, activeRole: "owner" },
       { organizationId: org.orgId, userId: staff.leadSpecialistUserId, activeRole: "specialist" },
       { organizationId: org.orgId, userId: staff.parentUserId, activeRole: "teacher" },
-    ])
+    ] satisfies DbContext[])
       expect(await call(appDb, ctx, world.studentId), ctx.activeRole).toEqual([]);
     // The job role has no EXECUTE grant at all.
     await expect(
