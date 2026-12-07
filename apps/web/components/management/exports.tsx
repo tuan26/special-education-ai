@@ -23,11 +23,7 @@ const t = vi.exports;
 const POLL_MS = 3000;
 
 const datasetLabel = (k: ExportJob["exportKey"]) =>
-  k === "org_admin"
-    ? t.datasetOrg
-    : k === "audit_events"
-      ? t.datasetAudit
-      : studentExportLabel(k);
+  k === "org_admin" ? t.datasetOrg : k === "audit_events" ? t.datasetAudit : studentExportLabel(k);
 const STATUS: Record<
   ExportJob["status"],
   { label: string; tone: "info" | "success" | "warning" | "neutral" }

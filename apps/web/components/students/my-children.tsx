@@ -14,9 +14,7 @@ const t = viAccess.myChildren;
 
 /** GET /me/children consent codes → the shape the shared consent badges read. */
 export function consentBadgeStates(c: MyChild["consentStates"]): StudentConsents["states"] {
-  const out: StudentConsents["states"] = {};
-  for (const p of PURPOSES) out[p] = { state: c[p] ?? "none" };
-  return out;
+  return Object.fromEntries(PURPOSES.map((p) => [p, { state: c[p] ?? "none" }])) as StudentConsents["states"];
 }
 
 /**
@@ -75,9 +73,7 @@ function ChildCard({ child: c }: { child: MyChild }) {
         <dt className="text-ink-muted">{t.assignees}</dt>
         <dd>
           {c.assignees.length
-            ? c.assignees
-                .map((a) => `${a.displayName} (${t.careRole[a.careRole] ?? a.careRole})`)
-                .join(", ")
+            ? c.assignees.map((a) => `${a.displayName} (${t.careRole[a.careRole] ?? a.careRole})`).join(", ")
             : t.noAssignees}
         </dd>
       </dl>

@@ -1796,7 +1796,8 @@ export const vi = {
       "Quan hệ giám hộ chưa được xác minh, không còn hiệu lực hoặc không có thẩm quyền đồng ý. Hãy xác minh quan hệ trước.",
     method_locked: "Phương thức xác minh này chưa được phê duyệt và đang bị khóa ở cấp nền tảng.",
     second_verifier_required: "Người nhập hồ sơ không tự xác minh được. Cần một người khác xác minh.",
-    self_verification: "Bạn không thể tự xác minh liên kết với tài khoản của chính mình. Cần một người khác xác minh.",
+    self_verification:
+      "Bạn không thể tự xác minh liên kết với tài khoản của chính mình. Cần một người khác xác minh.",
     confirmation_required: "Hãy đánh dấu xác nhận câu chữ không làm sai lệch nội dung chuyên môn.",
     source_changed: "Hồ sơ gốc vừa thay đổi. Vui lòng xem lại hồ sơ gốc trước khi lưu.",
     source_not_verified: "Chỉ chia sẻ khuyến nghị từ hồ sơ khám đã được xác minh.",

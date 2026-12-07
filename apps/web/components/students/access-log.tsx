@@ -88,9 +88,7 @@ export function AccessLogSection({ studentId }: { studentId: string }) {
       </form>
       {state.status === "loading" ? <PageSkeleton /> : null}
       {state.status === "error" ? <ErrorState body={state.message} onRetry={retry} /> : null}
-      {state.status === "ready" ? (
-        <AccessLogList items={[...state.data.items, ...more]} />
-      ) : null}
+      {state.status === "ready" ? <AccessLogList items={[...state.data.items, ...more]} /> : null}
       {state.status === "ready" && cursor ? (
         <Button
           variant="secondary"

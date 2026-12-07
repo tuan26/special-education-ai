@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
 import { Button } from "@/components/ui/button";
+import { StudentListExportButton } from "./export-dialog";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField } from "@/components/ui/field";
 import { toApiError } from "@/lib/forms";
@@ -110,6 +111,8 @@ export function StudentList() {
         <h1 className="text-2xl font-bold">{isCarer ? vi.students.teacherTitle : vi.students.title}</h1>
         {!isCarer ? (
           <div className="flex flex-wrap gap-2">
+            {/* Lane E (T156): list / pseudonymized export, shown only with an export permission. */}
+            <StudentListExportButton />
             {can("transfer.request") ? (
               <Button asChild variant="secondary">
                 <Link href="/hoc-sinh/chuyen-chi-nhanh">
