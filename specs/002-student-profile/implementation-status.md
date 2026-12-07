@@ -48,7 +48,8 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | Lane E — US6 liên kết phụ huynh + Con của tôi, US9 nhật ký truy cập, US11 xuất dữ liệu | T113–T117, T119, T120, T142–T145, T150–T154, T156. Chưa: T118 (tên người phụ trách trong "Con của tôi" luôn rỗng — cần hàm definer), T155 (tải gói trọn bộ chưa kiểm lại quyền với đúng trẻ — `data_exports` thiếu cột trẻ) | Xong, đã tích hợp | merge `78c7963` | xem dòng tích hợp A2+E |
 | Tích hợp A2+E | | Xong | `78c7963` | unit 229, integration 458, isolation 104, security 65, web 114; typecheck, lint, depcruise, format đạt. 1 lần chạy trước đó có 1 test chập chờn (`idempotency-undo` hủy sau kiểm tra, "unreadable"); chạy lại đạt — cần điều tra |
 | Lane F — T118, T155, lọc chi nhánh khi xuất, sửa test chập chờn (gốc: `purge_after` theo đồng hồ app, so với `now()` của DB — sẽ hỏng mọi test nhập từ 2026-12-09), T056/T057 nháp offline | Xong | Xong, đã tích hợp; migration 0027–0029 | merge sau `7ff73c9` | unit 229, integration 470, isolation 112, security 65, web 122; typecheck, lint, depcruise, format đạt |
-| Lane G — Phase cuối (T157–T165, T182) + ảnh T183–T187/T189 | Đang chạy | — | checkpoint `agent/002-lane-g` | — |
+| Lane G — Phase cuối + ảnh | T157–T160, T162–T165, T182, T183–T187, T189. Chưa: T161 (TC-19: 2 bước phải làm qua API vì thiếu giao diện). **Bỏ đánh dấu T082, T097**: luồng tiếp nhận không hoàn tất được qua giao diện (không đặt được thẩm quyền đồng ý), chưa có giao diện thêm hồ sơ khám | Đã tích hợp | merge sau `3096eab` | unit 229, integration 470, isolation 112, security 82, web 131; axe 0 lỗi; TC-19 7/7 (2 bước qua API); SC-012 trung vị < 3 s |
+| Lane H — sửa vấn đề Lane G phát hiện (a–i) | Tiếp theo | — | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 

@@ -128,7 +128,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T055 [US1] Web trang chi tiết 7 tab (ẩn tab không quyền) + tab Tổng quan + lịch sử theo học, trong `apps/web/app/(app)/hoc-sinh/[id]/layout.tsx` và `apps/web/app/(app)/hoc-sinh/[id]/page.tsx` (FR-083a); `warnings[]` trên Tổng quan và danh sách việc QL: trẻ "Đang học" thiếu quan hệ "Hiệu lực" có thẩm quyền đồng ý (FR-014); nhóm cảnh báo khác do T064 (FR-024) và T108 (FR-043a) bổ sung vào cùng `warnings[]`
 - [X] T056 [US1] Nháp offline IndexedDB (chỉ S0–S2, không tệp, xóa khi đăng xuất/7 ngày/mất quyền) + route `GET /me/student-access`, trong `apps/web/lib/offline/drafts.ts` và `apps/api/src/modules/students/api/students-routes.ts`; test `apps/web/tests/unit/offline-drafts.test.ts` (TC-18, FR-073)
 - [X] T057 [US1] E2E tạo trẻ trên 360 px (≤ 3 bước, trạng thái "Đã lưu trên máy / Đã đồng bộ"), trong `apps/web/tests/e2e/stub-students-create.spec.ts`
-- [ ] T183 [P] [US1] Ảnh chụp giao diện thực tế nhóm "tao-va-quan-ly-tre" (danh sách/quản lý, tạo trẻ 3 bước, nháp, chi tiết Tổng quan) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-tao-va-quan-ly-tre.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T057 (DoD 10)
+- [X] T183 [P] [US1] Ảnh chụp giao diện thực tế nhóm "tao-va-quan-ly-tre" (danh sách/quản lý, tạo trẻ 3 bước, nháp, chi tiết Tổng quan) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-tao-va-quan-ly-tre.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T057 (DoD 10)
 
 **Checkpoint**: US1 demo được với seed giả lập → bắt đầu buổi prototype đầu (T168).
 
@@ -154,7 +154,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T065 [P] [US2] Web quản lý phân công (chọn người có vai trò phù hợp, kết thúc có xác nhận hậu quả FR-085), trong `apps/web/components/students/assignments/`
 - [X] T066 [P] [US2] Web "Học sinh" của giáo viên + `TeacherCard` một màn hình đủ 6 nội dung (thích gì, điểm mạnh, cần hỗ trợ gì, điều cần lưu ý, cách hỗ trợ đã hiệu quả, người phụ trách — không phải mở tab; ≤ 3 lưu ý an toàn không cuộn, ≤ 2 chạm), trong `apps/web/components/students/teacher-card.tsx`
 - [X] T067 [US2] E2E giáo viên mở thẻ trẻ ≤ 2 chạm trên 360 px, trẻ không phân công → "không tìm thấy", trong `apps/web/tests/e2e/stub-teacher-card.spec.ts`
-- [ ] T184 [P] [US2] Ảnh chụp giao diện thực tế nhóm "tong-quan-giao-vien" (danh sách của giáo viên, thẻ trẻ một màn hình, phân công) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-tong-quan-giao-vien.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T067 (DoD 10)
+- [X] T184 [P] [US2] Ảnh chụp giao diện thực tế nhóm "tong-quan-giao-vien" (danh sách của giáo viên, thẻ trẻ một màn hình, phân công) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-tong-quan-giao-vien.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T067 (DoD 10)
 
 ---
 
@@ -182,10 +182,10 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T079 [P] [US3] Phiên bản văn bản đồng ý (`consent_form_versions.is_sample`), cài đặt hạn yêu cầu, khóa nền tảng (`platform_set_data_controls`), trong `apps/api/src/modules/consent/application/forms.ts`, `settings.ts`, `data-controls.ts`
 - [X] T080 [US3] Routes consent + `POST /students/{id}/intake/verify-and-consent` + `POST /guardian-relationships/{rid}/verify` + endpoint nền tảng data-controls + schema Zod, trong `apps/api/src/modules/consent/api/routes.ts` và `packages/contracts/src/v1/consent/`
 - [X] T081 [P] [US3] Web tab Người giám hộ — phần đồng ý: huy hiệu theo mục đích (có chữ), ghi đồng ý, rút đồng ý có xác nhận hậu quả, nhãn "MẪU — CHƯA DUYỆT PHÁP LÝ", trong `apps/web/components/students/consent/`
-- [X] T082 [P] [US3] Web luồng tiếp nhận liền mạch "Xác minh quan hệ → Ghi đồng ý" (FR-016a), trong `apps/web/components/students/intake-flow.tsx`
+- [ ] T082 [P] [US3] Web luồng tiếp nhận liền mạch "Xác minh quan hệ → Ghi đồng ý" (FR-016a), trong `apps/web/components/students/intake-flow.tsx`
 - [X] T083 [P] [US3] Web sổ yêu cầu dữ liệu (danh sách việc ≤ 7 ngày/quá hạn, giao, đóng), trong `apps/web/app/(app)/yeu-cau-du-lieu/page.tsx`
 - [X] T084 [US3] Viết 6 runbook R1–R6 (ai thực hiện, bước, bằng chứng tối thiểu, sự kiện audit, hạn; phần pháp lý "chờ xác nhận trước G3 (NB-03)"), trong `infra/runbooks/002-r1-access-export.md` … `infra/runbooks/002-r6-split-merged.md` (FR-018b)
-- [ ] T185 [P] [US3] Ảnh chụp giao diện thực tế nhóm "dong-y-va-yeu-cau-du-lieu" (luồng xác minh + đồng ý, huy hiệu đồng ý, rút đồng ý, sổ yêu cầu dữ liệu) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-dong-y-va-yeu-cau-du-lieu.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T083 (DoD 10)
+- [X] T185 [P] [US3] Ảnh chụp giao diện thực tế nhóm "dong-y-va-yeu-cau-du-lieu" (luồng xác minh + đồng ý, huy hiệu đồng ý, rút đồng ý, sổ yêu cầu dữ liệu) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-dong-y-va-yeu-cau-du-lieu.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T083 (DoD 10)
 - [ ] T085 [HUMAN] [US3] Diễn tập 6 runbook một lần bằng dữ liệu giả lập, ghi người chịu trách nhiệm và kết quả vào `specs/002-student-profile/validation/runbook-drill.md` (DoD 9) — không chặn
 
 ---
@@ -212,9 +212,9 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T094 [US4] Dịch vụ tài liệu + mục đích tệp `student_document`/`student_photo` với `canRead` theo `student_documents.sensitivity`, ảnh đại diện cần M3 (`data-model.md students.photo_file_id` chỉ đặt khi M3 `granted`), chụp từ camera, tài liệu S3 ghi theo policy INSERT tách (data-model.md §3.2), trong `apps/api/src/modules/students/documents/document-service.ts`
 - [X] T095 [US4] Routes hồ sơ khám, mở có lý do, khuyến nghị, tài liệu, ảnh + schema Zod, trong `apps/api/src/modules/students/api/records-routes.ts` và `packages/contracts/src/v1/students/records.ts`
 - [X] T096 [US4] Phát sự kiện dòng thời gian (loại đã đăng ký ở T033) `student.assessment.*` (mức S3M, tóm tắt không nội dung), `student.document.added`, trong `apps/api/src/modules/students/timeline/types-002.ts`
-- [X] T097 [P] [US4] Web tab Hồ sơ khám: danh sách siêu dữ liệu, hộp thoại mở có lý do (5 lý do + ghi chú, đồng hồ 30 phút), xem nội dung "Theo [cơ sở], ngày …", xác minh, đính chính, chia sẻ khuyến nghị (ô xác nhận "không làm sai lệch nội dung chuyên môn", liên kết tới bản nguồn đúng phiên bản), trong `apps/web/app/(app)/hoc-sinh/[id]/ho-so-kham/page.tsx`
+- [ ] T097 [P] [US4] Web tab Hồ sơ khám: danh sách siêu dữ liệu, hộp thoại mở có lý do (5 lý do + ghi chú, đồng hồ 30 phút), xem nội dung "Theo [cơ sở], ngày …", xác minh, đính chính, chia sẻ khuyến nghị (ô xác nhận "không làm sai lệch nội dung chuyên môn", liên kết tới bản nguồn đúng phiên bản), trong `apps/web/app/(app)/hoc-sinh/[id]/ho-so-kham/page.tsx`
 - [X] T098 [P] [US4] Web tab Tài liệu: tải lên theo loại, chụp từ camera (FR-054), trạng thái "Đang kiểm tra an toàn tệp" / "Chưa xác nhận an toàn — đang thử lại" (không mã kỹ thuật), xóa mềm, trong `apps/web/app/(app)/hoc-sinh/[id]/tai-lieu/page.tsx`
-- [ ] T186 [P] [US4] Ảnh chụp giao diện thực tế nhóm "ho-so-kham" (siêu dữ liệu, mở có lý do, xem nội dung, chia sẻ khuyến nghị, tài liệu đang kiểm tra) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-ho-so-kham.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T097, T098 (DoD 10)
+- [X] T186 [P] [US4] Ảnh chụp giao diện thực tế nhóm "ho-so-kham" (siêu dữ liệu, mở có lý do, xem nội dung, chia sẻ khuyến nghị, tài liệu đang kiểm tra) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-ho-so-kham.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T097, T098 (DoD 10)
 
 ---
 
@@ -246,7 +246,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T180 [P] [US5] Web: bật/tắt "Lưu ý an toàn thiết yếu" (có lý do), huy hiệu "Cần rà soát", màn hình rà soát của người chịu trách nhiệm (xác nhận căn cứ / ẩn), trong `apps/web/components/students/safety-review/` (FR-018c, FR-081a)
 - [X] T181 [US5] Góc nhìn chuyên gia một màn hình (FR-083b): route `GET /students/{id}/specialist-overview` (dùng `getPlanningProfile`, không quyền mới) trong `apps/api/src/modules/students/api/profile-routes.ts` + thành phần web `apps/web/components/students/specialist-overview/` gắn vào tab Tổng quan (T055) theo vai trò đang chọn — không thêm tab; test `apps/api/tests/integration/students/specialist-overview.test.ts` (GV/HC không truy cập; S3 chỉ siêu dữ liệu khi chưa có S3)
 - [X] T112 [P] [US5] Web tab Điểm mạnh và nhu cầu hỗ trợ + "Thêm ghi nhận nhanh" (≤ 30 giây), trong `apps/web/app/(app)/hoc-sinh/[id]/diem-manh/page.tsx` và `apps/web/components/students/quick-add-sheet.tsx`
-- [ ] T187 [P] [US5] Ảnh chụp giao diện thực tế nhóm "goc-nhin-chuyen-gia" (góc nhìn chuyên gia, đánh giá phát triển, điểm mạnh và nhu cầu hỗ trợ, rà soát lưu ý an toàn) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-goc-nhin-chuyen-gia.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T111, T112, T180, T181 (DoD 10)
+- [X] T187 [P] [US5] Ảnh chụp giao diện thực tế nhóm "goc-nhin-chuyen-gia" (góc nhìn chuyên gia, đánh giá phát triển, điểm mạnh và nhu cầu hỗ trợ, rà soát lưu ý an toàn) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-goc-nhin-chuyen-gia.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T111, T112, T180, T181 (DoD 10)
 
 ---
 
@@ -335,7 +335,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T147 [US10] Dịch vụ chuyển (`data-model.md branch_transfers.status`, `.expires_at`, `.kept_assignment_ids`; đóng/mở `enrollments.ends_on`; `students.current_branch_id`) + job `students.expire_transfers`, `students.apply_transfer`, trong `apps/api/src/modules/students/core/transfer-service.ts`; gọi `students_job_expire_transfers`/`students_job_apply_transfer` (data-model.md §3.3); phát sự kiện chuyển chi nhánh (FR-046)
 - [X] T148 [US10] Routes chuyển chi nhánh + schema Zod, trong `apps/api/src/modules/students/api/transfer-routes.ts` và `packages/contracts/src/v1/students/transfers.ts`
 - [X] T149 [P] [US10] Web đề nghị/duyệt chuyển + cảnh báo trẻ ở CN ngừng hoạt động, trong `apps/web/app/(app)/hoc-sinh/chuyen-chi-nhanh/page.tsx`
-- [ ] T189 [P] [US10] Ảnh chụp giao diện thực tế nhóm "chuyen-chi-nhanh" (đề nghị, duyệt, cảnh báo chi nhánh ngừng hoạt động) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-chuyen-chi-nhanh.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T149 (DoD 10)
+- [X] T189 [P] [US10] Ảnh chụp giao diện thực tế nhóm "chuyen-chi-nhanh" (đề nghị, duyệt, cảnh báo chi nhánh ngừng hoạt động) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-chuyen-chi-nhanh.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T149 (DoD 10)
 
 ---
 
@@ -356,16 +356,16 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 
 ## Phase 14: Polish, kiểm chứng và yêu cầu xuyên suốt
 
-- [ ] T157 [P] Mở rộng quét log/audit sau bộ test với họ tên trẻ, ngày sinh, tên tệp, nội dung hồ sơ khám giả lập, giá trị S2 bị từ chối khi nhập (FQ-3), trong `apps/api/tests/security/leak-scan.test.ts` (TC-17, FR-072, FR-076)
-- [ ] T158 [P] Test URL/thông báo không chứa dữ liệu trẻ (route matrix kiểm query string; mẫu thông báo), trong `apps/api/tests/security/student-pii-surfaces.test.ts` (FR-072)
-- [ ] T159 [P] Đo hiệu năng danh sách + thẻ trẻ với seed 1.400 trẻ (200/CN) trên 4G mô phỏng, trong `apps/web/tests/perf/student-list-load.spec.ts`; ghi số đo thật (SC-012)
-- [ ] T160 [P] Kiểm tra accessibility (axe) cho mọi màn hình 002 ở 360 px và 1280 px, trong `apps/web/tests/e2e/a11y-students.spec.ts` (FR-081)
-- [ ] T182 [P] Test nội dung giao diện (FR-081a): quét `apps/web/messages/vi.ts` và ảnh chụp DOM các màn hình 002 — không có mã kỹ thuật (`S0`–`S3`, `M1`–`M5`, `N1`–`N6`, `pending`, `failed`, mã lỗi API), không thành phần xếp hạng/so sánh trẻ hoặc giáo viên, trong `apps/web/tests/unit/ui-copy-002.test.ts`
+- [X] T157 [P] Mở rộng quét log/audit sau bộ test với họ tên trẻ, ngày sinh, tên tệp, nội dung hồ sơ khám giả lập, giá trị S2 bị từ chối khi nhập (FQ-3), trong `apps/api/tests/security/leak-scan.test.ts` (TC-17, FR-072, FR-076)
+- [X] T158 [P] Test URL/thông báo không chứa dữ liệu trẻ (route matrix kiểm query string; mẫu thông báo), trong `apps/api/tests/security/student-pii-surfaces.test.ts` (FR-072)
+- [X] T159 [P] Đo hiệu năng danh sách + thẻ trẻ với seed 1.400 trẻ (200/CN) trên 4G mô phỏng, trong `apps/web/tests/perf/student-list-load.spec.ts`; ghi số đo thật (SC-012)
+- [X] T160 [P] Kiểm tra accessibility (axe) cho mọi màn hình 002 ở 360 px và 1280 px, trong `apps/web/tests/e2e/a11y-students.spec.ts` (FR-081)
+- [X] T182 [P] Test nội dung giao diện (FR-081a): quét `apps/web/messages/vi.ts` và ảnh chụp DOM các màn hình 002 — không có mã kỹ thuật (`S0`–`S3`, `M1`–`M5`, `N1`–`N6`, `pending`, `failed`, mã lỗi API), không thành phần xếp hạng/so sánh trẻ hoặc giáo viên, trong `apps/web/tests/unit/ui-copy-002.test.ts`
 - [ ] T161 E2E toàn hệ thống TC-19 (tạo trẻ → xác minh + đồng ý → phân công → GV mở thẻ trẻ → thêm sở thích → CG thêm hồ sơ khám, người thứ hai xác minh, chia sẻ khuyến nghị → dòng thời gian) trên 360 px, trong `apps/web/tests/e2e/full-002-student-flow.spec.ts`
-- [ ] T162 [P] Cập nhật mô hình đe dọa cho bề mặt mới (tệp y tế, nhập liệu, liên kết phụ huynh, mở có lý do, gói xuất), trong `specs/002-student-profile/threat-model.md` (DoD 7)
-- [ ] T163 Chạy quickstart.md §2–§3 với seed giả lập; ghi kết quả thật (đạt/không đạt/bỏ qua) vào `specs/002-student-profile/acceptance-report.md`
-- [ ] T164 Chạy `pnpm db:migrate:roundtrip`, `pnpm depcruise`, `pnpm audit --prod`, gitleaks; ghi kết quả vào `specs/002-student-profile/acceptance-report.md`
-- [ ] T165 [P] Chuẩn bị kịch bản kiểm thử UX 7 chi nhánh (tạo hồ sơ, thẻ trẻ, đồng ý, hồ sơ khám, nhập, xác minh giám hộ), phiếu ghi đo SC-001/SC-006/SC-008, trong `specs/002-student-profile/validation/kich-ban.md` và `specs/002-student-profile/validation/phieu-ghi.md`
+- [X] T162 [P] Cập nhật mô hình đe dọa cho bề mặt mới (tệp y tế, nhập liệu, liên kết phụ huynh, mở có lý do, gói xuất), trong `specs/002-student-profile/threat-model.md` (DoD 7)
+- [X] T163 Chạy quickstart.md §2–§3 với seed giả lập; ghi kết quả thật (đạt/không đạt/bỏ qua) vào `specs/002-student-profile/acceptance-report.md`
+- [X] T164 Chạy `pnpm db:migrate:roundtrip`, `pnpm depcruise`, `pnpm audit --prod`, gitleaks; ghi kết quả vào `specs/002-student-profile/acceptance-report.md`
+- [X] T165 [P] Chuẩn bị kịch bản kiểm thử UX 7 chi nhánh (tạo hồ sơ, thẻ trẻ, đồng ý, hồ sơ khám, nhập, xác minh giám hộ), phiếu ghi đo SC-001/SC-006/SC-008, trong `specs/002-student-profile/validation/kich-ban.md` và `specs/002-student-profile/validation/phieu-ghi.md`
 
 ### Việc cần người thật — [HUMAN], không chặn phát triển
 
