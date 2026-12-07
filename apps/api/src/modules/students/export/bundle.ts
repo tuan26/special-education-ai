@@ -2,11 +2,12 @@ import { fileURLToPath } from "node:url";
 import type { Transaction } from "kysely";
 import PDFDocument from "pdfkit";
 import type { DB } from "../../../db/types.ts";
-import type { TenantContext } from "../../authz/index.ts";
+import { can, type TenantContext } from "../../authz/index.ts";
 import {
   readFileContentTx,
   toCsv,
   type BundleEntry,
+  type BundleSubject,
   type FileStorage,
   type Sheet,
 } from "../../platform/index.ts";
@@ -506,11 +507,40 @@ const EXT: Record<string, string> = {
   "image/webp": "webp",
 };
 
+/** Levels a full bundle can hold (S0 is implied by S1; S3 needs a live session, its base grant is S3M). */
+export const BUNDLE_LEVELS = ["S1", "S2", "S2F", "S3M"] as const;
+
+/**
+ * Download re-check (T155, founder rule "kiểm quyền lúc tạo và lúc tải"): the requester must STILL hold, for THAT
+ * child, S1 and every level the bundle was requested with (a consent withdrawal removes S2/S2F or S3M for non-owners,
+ * FR-018c), and the active role must still cover the child's current branch. No child reference → refused.
+ */
+export async function canDownloadFullBundle(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  subject: BundleSubject,
+): Promise<boolean> {
+  if (!subject.studentId || !subject.levels) return false;
+  const levels = (
+    await trx
+      .selectNoFrom((eb) => eb.fn<string[]>("app_student_levels", [eb.val(subject.studentId)]).as("l"))
+      .executeTakeFirstOrThrow()
+  ).l;
+  if (!levels.includes("S1") || !subject.levels.every((l) => levels.includes(l))) return false;
+  const s = await trx
+    .selectFrom("students")
+    .select("current_branch_id")
+    .where("id", "=", subject.studentId)
+    .executeTakeFirst();
+  return !!s && can(ctx, "export.student_bundle", { branchId: s.current_branch_id }).allowed;
+}
+
 /** The bundle exporter registered with the platform (`registerBundleExporter`). */
 export function fullBundleExporter(deps: { storage: FileStorage | null; now: () => Date }) {
   return {
     key: FULL_BUNDLE_KEY,
     action: "export.student_bundle" as const,
+    canDownload: canDownloadFullBundle,
     async *build(
       trx: Transaction<DB>,
       _ctx: TenantContext,

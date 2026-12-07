@@ -305,6 +305,9 @@ export interface DataExportsTable {
   created_at: Generated<Date>;
   completed_at: NullableTimestamp;
   expires_at: NullableTimestamp;
+  /** 002 T155 (migration 0028): child of a single-child bundle; NULL for list / 001 exports. */
+  student_id: Generated<string | null>;
+  student_levels: Generated<string[] | null>;
 }
 
 export interface AuditAnchorsTable {

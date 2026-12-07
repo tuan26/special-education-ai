@@ -11,7 +11,7 @@ import { can, type Action, type Scope, type TenantContext } from "../../authz/in
 import { registerFilePurpose } from "../files/purposes.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, type FileStorage } from "../files/storage.ts";
 import { enqueueTenantJob, registerJob } from "../jobs/jobs.ts";
-import { bundleExporterAction } from "./bundle-registry.ts";
+import { bundleExporterAction, getBundleExporter } from "./bundle-registry.ts";
 import { registerExportCleanupJob } from "./cleanup.ts";
 import { toCsv, toXlsx, type Sheet } from "./format.ts";
 
@@ -63,6 +63,31 @@ function assertExport(ctx: TenantContext, key: string): Exporter {
   return e;
 }
 
+type SubjectRow = { export_key: string; student_id: string | null; student_levels: string[] | null };
+
+/**
+ * 002 T155 (founder rule "kiểm quyền lúc tạo và lúc tải"): a single-child bundle is re-checked against THAT child
+ * with the requester's current level. `trx` must carry the active role. Other exports → true.
+ */
+async function bundleSubjectAllowed(trx: Transaction<DB>, ctx: TenantContext, e: SubjectRow): Promise<boolean> {
+  const b = getBundleExporter(e.export_key);
+  if (!b?.canDownload) return true;
+  return b.canDownload(trx, ctx, { studentId: e.student_id, levels: e.student_levels });
+}
+
+const subjectDenied = (ctx: TenantContext, exportId: string, requestId: string, ip?: string) => ({
+  organizationId: ctx.organizationId,
+  actorType: "user" as const,
+  actorUserId: ctx.userId,
+  action: "access.denied",
+  outcome: "denied" as const,
+  targetType: "export",
+  targetId: exportId,
+  reason: "export_download:student_access",
+  ...(ip ? { ipAddress: ip } : {}),
+  requestId,
+});
+
 /**
  * File purposes of exports (002 T030 registry; same rule as the 001 download.ts branch): only the requester,
  * not expired, and still allowed to export that dataset with the current role. Never scanned (generated).
@@ -79,16 +104,22 @@ const exportFileRule = {
   async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {
     const exp = await trx
       .selectFrom("data_exports")
-      .select(["requested_by", "expires_at", "export_key"])
+      .select(["id", "requested_by", "expires_at", "export_key", "student_id", "student_levels"])
       .where("file_object_id", "=", file.id)
       .executeTakeFirst();
-    return !!(
-      exp &&
-      exp.requested_by === ctx.userId &&
-      exp.expires_at &&
-      exp.expires_at.getTime() > at.now.getTime() &&
-      exportAllowed(ctx, exp.export_key)
-    );
+    if (
+      !(
+        exp &&
+        exp.requested_by === ctx.userId &&
+        exp.expires_at &&
+        exp.expires_at.getTime() > at.now.getTime() &&
+        exportAllowed(ctx, exp.export_key)
+      )
+    )
+      return false;
+    if (await bundleSubjectAllowed(trx, ctx, exp)) return true;
+    await recordAudit(trx, subjectDenied(ctx, exp.id, ctx.requestId));
+    return false;
   },
 };
 registerFilePurpose("data_export", exportFileRule);
@@ -156,6 +187,8 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.completed_at",
         "d.expires_at",
         "d.requested_by",
+        "d.student_id",
+        "d.student_levels",
         "f.storage_key",
         "f.content_type",
         "f.id as file_id",
@@ -218,6 +251,15 @@ export async function exportDownloadLink(
     throw NotFoundError();
   // Re-check authorization at download time: the requester must still be allowed to export this data.
   assertExportAction(ctx, e.export_key);
+  const subjectOk = await withDbContext(
+    deps.db,
+    { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+    (trx) => bundleSubjectAllowed(trx, ctx, e),
+  );
+  if (!subjectOk) {
+    await recordAuditDetached(deps.db, subjectDenied(ctx, id, meta.requestId, meta.ip));
+    throw NotFoundError();
+  }
   await recordAuditDetached(deps.db, {
     organizationId: ctx.organizationId,
     actorType: "user",

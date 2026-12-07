@@ -92,5 +92,6 @@ export {
   TEST_ONLY_resetBundleExporters,
   type BundleEntry,
   type BundleExporter,
+  type BundleSubject,
 } from "./export/bundle-registry.ts";
 export { requestBundleExport, registerBundleJobs, BUNDLE_JOB, MAX_BUNDLE_BYTES } from "./export/bundle.ts";

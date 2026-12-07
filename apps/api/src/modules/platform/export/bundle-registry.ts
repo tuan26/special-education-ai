@@ -9,10 +9,21 @@ export interface BundleEntry {
   path: string;
   content: Buffer | Readable;
 }
+/** Child named by a single-child bundle (002 T155, migration 0028) and the levels the bundle was requested with. */
+export interface BundleSubject {
+  studentId: string | null;
+  levels: readonly string[] | null;
+}
 export interface BundleExporter {
   key: string;
   action: Action;
   build(trx: Transaction<DB>, ctx: TenantContext, params: Record<string, string>): AsyncIterable<BundleEntry>;
+  /**
+   * Single-child bundles: re-checked against THAT child at every download (link issue and file read), in a tenant
+   * transaction carrying the requester's active role. A bundle exporter with this hook requires a subject when
+   * requested; a missing reference must be refused (fail closed).
+   */
+  canDownload?(trx: Transaction<DB>, ctx: TenantContext, subject: BundleSubject): Promise<boolean>;
 }
 
 const bundleExporters = new Map<string, BundleExporter>();
