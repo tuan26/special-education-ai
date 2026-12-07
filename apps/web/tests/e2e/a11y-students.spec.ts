@@ -31,6 +31,10 @@ async function check(page: Page, screen: string, opts: { dialog?: boolean } = {}
   );
   expect.soft(violations, `axe ${screen}`).toEqual([]);
   const text = await scope.first().innerText();
+  // A screen that only shows its error state is not "checked": fail loudly instead.
+  expect
+    .soft(text.includes("Đã có lỗi xảy ra") ? text.slice(0, 120) : null, `error state on ${screen}`)
+    .toBeNull();
   expect.soft(around(text, INTERNAL_CODE), `internal code on ${screen}`).toBeNull();
   expect.soft(around(text, RAW_STATE), `raw state on ${screen}`).toBeNull();
 }
