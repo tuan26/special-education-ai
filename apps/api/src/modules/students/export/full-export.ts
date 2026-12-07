@@ -3,16 +3,17 @@ import { NotFoundError } from "../../../shared/errors.ts";
 import { recordAudit } from "../../audit/index.ts";
 import type { TenantContext } from "../../authz/index.ts";
 import { requestBundleExport } from "../../platform/index.ts";
-import { assertStudentLevel } from "../access/assert.ts";
+import { assertStudentLevel, getStudentLevels } from "../access/assert.ts";
 import { currentSessionFor } from "../access/sensitive-access.ts";
 import { assertCan, inStudentTx } from "../core/tx.ts";
-import { FULL_BUNDLE_KEY } from "./bundle.ts";
+import { BUNDLE_LEVELS, FULL_BUNDLE_KEY } from "./bundle.ts";
 
 /**
  * POST /students/{id}/full-export (T155, FR-066): owner or branch manager of the child, MFA (policy `export.*`), recent
  * re-authentication (route), reason code from the list, optional data request of that child. S3 is requested only when
  * the caller has an open sensitive-access session for THIS child whose reason is `full_export` (reason 5); the job
- * re-checks S3 at build time. The ZIP is kept 24 h and downloadable only by the requester (platform frame).
+ * re-checks S3 at build time. The export row names the child and the levels it was requested with; every download
+ * re-checks them against the requester's current level for that child (`canDownloadFullBundle`). The ZIP is kept 24 h and downloadable only by the requester (platform frame).
  * Data already downloaded and handed to someone else cannot be recalled by the system.
  */
 type Deps = Pick<ServiceDeps, "db" | "clock" | "jobs">;
@@ -45,10 +46,16 @@ export async function requestFullExport(
     return { branchId: s.current_branch_id, s3: session?.reasonCode === "full_export" };
   });
   assertCan(ctx, "export.student_bundle", { branchId: facts.branchId });
+  // Levels the bundle is requested with: re-checked against this child at download (migration 0028).
+  const current = await getStudentLevels(deps.db, ctx, studentId);
   const created = await requestBundleExport(
     deps,
     ctx,
-    { exportKey: FULL_BUNDLE_KEY, params: { studentId, s3: facts.s3 ? "1" : "0" } },
+    {
+      exportKey: FULL_BUNDLE_KEY,
+      params: { studentId, s3: facts.s3 ? "1" : "0" },
+      subject: { studentId, levels: BUNDLE_LEVELS.filter((l) => current.has(l)) },
+    },
     meta,
   );
   await inStudentTx(deps, ctx, (trx) =>
