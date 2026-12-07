@@ -14,7 +14,8 @@ import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
 import { viConsent } from "@/messages/vi-consent";
 import { StatusBadge } from "../status-badge";
-import { AccountLinksSection } from "./links-section";
+import { AccountLinksSection, useLinkPermissions } from "./links-section";
+import { RelationshipEdit } from "./relationship-edit";
 
 const g = vi.students.guardians;
 
@@ -32,6 +33,7 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
   const data = useStudentData();
   const { state, retry, reload } = useLoader(() => data.listGuardians(studentId));
   const perms = usePermissions();
+  const linkPerms = useLinkPermissions();
   const [intake, setIntake] = useState<GuardianRelationship | null>(null);
   const [consentKey, setConsentKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
@@ -56,6 +58,18 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
                   relationship={r}
                   onChanged={(msg) => {
                     setNotice(msg);
+                    void reload();
+                  }}
+                />
+              ) : undefined
+            }
+            edit={
+              live && linkPerms.manage && r.status !== "ended" ? (
+                <RelationshipEdit
+                  relationship={r}
+                  onSaved={(msg) => {
+                    setNotice(msg);
+                    setConsentKey((k) => k + 1);
                     void reload();
                   }}
                 />
@@ -93,9 +107,12 @@ function GuardianCard({
   r,
   onIntake,
   links,
+  edit,
 }: {
   r: GuardianRelationship;
   onIntake?: () => void;
+  /** Lane H: "Sửa quan hệ" (PATCH with optimistic version), live API + guardian.manage only. */
+  edit?: ReactNode;
   /** Lane E (T119): live account-link section; the static list below stays for the synthetic prototype. */
   links?: ReactNode;
 }) {
@@ -174,7 +191,11 @@ function GuardianCard({
           </>
         ) : null}
       </dl>
-      <p className="text-sm">{r.hasConsentAuthority ? g.consentAuthority : g.noConsentAuthority}</p>
+      <p className="text-sm">
+        {r.hasConsentAuthority ? g.consentAuthority : g.noConsentAuthority}
+        {r.mayBeContacted ? null : ` · ${vi.students.create.reviewNotContacted}`}
+      </p>
+      {edit ? <div className="flex flex-wrap gap-2">{edit}</div> : null}
       {onIntake ? (
         <Button variant="secondary" onClick={onIntake}>
           {viConsent.intake.open}

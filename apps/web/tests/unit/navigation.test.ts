@@ -81,7 +81,8 @@ describe("navigation", () => {
       expect(menuFor(role, [], []).map((i) => i.key)).not.toContain("students");
     }
     for (const group of Object.values(MENUS))
-      for (const item of group) if (item.key === "students" || item.key === "dataRequests") expect(item.module).toBeNull();
+      for (const item of group)
+        if (item.key === "students" || item.key === "dataRequests") expect(item.module).toBeNull();
   });
   it("branches, staff and settings declare their permissions and are available", () => {
     const byKey = Object.fromEntries(MENUS.management.map((i) => [i.key, i]));
