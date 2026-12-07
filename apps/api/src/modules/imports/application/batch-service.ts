@@ -351,14 +351,35 @@ export async function getBatch(deps: Deps, ctx: TenantContext, id: string) {
   return inImportTx(deps.db, ctx, (trx) => batchView(trx, ctx, id, deps.clock.now()));
 }
 
+/** The batch's source file is gone (purged after 7 days, cancelled, or never stored): a controlled 409, never 500. */
+const SourceMissingError = () =>
+  InvalidStateError(
+    "Không còn tệp gốc của lô nhập này (đã hết hạn lưu hoặc đã bị xóa). Hãy tải tệp lên lại.",
+  );
+
+/** Runs a read of the source file for a request: missing file → 409, unreadable content → 400 (Lane H, g). */
+async function fromSource<T>(b: { source_file_id: string | null }, read: () => Promise<T>): Promise<T> {
+  if (!b.source_file_id) throw SourceMissingError();
+  try {
+    return await read();
+  } catch (e) {
+    if (e instanceof AppError && e.status === 404) throw SourceMissingError();
+    if (e instanceof ReadError)
+      throw ValidationError([{ path: "file", message: FAILURE_VI[e.code] ?? FAILURE_VI.unreadable! }]);
+    throw e;
+  }
+}
+
 export async function listSheets(deps: Deps, ctx: TenantContext, id: string) {
   assertCan(ctx, "import.run");
   return inImportTx(deps.db, ctx, async (trx) => {
     const b = await requireBatch(trx, id);
     if (b.status !== "ready_for_review") throw InvalidStateError();
-    const sheets = await spreadsheetReader.listSheets(
-      await readSource(trx, deps.files.storage, b),
-      b.file_format as ImportFormat,
+    const sheets = await fromSource(b, async () =>
+      spreadsheetReader.listSheets(
+        await readSource(trx, deps.files.storage, b),
+        b.file_format as ImportFormat,
+      ),
     );
     return {
       sheets,
@@ -381,6 +402,7 @@ export async function selectSheet(
     if (b.status !== "ready_for_review") throw InvalidStateError();
     const isCsv = b.file_format === "csv";
     let sheet;
+    if (!b.source_file_id) throw SourceMissingError();
     try {
       sheet = await readBatchSheet(trx, deps.files.storage, b, {
         ...(isCsv ? {} : { sheetName: body.sheetName }),
@@ -390,6 +412,7 @@ export async function selectSheet(
     } catch (e) {
       if (e instanceof ReadError)
         throw ValidationError([{ path: "sheetName", message: FAILURE_VI[e.code] ?? FAILURE_VI.unreadable! }]);
+      if (e instanceof AppError && e.status === 404) throw SourceMissingError();
       throw e;
     }
     const prev = b.mapping as { hasExternalLinks?: boolean } | null;
@@ -417,11 +440,7 @@ export async function mappingSuggestion(deps: Deps, ctx: TenantContext, id: stri
   return inImportTx(deps.db, ctx, async (trx) => {
     const b = await requireBatch(trx, id);
     if (b.status !== "ready_for_review") throw InvalidStateError();
-    const sheet = await readBatchSheet(trx, deps.files.storage, b).catch((e: unknown) => {
-      if (e instanceof ReadError)
-        throw ValidationError([{ path: "file", message: FAILURE_VI[e.code] ?? "" }]);
-      throw e;
-    });
+    const sheet = await fromSource(b, () => readBatchSheet(trx, deps.files.storage, b));
     const suggestion = suggestMapping(sheet.header);
     const templates = await trx
       .selectFrom("import_mapping_templates")
@@ -477,7 +496,7 @@ export async function confirmMapping(
   const version = await inImportTx(deps.db, ctx, async (trx) => {
     const b = await requireBatch(trx, id);
     if (b.status !== "ready_for_review") throw InvalidStateError();
-    const sheet = await readBatchSheet(trx, deps.files.storage, b);
+    const sheet = await fromSource(b, () => readBatchSheet(trx, deps.files.storage, b));
     const forbidden = new Set(
       suggestMapping(sheet.header)
         .columns.filter((c) => c.forbidden)

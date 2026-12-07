@@ -76,7 +76,9 @@ describe("guardian intake through the UI contract", () => {
     );
     expect(res.statusCode, res.body).toBe(201);
     const sid = res.json().id as string;
-    const [rel] = GuardianRelationship.array().parse((await m.get(`/api/v1/students/${sid}/guardians`)).json());
+    const [rel] = GuardianRelationship.array().parse(
+      (await m.get(`/api/v1/students/${sid}/guardians`)).json(),
+    );
     const p = await m.patch(`/api/v1/guardian-relationships/${rel!.id}`, {
       relationType: "legal_guardian",
       hasConsentAuthority: true,
@@ -85,8 +87,14 @@ describe("guardian intake through the UI contract", () => {
     expect(p.statusCode, p.body).toBe(200);
     const st = RelationshipStateResponse.parse(p.json());
     expect(st.version).toBe(rel!.version + 1);
-    const [after] = GuardianRelationship.array().parse((await m.get(`/api/v1/students/${sid}/guardians`)).json());
-    expect(after).toMatchObject({ relationType: "legal_guardian", hasConsentAuthority: true, version: st.version });
+    const [after] = GuardianRelationship.array().parse(
+      (await m.get(`/api/v1/students/${sid}/guardians`)).json(),
+    );
+    expect(after).toMatchObject({
+      relationType: "legal_guardian",
+      hasConsentAuthority: true,
+      version: st.version,
+    });
     const stale = await m.patch(`/api/v1/guardian-relationships/${rel!.id}`, {
       mayBeContacted: false,
       version: rel!.version,
