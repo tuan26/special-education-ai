@@ -110,7 +110,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T040 [P] [US1] Test tạo trẻ đúng 4 trường bắt buộc, mã `HS00001` duy nhất, trạng thái `intake`, đoạn theo học mở, audit `student.created`, nhãn GIẢ LẬP, trong `apps/api/tests/integration/students/create-student.test.ts` (TC-26, FR-001, FR-002, FR-082)
 - [X] T041 [P] [US1] Test trùng: tên khác dấu/Unicode/khoảng trắng, tháng/năm, mã, SĐT + năm sinh; trùng ngoài phạm vi chỉ trả mã + CN; cần `duplicateAcknowledged`, trong `apps/api/tests/integration/students/duplicates.test.ts` và `apps/api/tests/unit/students/normalize.test.ts` (TC-16, FR-005)
 - [X] T042 [P] [US1] Test HC chỉ thấy S0/S1; QL CN2 mở trẻ CN1 → 404 + audit `access.denied`; tìm kiếm không trả trẻ ngoài phạm vi, trong `apps/api/tests/integration/students/basic-visibility.test.ts` (TC-01, US1-4, US1-5) (SC-003)
-- [ ] T043 [P] [US1] Test chuyển trạng thái: `active` cần M1 + người giám hộ; `withdrawn` → chỉ đọc, phân công kết thúc, liên kết thu hồi; mở lại tạo đoạn mới; gộp và xóa hồ sơ tạo nhầm ≤ 7 ngày (xác thực lại), trong `apps/api/tests/integration/students/status.test.ts` (FR-003 → FR-008, FR-006, FR-064) (FR-010, SC-009); cảnh báo FR-014 khi trẻ "Đang học" không còn quan hệ "Hiệu lực" có thẩm quyền đồng ý
+- [X] T043 [P] [US1] Test chuyển trạng thái: `active` cần M1 + người giám hộ; `withdrawn` → chỉ đọc, phân công kết thúc, liên kết thu hồi; mở lại tạo đoạn mới; gộp và xóa hồ sơ tạo nhầm ≤ 7 ngày (xác thực lại), trong `apps/api/tests/integration/students/status.test.ts` (FR-003 → FR-008, FR-006, FR-064) (FR-010, SC-009); cảnh báo FR-014 khi trẻ "Đang học" không còn quan hệ "Hiệu lực" có thẩm quyền đồng ý
 - [X] T044 [P] [US1] Test nháp: chỉ người tạo thấy, không cấp mã, hết hạn 7 ngày (đồng hồ test), trong `apps/api/tests/integration/students/drafts.test.ts` (FR-082a)
 - [X] T045 [P] [US1] Test gợi ý dùng lại người giám hộ theo SĐT/email trong phạm vi; ngoài phạm vi chỉ `existsOutOfScope`, trong `apps/api/tests/integration/students/guardian-reuse.test.ts` (FR-011)
 
@@ -121,7 +121,7 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T048 [US1] Dịch vụ trẻ: tạo (cấp mã qua `data-model.md student_org_settings.next_code_seq`, `students.birth_month` từ `student_details.date_of_birth` + `student_details.dob_precision`), sửa (khóa lạc quan `students.version`), đổi trạng thái theo `students.enrollment_status` + `enrollments`, mở lại, trong `apps/api/src/modules/students/core/student-service.ts`; phát sự kiện dòng thời gian tạo hồ sơ/đổi trạng thái (FR-046)
 - [X] T049 [US1] Người giám hộ và quan hệ cơ bản (tạo/dùng lại/sửa liên hệ; `guardian_relationships.verification_status` luôn `unverified` khi tạo; `guardian_relationships.is_primary_contact` duy nhất), trong `apps/api/src/modules/students/guardians/guardian-service.ts` (FR-010, FR-012)
 - [X] T050 [US1] Nháp máy chủ (`student_profile_drafts.payload`, `.expires_at`) + job `students.purge_drafts` (gọi `students_job_purge_drafts`, data-model.md §3.3), trong `apps/api/src/modules/students/core/drafts.ts` và `apps/api/src/modules/students/jobs.ts`
-- [ ] T051 [US1] Gộp hồ sơ (chuyển toàn bộ dữ liệu con, `students.merged_into_id`, liên kết → `pending`) và xóa hồ sơ tạo nhầm, trong `apps/api/src/modules/students/core/merge.ts`
+- [X] T051 [US1] Gộp hồ sơ (chuyển toàn bộ dữ liệu con, `students.merged_into_id`, liên kết → `pending`) và xóa hồ sơ tạo nhầm, trong `apps/api/src/modules/students/core/merge.ts`
 - [X] T052 [US1] Routes `POST /students/search`, `POST /students`, `GET/PATCH /students/{id}`, `/status`, `/enrollments`, `/merge`, `DELETE`, `/student-drafts`, `/guardians/lookup`, `POST /students/{id}/guardians`, `/settings/students` + schema Zod, trong `apps/api/src/modules/students/api/students-routes.ts` và `packages/contracts/src/v1/students/students.ts`
 - [X] T053 [P] [US1] Web danh sách "Học sinh" (tìm ≥ 2 ký tự, bộ lọc FR-009, trạng thái rỗng/tải/lỗi) = màn hình quản lý FR-009a: trạng thái hồ sơ (theo học + đầy đủ), lối tắt phân công/chuyển chi nhánh/nhập Excel, "hồ sơ thiếu thông tin", không xếp hạng, trong `apps/web/app/(app)/hoc-sinh/page.tsx`
 - [X] T054 [P] [US1] Web luồng tạo 3 bước (Thông tin trẻ → Người giám hộ "Bổ sung sau" → Xem lại), tự lưu nháp, cảnh báo trùng, ≤ 7 trường/màn hình, trong `apps/web/app/(app)/hoc-sinh/tao-moi/page.tsx` và `apps/web/components/students/create-wizard/`
@@ -257,17 +257,17 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 
 ### Tests trước
 
-- [ ] T113 [P] [US6] Test vòng đời liên kết `pending/verified/rejected/revoked`, tự xác minh bị từ chối, "Hạn chế" thu hồi ngay, đổi loại quan hệ → `pending`, trẻ `withdrawn`/`merged` thu hồi, trùng email/SĐT/tên không tạo liên kết, trong `apps/api/tests/integration/students/guardian-links.test.ts` (TC-03, TC-23, FR-026 → FR-028)
-- [ ] T114 [P] [US6] Test phụ huynh chỉ thấy P0 của con đã xác minh; vai trò Phụ huynh không bao phủ CN của trẻ → không thấy; người nhiều vai trò ở vai trò Phụ huynh không đọc được S3 (DB), trong `apps/api/tests/isolation/parent-access.test.ts` (TC-03)
-- [ ] T115 [P] [US6] Test `listInfoRecipients` chỉ quan hệ đã xác minh, hiệu lực, được liên hệ, trong `apps/api/tests/integration/students/info-recipients.test.ts` (TC-28, FR-013a)
+- [X] T113 [P] [US6] Test vòng đời liên kết `pending/verified/rejected/revoked`, tự xác minh bị từ chối, "Hạn chế" thu hồi ngay, đổi loại quan hệ → `pending`, trẻ `withdrawn`/`merged` thu hồi, trùng email/SĐT/tên không tạo liên kết, trong `apps/api/tests/integration/students/guardian-links.test.ts` (TC-03, TC-23, FR-026 → FR-028)
+- [X] T114 [P] [US6] Test phụ huynh chỉ thấy P0 của con đã xác minh; vai trò Phụ huynh không bao phủ CN của trẻ → không thấy; người nhiều vai trò ở vai trò Phụ huynh không đọc được S3 (DB), trong `apps/api/tests/isolation/parent-access.test.ts` (TC-03)
+- [X] T115 [P] [US6] Test `listInfoRecipients` chỉ quan hệ đã xác minh, hiệu lực, được liên hệ, trong `apps/api/tests/integration/students/info-recipients.test.ts` (TC-28, FR-013a)
 
 ### Triển khai
 
-- [ ] T116 [US6] Dịch vụ liên kết (`data-model.md guardian_account_links.status`, `.verified_by`, `.revoke_reason_code`) + thông báo trong ứng dụng (FR-030), trong `apps/api/src/modules/students/guardians/account-links.ts`; phát sự kiện liên kết (FR-046)
-- [ ] T117 [US6] Chuyển "Hạn chế"/kết thúc quan hệ (`guardian_relationships.status`, `.restriction_reason_code`), cảnh báo "Không cung cấp thông tin cho người này", trong `apps/api/src/modules/students/guardians/relationship-lifecycle.ts` (FR-013)
+- [X] T116 [US6] Dịch vụ liên kết (`data-model.md guardian_account_links.status`, `.verified_by`, `.revoke_reason_code`) + thông báo trong ứng dụng (FR-030), trong `apps/api/src/modules/students/guardians/account-links.ts`; phát sự kiện liên kết (FR-046)
+- [X] T117 [US6] Chuyển "Hạn chế"/kết thúc quan hệ (`guardian_relationships.status`, `.restriction_reason_code`), cảnh báo "Không cung cấp thông tin cho người này", trong `apps/api/src/modules/students/guardians/relationship-lifecycle.ts` (FR-013)
 - [ ] T118 [US6] `GET /me/children`, `listInfoRecipients`, `listVerifiedChildrenOfCurrentParent` + routes liên kết, trong `apps/api/src/modules/students/api/guardian-routes.ts` và `packages/contracts/src/v1/students/guardians.ts` (FR-029)
-- [ ] T119 [P] [US6] Web tab Người giám hộ: liên kết tài khoản, xác minh, từ chối, thu hồi, cảnh báo "Hạn chế", trong `apps/web/components/students/guardians/`
-- [ ] T120 [P] [US6] Web "Con của tôi" (P0, "Đang chờ trung tâm xác minh"), trong `apps/web/app/(app)/con-cua-toi/page.tsx` (FR-029)
+- [X] T119 [P] [US6] Web tab Người giám hộ: liên kết tài khoản, xác minh, từ chối, thu hồi, cảnh báo "Hạn chế", trong `apps/web/components/students/guardians/`
+- [X] T120 [P] [US6] Web "Con của tôi" (P0, "Đang chờ trung tâm xác minh"), trong `apps/web/app/(app)/con-cua-toi/page.tsx` (FR-029)
 
 ---
 
@@ -292,8 +292,8 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [X] T129 [P] [US7] `SpreadsheetReader`: XLSX (exceljs streaming, giá trị đã lưu, bộ đếm byte) và CSV tự phân tích, trong `apps/api/src/modules/imports/infra/xlsx-reader.ts` và `apps/api/src/modules/imports/infra/csv.ts`
 - [X] T130 [US7] Ánh xạ, chuẩn hóa, kiểm tra từng dòng (`data-model.md import_rows.status`, `.issues`, `.has_formula`, `.duplicate_candidates`, `.decision`, `.rejected_fields` — loại trường S2 thiếu M1 trước khi ghi staging), trong `apps/api/src/modules/imports/domain/`
 - [X] T131 [US7] Lô và máy trạng thái (`import_batches.status`, `.file_sha256`, `.row_count` ≤ 5.000, `.undo_deadline`, `.purge_after`; `import_branch_locks.branch_id`), trong `apps/api/src/modules/imports/application/batch-service.ts` (FR-062: ghi nhật ký lô, tham chiếu lô trên hồ sơ)
-- [ ] T132 [US7] Job `imports.inspect`/`validate`/`apply` (khối 100 dòng, `import_rows.applied_at`, `.result_refs`, `.filled_fields`)/`undo`/`purge`, trong `apps/api/src/modules/imports/jobs.ts`; `notifyUser` khi lô xong (FR-060); `apply` gọi `openConsentCheckpoint` M1 mỗi trẻ trước khi ghi trường S2, bỏ qua mục S2 trùng khi nhập lại (FR-017b, FQ-3); chỉ đọc tệp `clean`; `imports.purge` gọi `imports_job_purge` (data-model.md §3.3)
-- [ ] T133 [US7] `students.importApi` (`findDuplicates`, `createFromImport` dùng `students.import_row_id` UNIQUE, `fillEmptyFromImport`, `listDependentsOf`, `undoImported`), trong `apps/api/src/modules/students/core/import-api.ts`
+- [X] T132 [US7] Job `imports.inspect`/`validate`/`apply` (khối 100 dòng, `import_rows.applied_at`, `.result_refs`, `.filled_fields`)/`undo`/`purge`, trong `apps/api/src/modules/imports/jobs.ts`; `notifyUser` khi lô xong (FR-060); `apply` gọi `openConsentCheckpoint` M1 mỗi trẻ trước khi ghi trường S2, bỏ qua mục S2 trùng khi nhập lại (FR-017b, FQ-3); chỉ đọc tệp `clean`; `imports.purge` gọi `imports_job_purge` (data-model.md §3.3)
+- [X] T133 [US7] `students.importApi` (`findDuplicates`, `createFromImport` dùng `students.import_row_id` UNIQUE, `fillEmptyFromImport`, `listDependentsOf`, `undoImported`), trong `apps/api/src/modules/students/core/import-api.ts`
 - [X] T134 [P] [US7] Mẫu ánh xạ theo tổ chức (`import_mapping_templates.name`) + tệp mẫu XLSX (hướng dẫn tiếng Việt, dòng GIẢ LẬP), trong `apps/api/src/modules/imports/application/templates.ts`
 - [X] T135 [US7] Routes nhập + schema Zod, trong `apps/api/src/modules/imports/api/routes.ts` và `packages/contracts/src/v1/imports/`
 - [X] T136 [P] [US7] Web luồng nhập 5 bước (tải lên → chọn trang tính → ánh xạ → xem trước có sửa ô/quyết định trùng + trường bị từ chối kèm lý do dễ hiểu → kết quả có số trường bị từ chối và hướng dẫn nhập lại/hoàn tác), trong `apps/web/app/(app)/hoc-sinh/nhap-du-lieu/`
@@ -319,10 +319,10 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 **Goal**: "Lịch sử truy cập" theo trẻ, đủ sự kiện nhạy cảm, không nội dung.
 **Independent Test**: spec US9 Independent Test.
 
-- [ ] T142 [P] [US9] Test lịch sử truy cập: Chủ TT thấy đủ; QL CN chỉ sự kiện theo chi nhánh **tại thời điểm** sự kiện; có sự kiện bị từ chối; không nội dung trẻ, trong `apps/api/tests/integration/students/access-log.test.ts` (TC-14, FR-077)
-- [ ] T143 [P] [US9] Test gộp xem S1–S2 trong 15 phút, S3 và tải tệp ghi từng lần; mọi action FR-074 có sự kiện đủ trường, trong `apps/api/tests/integration/students/audit-coverage.test.ts` (TC-14, FR-074, FR-075, SC-005) (FR-062)
-- [ ] T144 [US9] Dịch vụ + route `GET /students/{id}/access-log`, trong `apps/api/src/modules/students/access/access-log.ts`
-- [ ] T145 [P] [US9] Web mục "Lịch sử truy cập" (Chủ TT/QL) trong tab Lịch sử, trong `apps/web/components/students/access-log.tsx`
+- [X] T142 [P] [US9] Test lịch sử truy cập: Chủ TT thấy đủ; QL CN chỉ sự kiện theo chi nhánh **tại thời điểm** sự kiện; có sự kiện bị từ chối; không nội dung trẻ, trong `apps/api/tests/integration/students/access-log.test.ts` (TC-14, FR-077)
+- [X] T143 [P] [US9] Test gộp xem S1–S2 trong 15 phút, S3 và tải tệp ghi từng lần; mọi action FR-074 có sự kiện đủ trường, trong `apps/api/tests/integration/students/audit-coverage.test.ts` (TC-14, FR-074, FR-075, SC-005) (FR-062)
+- [X] T144 [US9] Dịch vụ + route `GET /students/{id}/access-log`, trong `apps/api/src/modules/students/access/access-log.ts`
+- [X] T145 [P] [US9] Web mục "Lịch sử truy cập" (Chủ TT/QL) trong tab Lịch sử, trong `apps/web/components/students/access-log.tsx`
 
 ---
 
@@ -331,10 +331,10 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 **Goal**: đề nghị/chấp nhận/chuyển trực tiếp, lịch sử đi theo trẻ, mất quyền chi nhánh cũ.
 **Independent Test**: spec US10 Independent Test.
 
-- [ ] T146 [P] [US10] Test chuyển: đề nghị/chấp nhận, chuyển trực tiếp, hết hạn 14 ngày, CN đích ngừng hoạt động, giữ 100% lịch sử, GV CN cũ mất quyền trừ người được giữ, quan hệ đã xác minh giữ nguyên, nhắc cấp vai trò PH, trong `apps/api/tests/integration/students/transfers.test.ts` (TC-15, SC-011) (FR-078 → FR-080)
-- [ ] T147 [US10] Dịch vụ chuyển (`data-model.md branch_transfers.status`, `.expires_at`, `.kept_assignment_ids`; đóng/mở `enrollments.ends_on`; `students.current_branch_id`) + job `students.expire_transfers`, `students.apply_transfer`, trong `apps/api/src/modules/students/core/transfer-service.ts`; gọi `students_job_expire_transfers`/`students_job_apply_transfer` (data-model.md §3.3); phát sự kiện chuyển chi nhánh (FR-046)
-- [ ] T148 [US10] Routes chuyển chi nhánh + schema Zod, trong `apps/api/src/modules/students/api/transfer-routes.ts` và `packages/contracts/src/v1/students/transfers.ts`
-- [ ] T149 [P] [US10] Web đề nghị/duyệt chuyển + cảnh báo trẻ ở CN ngừng hoạt động, trong `apps/web/app/(app)/hoc-sinh/chuyen-chi-nhanh/page.tsx`
+- [X] T146 [P] [US10] Test chuyển: đề nghị/chấp nhận, chuyển trực tiếp, hết hạn 14 ngày, CN đích ngừng hoạt động, giữ 100% lịch sử, GV CN cũ mất quyền trừ người được giữ, quan hệ đã xác minh giữ nguyên, nhắc cấp vai trò PH, trong `apps/api/tests/integration/students/transfers.test.ts` (TC-15, SC-011) (FR-078 → FR-080)
+- [X] T147 [US10] Dịch vụ chuyển (`data-model.md branch_transfers.status`, `.expires_at`, `.kept_assignment_ids`; đóng/mở `enrollments.ends_on`; `students.current_branch_id`) + job `students.expire_transfers`, `students.apply_transfer`, trong `apps/api/src/modules/students/core/transfer-service.ts`; gọi `students_job_expire_transfers`/`students_job_apply_transfer` (data-model.md §3.3); phát sự kiện chuyển chi nhánh (FR-046)
+- [X] T148 [US10] Routes chuyển chi nhánh + schema Zod, trong `apps/api/src/modules/students/api/transfer-routes.ts` và `packages/contracts/src/v1/students/transfers.ts`
+- [X] T149 [P] [US10] Web đề nghị/duyệt chuyển + cảnh báo trẻ ở CN ngừng hoạt động, trong `apps/web/app/(app)/hoc-sinh/chuyen-chi-nhanh/page.tsx`
 - [ ] T189 [P] [US10] Ảnh chụp giao diện thực tế nhóm "chuyen-chi-nhanh" (đề nghị, duyệt, cảnh báo chi nhánh ngừng hoạt động) ở 360 px và 1280 px, dữ liệu giả lập có nhãn GIẢ LẬP, chụp bằng `apps/web/tests/e2e/screenshots/002-chuyen-chi-nhanh.spec.ts`, lưu `docs/screenshots/002/<nhóm>/` — sau T149 (DoD 10)
 
 ---
@@ -344,13 +344,13 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 **Goal**: danh sách CSV/XLSX, bí danh hóa, trọn bộ một trẻ.
 **Independent Test**: spec US11 Independent Test.
 
-- [ ] T150 [P] [US11] Test xuất danh sách: QL chỉ CN mình, xác thực lại + MFA, 24 giờ, chỉ người yêu cầu tải, không S3, S2F theo quyền, GV không có chức năng, chống formula injection, trong `apps/api/tests/integration/students/exports.test.ts` (TC-13, FR-065)
-- [ ] T151 [P] [US11] Test bí danh hóa: 0 định danh trực tiếp, 0 văn bản tự do, tuổi theo tháng, mã mới mỗi lần, nhóm < 5 → "khác", dòng ghi chú "vẫn là dữ liệu cá nhân", trong `apps/api/tests/unit/students/pseudonymized-export.test.ts` (SC-010, FR-067)
-- [ ] T152 [P] [US11] Test gói trọn bộ: JSON + CSV + PDF + tệp gốc sạch; S3 chỉ khi có phiên mở có lý do (lý do 5); lý do bắt buộc; audit, trong `apps/api/tests/integration/students/bundle-export.test.ts` (FR-066)
-- [ ] T153 [US11] Exporter danh sách `students.list|guardians|enrollments|assignments|consents|profile`, trong `apps/api/src/modules/students/export/list-exporters.ts` (FR-065, FR-068)
-- [ ] T154 [US11] Exporter bí danh hóa `students.pseudonymized`, trong `apps/api/src/modules/students/export/pseudonymized.ts`
+- [X] T150 [P] [US11] Test xuất danh sách: QL chỉ CN mình, xác thực lại + MFA, 24 giờ, chỉ người yêu cầu tải, không S3, S2F theo quyền, GV không có chức năng, chống formula injection, trong `apps/api/tests/integration/students/exports.test.ts` (TC-13, FR-065)
+- [X] T151 [P] [US11] Test bí danh hóa: 0 định danh trực tiếp, 0 văn bản tự do, tuổi theo tháng, mã mới mỗi lần, nhóm < 5 → "khác", dòng ghi chú "vẫn là dữ liệu cá nhân", trong `apps/api/tests/unit/students/pseudonymized-export.test.ts` (SC-010, FR-067)
+- [X] T152 [P] [US11] Test gói trọn bộ: JSON + CSV + PDF + tệp gốc sạch; S3 chỉ khi có phiên mở có lý do (lý do 5); lý do bắt buộc; audit, trong `apps/api/tests/integration/students/bundle-export.test.ts` (FR-066)
+- [X] T153 [US11] Exporter danh sách `students.list|guardians|enrollments|assignments|consents|profile`, trong `apps/api/src/modules/students/export/list-exporters.ts` (FR-065, FR-068)
+- [X] T154 [US11] Exporter bí danh hóa `students.pseudonymized`, trong `apps/api/src/modules/students/export/pseudonymized.ts`
 - [ ] T155 [US11] Exporter gói trọn bộ + PDF tóm tắt (pdfkit, font tự host, nhãn GIẢ LẬP), trong `apps/api/src/modules/students/export/bundle.ts`
-- [ ] T156 [P] [US11] Web chọn loại xuất và xuất trọn bộ một trẻ (lý do, xác thực lại), trong `apps/web/components/students/export-dialog.tsx`
+- [X] T156 [P] [US11] Web chọn loại xuất và xuất trọn bộ một trẻ (lý do, xác thực lại), trong `apps/web/components/students/export-dialog.tsx`
 
 ---
 

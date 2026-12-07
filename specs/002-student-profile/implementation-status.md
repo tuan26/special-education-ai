@@ -44,7 +44,10 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 | Lane C — US4 hồ sơ khám + mở có lý do + khuyến nghị chia sẻ, US5 hồ sơ phát triển, US8 dòng thời gian, D-35 rút đồng ý, ảnh trẻ | T086–T112, T138–T141, T177–T181 (chưa: ảnh T186/T187) | Xong, đã tích hợp; migration 0024, 0025 | merge `2187dd5` | xem dòng tích hợp C+D |
 | Lane D — US7 nhập Excel | T121–T131, T134–T137, T188. Chưa: T132/T133 (hoàn tác chưa gỡ được hồ sơ trẻ mới tạo — cần hàm definer theo D-35) | Xong, đã tích hợp | merge `52771e0` | xem dòng tích hợp C+D |
 | Tích hợp C+D | | Xong | `2187dd5` | unit 225, integration 416, isolation 96, security 65, web 101; typecheck, lint, depcruise, format đạt |
-| Tiếp theo | T051 gộp/xóa nhầm (D-35), hoàn tác nhập (D-35), xóa mẫu ánh xạ, US10 chuyển CN (D-36), US6 liên kết phụ huynh, US9/US11 | Tối đa 2 agent | — | — |
+| Lane A2 — D-35 (gộp, xóa nhầm, hoàn tác nhập, dọn export hết hạn), US10 chuyển CN + D-36 | T043, T051, T132, T133, T146–T149 (chưa: T056, T057, T189) | Xong, đã tích hợp; migration 0026 (cửa sổ bảo trì theo transaction) | merge `a019baf` | xem dòng tích hợp A2+E |
+| Lane E — US6 liên kết phụ huynh + Con của tôi, US9 nhật ký truy cập, US11 xuất dữ liệu | T113–T117, T119, T120, T142–T145, T150–T154, T156. Chưa: T118 (tên người phụ trách trong "Con của tôi" luôn rỗng — cần hàm definer), T155 (tải gói trọn bộ chưa kiểm lại quyền với đúng trẻ — `data_exports` thiếu cột trẻ) | Xong, đã tích hợp | merge `78c7963` | xem dòng tích hợp A2+E |
+| Tích hợp A2+E | | Xong | `78c7963` | unit 229, integration 458, isolation 104, security 65, web 114; typecheck, lint, depcruise, format đạt. 1 lần chạy trước đó có 1 test chập chờn (`idempotency-undo` hủy sau kiểm tra, "unreadable"); chạy lại đạt — cần điều tra |
+| Tiếp theo | T118/T155 (migration nhỏ), test chập chờn, Phase cuối T157–T165, T182, ảnh T183–T187/T189, T056/T057 | | — | — |
 
 ## Việc nối còn treo (làm ở đợt 2c)
 
