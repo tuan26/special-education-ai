@@ -201,3 +201,21 @@ export async function setBranchStatus(
     return { id, status, version: b.version + 1 };
   });
 }
+
+/**
+ * GET /branches?purpose=transfer_target (002 US10, founder D-36): whoever may create a branch transfer request gets
+ * the ACTIVE branches of the organization — even outside their own scope — as `{ id, name }` only, to choose the
+ * destination. No status, address, phone, managers, counts. (`code`: branches have no code column — open question.)
+ */
+export async function listTransferTargetBranches(deps: Deps, ctx: TenantContext) {
+  assertCan(ctx, "transfer.request");
+  return inTenant(deps, ctx, async (trx) => {
+    const rows = await trx
+      .selectFrom("branches")
+      .select(["id", "name"])
+      .where("status", "=", "active")
+      .orderBy(sql`lower(name)`)
+      .execute();
+    return rows.map((r) => ({ id: r.id, name: r.name }));
+  });
+}

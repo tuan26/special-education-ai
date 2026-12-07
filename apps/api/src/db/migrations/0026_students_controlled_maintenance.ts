@@ -523,7 +523,8 @@ const UP = `
   GRANT EXECUTE ON FUNCTION students_apply_transfer(uuid) TO app_user;
 
   -- Daily platform job: pending transfers older than 14 days expire; accepted transfers whose date has come apply.
-  -- Returns one row per handled transfer (IDs, outcome, reminder count) so the worker can audit / notify.
+  -- In-app notifications (fixed text per kind): requester when expired, decider when parent roles are missing.
+  -- Returns one row per handled transfer (IDs, outcome, reminder count) so the worker can audit.
   CREATE FUNCTION students_platform_transfers_daily()
   RETURNS TABLE (organization_id uuid, transfer_id uuid, student_id uuid, decided_by uuid, outcome text,
                  parent_role_missing integer)
@@ -536,6 +537,10 @@ const UP = `
              RETURNING b.organization_id, b.id, b.student_id, b.requested_by LOOP
       organization_id := r.organization_id; transfer_id := r.id; student_id := r.student_id;
       decided_by := r.requested_by; outcome := 'expired'; parent_role_missing := 0;
+      INSERT INTO in_app_notifications (id, organization_id, user_id, kind, ref_type, ref_id)
+        SELECT gen_random_uuid(), r.organization_id, r.requested_by, 'transfer.decided', 'branch_transfer', r.id
+        WHERE EXISTS (SELECT 1 FROM memberships m WHERE m.organization_id = r.organization_id
+                      AND m.user_id = r.requested_by AND m.status = 'active');
       RETURN NEXT;
     END LOOP;
     FOR r IN SELECT b.organization_id, b.id, b.student_id, b.decided_by FROM branch_transfers b
@@ -544,6 +549,13 @@ const UP = `
       organization_id := r.organization_id; transfer_id := r.id; student_id := r.student_id;
       decided_by := r.decided_by; outcome := CASE WHEN v >= 0 THEN 'applied' ELSE 'cancelled' END;
       parent_role_missing := greatest(v, 0);
+      -- FR-079 reminder (fixed-text notification kind, IDs only) to the person who accepted the transfer.
+      IF v > 0 AND r.decided_by IS NOT NULL THEN
+        INSERT INTO in_app_notifications (id, organization_id, user_id, kind, ref_type, ref_id)
+          SELECT gen_random_uuid(), r.organization_id, r.decided_by, 'transfer.parent_role_needed', 'branch_transfer', r.id
+          WHERE EXISTS (SELECT 1 FROM memberships m WHERE m.organization_id = r.organization_id
+                        AND m.user_id = r.decided_by AND m.status = 'active');
+      END IF;
       RETURN NEXT;
     END LOOP;
   END $$;
