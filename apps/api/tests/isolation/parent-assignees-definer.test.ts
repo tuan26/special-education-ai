@@ -28,11 +28,7 @@ let staff: StaffFixture;
 let world: StudentWorld;
 
 type Row = { display_name: string; care_role: string };
-const call = (
-  db: typeof appDb,
-  ctx: DbContext,
-  sid: string,
-): Promise<Row[]> =>
+const call = (db: typeof appDb, ctx: DbContext, sid: string): Promise<Row[]> =>
   withDbContext(db, ctx, async (trx) => {
     const r = await sql<Row>`select * from students_parent_child_assignees(${sid}::uuid)`.execute(trx);
     return r.rows;

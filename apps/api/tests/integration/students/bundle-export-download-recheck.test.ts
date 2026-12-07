@@ -16,7 +16,9 @@ const appDb = dbAs("app_user");
 let w: Us1World;
 
 async function requestBundle(b: Browser, studentId: string) {
-  const res = await b.post(`/api/v1/students/${studentId}/full-export`, { reasonCode: "guardian_access_request" });
+  const res = await b.post(`/api/v1/students/${studentId}/full-export`, {
+    reasonCode: "guardian_access_request",
+  });
   expect(res.statusCode, res.body).toBe(201);
   await w.env.drain();
   const id = res.json().id as string;
@@ -69,7 +71,11 @@ describe("full bundle download re-checks access to that child", () => {
     const second = await requestBundle(m, sid);
     const issued = await m.get(`/api/v1/exports/${second.id}/download`);
     expect(issued.statusCode).toBe(302);
-    await admin.updateTable("students").set({ current_branch_id: w.org.branchB }).where("id", "=", sid).execute();
+    await admin
+      .updateTable("students")
+      .set({ current_branch_id: w.org.branchB })
+      .where("id", "=", sid)
+      .execute();
 
     const link = await m.get(`/api/v1/exports/${first.id}/download`);
     expect(link.statusCode).toBe(404);
