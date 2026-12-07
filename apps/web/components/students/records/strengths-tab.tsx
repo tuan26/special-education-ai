@@ -1,9 +1,10 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Alert, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -50,7 +51,7 @@ export function StrengthsTab({ studentId }: { studentId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
   const { items, sections, permissions } = state.data;
   const stateOf = new Map(sections.map((s) => [s.sectionCode, s.state]));
   const visibleSections = ORDER.filter((s) => stateOf.has(s));

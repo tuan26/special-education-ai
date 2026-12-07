@@ -1,12 +1,13 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import type { StudentDocType } from "@sea/contracts";
 import { Download, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -40,7 +41,7 @@ export function DocumentsTab({
   const [reason, setReason] = useState("");
 
   if (state.status === "loading") return <PageSkeleton />;
-  if (state.status === "error") return <ErrorState body={state.message} onRetry={retry} />;
+  if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
 
   async function upload() {
     setBusy(true);

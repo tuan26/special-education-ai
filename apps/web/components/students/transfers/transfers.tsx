@@ -1,12 +1,13 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { ArrowLeft, ArrowRightLeft, Inbox } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useCurrentSession } from "@/components/shell/session-gate";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, PageSkeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -72,8 +73,8 @@ export function TransfersScreen() {
   if (loadError)
     return (
       <Shell>
-        <ErrorState
-          body={loadError}
+        <StudentErrorState
+          message={loadError}
           onRetry={() => {
             setLoadError(null);
             setNonce((n) => n + 1);

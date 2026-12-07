@@ -120,3 +120,50 @@ Không có người thật thao tác. Mỗi kịch bản được chạy bằng 
 | `pnpm format:check` | Đạt |
 | API unit / integration / isolation / security | 229/229 · 458/458 · 104/104 · 82/82 |
 | Web unit | 123/123 (15 tệp) |
+
+## Lane H — sửa các phát hiện của Lane G (2026-12-07)
+
+- **Nhánh:** `agent/002-lane-h`, tách từ commit tích hợp `83f6104`. Không thêm migration.
+- **Dữ liệu:** chỉ dữ liệu giả lập (GIẢ LẬP).
+
+### Xử lý từng phát hiện
+
+| # | Kết quả | Cách sửa | Commit |
+|---|---|---|---|
+| (a) | Đã sửa | Spec 002 ghi "Hồ sơ trẻ thuộc module lõi `core` (luôn bật); 002 không thêm khóa module mới". Vì vậy không thêm khóa `students` vào catalog. Mục "Học sinh" và "Yêu cầu dữ liệu" chuyển sang `module: null` (core), vẫn chặn theo quyền (`student.read_minimal`, `dsr.*`). Bỏ câu SQL bật module trong `global-setup-002.ts`; TC-19 bước 4 mở "Học sinh" từ menu thật. | `0afcc4a` |
+| (b) | Đã sửa | Bước 2 của wizard có ô "Người này có quyền đồng ý thay trẻ" và "Trung tâm được liên hệ với người này" (contract `GuardianInput` thêm 2 trường tùy chọn, mặc định giữ như cũ). Read model người giám hộ trả `version` (thêm vào contract). Thẻ người giám hộ có nút "Sửa quan hệ": loại quan hệ, quyền đồng ý, liên hệ, liên hệ chính; gửi `PATCH /guardian-relationships/:id` kèm `version`; cảnh báo khi đổi sẽ làm mất trạng thái đã xác minh. Luồng tiếp nhận (T082) làm trọn qua giao diện. | `4513b76` |
+| (c) | Đã sửa | Tab "Hồ sơ khám" có form "Thêm hồ sơ khám" 2 bước (≤ 7 trường mỗi bước): loại hồ sơ, chuyên ngành, cơ sở, loại cơ sở, ngày khám, nguồn tài liệu; rồi kết quả chép nguyên văn, khuyến nghị gốc, tài liệu đính kèm (chỉ chọn được tệp "Hồ sơ khám" đã quét sạch; có tải lên ngay trong form). Hồ sơ tạo ra luôn "Chờ xác minh"; người thêm không thấy nút xác minh; server vẫn kiểm M2, S3M, người xác minh thứ hai. T097 làm trọn qua giao diện. | `9dc150c` |
+| (d) | Đã sửa | `StudentErrorState` dùng cho mọi màn hình hồ sơ trẻ: 409 `consent_required` hiện tiêu đề "Cần đồng ý của gia đình" kèm thông điệp đồng ý, không có "Đã có lỗi xảy ra", không có nút thử lại (`real_data_locked` tương tự). Chuyên gia mở tổng quan trẻ chưa có M1: vẫn thấy lưu ý an toàn, phần tổng quan chuyên gia hiện thông điệp đồng ý. | `14ee382` |
+| (e) | Đã sửa | Seed ghi nội dung tiếng Việt ("Cần hỗ trợ kỹ năng tự phục vụ (GIẢ LẬP)"). Test seed kiểm không còn mã dạng `a_b` trong nội dung. Lịch sử ở tổng quan chuyên gia hiện nhãn loại hồ sơ ("Đánh giá phát triển") thay vì mã. Seed là idempotent (`on conflict do nothing`), nên CSDL dev đã seed trước đó cần seed lại để thấy nội dung mới. | `a05c813` |
+| (g) | Đã sửa | Xem sheet, chọn sheet, gợi ý ánh xạ, xác nhận ánh xạ: lô không còn tệp gốc (không có `source_file_id` hoặc mất blob) trả 409 `invalid_transition` "Không còn tệp gốc của lô nhập này…"; tệp không đọc được trả 400. Không còn 500. Fixture test gắn tệp gốc cho lô nhập. Test mới `imports/missing-source.test.ts`. | `63a46af` |
+| (h) | Đã sửa | Các nút lọc sổ yêu cầu dữ liệu xuống dòng thay vì bị cắt; spec a11y kiểm mọi nút nằm trong màn 360 px. | `270a871` |
+| (i) | Đã sửa | Job `e2e` trong `.github/workflows/ci.yml` build web với `NEXT_PUBLIC_APP_ENV=test` và `NEXT_PUBLIC_STUDENT_DATA_SOURCE=mock`. Không thêm job hay service. | `7a772a6` |
+| (f) | Không thuộc Lane H | Đã xử lý ở Lane F (T118). | — |
+| (j) | Còn mở | Vẫn không có job CI chạy `playwright.full-002.config.ts`. Thêm job làm tăng chi phí CI, cần founder duyệt. | — |
+
+### Kết quả chạy thật (HEAD `agent/002-lane-h`)
+
+| Kiểm tra | Lệnh | Kết quả |
+|---|---|---|
+| Kiểm kiểu | `pnpm typecheck` | Đạt |
+| Lint | `pnpm lint` | Đạt, 0 lỗi |
+| Ranh giới module | `pnpm depcruise` | Không có vi phạm (262 module, 1.361 phụ thuộc) |
+| Định dạng | `pnpm format:check` | Đạt (sau khi xóa tệp trạng thái `tests/full/.auth-002-*.json`, `.state.json` do lượt chạy full-002 sinh ra; các tệp này đã nằm trong `.gitignore` nhưng prettier vẫn quét) |
+| API unit | `vitest run --project unit` | 229/229 test, 21 tệp |
+| API integration | `vitest run --project integration` | 476/476 test, 84 tệp |
+| Cách ly tenant | `vitest run --project isolation` | 112/112 test, 16 tệp |
+| Bảo mật | `vitest run --project security` | 82/82 test, 14 tệp |
+| Web unit | `pnpm --filter @sea/web test:unit` | 144/144 test, 19 tệp |
+| E2E giả lập, giống CI | `NEXT_PUBLIC_APP_ENV=test NEXT_PUBLIC_STUDENT_DATA_SOURCE=mock next build`, rồi `test:e2e -- --trace off` | 174 đạt, 2 bỏ qua, 0 lỗi |
+| TC-19 (T161), toàn hệ thống | `NEXT_PUBLIC_APP_ENV=test next build`, rồi `playwright.full-002.config.ts`, spec `full-002-student-flow` | **7/7 bước đạt ở 360 px, tất cả qua giao diện**, không gọi API trực tiếp, không SQL (ngoài đọc tên nhân sự để chọn trong danh sách). Desktop bỏ qua theo thiết kế. |
+| a11y (T160) | `a11y-students.spec.ts`, axe WCAG 2.0/2.1/2.2 A và AA | 0 vi phạm; 19 đạt, 7 bỏ qua (TC-19 chỉ chạy bản mobile). Có thêm form "Thêm hồ sơ khám", hộp thoại "Sửa quan hệ" và kiểm bộ lọc 360 px. |
+
+### Kịch bản quickstart §3 cập nhật
+
+- **#2** (xác minh V1 + đồng ý M1+M2 một lượt): **Đạt** trên UI thật (TC-19 bước 1–2), không còn đi vòng qua API.
+- **#5** (CG thêm hồ sơ khám kèm PDF; CG không tự xác minh): **Đạt** trên UI thật (TC-19 bước 5): tải PDF, chờ quét sạch, đính kèm, lưu; người thêm không có nút xác minh; chủ TT xác minh sau khi mở có lý do.
+
+### Còn mở sau Lane H
+
+- (j) chưa có job CI cho full-002 (cần founder duyệt chi phí).
+- Trẻ tạo mà bỏ qua bước người giám hộ: web chưa có form "Thêm người giám hộ" (API `POST /students/:id/guardians` đã có). Không nằm trong danh sách (a)–(i).

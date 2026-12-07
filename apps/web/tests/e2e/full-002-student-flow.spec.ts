@@ -6,6 +6,7 @@ import { psql, SEED_USERS, stateFile, type SeedUser } from "../full/seed-002";
 // teacher and lead specialist → the teacher opens the child card from "Học sinh" (≤ 2 taps) and adds an interest →
 // the specialist adds an external record; a SECOND person (owner, with a reason) verifies it; the specialist shares a
 // recommendation → the teacher sees it → the timeline shows the whole story. Run with playwright.full-002.config.ts.
+// Every step goes through the web UI only (Lane H): no API shortcut, no SQL besides reading staff display names.
 test.describe.configure({ mode: "serial" });
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 400, "TC-19 is specified on a 360 px phone");
 
@@ -27,21 +28,6 @@ async function open(browser: Browser, user: SeedUser): Promise<Page> {
   });
   return ctx.newPage();
 }
-/** Calls the real API from the page's own session (cookies + CSRF header, exactly like the web client). */
-async function apiFromPage(page: Page, method: string, url: string, body?: unknown) {
-  return page.evaluate(
-    async ({ method, url, body }) => {
-      const csrf = document.cookie.match(/__Host-csrf=([^;]+)/)?.[1] ?? "";
-      const r = await fetch(url, {
-        method,
-        headers: { "content-type": "application/json", "x-csrf-token": decodeURIComponent(csrf) },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      });
-      return { status: r.status, body: await r.text() };
-    },
-    { method, url, body },
-  );
-}
 const staffName = (email: string) => psql(`SELECT display_name FROM users WHERE email = '${email}'`)[0]!;
 
 test("1. manager creates the child with a guardian (3 steps)", async ({ browser }) => {
@@ -57,8 +43,10 @@ test("1. manager creates the child with a guardian (3 steps)", async ({ browser 
   await page.getByLabel("Họ tên người giám hộ").fill(GUARDIAN);
   await page.getByLabel("Số điện thoại").fill("0900111222");
   await page.getByLabel("Quan hệ với trẻ").selectOption({ label: "Mẹ" });
+  await page.getByLabel(/Người này có quyền đồng ý thay trẻ/).check();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText("Bước 3/3")).toBeVisible();
+  await expect(page.getByText(/Có quyền đồng ý thay trẻ · Được liên hệ/)).toBeVisible();
   await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
   await expect(page.getByText(/Đã tạo hồ sơ .* \(mã /)).toBeVisible({ timeout: 15_000 });
   await page
@@ -74,28 +62,16 @@ test("1. manager creates the child with a guardian (3 steps)", async ({ browser 
 test("2. manager verifies the relationship and records consent in one intake step", async ({ browser }) => {
   const page = await open(browser, "manager");
   await page.goto(`/hoc-sinh/${childId}?tab=nguoi-giam-ho`);
-  await expect(page.getByText("Không có quyền đồng ý")).toBeVisible();
-  // GAP FOUND (T161, reported): the create wizard always stores the guardian WITHOUT consent authority and no web
-  // screen can set it (only PATCH /guardian-relationships/:id exists). Until a screen exists, the flag is set
-  // through that real endpoint from the manager's own session (same cookies + CSRF as the web client).
-  // The read model has no relationship version, so it is looked up in the throwaway E2E database.
-  const [relId, version] = psql(
-    `SELECT id, version FROM guardian_relationships WHERE student_id = '${childId}'`,
-  )[0]!.split("|");
-  const status = await page.evaluate(
-    async ({ relId, version }) => {
-      const csrf = document.cookie.match(/__Host-csrf=([^;]+)/)?.[1] ?? "";
-      const r = await fetch(`/api/v1/guardian-relationships/${relId}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json", "x-csrf-token": decodeURIComponent(csrf) },
-        body: JSON.stringify({ hasConsentAuthority: true, version: Number(version) }),
-      });
-      return r.status;
-    },
-    { relId: relId!, version: version! },
-  );
-  expect(status).toBe(200);
-  await page.reload();
+  await expect(page.getByText("Có quyền đồng ý thay trẻ")).toBeVisible();
+  // The guardian card edits the relationship with the read model's version (two saves in a row: optimistic lock).
+  for (const contact of [false, true]) {
+    await page.getByRole("button", { name: "Sửa quan hệ" }).click();
+    const edit = page.getByRole("dialog").or(page.getByRole("alertdialog"));
+    await edit.getByLabel("Trung tâm được liên hệ với người này").setChecked(contact);
+    await edit.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(page.getByText("Đã lưu thay đổi quan hệ giám hộ.")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("· Không liên hệ")).toHaveCount(contact ? 0 : 1);
+  }
   await page.getByRole("button", { name: "Xác minh và ghi đồng ý" }).click();
   const dialog = page.getByRole("dialog").or(page.getByRole("alertdialog"));
   await dialog.getByLabel("Gặp trực tiếp, đối chiếu bản gốc giấy tờ").check();
@@ -164,28 +140,35 @@ test("5. specialist adds an external record; owner (second person, with a reason
 }) => {
   const sp = await open(browser, "specialist");
   await sp.goto(`/hoc-sinh/${childId}?tab=ho-so-kham`);
-  // GAP FOUND (T161, reported): the "Hồ sơ khám" tab has no form to add a record (the copy exists, the web client
-  // has no create call). The record is created through the real endpoint from the specialist's own session.
-  await expect(sp.getByRole("button", { name: "Thêm hồ sơ khám" })).toHaveCount(0);
-  const created = await apiFromPage(sp, "POST", `/api/v1/students/${childId}/external-assessments`, {
-    recordType: "developmental_assessment",
-    facilityName: FACILITY,
-    facilityType: "clinic",
-    examinedOn: "2026-11-20",
-    providedBy: "guardian",
-    content: {
-      verbatimResult: "Kết quả chép nguyên văn E2E (GIẢ LẬP)",
-      recommendationsOriginal: "Khuyến nghị gốc của cơ sở E2E (GIẢ LẬP)",
-    },
+  await sp.getByRole("button", { name: "Thêm hồ sơ khám" }).click();
+  const form = sp.getByRole("form", { name: "Thêm hồ sơ khám" });
+  await form.getByLabel("Loại hồ sơ").selectOption({ label: "Đánh giá phát triển" });
+  await form.getByLabel("Tên cơ sở").fill(FACILITY);
+  await form.getByLabel("Loại cơ sở").selectOption({ label: "Phòng khám" });
+  await form.getByLabel("Ngày khám").fill("2026-11-20");
+  await form.getByLabel("Nguồn tài liệu").selectOption({ label: "Người giám hộ cung cấp" });
+  await form.getByRole("button", { name: "Tiếp tục" }).click();
+  await form.getByLabel("Kết quả (chép nguyên văn)").fill("Kết quả chép nguyên văn E2E (GIẢ LẬP)");
+  await form.getByLabel(/Khuyến nghị của cơ sở/).fill("Khuyến nghị gốc của cơ sở E2E (GIẢ LẬP)");
+  // Attach the scanned document: upload, wait for the (fake) malware scan, then pick it.
+  await form.getByLabel(/Tệp \(PDF, ảnh/).setInputFiles({
+    name: "phieu-kham-e2e-gia-lap.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"),
   });
-  expect(created.status, created.body).toBe(201);
-  const recordId = (JSON.parse(created.body) as { id: string }).id;
-  // Second-person rule: the author cannot verify their own record.
-  const own = await apiFromPage(sp, "POST", `/api/v1/external-assessments/${recordId}/verify`, {
-    documentType: "original",
-  });
-  expect(own.status).toBe(403);
-  await sp.reload();
+  await form.getByRole("button", { name: "Tải tài liệu lên" }).click();
+  const doc = form.getByRole("checkbox", { name: "phieu-kham-e2e-gia-lap.pdf" });
+  await expect(async () => {
+    await form.getByRole("button", { name: "Làm mới danh sách" }).click();
+    await expect(doc).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  await doc.check();
+  await form.getByRole("button", { name: "Lưu hồ sơ khám" }).click();
+  await expect(sp.getByText(/Đã thêm hồ sơ khám/)).toBeVisible({ timeout: 15_000 });
+  // Second-person rule: the author is not offered the verification.
+  await sp.getByRole("button", { name: "Xem", exact: true }).first().click();
+  await expect(sp.getByText("Kết quả chép nguyên văn E2E (GIẢ LẬP)")).toBeVisible();
+  await expect(sp.getByRole("button", { name: "Xác minh (đã đối chiếu bản gốc)" })).toHaveCount(0);
   await expect(sp.getByText(FACILITY).first()).toBeVisible({ timeout: 15_000 });
   await expect(sp.getByText("Chờ xác minh").first()).toBeVisible();
   await sp.context().close();

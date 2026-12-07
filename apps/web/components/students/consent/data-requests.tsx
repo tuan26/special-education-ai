@@ -1,5 +1,6 @@
 "use client";
 
+import { StudentErrorState } from "../student-error";
 import { ClipboardList, ExternalLink, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,7 @@ import { SyntheticLabel } from "@/components/students/synthetic-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Alert, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
@@ -70,14 +71,15 @@ export function DataRequestRegister({ studentId }: { studentId?: string }) {
         <p className="text-ink-muted">{d.intro}</p>
       </div>
 
-      <div role="group" aria-label={d.title} className="flex gap-2 overflow-x-auto pb-1">
+      {/* Wraps onto several lines on narrow screens (360 px) instead of being cut off (Lane H, h). */}
+      <div role="group" aria-label={d.title} className="flex flex-wrap gap-2">
         {(Object.keys(d.filter) as Filter[]).map((f) => (
           <Button
             key={f}
             variant={filter === f ? "primary" : "secondary"}
             aria-pressed={filter === f}
             onClick={() => choose(f)}
-            className="shrink-0"
+            className="max-w-full text-left whitespace-normal"
           >
             {format(d.filter[f], { days: warningDays })}
           </Button>
@@ -92,7 +94,7 @@ export function DataRequestRegister({ studentId }: { studentId?: string }) {
           <Skeleton className="h-36" />
         </div>
       ) : state.status === "error" ? (
-        <ErrorState body={state.message} onRetry={retry} />
+        <StudentErrorState message={state.message} onRetry={retry} />
       ) : (
         <>
           {!state.data.canProcess ? <Alert tone="info">{d.readOnly}</Alert> : null}

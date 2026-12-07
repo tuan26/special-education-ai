@@ -35,7 +35,7 @@ describe("navigation", () => {
   });
   it("hides items whose module is not enabled (never offers unbuilt features)", () => {
     expect(menuFor("teacher", []).map((i) => i.key)).toEqual(["today", "profile"]);
-    expect(menuFor("owner", ["students"], ["student.read_minimal"]).map((i) => i.key)).toEqual([
+    expect(menuFor("owner", [], ["student.read_minimal"]).map((i) => i.key)).toEqual([
       "overview",
       "students",
       "profile",
@@ -62,13 +62,27 @@ describe("navigation", () => {
     ]);
     expect(menuFor("owner", [], []).map((i) => i.key)).toEqual(["overview", "profile"]);
   });
-  it("data requests (US3) need the students module and dsr.record or dsr.process", () => {
-    expect(menuFor("branch_manager", ["students"], ["dsr.process"]).map((i) => i.key)).toEqual([
+  it("data requests (US3) are core (spec 002: student records belong to `core`) and need dsr.record or dsr.process", () => {
+    expect(menuFor("branch_manager", [], ["dsr.process"]).map((i) => i.key)).toEqual([
       "overview",
       "dataRequests",
       "profile",
     ]);
-    expect(menuFor("admin_staff", [], ["dsr.record"]).map((i) => i.key)).toEqual(["overview", "profile"]);
+    expect(menuFor("admin_staff", [], ["dsr.record"]).map((i) => i.key)).toEqual([
+      "overview",
+      "dataRequests",
+      "profile",
+    ]);
+    expect(menuFor("admin_staff", [], []).map((i) => i.key)).toEqual(["overview", "profile"]);
+  });
+  it("students menu is core: shown without any module switch, still gated by student.read_minimal", () => {
+    for (const role of ["teacher", "specialist", "owner"] as const) {
+      expect(menuFor(role, [], ["student.read_minimal"]).map((i) => i.key)).toContain("students");
+      expect(menuFor(role, [], []).map((i) => i.key)).not.toContain("students");
+    }
+    for (const group of Object.values(MENUS))
+      for (const item of group)
+        if (item.key === "students" || item.key === "dataRequests") expect(item.module).toBeNull();
   });
   it("branches, staff and settings declare their permissions and are available", () => {
     const byKey = Object.fromEntries(MENUS.management.map((i) => [i.key, i]));

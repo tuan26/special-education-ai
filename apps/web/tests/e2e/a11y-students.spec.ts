@@ -60,9 +60,15 @@ test.describe("owner", () => {
     await page.getByRole("button", { name: "Mở nội dung có lý do" }).click();
     await check(page, "hộp thoại mở có lý do", { dialog: true });
     await page.keyboard.press("Escape");
+    // Lane H: the new create form (US4) and the relationship edit dialog (US3 intake).
+    await page.getByRole("button", { name: "Thêm hồ sơ khám" }).click();
+    await check(page, "thêm hồ sơ khám bước 1");
     await page.goto(`/hoc-sinh/${specialistChild}?tab=nguoi-giam-ho`);
     await page.getByRole("button", { name: "Ghi nhận đồng ý" }).first().click();
     await check(page, "ghi nhận đồng ý", { dialog: true });
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Sửa quan hệ" }).first().click();
+    await check(page, "sửa quan hệ giám hộ", { dialog: true });
     await page.keyboard.press("Escape");
     await page.goto(`/hoc-sinh/${specialistChild}/phan-cong`);
     await check(page, "phân công");
@@ -79,6 +85,15 @@ test.describe("owner", () => {
       await page.goto(path);
       await check(page, name);
     }
+    // Lane H (h): at 360 px the data-request filters wrap; every filter stays inside the viewport.
+    await page.goto("/yeu-cau-du-lieu");
+    const width = page.viewportSize()!.width;
+    const filters = page.getByRole("group", { name: "Sổ yêu cầu dữ liệu" }).getByRole("button");
+    await expect(filters.first()).toBeVisible();
+    for (const box of await filters.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
+      expect
+        .soft((box as DOMRect).right, "data-request filter inside the viewport")
+        .toBeLessThanOrEqual(width);
   });
 });
 

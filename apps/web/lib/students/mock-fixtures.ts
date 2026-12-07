@@ -410,14 +410,14 @@ export const MOCK_EXTERNAL: Record<number, ExternalAssessmentMeta[]> = {
   1: [
     {
       id: id(7001),
-      recordType: "Khám phát triển",
+      recordType: "developmental_assessment",
       facilityName: "Phòng khám Nhi Mặt Trời (GIẢ LẬP)",
       examinedOn: "2026-04-03",
       verificationStatus: "verified",
     },
     {
       id: id(7002),
-      recordType: "Đánh giá ngôn ngữ",
+      recordType: "specialty_assessment",
       facilityName: "Trung tâm Ngôn ngữ Sao Mai (GIẢ LẬP)",
       examinedOn: "2026-10-21",
       verificationStatus: "unverified",
@@ -443,6 +443,7 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       verificationStatus: "verified",
       verifiedAt: "2026-09-08T02:00:00Z",
       verifiedByName: "Quản lý Hoa Sen (GIẢ LẬP)",
+      version: 1,
       accountLinks: [{ id: id(3201), status: "verified", accountName: "me.bin" }],
     },
     {
@@ -454,6 +455,7 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       isPrimaryContact: false,
       status: "active",
       verificationStatus: "unverified",
+      version: 1,
       accountLinks: [{ id: id(3202), status: "pending", accountName: "bo.bin" }],
     },
     {
@@ -465,6 +467,7 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
       isPrimaryContact: false,
       status: "restricted",
       verificationStatus: "unverified",
+      version: 1,
       accountLinks: [],
     },
   ],
