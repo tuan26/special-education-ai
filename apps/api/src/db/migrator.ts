@@ -27,6 +27,7 @@ import * as m0023 from "./migrations/0023_consent_platform_due_orgs.ts";
 import * as m0024 from "./migrations/0024_students_withdrawal_followup.ts";
 import * as m0025 from "./migrations/0025_students_records_integrity.ts";
 import * as m0026 from "./migrations/0026_students_controlled_maintenance.ts";
+import * as m0027 from "./migrations/0027_parent_child_assignees.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -55,6 +56,7 @@ export const migrations: Record<string, Migration> = {
   "0024_students_withdrawal_followup": m0024,
   "0025_students_records_integrity": m0025,
   "0026_students_controlled_maintenance": m0026,
+  "0027_parent_child_assignees": m0027,
 };
 
 /**
