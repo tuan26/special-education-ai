@@ -1466,6 +1466,7 @@ export const vi = {
           "student.enrollment.started": "Bắt đầu theo học",
           "student.enrollment.status_changed": "Đổi trạng thái theo học",
           "student.branch.transferred": "Chuyển chi nhánh",
+          "student.profile.merged": "Gộp hồ sơ trùng vào hồ sơ này",
           "student.assignment.started": "Bắt đầu phân công",
           "student.assignment.ended": "Kết thúc phân công",
           "student.assessment.added": "Thêm hồ sơ khám",

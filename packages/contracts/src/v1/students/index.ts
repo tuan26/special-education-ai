@@ -33,6 +33,17 @@ import {
   StudentListItem,
   StudentSearchRequest,
 } from "./students.ts";
+import {
+  BranchTransfer,
+  BranchTransferList,
+  CreateTransferRequest,
+  DecideTransferRequest,
+  DeleteStudentRequest,
+  DependentDataCode,
+  MergeStudentRequest,
+  MergeStudentResponse,
+  TransferTargetBranchList,
+} from "./transfers.ts";
 
 export * from "./common.ts";
 export * from "./students.ts";
@@ -40,6 +51,7 @@ export * from "./assignments.ts";
 export * from "./teacher-card.ts";
 export * from "./records.ts";
 export * from "./profile.ts";
+export * from "./transfers.ts";
 
 /**
  * API v1 contract for the `students` area of Feature 002 (specs/002-student-profile/contracts/api-v1.md).
@@ -79,4 +91,13 @@ export const studentsComponents: Record<string, z.ZodType> = {
   PriorAssessment,
   SpecialistOverview,
   TimelinePage,
+  MergeStudentRequest,
+  MergeStudentResponse,
+  DeleteStudentRequest,
+  DependentDataCode,
+  CreateTransferRequest,
+  DecideTransferRequest,
+  BranchTransfer,
+  BranchTransferList,
+  TransferTargetBranchList,
 };
