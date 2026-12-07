@@ -131,6 +131,10 @@ export function CreateWizard() {
     if (!child.fullName.trim() && !child.dateOfBirth) return;
     setSavingDraft(true);
     try {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        await saveOnDevice().catch(() => undefined);
+        return;
+      }
       const d = await data.saveDraft({ ...(draft ? { id: draft.id } : {}), payload: payload() });
       setDraft({ id: d.id, savedAt: d.updatedAt });
       setDraftWhere({ where: "server", savedAt: d.updatedAt });
