@@ -12,6 +12,7 @@ import {
   StudentSearchRequest,
   UpdateStudentRequest,
   UpdateStudentSettingsRequest,
+  StudentAccessQuery,
 } from "@sea/contracts";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -31,6 +32,7 @@ import { deleteMistakenStudent, mergeStudents } from "../core/merge.ts";
 import { assertCan } from "../core/tx.ts";
 import { requireRecentAuth } from "../../identity/index.ts";
 import { getStudentSettings, updateStudentSettings } from "../core/settings.ts";
+import { getMyStudentAccess } from "../core/student-access.ts";
 import { getTeacherCard } from "../core/teacher-card.ts";
 import {
   changeStatus,
@@ -174,6 +176,10 @@ export function studentsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res):
     endAssignment(deps, ctx(req), idOf(req), () => EndAssignmentRequest.parse(req.body), meta(req)),
   );
   r.get("/api/v1/me/students", res("student"), async (req) => listMyAssignedStudents(deps, ctx(req)));
+  // T056 / FR-073: IDs the device needs to erase offline drafts after an access loss.
+  r.get("/api/v1/me/student-access", res("student"), async (req) =>
+    getMyStudentAccess(deps, ctx(req), StudentAccessQuery.parse(req.query ?? {}).since),
+  );
   r.get("/api/v1/students/:id/teacher-card", res("student"), async (req) =>
     getTeacherCard(deps, ctx(req), idOf(req)),
   );

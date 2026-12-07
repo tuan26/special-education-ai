@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { AssignableMember, StudentAssignment } from "./assignments.ts";
+import { AssignableMember, StudentAccessResponse, StudentAssignment } from "./assignments.ts";
 import { AccessLevel, DevelopmentDomainCode, SourceCode } from "./common.ts";
 import { ProfileItem, TeacherCard } from "./teacher-card.ts";
 import {
@@ -134,4 +134,6 @@ export const studentsComponents: Record<string, z.ZodType> = {
   ExportRequest,
   FullExportRequest,
   FullExportCreated,
+  // T056 (Lane F)
+  StudentAccessResponse,
 };

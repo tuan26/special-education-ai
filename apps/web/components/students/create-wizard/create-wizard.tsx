@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useCurrentSession } from "@/components/shell/session-gate";
+import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { toApiError } from "@/lib/forms";
+import { deviceDrafts, type DraftPayload } from "@/lib/offline/drafts";
 import type {
   BranchOption,
   CreateStudentInput,
@@ -34,9 +37,19 @@ const today = () => new Date().toISOString().slice(0, 10);
 /**
  * Quick create (T054 prototype, FR-001, FR-082, FR-082a): 3 steps, exactly 4 required child fields, a guardian step
  * that can be skipped ("Bổ sung sau"), draft saved on leaving a field and with "Lưu nháp", duplicate check on save.
+ * Without network (T056, US1-6, FR-073) the draft is kept on the device (S1 fields only, never files), shown as
+ * "Đã lưu trên máy", and sent as soon as the device is back online ("Đã đồng bộ"); the device copy is then removed.
  */
+const DEVICE_DRAFT_KIND = "student.create";
+const isNetworkFailure = (e: unknown) =>
+  (isApiError(e) && e.code === "network_error") ||
+  (typeof navigator !== "undefined" && navigator.onLine === false);
+
 export function CreateWizard() {
   const data = useStudentData();
+  const userId = useCurrentSession().session.user.id;
+  const localId = useRef<string | null>(null);
+  const [draftWhere, setDraftWhere] = useState<{ where: "device" | "server"; savedAt: string } | null>(null);
   const [step, setStep] = useState(0);
   const [branches, setBranches] = useState<BranchOption[]>([]);
   const [child, setChild] = useState<ChildForm>({
@@ -92,18 +105,73 @@ export function CreateWizard() {
     ...(draft ? { draftId: draft.id } : {}),
   });
 
+  async function saveOnDevice() {
+    const store = deviceDrafts();
+    if (!store) return;
+    const formState: DraftPayload = { child: { ...child }, guardian: { ...guardian }, guardianSkipped };
+    const d = await store.save(userId, {
+      ...(localId.current ? { id: localId.current } : {}),
+      kind: DEVICE_DRAFT_KIND,
+      level: "S1",
+      payload: formState,
+    });
+    localId.current = d.id;
+    setDraftWhere({ where: "device", savedAt: d.savedAt });
+  }
+
+  async function forgetDeviceDraft() {
+    if (!localId.current) return;
+    await deviceDrafts()
+      ?.remove(userId, localId.current)
+      .catch(() => undefined);
+    localId.current = null;
+  }
+
   async function saveDraft() {
     if (!child.fullName.trim() && !child.dateOfBirth) return;
     setSavingDraft(true);
     try {
       const d = await data.saveDraft({ ...(draft ? { id: draft.id } : {}), payload: payload() });
       setDraft({ id: d.id, savedAt: d.updatedAt });
-    } catch {
-      // Draft failures never block the person; the form keeps its values.
+      setDraftWhere({ where: "server", savedAt: d.updatedAt });
+      await forgetDeviceDraft();
+    } catch (e) {
+      // Draft failures never block the person; without network the form is kept on the device.
+      if (isNetworkFailure(e)) await saveOnDevice().catch(() => undefined);
     } finally {
       setSavingDraft(false);
     }
   }
+
+  // Restore a device draft left by a previous visit without network, then sync it when the network comes back.
+  const saveDraftRef = useRef(saveDraft);
+  saveDraftRef.current = saveDraft;
+  useEffect(() => {
+    const store = deviceDrafts();
+    if (!store) return;
+    let cancelled = false;
+    void store
+      .list(userId)
+      .then((all) => {
+        const d = all.find((x) => x.kind === DEVICE_DRAFT_KIND);
+        if (!d || cancelled) return;
+        const p = d.payload as { child?: ChildForm; guardian?: GuardianForm; guardianSkipped?: boolean };
+        localId.current = d.id;
+        if (p.child) setChild(p.child);
+        if (p.guardian) setGuardian(p.guardian);
+        setGuardianSkipped(!!p.guardianSkipped);
+        setDraftWhere({ where: "device", savedAt: d.savedAt });
+      })
+      .catch(() => undefined);
+    const online = () => {
+      if (localId.current) void saveDraftRef.current();
+    };
+    window.addEventListener("online", online);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", online);
+    };
+  }, [userId]);
 
   function next(event: FormEvent) {
     event.preventDefault();
@@ -134,6 +202,7 @@ export function CreateWizard() {
         return;
       }
       setDuplicate(null);
+      await forgetDeviceDraft();
       setCreated({ id: result.student.id, code: result.student.studentCode, name: result.student.fullName });
     } catch (error) {
       setFormError(toApiError(error).message);
@@ -243,7 +312,7 @@ export function CreateWizard() {
               onBlur={saveDraft}
             />
           </details>
-          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+          <WizardFooter draft={draftWhere} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="submit">{vi.common.continue}</Button>
           </WizardFooter>
         </form>
@@ -284,7 +353,7 @@ export function CreateWizard() {
               ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] })),
             ]}
           />
-          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+          <WizardFooter draft={draftWhere} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="button" variant="ghost" onClick={() => setStep(0)}>
               {vi.common.back}
             </Button>
@@ -345,7 +414,7 @@ export function CreateWizard() {
             </Alert>
           ) : null}
           <FormAlert message={formError} />
-          <WizardFooter draft={draft} savingDraft={savingDraft} onDraft={saveDraft}>
+          <WizardFooter draft={draftWhere} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="button" variant="ghost" onClick={() => setStep(1)}>
               {vi.common.back}
             </Button>
@@ -387,7 +456,7 @@ function WizardFooter({
   onDraft,
   children,
 }: {
-  draft: { savedAt: string } | null;
+  draft: { where: "device" | "server"; savedAt: string } | null;
   savingDraft: boolean;
   onDraft: () => void;
   children: React.ReactNode;
@@ -402,7 +471,7 @@ function WizardFooter({
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <p className="text-sm text-ink-muted" role="status" aria-live="polite">
-        {draft ? format(t.draftSaved, { time }) : ""}
+        {draft ? format(draft.where === "device" ? t.draftLocal : t.draftSaved, { time }) : ""}
       </p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
         <Button
