@@ -72,7 +72,13 @@ describe("synthetic adapter merge (T196 demo)", () => {
     });
     expect(p.assignments.map((a) => a.outcome)).toEqual(["duplicate"]);
     await expect(
-      src.merge(dupe, { mergeIntoId: kept, reason: "duplicate_import", previewToken: "x", choices: {}, skipFill: [] }),
+      src.merge(dupe, {
+        mergeIntoId: kept,
+        reason: "duplicate_import",
+        previewToken: "x",
+        choices: {},
+        skipFill: [],
+      }),
     ).rejects.toMatchObject({ code: "merge_preview_stale" });
     const res = await src.merge(dupe, {
       ...mergeRequest(

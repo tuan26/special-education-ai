@@ -72,6 +72,9 @@ test.describe("owner", () => {
     await page.keyboard.press("Escape");
     await page.goto(`/hoc-sinh/${specialistChild}/phan-cong`);
     await check(page, "phân công");
+    // Lane I (T196): the merge screen, step 1 (pick the duplicate and the kept profile).
+    await page.goto(`/hoc-sinh/${specialistChild}/gop-ho-so`);
+    await check(page, "gộp hồ sơ bước 1");
     await page.goto(`/hoc-sinh/${specialistChild}?tab=tong-quan`);
     await page.getByRole("button", { name: "Xuất trọn bộ hồ sơ" }).click();
     await check(page, "xuất trọn bộ hồ sơ", { dialog: true });

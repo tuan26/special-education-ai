@@ -9,12 +9,7 @@ import { Alert, PageSkeleton } from "@/components/ui/feedback";
 import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { isReauthCancelled, toApiError } from "@/lib/forms";
-import type {
-  MergeInput,
-  MergePreview,
-  StudentDetail,
-  StudentListItem,
-} from "@/lib/students/types";
+import type { MergeInput, MergePreview, StudentDetail, StudentListItem } from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
 import { viMerge as m } from "@/messages/vi-merge";
@@ -39,7 +34,8 @@ export function fieldLabel(field: string): string {
 /** Display text of a value: dates in Vietnamese format, gender in words, empty / hidden explained. */
 export function fieldValue(field: string, value: string | null, state?: Field["state"]): string {
   if (value === null) return field.startsWith("domain.") && state !== "same" ? m.hiddenValue : m.empty;
-  if (field === "date_of_birth") return value.length === 7 ? value.split("-").reverse().join("/") : formatDate(value);
+  if (field === "date_of_birth")
+    return value.length === 7 ? value.split("-").reverse().join("/") : formatDate(value);
   if (field === "gender") return m.gender[value] ?? value;
   return value;
 }
@@ -99,8 +95,7 @@ export function MergeScreen({ studentId }: { studentId: string }) {
     const t = setTimeout(() => {
       data.search({ q: term }).then(
         (r) =>
-          alive &&
-          setResults(r.items.filter((s) => s.id !== studentId && s.status !== "merged").slice(0, 8)),
+          alive && setResults(r.items.filter((s) => s.id !== studentId && s.status !== "merged").slice(0, 8)),
         () => alive && setResults([]),
       );
     }, 250);
@@ -403,7 +398,10 @@ function PreviewStep({
       {conflicts.length ? (
         <Section title={m.conflictTitle} hint={m.conflictHint}>
           {conflicts.map((f) => (
-            <fieldset key={f.field} className="flex flex-col gap-2 border-t border-line pt-3 first:border-0 first:pt-0">
+            <fieldset
+              key={f.field}
+              className="flex flex-col gap-2 border-t border-line pt-3 first:border-0 first:pt-0"
+            >
               <legend className="mb-1 font-semibold">{fieldLabel(f.field)}</legend>
               {(["kept", "merged"] as const).map((side) => (
                 <label
@@ -525,7 +523,9 @@ function ReviewList({ preview, request }: { preview: MergePreview; request: Merg
     ...Object.entries(request.choices)
       .filter(([, v]) => v === "merged")
       .map(([f]) => f),
-    ...preview.fields.filter((f) => f.state === "fill" && !request.skipFill.includes(f.field)).map((f) => f.field),
+    ...preview.fields
+      .filter((f) => f.state === "fill" && !request.skipFill.includes(f.field))
+      .map((f) => f.field),
   ];
   const valueOf = (field: string) => {
     const f = preview.fields.find((x) => x.field === field);

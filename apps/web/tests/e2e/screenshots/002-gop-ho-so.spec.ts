@@ -17,7 +17,10 @@ test("gộp hồ sơ trùng: chọn, xem trước, xác nhận", async ({ page }
   await page.getByRole("button", { name: "Xem trước" }).click();
   await expect(page.getByText("Bước 2/3: Xem trước")).toBeVisible();
   await page.getByRole("group", { name: "Họ và tên" }).getByRole("radio", { name: /^Giữ:/ }).check();
-  await page.getByRole("group", { name: "Ngày sinh" }).getByRole("radio", { name: /Lấy từ hồ sơ bị gộp/ }).check();
+  await page
+    .getByRole("group", { name: "Ngày sinh" })
+    .getByRole("radio", { name: /Lấy từ hồ sơ bị gộp/ })
+    .check();
   await shot(page, info, G, "02-xem-truoc", { full: true });
 
   await page.getByRole("group", { name: "Ghi chú hành chính" }).getByRole("radio", { name: /^Giữ:/ }).check();

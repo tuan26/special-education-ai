@@ -39,7 +39,10 @@ test("owner merges a probable duplicate with a preview and per-field choices", a
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText(/Còn 3 mục khác nhau chưa chọn giá trị/)).toBeVisible();
   await page.getByRole("group", { name: "Họ và tên" }).getByRole("radio", { name: /^Giữ:/ }).check();
-  await page.getByRole("group", { name: "Ngày sinh" }).getByRole("radio", { name: /Lấy từ hồ sơ bị gộp/ }).check();
+  await page
+    .getByRole("group", { name: "Ngày sinh" })
+    .getByRole("radio", { name: /Lấy từ hồ sơ bị gộp/ })
+    .check();
   await page.getByRole("group", { name: "Ghi chú hành chính" }).getByRole("radio", { name: /^Giữ:/ }).check();
   await page.getByRole("checkbox", { name: /Ngôn ngữ ở nhà/ }).uncheck();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
