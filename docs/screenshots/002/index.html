@@ -15,13 +15,14 @@ figure{margin:0}img{width:100%;height:auto;border:1px solid var(--line);border-r
 @media (max-width:640px){.pair{grid-template-columns:1fr}.m{max-width:240px}}
 .extra{font-size:13px;margin-top:6px}.extra a{color:var(--accent)}</style></head><body><main>
 <h1>Giao diện Feature 002 — Hồ sơ trẻ (dữ liệu giả lập)</h1>
-<p class="lead">Máy tính 1280 px và điện thoại 360 px (deviceScaleFactor 2), chụp lại ngày 2026-12-07 bằng Playwright. Năm nhóm đầu chạy trên bản build thật của web với adapter dữ liệu GIẢ LẬP; hai nhóm cuối (đồng ý, hồ sơ khám) chạy trên hệ thống thật với seed giả lập. Bấm vào ảnh để xem cỡ gốc.</p>
+<p class="lead">Máy tính 1280 px và điện thoại 360 px (deviceScaleFactor 2), chụp lại ngày 2026-12-07 bằng Playwright (nhóm “chuyển chi nhánh” và “mã chi nhánh” chụp lại 2026-12-08 sau T192). Năm nhóm đầu chạy trên bản build thật của web với adapter dữ liệu GIẢ LẬP; hai nhóm cuối (đồng ý, hồ sơ khám) chạy trên hệ thống thật với seed giả lập. Bấm vào ảnh để xem cỡ gốc.</p>
 <p class="note">Mọi tên trẻ, gia đình, nhân viên, chi nhánh đều bịa và có nhãn “GIẢ LẬP”. Ảnh điện thoại là đúng một màn hình; ảnh “cả trang” ở liên kết bên dưới (trên ảnh cả trang, thanh menu dưới cố định có thể nằm giữa ảnh). Tự thử: <code>docs/demo/feature-002-demo.md</code>.</p>
 <nav>
 <a href="#tao-va-quan-ly-tre">Quản lý: danh sách, tạo hồ sơ, người giám hộ, trạng thái màn hình (T183)</a>
 <a href="#tong-quan-giao-vien">Giáo viên: tổng quan trẻ; quản lý: phân công (T184)</a>
 <a href="#goc-nhin-chuyen-gia">Chuyên gia phụ trách: góc nhìn chuyên gia (T181, T187 — một phần)</a>
 <a href="#chuyen-chi-nhanh">Quản lý: chuyển chi nhánh (T189)</a>
+<a href="#ma-chi-nhanh">Quản lý: mã chi nhánh (T192, 2026-12-08)</a>
 <a href="#nhap-excel">Quản lý: nhập danh sách từ Excel (T188)</a>
 <a href="#dong-y-va-yeu-cau-du-lieu">Xác minh + đồng ý, rút đồng ý, sổ yêu cầu dữ liệu (T185 — hệ thống thật)</a>
 <a href="#ho-so-kham">Hồ sơ khám: mở có lý do, xác minh, chia sẻ khuyến nghị (T186 — hệ thống thật)</a>
@@ -124,6 +125,24 @@ figure{margin:0}img{width:100%;height:auto;border:1px solid var(--line);border-r
 <p>Thành công: thông báo đã chuyển, cảnh báo biến mất, không còn đề nghị chờ.</p><div class="pair">
 <figure class="d"><a href="chuyen-chi-nhanh/desktop-1280-04-da-chuyen-thanh-cong.png"><img loading="lazy" src="chuyen-chi-nhanh/desktop-1280-04-da-chuyen-thanh-cong.png" alt="Thành công: thông báo đã chuyển, cảnh báo biến mất, không còn đề nghị chờ. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
 <figure class="m"><a href="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong.png"><img loading="lazy" src="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong.png" alt="Thành công: thông báo đã chuyển, cảnh báo biến mất, không còn đề nghị chờ. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="chuyen-chi-nhanh/mobile-360-04-da-chuyen-thanh-cong-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+</section>
+<section class="card" id="ma-chi-nhanh"><h2>Quản lý: mã chi nhánh (T192, FR-078a, D-38)</h2>
+<p>Danh sách chi nhánh có cột Mã (CN001…, mã tự đặt như Q7-HCM) và ô tìm theo mã hoặc tên.</p><div class="pair">
+<figure class="d"><a href="ma-chi-nhanh/desktop-1280-01-danh-sach-co-ma.png"><img loading="lazy" src="ma-chi-nhanh/desktop-1280-01-danh-sach-co-ma.png" alt="Danh sách chi nhánh có cột Mã (CN001…, mã tự đặt như Q7-HCM) và ô tìm theo mã hoặc tên. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ma-chi-nhanh/mobile-360-01-danh-sach-co-ma.png"><img loading="lazy" src="ma-chi-nhanh/mobile-360-01-danh-sach-co-ma.png" alt="Danh sách chi nhánh có cột Mã (CN001…, mã tự đặt như Q7-HCM) và ô tìm theo mã hoặc tên. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption><div class="extra"><a href="ma-chi-nhanh/mobile-360-01-danh-sach-co-ma-ca-trang.png">Xem cả trang trên điện thoại</a></div></figure>
+</div>
+<p>Tìm theo mã: gõ “q7” chỉ còn chi nhánh có mã/tên khớp (không phân biệt hoa thường, dấu).</p><div class="pair">
+<figure class="d"><a href="ma-chi-nhanh/desktop-1280-02-tim-theo-ma.png"><img loading="lazy" src="ma-chi-nhanh/desktop-1280-02-tim-theo-ma.png" alt="Tìm theo mã: gõ “q7” chỉ còn chi nhánh có mã/tên khớp (không phân biệt hoa thường, dấu). — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ma-chi-nhanh/mobile-360-02-tim-theo-ma.png"><img loading="lazy" src="ma-chi-nhanh/mobile-360-02-tim-theo-ma.png" alt="Tìm theo mã: gõ “q7” chỉ còn chi nhánh có mã/tên khớp (không phân biệt hoa thường, dấu). — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Sửa mã chi nhánh: mã đã dùng ở chi nhánh khác bị báo lỗi ngay trên ô (409 từ máy chủ), con trỏ về ô mã.</p><div class="pair">
+<figure class="d"><a href="ma-chi-nhanh/desktop-1280-03-sua-ma-bi-trung.png"><img loading="lazy" src="ma-chi-nhanh/desktop-1280-03-sua-ma-bi-trung.png" alt="Sửa mã chi nhánh: mã đã dùng ở chi nhánh khác bị báo lỗi ngay trên ô (409 từ máy chủ), con trỏ về ô mã. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ma-chi-nhanh/mobile-360-03-sua-ma-bi-trung.png"><img loading="lazy" src="ma-chi-nhanh/mobile-360-03-sua-ma-bi-trung.png" alt="Sửa mã chi nhánh: mã đã dùng ở chi nhánh khác bị báo lỗi ngay trên ô (409 từ máy chủ), con trỏ về ô mã. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
+</div>
+<p>Chuyển chi nhánh: danh sách chi nhánh đích hiển thị “mã — tên”.</p><div class="pair">
+<figure class="d"><a href="ma-chi-nhanh/desktop-1280-04-chuyen-chi-nhanh-ma-va-ten.png"><img loading="lazy" src="ma-chi-nhanh/desktop-1280-04-chuyen-chi-nhanh-ma-va-ten.png" alt="Chuyển chi nhánh: danh sách chi nhánh đích hiển thị “mã — tên”. — máy tính 1280"></a><figcaption>Máy tính 1280 px</figcaption></figure>
+<figure class="m"><a href="ma-chi-nhanh/mobile-360-04-chuyen-chi-nhanh-ma-va-ten.png"><img loading="lazy" src="ma-chi-nhanh/mobile-360-04-chuyen-chi-nhanh-ma-va-ten.png" alt="Chuyển chi nhánh: danh sách chi nhánh đích hiển thị “mã — tên”. — điện thoại 360"></a><figcaption>Điện thoại 360 px</figcaption></figure>
 </div>
 </section>
 <section class="card" id="nhap-excel"><h2>Quản lý: nhập danh sách từ Excel (T188)</h2>

@@ -62,7 +62,9 @@ test.describe("quick create (FR-082)", () => {
 
     await page.getByLabel("Họ và tên trẻ (bắt buộc)").fill("Trần Gia Bảo");
     await page.getByLabel("Ngày sinh (bắt buộc)").fill("2020-03-14");
-    await page.getByLabel("Chi nhánh (bắt buộc)").selectOption({ label: "Chi nhánh Hoa Sen (GIẢ LẬP)" });
+    await page
+      .getByLabel("Chi nhánh (bắt buộc)")
+      .selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
     await page.getByRole("button", { name: "Lưu nháp" }).click();
     await expect(page.getByText(/Đã lưu nháp lúc/)).toBeVisible();
     await page.getByRole("button", { name: "Tiếp tục" }).click();
@@ -202,7 +204,9 @@ test.describe("roles, transfers, screen states", () => {
     await expect(page.getByText("Vui lòng nhập trẻ cần chuyển.")).toBeVisible();
     await page.getByLabel("Trẻ cần chuyển").selectOption({ label: "Châu Gia Hưng" });
     await expect(page.getByText("Đang ở: Chi nhánh Sao Mai (GIẢ LẬP)")).toBeVisible();
-    await page.getByLabel("Chuyển đến chi nhánh").selectOption({ label: "Chi nhánh Hoa Sen (GIẢ LẬP)" });
+    await page
+      .getByLabel("Chuyển đến chi nhánh")
+      .selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
     await page.getByLabel("Lý do").selectOption({ label: "Chi nhánh ngừng hoạt động" });
     await page.getByRole("button", { name: "Gửi đề nghị" }).click();
     const dialog = page.getByRole("alertdialog");

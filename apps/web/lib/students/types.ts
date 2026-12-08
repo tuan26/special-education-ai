@@ -333,10 +333,16 @@ export interface AssignableMember {
 
 export interface BranchOption {
   id: string;
+  /** Branch code (FR-078a, D-38), shown as "code — name". */
+  code?: string;
   name: string;
   /** 001 branch status; children in an inactive branch need a transfer (FR-080). */
   status?: "active" | "inactive";
 }
+
+/** "CN001 — Chi nhánh Hoa Sen" when the branch has a code (FR-078a), else the name alone. */
+export const branchLabel = (b: { code?: string | undefined; name: string }): string =>
+  b.code ? `${b.code} — ${b.name}` : b.name;
 
 /** contracts §7 branch transfers. */
 export type TransferReason = "family_moved" | "closer_to_home" | "schedule" | "branch_closing" | "other";

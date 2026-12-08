@@ -12,11 +12,12 @@ import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { toApiError } from "@/lib/forms";
 import { deviceDrafts, type DraftPayload } from "@/lib/offline/drafts";
-import type {
-  BranchOption,
-  CreateStudentInput,
-  DuplicateCandidate,
-  RelationType,
+import {
+  branchLabel,
+  type BranchOption,
+  type CreateStudentInput,
+  type DuplicateCandidate,
+  type RelationType,
 } from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
@@ -301,7 +302,7 @@ export function CreateWizard() {
             error={errors.branchId}
             options={[
               { value: "", label: vi.students.list.branch },
-              ...branches.map((b) => ({ value: b.id, label: b.name })),
+              ...branches.map((b) => ({ value: b.id, label: branchLabel(b) })),
             ]}
           />
           <TextField

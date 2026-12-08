@@ -12,7 +12,9 @@ test("chuyển chi nhánh", async ({ page }, info) => {
   await shot(page, info, G, "01-canh-bao-va-de-nghi-cho", { full: true });
 
   await page.getByLabel("Trẻ cần chuyển").selectOption({ label: "Châu Gia Hưng" });
-  await page.getByLabel("Chuyển đến chi nhánh").selectOption({ label: "Chi nhánh Hoa Sen (GIẢ LẬP)" });
+  await page
+    .getByLabel("Chuyển đến chi nhánh")
+    .selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
   await page.getByLabel("Lý do").selectOption({ label: "Chi nhánh ngừng hoạt động" });
   await page.getByRole("button", { name: "Gửi đề nghị" }).click();
   await shot(page, info, G, "02-xac-nhan-chuyen", { dialog: true });

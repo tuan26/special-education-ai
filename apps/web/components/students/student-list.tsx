@@ -12,7 +12,13 @@ import { SelectField } from "@/components/ui/field";
 import { toApiError } from "@/lib/forms";
 import { cn } from "@/lib/cn";
 import { SEARCH_MIN_CHARS } from "@/lib/students/search";
-import type { BranchOption, EnrollmentStatus, StudentFlag, StudentListItem } from "@/lib/students/types";
+import {
+  branchLabel,
+  type BranchOption,
+  type EnrollmentStatus,
+  type StudentFlag,
+  type StudentListItem,
+} from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
 import { CompletenessMeter } from "./completeness-meter";
@@ -203,7 +209,7 @@ export function StudentList() {
                   onChange={(e) => setBranchId(e.target.value)}
                   options={[
                     { value: "", label: t.allBranches },
-                    ...branches.map((b) => ({ value: b.id, label: b.name })),
+                    ...branches.map((b) => ({ value: b.id, label: branchLabel(b) })),
                   ]}
                 />
               ) : null}

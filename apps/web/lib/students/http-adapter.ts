@@ -45,7 +45,14 @@ const body = <T>() => z.custom<T>(() => true);
 
 /** 001 `GET /branches` returns `{ items }` with more fields than the picker needs. */
 const BranchList = z.object({
-  items: z.array(z.object({ id: z.string(), name: z.string(), status: z.enum(["active", "inactive"]) })),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().optional(),
+      name: z.string(),
+      status: z.enum(["active", "inactive"]),
+    }),
+  ),
 });
 
 /** API transfer (contracts `BranchTransfer`) → screen model. The child's name is present only when visible (S0). */
@@ -151,14 +158,24 @@ export const httpStudentData: StudentDataSource = {
   endAssignment: async (aid, input) => {
     await api.post(`/student-assignments/${aid}/end`, { body: input });
   },
-  // `purpose=transfer_target` (founder D-36): ACTIVE branches of the organization, id + name only.
+  // `purpose=transfer_target` (founder D-36): ACTIVE branches of the organization, id + code + name only (D-38).
   listBranches: async (purpose): Promise<BranchOption[]> => {
     if (purpose === "transfer_target") {
       const targets = await api.get("/branches", { query: { purpose }, schema: TransferTargetBranchList });
-      return targets.map((b) => ({ id: b.id, name: b.name, status: "active" as const }));
+      return targets.map((b) => ({
+        id: b.id,
+        ...(b.code ? { code: b.code } : {}),
+        name: b.name,
+        status: "active" as const,
+      }));
     }
     const r = await api.get("/branches", { schema: BranchList });
-    return r.items.map((b) => ({ id: b.id, name: b.name, status: b.status }));
+    return r.items.map((b) => ({
+      id: b.id,
+      ...(b.code ? { code: b.code } : {}),
+      name: b.name,
+      status: b.status,
+    }));
   },
   createStudent: async (input): Promise<CreateStudentResult> => {
     try {

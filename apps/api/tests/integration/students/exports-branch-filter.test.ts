@@ -59,6 +59,24 @@ describe("POST /exports branchId (student list exports)", () => {
     expect(all.csv).toContain(await codeOf(childB));
   });
 
+  it("list exports carry a branch code column (FR-078a, T192)", async () => {
+    const o = await w.as("owner");
+    await admin.updateTable("branches").set({ code: "XB-02" }).where("id", "=", w.org.branchB).execute();
+    for (const exportKey of ["students.list", "students.enrollments"]) {
+      const { csv } = await exportCsv(o, { exportKey, branchId: w.org.branchB });
+      const [header, ...lines] = csv
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .filter(Boolean);
+      const cols = header!.split(",");
+      const at = cols.indexOf("Mã chi nhánh");
+      expect(at, exportKey).toBeGreaterThan(-1);
+      expect(cols[at + 1], exportKey).toBe("Chi nhánh");
+      expect(lines.length, exportKey).toBeGreaterThan(0);
+      for (const l of lines) expect(l.split(",")[at], exportKey).toBe("XB-02");
+    }
+  });
+
   it("only children of the branch are logged as included in the export", async () => {
     const { id } = await exportCsv(await w.as("owner"), {
       exportKey: "students.list",

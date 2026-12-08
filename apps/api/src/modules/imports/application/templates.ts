@@ -21,7 +21,11 @@ export const TEMPLATE_COLUMNS: { header: string; field: ImportField; note: strin
     note: "Bắt buộc. Dạng ngày/tháng/năm, ví dụ 17/05/2020.",
   },
   { header: "Giới tính", field: "student.gender", note: "Nam / Nữ / Khác (có thể để trống)." },
-  { header: "Chi nhánh", field: "enrollment.branch", note: "Bắt buộc. Đúng tên chi nhánh trong hệ thống." },
+  {
+    header: "Chi nhánh",
+    field: "enrollment.branch",
+    note: "Bắt buộc. Mã chi nhánh (ví dụ CN001) hoặc đúng tên chi nhánh trong hệ thống.",
+  },
   { header: "Ngày bắt đầu học", field: "enrollment.startsOn", note: "Bắt buộc. Dạng ngày/tháng/năm." },
   {
     header: "Họ tên người giám hộ",
