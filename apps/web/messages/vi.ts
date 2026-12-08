@@ -644,7 +644,7 @@ export const vi = {
     codeTaken: "Mã chi nhánh này đã được dùng trong trung tâm.",
     colCode: "Mã",
     codeLabel: "Mã {code}",
-    search: "Tìm theo mã hoặc tên chi nhánh",
+    search: "Tìm chi nhánh theo mã hoặc tên",
     searchEmpty: "Không có chi nhánh khớp với từ khóa.",
   },
 

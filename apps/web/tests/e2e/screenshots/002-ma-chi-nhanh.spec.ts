@@ -29,10 +29,10 @@ test("mã chi nhánh", async ({ page }, info) => {
   await expect(page.getByText("Q7-HCM").filter({ visible: true }).first()).toBeVisible();
   await shot(page, info, G, "01-danh-sach-co-ma", { full: true });
 
-  await page.getByLabel("Tìm theo mã hoặc tên chi nhánh").fill("q7");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("q7");
   await expect(page.getByText("Chi nhánh 2 (giả lập)").filter({ visible: true })).toHaveCount(0);
   await shot(page, info, G, "02-tim-theo-ma");
-  await page.getByLabel("Tìm theo mã hoặc tên chi nhánh").fill("");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("");
 
   await page.getByRole("button", { name: "Sửa Chi nhánh 1 (giả lập)" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sửa chi nhánh" });

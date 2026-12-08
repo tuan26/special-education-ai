@@ -161,12 +161,12 @@ test("branch code (FR-078a): shown, searchable by code, edited with 409 on a dup
       : page.getByRole("table", { name: "Danh sách chi nhánh" });
   await expect(scope).toContainText("CN001");
   await expect(scope).toContainText("CN002");
-  await page.getByLabel("Tìm theo mã hoặc tên chi nhánh").fill("cn002");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("cn002");
   await expect(scope).toContainText("Chi nhánh 2 (giả lập)");
   await expect(scope).not.toContainText("Chi nhánh 1 (giả lập)");
-  await page.getByLabel("Tìm theo mã hoặc tên chi nhánh").fill("không có");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("không có");
   await expect(page.getByText("Không có chi nhánh khớp với từ khóa.")).toBeVisible();
-  await page.getByLabel("Tìm theo mã hoặc tên chi nhánh").fill("");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("");
 
   await page.getByRole("button", { name: "Sửa Chi nhánh 1 (giả lập)" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sửa chi nhánh" });
