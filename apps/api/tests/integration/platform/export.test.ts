@@ -130,6 +130,14 @@ describe("data export", () => {
       .select(["status", "error_code"])
       .where("id", "=", res.json().id)
       .executeTakeFirstOrThrow();
-    expect(row).toEqual({ status: "failed", error_code: "not_allowed" });
+    // 002 T193 (FR-065a): the job stage of the shared check refuses and audits the scope change.
+    expect(row).toEqual({ status: "failed", error_code: "export_scope_changed" });
+    const ev = await admin
+      .selectFrom("audit_events")
+      .select(["action", "outcome", "reason"])
+      .where("target_id", "=", res.json().id)
+      .where("action", "=", "export.scope_changed")
+      .execute();
+    expect(ev).toEqual([{ action: "export.scope_changed", outcome: "denied", reason: "job:role_lost" }]);
   });
 });

@@ -10,7 +10,8 @@ import { auditRows, us1World, type Us1World } from "../../support/us1.ts";
 // T155 (US11, FR-066; founder rule "kiểm quyền lúc tạo VÀ lúc tải"): the export row of a single-child bundle names the
 // child (migration 0028) and the levels it was built with; at download (link issue AND file read) the requester's
 // CURRENT level for THAT child is re-checked. Child moved out of the manager's branch, consent withdrawn (levels the
-// bundle holds no longer granted), missing child reference → 404, audited, no file.
+// bundle holds no longer granted), missing child reference → refused, audited, no file. Since T193 (FR-065a, D-39)
+// the refusal is 409 export_scope_changed ("Quyền đã thay đổi — hãy tạo lại bản xuất") audited `export.scope_changed`.
 const admin = dbAs("admin");
 const appDb = dbAs("app_user");
 let w: Us1World;
@@ -31,7 +32,9 @@ async function requestBundle(b: Browser, studentId: string) {
   return { id, row };
 }
 const deniedAudits = async (exportId: string) =>
-  (await auditRows(admin, w.org.orgId, "access.denied", exportId)).filter((r) => r.target_type === "export");
+  (await auditRows(admin, w.org.orgId, "export.scope_changed", exportId)).filter(
+    (r) => r.target_type === "export",
+  );
 
 beforeAll(async () => {
   w = await us1World(admin, appDb, "TaiLaiKiemQuyen");
@@ -78,10 +81,11 @@ describe("full bundle download re-checks access to that child", () => {
       .execute();
 
     const link = await m.get(`/api/v1/exports/${first.id}/download`);
-    expect(link.statusCode).toBe(404);
+    expect(link.statusCode).toBe(409);
+    expect(link.json().code).toBe("export_scope_changed");
     expect(await deniedAudits(first.id)).toHaveLength(1);
     const blob = await m.get(issued.headers.location as string);
-    expect(blob.statusCode).toBe(404);
+    expect(blob.statusCode).toBe(409);
     expect(blob.body).not.toContain("PK");
     expect(await deniedAudits(second.id)).toHaveLength(1);
     expect(await auditRows(admin, w.org.orgId, "export.downloaded", first.id)).toHaveLength(0);
@@ -106,7 +110,7 @@ describe("full bundle download re-checks access to that child", () => {
       w.org.ownerUserId,
       { M1_EDUCATION_RECORD: "withdrawn" },
     );
-    expect((await m.get(`/api/v1/exports/${mExport.id}/download`)).statusCode).toBe(404);
+    expect((await m.get(`/api/v1/exports/${mExport.id}/download`)).statusCode).toBe(409);
     expect(await deniedAudits(mExport.id)).toHaveLength(1);
     // FR-018c: the owner keeps S2 after a withdrawal.
     expect((await o.get(`/api/v1/exports/${oExport.id}/download`)).statusCode).toBe(302);
@@ -124,7 +128,7 @@ describe("full bundle download re-checks access to that child", () => {
       w.org.ownerUserId,
       { M2_HEALTH_RECORD: "withdrawn" },
     );
-    expect((await m.get(`/api/v1/exports/${after.id}/download`)).statusCode).toBe(404);
+    expect((await m.get(`/api/v1/exports/${after.id}/download`)).statusCode).toBe(409);
   });
 
   it("a single-child bundle without a child reference is refused (fail closed)", async () => {
@@ -132,7 +136,7 @@ describe("full bundle download re-checks access to that child", () => {
     const o = await w.as("owner");
     const e = await requestBundle(o, sid);
     await admin.updateTable("data_exports").set({ student_id: null }).where("id", "=", e.id).execute();
-    expect((await o.get(`/api/v1/exports/${e.id}/download`)).statusCode).toBe(404);
+    expect((await o.get(`/api/v1/exports/${e.id}/download`)).statusCode).toBe(409);
     expect(await deniedAudits(e.id)).toHaveLength(1);
   });
 });

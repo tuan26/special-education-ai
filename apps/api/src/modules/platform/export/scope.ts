@@ -93,7 +93,7 @@ export function scopeChangeReason(
 ): string | null {
   if (!action || stamp.exportKey !== exportKey) return "export_key";
   if ((stamp.role ?? null) !== (ctx.activeRole ?? null)) return "role_switched";
-  if (!can(ctx, action).allowed) return "role_lost";
+  if (ctx.scopes.length === 0 || !can(ctx, action).allowed) return "role_lost";
   if (stamp.branchId && !can(ctx, action, { branchId: stamp.branchId }).allowed) return "branch_out_of_scope";
   const only = branchFilter(ctx, action);
   if (stamp.scope === "org") {

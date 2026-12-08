@@ -240,6 +240,7 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.export_key",
         "d.format",
         "d.status",
+        "d.error_code",
         "d.created_at",
         "d.completed_at",
         "d.expires_at",
@@ -267,6 +268,8 @@ export async function getExport(deps: Deps, ctx: TenantContext, id: string) {
     exportKey: e.export_key,
     format: e.format,
     status: expired ? "expired" : e.status,
+    // 002 T193 (additive): why a failed export failed, e.g. export_scope_changed (FR-065a).
+    errorCode: e.status === "failed" ? e.error_code : null,
     createdAt: e.created_at,
     completedAt: e.completed_at,
     expiresAt: e.expires_at,
@@ -277,7 +280,7 @@ export async function listOwnExports(deps: Deps, ctx: TenantContext) {
   return withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
     const rows = await trx
       .selectFrom("data_exports")
-      .select(["id", "export_key", "format", "status", "created_at", "expires_at"])
+      .select(["id", "export_key", "format", "status", "error_code", "created_at", "expires_at"])
       .where("requested_by", "=", ctx.userId)
       .orderBy("created_at", "desc")
       .limit(20)
@@ -289,6 +292,7 @@ export async function listOwnExports(deps: Deps, ctx: TenantContext) {
         exportKey: r.export_key,
         format: r.format,
         status: r.expires_at && r.expires_at.getTime() <= now ? "expired" : r.status,
+        errorCode: r.status === "failed" ? r.error_code : null,
         createdAt: r.created_at,
         expiresAt: r.expires_at,
       })),
