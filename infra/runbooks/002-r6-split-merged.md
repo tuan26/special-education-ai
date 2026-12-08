@@ -21,7 +21,15 @@ Hạn chế truy cập **ngay trong ngày** phát hiện; tách xong trong 7 ng�
    hồ sơ tách ra bằng bản ghi mới (người giám hộ ký lại nếu cần). Trong lúc chờ, mục đích của hồ sơ tách ra coi như
    chưa đồng ý.
 4. **R6.4 — Tách.** Kỹ sư chạy script có review: khôi phục hồ sơ nguồn khỏi trạng thái "Đã gộp", chuyển lại các bản ghi
-   ở R6.2, trong giao dịch, có audit (`ops.manual_split` — chưa có, cần bổ sung trước G3). Không sửa audit cũ.
+   ở R6.2, qua công cụ `ops:manual-split` — script và audit `ops.manual_split` trong **một** giao dịch. Không sửa audit cũ.
+   - Chạy thử trước (hoàn tác toàn bộ, không ghi audit):
+     `pnpm --filter @sea/api ops:manual-split -- --org <id tổ chức> --student <id hồ sơ đã gộp> --kept <id hồ sơ giữ lại> --scope scope.json --script script.sql --reason mistaken_merge --approval <số phiếu> --approver <id người duyệt> --dry-run`
+   - Chạy thật: bỏ `--dry-run`; đặt `SEA_OPERATOR`. `scope.json` = danh sách id ở R6.2 theo bảng (chỉ id). `--student`
+     phải là hồ sơ đang "Đã gộp"; `--approver` = id quản trị nền tảng (founder) hoặc Chủ TT.
+   - Audit ghi: đích = hồ sơ tách ra, `keptStudentId`, phạm vi (bảng → id), mã lý do `mistaken_merge`, số phiếu, id người
+     duyệt, người vận hành, SHA-256 script — không có tên hay nội dung. Script không được có `COMMIT/ROLLBACK/BEGIN`.
+   - Cửa sổ bảo trì của giao dịch cho phép chuyển lại các bản ghi append-only (dòng thời gian, phiên bản). Bản ghi đồng ý
+     **không** chuyển (R6.3). Đã diễn tập bằng dữ liệu giả lập: `apps/api/tests/security/ops-manual-audit.test.ts`.
 5. **R6.5 — Xác minh lại** các quan hệ giám hộ bị ảnh hưởng theo R5 (liên kết tài khoản về "Chờ xác minh").
 6. **R6.6 — Ghi sổ** (nếu do người giám hộ yêu cầu): loại "Chỉnh sửa", bước `R6`; đóng khi xong.
 
@@ -29,5 +37,5 @@ Hạn chế truy cập **ngay trong ngày** phát hiện; tách xong trong 7 ng�
 Phiếu duyệt của founder; danh sách id bản ghi đã chuyển; biên bản sự cố nếu có.
 
 ## Sự kiện audit
-Sự kiện gộp ban đầu (`student.merged`), `ops.manual_split` (cần bổ sung), `guardian.relationship.verified` khi xác minh lại,
+Sự kiện gộp ban đầu (`student.merged`), `ops.manual_split` (R6.4), `guardian.relationship.verified` khi xác minh lại,
 `consent.recorded` cho đồng ý mới, `dsr.*` nếu có mục sổ yêu cầu.

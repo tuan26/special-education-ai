@@ -62,6 +62,9 @@ export const STUDENT_AUDIT_ACTIONS = [
   "transfer.expired",
   "transfer.applied",
   "export.student_bundle_requested",
+  // Written only by the runbook CLI through ops_manual_record (migration 0035, T198): ids, scope, reason, approver.
+  "ops.manual_erasure",
+  "ops.manual_split",
 ] as const;
 export type StudentAuditAction = (typeof STUDENT_AUDIT_ACTIONS)[number];
 

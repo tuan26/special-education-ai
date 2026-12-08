@@ -242,4 +242,6 @@ trong `GET /exports`).
 `student.prior_assessment.created`, `student.document.{uploaded,downloaded,deleted}`, `file.malware_detected`,
 `import.{batch_created,mapping_confirmed,row_edited,file_replaced,confirmed,cancelled,completed,undone,error_report_downloaded}`,
 `transfer.{requested,accepted,rejected,cancelled,expired,applied}`, `export.student_bundle_requested`,
-`platform.data_controls.changed`. Trường `before/after` chỉ ID, trạng thái, mã lý do (danh sách trắng, FR-076).
+`platform.data_controls.changed`, `ops.{manual_erasure,manual_split}` (bổ sung 2026-12-08, FR-074: chỉ ghi qua CLI
+runbook R3/R6 — phần sau thay đổi gồm phạm vi bảng → id, số phiếu duyệt, id người duyệt, người vận hành, SHA-256
+script; lý do là mã). Trường `before/after` chỉ ID, trạng thái, mã lý do (danh sách trắng, FR-076).
