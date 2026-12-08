@@ -57,13 +57,14 @@ const transferRow = (id: string) =>
   admin.selectFrom("branch_transfers").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
 
 describe("GET /branches?purpose=transfer_target (D-36)", () => {
-  it("source manager gets id + name of ACTIVE branches, also outside scope; other roles refused", async () => {
+  it("source manager gets id + code + name of ACTIVE branches, also outside scope; other roles refused", async () => {
     const m = await w.as("managerA");
     const r = await m.get("/api/v1/branches?purpose=transfer_target");
     expect(r.statusCode, r.body).toBe(200);
-    const items = r.json() as { id: string; name: string }[];
+    const items = r.json() as { id: string; code: string; name: string }[];
     expect(items.map((b) => b.id).sort()).toEqual([w.org.branchA, w.org.branchB].sort());
-    for (const b of items) expect(Object.keys(b).sort()).toEqual(["id", "name"]);
+    // T191 (FR-078a): the branch code is added next to the name.
+    for (const b of items) expect(Object.keys(b).sort()).toEqual(["code", "id", "name"]);
     // Without purpose: the 001 behaviour (own scope only).
     const own = (await m.get("/api/v1/branches")).json();
     expect(JSON.stringify(own)).not.toContain(w.org.branchB);
