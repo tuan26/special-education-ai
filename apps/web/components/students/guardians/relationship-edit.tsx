@@ -10,7 +10,7 @@ import { toApiError } from "@/lib/forms";
 import type { GuardianRelationship, RelationType } from "@/lib/students/types";
 import { vi } from "@/messages/vi";
 import { viAccess } from "@/messages/vi-access";
-import { linksApi } from "./links-api";
+import { useStudentData } from "@/lib/students/use-student-data";
 
 const rt = viAccess.relationship;
 const RELATIONS: RelationType[] = [
@@ -54,7 +54,8 @@ export const voidsVerification = (r: Pick<GuardianRelationship, "verificationSta
 
 /**
  * "Sửa quan hệ" on a guardian card (Lane H): relation type, consent authority and contact flags, sent with optimistic
- * locking. Real API only; the server re-checks `guardian.manage`, the branch scope and the version.
+ * locking. Goes through the StudentDataSource port (T197) so the synthetic prototype behaves the same; the server
+ * re-checks `guardian.manage`, the branch scope and the version.
  */
 export function RelationshipEdit({
   relationship: r,
@@ -63,6 +64,7 @@ export function RelationshipEdit({
   relationship: GuardianRelationship;
   onSaved: (notice: string) => void;
 }) {
+  const data = useStudentData();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<RelationshipForm>(() => fromRelationship(r));
   const [busy, setBusy] = useState(false);
@@ -74,7 +76,7 @@ export function RelationshipEdit({
     setBusy(true);
     setError(null);
     try {
-      const res = await linksApi.update(r.id, patch);
+      const res = await data.updateRelationship(r.id, patch);
       setOpen(false);
       onSaved(
         r.verificationStatus === "verified" && res.verificationStatus === "unverified"

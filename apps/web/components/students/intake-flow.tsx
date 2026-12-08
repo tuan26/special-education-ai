@@ -18,7 +18,7 @@ import type { GuardianRelationship } from "@/lib/students/types";
 import { viConsent as c } from "@/messages/vi-consent";
 
 const EVIDENCE = ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"] as const;
-type Evidence = (typeof EVIDENCE)[number];
+export type Evidence = (typeof EVIDENCE)[number];
 type Method = keyof typeof c.method;
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -110,44 +110,7 @@ export function IntakeFlow({
       </ol>
 
       {step === 1 ? (
-        <>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-semibold">{c.intake.method}</legend>
-            <label className="flex min-h-12 items-center gap-3 rounded-control border border-line p-3">
-              <input type="radio" name="verify-method" checked readOnly className="size-5" />
-              <span>{c.intake.v1}</span>
-            </label>
-            <label
-              className="flex min-h-12 items-center gap-3 rounded-control border border-line p-3 text-ink-muted"
-              aria-disabled="true"
-            >
-              <input type="radio" name="verify-method" disabled className="size-5" />
-              <span>
-                {c.intake.v2} — <strong>{c.intake.v2Locked}</strong>
-              </span>
-            </label>
-          </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-semibold">{c.intake.evidence}</legend>
-            <p className="text-sm text-ink-muted">{c.intake.evidenceHint}</p>
-            {EVIDENCE.map((e) => (
-              <CheckboxField
-                key={e}
-                label={c.intake.evidenceType[e]}
-                checked={evidence.includes(e)}
-                onChange={(ev) =>
-                  setEvidence((cur) => (ev.target.checked ? [...cur, e] : cur.filter((x) => x !== e)))
-                }
-              />
-            ))}
-          </fieldset>
-          <TextField
-            label={c.intake.verifyNote}
-            maxLength={300}
-            value={verifyNote}
-            onChange={(e) => setVerifyNote(e.target.value)}
-          />
-        </>
+        <VerifyFields evidence={evidence} onEvidence={setEvidence} note={verifyNote} onNote={setVerifyNote} />
       ) : (
         <>
           <Alert tone="info">{c.intake.oneTransaction}</Alert>
@@ -172,5 +135,62 @@ export function IntakeFlow({
         </>
       )}
     </ConfirmDialog>
+  );
+}
+
+/**
+ * Step 1 of the intake flow — verify the relationship in person (V1; V2 shown locked). Shared with "Xác minh quan hệ"
+ * of the Guardians tab (T197) so verification is asked in one way only. Evidence TYPES only (FR-027).
+ */
+export function VerifyFields({
+  evidence,
+  onEvidence,
+  note,
+  onNote,
+}: {
+  evidence: Evidence[];
+  onEvidence: (update: (cur: Evidence[]) => Evidence[]) => void;
+  note: string;
+  onNote: (note: string) => void;
+}) {
+  return (
+    <>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-semibold">{c.intake.method}</legend>
+        <label className="flex min-h-12 items-center gap-3 rounded-control border border-line p-3">
+          <input type="radio" name="verify-method" checked readOnly className="size-5" />
+          <span>{c.intake.v1}</span>
+        </label>
+        <label
+          className="flex min-h-12 items-center gap-3 rounded-control border border-line p-3 text-ink-muted"
+          aria-disabled="true"
+        >
+          <input type="radio" name="verify-method" disabled className="size-5" />
+          <span>
+            {c.intake.v2} — <strong>{c.intake.v2Locked}</strong>
+          </span>
+        </label>
+      </fieldset>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-semibold">{c.intake.evidence}</legend>
+        <p className="text-sm text-ink-muted">{c.intake.evidenceHint}</p>
+        {EVIDENCE.map((e) => (
+          <CheckboxField
+            key={e}
+            label={c.intake.evidenceType[e]}
+            checked={evidence.includes(e)}
+            onChange={(ev) =>
+              onEvidence((cur) => (ev.target.checked ? [...cur, e] : cur.filter((x) => x !== e)))
+            }
+          />
+        ))}
+      </fieldset>
+      <TextField
+        label={c.intake.verifyNote}
+        maxLength={300}
+        value={note}
+        onChange={(e) => onNote(e.target.value)}
+      />
+    </>
   );
 }

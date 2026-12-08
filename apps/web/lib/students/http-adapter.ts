@@ -232,6 +232,9 @@ export const httpStudentData: StudentDataSource = {
   endRelationship: (rid, input) =>
     api.post(`/guardian-relationships/${rid}/end`, { body: input, schema: RelationshipStateResponse }),
   verifyRelationship: async (rid, input) => {
-    await api.post(`/guardian-relationships/${rid}/verify`, { body: input, schema: VerifyRelationshipResponse });
+    await api.post(`/guardian-relationships/${rid}/verify`, {
+      body: input,
+      schema: VerifyRelationshipResponse,
+    });
   },
 };
