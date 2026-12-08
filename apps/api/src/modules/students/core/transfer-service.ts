@@ -27,7 +27,6 @@ import { assertCan, ConflictError, InvalidTransitionError, inStudentTx, isoDate,
  */
 type Deps = Pick<ServiceDeps, "db" | "clock">;
 type Meta = { ip: string; requestId: string };
-const TTL_MS = 14 * 86400_000;
 
 export interface CreateTransferInput {
   toBranchId: string;
@@ -256,7 +255,7 @@ export async function createTransfer(
         decided_by: direct ? ctx.userId : null,
         decided_at: direct ? now : null,
         kept_assignment_ids: kept,
-        expires_at: new Date(now.getTime() + TTL_MS),
+        // expires_at: column default now() + 14 days — database clock, like the daily expiry job (FR-086a).
       })
       .execute();
     const t = await loadTransfer(trx, id);
@@ -298,7 +297,13 @@ export async function decideTransfer(
     if (!mayDecide(ctx, t.to_branch_id)) throw NotFoundError();
     const input = body();
     if (t.status !== "pending") throw ConflictError("Đề nghị này đã được xử lý");
-    if (t.expires_at.getTime() <= now.getTime()) {
+    // Expiry by the database clock (same source as the daily job students_platform_transfers_daily, FR-086a).
+    const expiredNow = await trx
+      .selectFrom("branch_transfers")
+      .select(sql<boolean>`expires_at <= now()`.as("expired"))
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
+    if (expiredNow.expired) {
       // Recorded (committed) before answering 409, so the request does not stay "pending".
       await trx.updateTable("branch_transfers").set({ status: "expired" }).where("id", "=", id).execute();
       await recordAudit(trx, audit(ctx, meta, "transfer.expired", t, { status: "expired" }));
@@ -386,6 +391,7 @@ function baseQuery(trx: Transaction<DB>) {
         "du.display_name as decided_by_name",
         "t.decided_at",
         "t.expires_at",
+        sql<boolean>`t.expires_at > now()`.as("open_now"),
         "t.created_at",
         "t.kept_assignment_ids",
       ])
@@ -394,8 +400,8 @@ function baseQuery(trx: Transaction<DB>) {
 
 type ViewRow = Awaited<ReturnType<ReturnType<typeof baseQuery>["executeTakeFirstOrThrow"]>>;
 
-function toView(ctx: TenantContext, r: ViewRow, now: Date, reminder: number | null) {
-  const open = r.status === "pending" && r.expires_at.getTime() > now.getTime();
+function toView(ctx: TenantContext, r: ViewRow, reminder: number | null) {
+  const open = r.status === "pending" && r.open_now;
   return {
     id: r.id,
     studentId: r.student_id,
@@ -427,7 +433,7 @@ async function getTransfer(deps: Deps, ctx: TenantContext, id: string, reminder:
   return inStudentTx(deps, ctx, async (trx) => {
     const r = await baseQuery(trx).where("t.id", "=", id).executeTakeFirst();
     if (!r) throw NotFoundError();
-    return toView(ctx, r, deps.clock.now(), reminder);
+    return toView(ctx, r, reminder);
   });
 }
 
@@ -442,7 +448,7 @@ export async function listTransfers(deps: Deps, ctx: TenantContext, q: { status?
     return {
       items: rows
         .filter((r) => covers(ctx, r.from_branch_id) || covers(ctx, r.to_branch_id))
-        .map((r) => toView(ctx, r, now, null)),
+        .map((r) => toView(ctx, r, null)),
     };
   });
 }
@@ -457,6 +463,6 @@ export async function listStudentTransfers(deps: Deps, ctx: TenantContext, stude
       .orderBy("t.created_at", "desc")
       .execute();
     const now = deps.clock.now();
-    return { items: rows.map((r) => toView(ctx, r, now, null)) };
+    return { items: rows.map((r) => toView(ctx, r, null)) };
   });
 }
