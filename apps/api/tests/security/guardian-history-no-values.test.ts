@@ -27,7 +27,10 @@ describe("relationship history without values", () => {
       version: number;
       guardian: { id: string; phone: string };
     };
-    await m.patch(`/api/v1/guardian-relationships/${rid}`, { relationType: "legal_guardian", version: rel.version });
+    await m.patch(`/api/v1/guardian-relationships/${rid}`, {
+      relationType: "legal_guardian",
+      version: rel.version,
+    });
     await m.post(`/api/v1/guardian-relationships/${rid}/restrict`, {
       reasonCode: "court_order",
       note: "Ghi Chú Tuyệt Mật Kappa",

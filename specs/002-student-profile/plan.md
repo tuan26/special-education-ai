@@ -501,6 +501,19 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
   - Lĩnh vực không được chọn ở lại hồ sơ "Đã gộp" (chỉ đọc). Giá trị hiển thị ở xem trước đọc qua RLS (S1; nội dung lĩnh
     vực chỉ khi có S2, nếu không hiện "không hiển thị"). Audit `student.merged` (hồ sơ giữ lại): `movedCounts`,
     `takenFromMerged`, `keptOwn`, `skippedFill` — chỉ tên trường.
+- **Lane I (2026-12-08) — T196/T197 (không có migration):**
+  - T196 màn gộp: `/hoc-sinh/[id]/gop-ho-so` (3 bước), qua cổng `StudentDataSource.mergePreview/merge`; xem trước cũ
+    (409 `merge_preview_stale`) → nút "Xem trước lại".
+  - T197 tab Người giám hộ: không thêm luồng nghiệp vụ mới. `POST /guardians/lookup` nhận thêm `name` (khóa
+    `name_search`, bỏ ký tự `%`/`_`, tối thiểu 2 ký tự): **chỉ** tìm trong phạm vi RLS; tìm theo tên không bao giờ trả
+    `existsOutOfScope=true` (chỉ số điện thoại/email chính xác mới được báo "đã có trong tổ chức"). Đọc mới
+    `GET /guardian-relationships/:id/history` (quyền `guardian.manage` + chi nhánh như các thao tác quan hệ): audit
+    `guardian.relationship.*` / `guardian.link.*` (thành công) có `relationshipId` trong before/after, tối đa 100 mục,
+    chỉ `change` (created/updated/verified/unverified/restricted/ended/account_link), tên người làm, thời điểm.
+  - Web: ô người giám hộ của bước 2 tạo hồ sơ tách thành `GuardianFields` dùng chung cho hộp "Thêm người giám hộ";
+    bước xác minh của luồng tiếp nhận tách thành `VerifyFields` dùng cho nút "Xác minh quan hệ" (quan hệ chưa xác minh
+    mà không mở luồng tiếp nhận, ví dụ không có quyền đồng ý). Sửa/hạn chế/kết thúc/xác minh/thêm/tìm/lịch sử đi qua
+    cổng `StudentDataSource` (adapter giả lập làm theo cùng quy tắc), liên kết tài khoản phụ huynh vẫn chỉ API thật.
 
 ## Đợt hoàn thiện 2026-12-08 (D-37 → D-41)
 

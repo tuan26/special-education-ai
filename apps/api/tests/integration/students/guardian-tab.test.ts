@@ -101,10 +101,14 @@ describe("relationship change history (FR-011a)", () => {
   it("people without guardian management or outside the branch cannot read it", async () => {
     const { rid } = await apiChildWithGuardian(w, "Lịch Sử Bị Chặn");
     const teacher = await w.as("teacherA");
-    expect([403, 404]).toContain((await teacher.get(`/api/v1/guardian-relationships/${rid}/history`)).statusCode);
+    expect([403, 404]).toContain(
+      (await teacher.get(`/api/v1/guardian-relationships/${rid}/history`)).statusCode,
+    );
     const mb = await w.as("managerB");
     expect((await mb.get(`/api/v1/guardian-relationships/${rid}/history`)).statusCode).toBe(404);
     const parent = await w.as("parent");
-    expect([403, 404]).toContain((await parent.get(`/api/v1/guardian-relationships/${rid}/history`)).statusCode);
+    expect([403, 404]).toContain(
+      (await parent.get(`/api/v1/guardian-relationships/${rid}/history`)).statusCode,
+    );
   });
 });

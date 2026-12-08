@@ -25,9 +25,11 @@ describe("guardian tab across organizations", () => {
   it("history of another organization's relationship → 404; lookups find nothing", async () => {
     const { sid, rid } = await apiChildWithGuardian(b, "Khác Tổ Chức");
     const ownerB = await b.as("owner");
-    const g = ((await ownerB.get(`/api/v1/students/${sid}/guardians`)).json() as {
-      guardian: { fullName: string; phone: string };
-    }[])[0]!.guardian;
+    const g = (
+      (await ownerB.get(`/api/v1/students/${sid}/guardians`)).json() as {
+        guardian: { fullName: string; phone: string };
+      }[]
+    )[0]!.guardian;
     const ownerA = await a.as("owner");
     const h = await ownerA.get(`/api/v1/guardian-relationships/${rid}/history`);
     expect(h.statusCode, h.body).toBe(404);

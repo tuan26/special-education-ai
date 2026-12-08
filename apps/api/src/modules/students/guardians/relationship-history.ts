@@ -12,13 +12,7 @@ import { inStudentTx } from "../core/tx.ts";
 type Deps = Pick<ServiceDeps, "db">;
 
 export type RelationshipChange =
-  | "created"
-  | "updated"
-  | "verified"
-  | "unverified"
-  | "restricted"
-  | "ended"
-  | "account_link";
+  "created" | "updated" | "verified" | "unverified" | "restricted" | "ended" | "account_link";
 
 const CHANGE_OF: Record<string, RelationshipChange> = {
   "guardian.relationship.created": "created",
@@ -56,14 +50,9 @@ export async function getRelationshipHistory(
       .where("e.target_id", "=", rel.student_id)
       .where("e.outcome", "=", "success")
       .where((eb) =>
-        eb.or([
-          eb("e.action", "like", "guardian.relationship.%"),
-          eb("e.action", "like", "guardian.link.%"),
-        ]),
+        eb.or([eb("e.action", "like", "guardian.relationship.%"), eb("e.action", "like", "guardian.link.%")]),
       )
-      .where(
-        sql<boolean>`(e.after ->> 'relationshipId' = ${rid} or e.before ->> 'relationshipId' = ${rid})`,
-      )
+      .where(sql<boolean>`(e.after ->> 'relationshipId' = ${rid} or e.before ->> 'relationshipId' = ${rid})`)
       .orderBy("e.seq", "desc")
       .limit(HISTORY_LIMIT)
       .execute();
