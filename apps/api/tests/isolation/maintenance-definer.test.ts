@@ -50,6 +50,10 @@ describe("no generic write path (D-35)", () => {
       "students_removal_blockers(uuid, uuid, uuid)",
       "students_remove_child_internal(uuid, uuid)",
       "students_transfer_apply_internal(uuid, uuid)",
+      // T195 (0030): merge plan internals.
+      "students_merge_plan_internal(uuid, uuid, uuid)",
+      "students_merge_guard(uuid, uuid)",
+      "students_merge_state(text, text)",
     ];
     for (const f of fns)
       for (const role of ["app_user", "app_job", "app_platform"]) {
@@ -58,7 +62,8 @@ describe("no generic write path (D-35)", () => {
         expect(rows[0]?.ok, `${role} ${f}`).toBe(false);
       }
     const grants: Record<string, string[]> = {
-      "students_merge(uuid, uuid)": ["app_user"],
+      "students_merge(uuid, uuid, jsonb, text)": ["app_user"],
+      "students_merge_preview(uuid, uuid)": ["app_user"],
       "students_delete_mistaken(uuid)": ["app_user"],
       "students_apply_transfer(uuid)": ["app_user"],
       "imports_undo_created_student(uuid, uuid)": ["app_job"],
@@ -114,14 +119,23 @@ describe("no generic write path (D-35)", () => {
     const mine = await insertStudent(admin, org, { label: "Của Mình", status: "intake" });
     const mine2 = await insertStudent(admin, org, { label: "Của Mình 2", status: "intake" });
     const theirs = await insertStudent(admin, other, { label: "Của Người Khác", status: "intake" });
+    // T195 (0030): the merge takes the choices + the preview fingerprint; the preview has the same guards.
     const merge = (db: Kysely<DB>, role: string, a: string, b: string) =>
       as(db, org, role === "owner" ? org.ownerUserId : org.teacherAUserId, role, (trx) =>
-        sql`select students_merge(${a}::uuid, ${b}::uuid)`.execute(trx),
+        sql`select students_merge(${a}::uuid, ${b}::uuid, '{}'::jsonb, 'x')`.execute(trx),
       );
-    expect(await errCode(merge(appDb, "owner", mine, theirs))).toBe("42501");
-    expect(await errCode(merge(appDb, "owner", theirs, mine))).toBe("42501");
-    expect(await errCode(merge(appDb, "teacher", mine, mine2))).toBe("42501");
-    expect(await errCode(merge(jobDb, "owner", mine, mine2))).toBe("42501");
+    const preview = (db: Kysely<DB>, role: string, a: string, b: string) =>
+      as(db, org, role === "owner" ? org.ownerUserId : org.teacherAUserId, role, (trx) =>
+        sql`select students_merge_preview(${a}::uuid, ${b}::uuid)`.execute(trx),
+      );
+    for (const call of [merge, preview]) {
+      expect(await errCode(call(appDb, "owner", mine, theirs))).toBe("42501");
+      expect(await errCode(call(appDb, "owner", theirs, mine))).toBe("42501");
+      expect(await errCode(call(appDb, "teacher", mine, mine2))).toBe("42501");
+      expect(await errCode(call(jobDb, "owner", mine, mine2))).toBe("42501");
+    }
+    // A wrong fingerprint never merges (P0033), even for the owner of both children.
+    expect(await errCode(merge(appDb, "owner", mine, mine2))).toBe("P0033");
     expect(
       await errCode(
         as(appDb, org, org.ownerUserId, "owner", (trx) =>

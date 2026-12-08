@@ -70,8 +70,23 @@ test.describe("owner", () => {
     await page.getByRole("button", { name: "Sửa quan hệ" }).first().click();
     await check(page, "sửa quan hệ giám hộ", { dialog: true });
     await page.keyboard.press("Escape");
+    // Lane I (T197): add-guardian dialog and the change history of a relationship.
+    await page.getByRole("button", { name: "Thêm người giám hộ" }).click();
+    await check(page, "thêm người giám hộ", { dialog: true });
+    await page.keyboard.press("Escape");
+    const history = page
+      .locator("details")
+      .filter({ has: page.locator("summary", { hasText: "Lịch sử thay đổi" }) })
+      .first();
+    await history.locator("summary").click();
+    // Seeded relationships may have no audit trail yet ("Chưa có thay đổi…"); wait until loading ends.
+    await expect(history.getByText("Đang tải lịch sử…")).toBeHidden();
+    await check(page, "lịch sử thay đổi quan hệ");
     await page.goto(`/hoc-sinh/${specialistChild}/phan-cong`);
     await check(page, "phân công");
+    // Lane I (T196): the merge screen, step 1 (pick the duplicate and the kept profile).
+    await page.goto(`/hoc-sinh/${specialistChild}/gop-ho-so`);
+    await check(page, "gộp hồ sơ bước 1");
     await page.goto(`/hoc-sinh/${specialistChild}?tab=tong-quan`);
     await page.getByRole("button", { name: "Xuất trọn bộ hồ sơ" }).click();
     await check(page, "xuất trọn bộ hồ sơ", { dialog: true });

@@ -4,7 +4,7 @@ import { insertConsent, insertFormVersion } from "../../support/consent-fixtures
 import { signIn } from "../../support/auth.ts";
 import { Browser } from "../../support/http.ts";
 import { createStudentWorld, insertStudent, type StudentWorld } from "../../support/students-fixtures.ts";
-import { auditRows, newChild, us1World, type Us1World } from "../../support/us1.ts";
+import { auditRows, newChild, previewAndMerge, us1World, type Us1World } from "../../support/us1.ts";
 
 // T043 (merge / delete-mistaken part) + T051 (FR-006, FR-064, founder D-35): merge moves ALL child data to the kept
 // profile and makes the merged one read-only ("Đã gộp vào [mã]"); a profile created by mistake ≤ 7 days without
@@ -84,7 +84,11 @@ describe("merge duplicate profiles (FR-006)", () => {
       const r = await (await w.as(role)).post(`/api/v1/students/${world.studentId}/merge`, body);
       expect(r.statusCode, `${role} ${r.body}`).toBe(404);
     }
-    const self = await (await w.as("owner")).post(`/api/v1/students/${target}/merge`, body);
+    const self = await (
+      await w.as("owner")
+    ).post(`/api/v1/students/${target}/merge-preview`, {
+      mergeIntoId: target,
+    });
     expect(self.statusCode, self.body).toBe(409);
     expect(self.json().code).toBe("invalid_transition");
     expect(await countFor("consent_records", world.studentId)).toBeGreaterThan(0);
@@ -101,10 +105,7 @@ describe("merge duplicate profiles (FR-006)", () => {
     expect(before.consent_records).toBeGreaterThan(0);
     expect(before.external_assessments).toBeGreaterThan(0);
     const owner = await w.as("owner");
-    const r = await owner.post(`/api/v1/students/${world.studentId}/merge`, {
-      mergeIntoId: target,
-      reason: "duplicate_profile",
-    });
+    const { merge: r } = await previewAndMerge(owner, world.studentId, target);
     expect(r.statusCode, r.body).toBe(200);
     expect(r.json().moved.consentRecords).toBe(before.consent_records);
     for (const t of MOVED_TABLES) {
@@ -143,10 +144,7 @@ describe("merge duplicate profiles (FR-006)", () => {
       version: 99,
     });
     expect(edit.statusCode).toBe(409);
-    const again = await owner.post(`/api/v1/students/${world.studentId}/merge`, {
-      mergeIntoId: target,
-      reason: "duplicate_profile",
-    });
+    const { merge: again } = await previewAndMerge(owner, world.studentId, target);
     expect(again.statusCode).toBe(409);
     expect(again.json().code).toBe("invalid_transition");
 

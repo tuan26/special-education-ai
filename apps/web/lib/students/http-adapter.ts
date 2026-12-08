@@ -12,6 +12,12 @@ import {
   BranchTransfer as BranchTransferSchema,
   BranchTransferList as BranchTransferListSchema,
   TransferTargetBranchList,
+  MergePreviewResponse,
+  MergeStudentResponse,
+  GuardianLookupResponse,
+  RelationshipHistoryResponse,
+  RelationshipStateResponse,
+  VerifyRelationshipResponse,
 } from "@sea/contracts";
 import { z } from "zod";
 import { api } from "@/lib/api/instance";
@@ -222,5 +228,30 @@ export const httpStudentData: StudentDataSource = {
   confirmMapping: async (bid, mapping) => {
     await api.post(`/imports/${bid}/mapping`, { body: { mapping } });
     return api.get(`/imports/${bid}/rows`, { schema: body<ImportPreview>() });
+  },
+  mergePreview: (sourceId, keptId) =>
+    api.post(`/students/${sourceId}/merge-preview`, {
+      body: { mergeIntoId: keptId },
+      schema: MergePreviewResponse,
+    }),
+  merge: (sourceId, input) =>
+    api.post(`/students/${sourceId}/merge`, { body: input, schema: MergeStudentResponse }),
+  // T197: the existing guardian endpoints, every response validated with the contract schema.
+  addGuardian: (studentId, input) =>
+    api.post(`/students/${studentId}/guardians`, { body: input, schema: GuardianRelationshipSchema }),
+  lookupGuardians: (query) => api.post("/guardians/lookup", { body: query, schema: GuardianLookupResponse }),
+  relationshipHistory: async (rid) =>
+    (await api.get(`/guardian-relationships/${rid}/history`, { schema: RelationshipHistoryResponse })).items,
+  updateRelationship: (rid, input) =>
+    api.patch(`/guardian-relationships/${rid}`, { body: input, schema: RelationshipStateResponse }),
+  restrictRelationship: (rid, input) =>
+    api.post(`/guardian-relationships/${rid}/restrict`, { body: input, schema: RelationshipStateResponse }),
+  endRelationship: (rid, input) =>
+    api.post(`/guardian-relationships/${rid}/end`, { body: input, schema: RelationshipStateResponse }),
+  verifyRelationship: async (rid, input) => {
+    await api.post(`/guardian-relationships/${rid}/verify`, {
+      body: input,
+      schema: VerifyRelationshipResponse,
+    });
   },
 };

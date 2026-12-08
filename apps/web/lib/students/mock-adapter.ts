@@ -14,6 +14,9 @@ import {
   MOCK_DOMAINS,
   MOCK_EXTERNAL,
   MOCK_GUARDIANS,
+  MOCK_MERGE_DETAILS,
+  MOCK_OUT_OF_SCOPE_PHONE,
+  MOCK_RECORDED_BY,
   MOCK_PRIOR_ASSESSMENTS,
   MOCK_PROFILE,
   MOCK_STUDENTS,
@@ -28,7 +31,12 @@ import {
   DOMAIN_CODES,
   type BranchTransfer,
   type CompletenessGroup,
+  type GuardianRelationship,
+  type RelationshipChange,
+  type RelationshipHistoryItem,
   type ImportField,
+  type MergeFieldState,
+  type MergePreview,
   type StudentAssignment,
   type StudentListItem,
   type StudentTab,
@@ -56,6 +64,8 @@ const state = {
   students: MOCK_STUDENTS.map((s) => ({ ...s })),
   assignments: structuredClone(MOCK_ASSIGNMENT_HISTORY) as Record<number, StudentAssignment[]>,
   transfers: structuredClone(MOCK_TRANSFERS) as BranchTransfer[],
+  guardians: structuredClone(MOCK_GUARDIANS) as Record<number, GuardianRelationship[]>,
+  history: {} as Record<string, RelationshipHistoryItem[]>,
   seq: 100,
 };
 
@@ -64,9 +74,16 @@ export function resetMockStore() {
   state.students = MOCK_STUDENTS.map((s) => ({ ...s }));
   state.assignments = structuredClone(MOCK_ASSIGNMENT_HISTORY);
   state.transfers = structuredClone(MOCK_TRANSFERS);
+  state.guardians = structuredClone(MOCK_GUARDIANS);
+  state.history = {};
   state.seq = 100;
 }
 
+/** "0900 000 101" → "+84900000101" (the mock stores phones like the API). */
+const toE164 = (raw: string) => {
+  const d = raw.replace(/[^\d+]/g, "");
+  return d.startsWith("+84") ? d : d.startsWith("0") ? `+84${d.slice(1)}` : d;
+};
 const notFound = () => new ApiError({ status: 404, code: "not_found" });
 /**
  * Demo/test scenarios from the address bar (synthetic adapter only): `?gia-lap=cho` keeps loading, `?gia-lap=loi`
@@ -146,6 +163,75 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
   const isManager =
     viewer.role === "owner" || viewer.role === "branch_manager" || viewer.role === "admin_staff";
 
+  // T197 helpers (guardian tab). Owner / branch manager / admin staff hold guardian.manage.
+  const isGuardianManager = isManager;
+  const actorName = () => (viewer.role === "admin_staff" ? "Hành chính Hoa Sen (GIẢ LẬP)" : MOCK_RECORDED_BY);
+  const guardianScope = (sid: string) => {
+    if (!isGuardianManager) throw notFound();
+    return find(sid);
+  };
+  /** Guardians of the children the viewer can see (the in-scope lookup of FR-011). */
+  const allGuardians = () => {
+    const seen = new Map<string, GuardianRelationship["guardian"]>();
+    for (const s of visible())
+      for (const r of state.guardians[mockStudentNumber(s.id)] ?? []) seen.set(r.guardian.id, r.guardian);
+    return [...seen.values()];
+  };
+  const findRelationship = (rid: string) => {
+    if (!isGuardianManager) throw notFound();
+    for (const s of visible()) {
+      const rel = (state.guardians[mockStudentNumber(s.id)] ?? []).find((r) => r.id === rid);
+      if (rel) return rel;
+    }
+    throw notFound();
+  };
+  const seededHistory = (rel: GuardianRelationship): RelationshipHistoryItem[] => [
+    {
+      id: `${rel.id}-h1`,
+      occurredAt: "2026-09-07T02:00:00Z",
+      change: "created",
+      actorName: MOCK_RECORDED_BY,
+    },
+    ...(rel.verificationStatus === "verified"
+      ? [
+          {
+            id: `${rel.id}-h2`,
+            occurredAt: rel.verifiedAt ?? "2026-09-08T02:00:00Z",
+            change: "verified" as const,
+            actorName: rel.verifiedByName ?? MOCK_RECORDED_BY,
+          },
+        ]
+      : []),
+    ...(rel.status === "restricted"
+      ? [
+          {
+            id: `${rel.id}-h3`,
+            occurredAt: "2026-10-02T02:00:00Z",
+            change: "restricted" as const,
+            actorName: MOCK_RECORDED_BY,
+          },
+        ]
+      : []),
+  ];
+  const record = (rid: string, change: RelationshipChange) => {
+    const rel = findRelationship(rid);
+    const list = (state.history[rid] ??= change === "created" ? [] : seededHistory(rel));
+    state.seq += 1;
+    list.push({
+      id: `${rid}-c${state.seq}`,
+      occurredAt: new Date(Date.now() + state.seq).toISOString(),
+      change,
+      actorName: actorName(),
+    });
+  };
+  const relState = (rel: GuardianRelationship, affectedLinks: number) => ({
+    relationshipId: rel.id,
+    status: rel.status,
+    verificationStatus: rel.verificationStatus,
+    version: rel.version,
+    affectedLinks,
+  });
+
   const toItem = (s: MockStudent): StudentListItem => ({
     id: s.id,
     studentCode: s.studentCode,
@@ -169,6 +255,32 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
     isSynthetic: true,
     branchName: s.branch.name,
   });
+
+  /** Same classification as the database plan (migration 0030): same / kept / fill / conflict. */
+  const mergeState = (merged: string | null, kept: string | null): MergeFieldState =>
+    (merged ?? "") === (kept ?? "") ? "same" : !merged ? "kept" : !kept ? "fill" : "conflict";
+  const mergeFields = (src: MockStudent, dst: MockStudent) => {
+    const extra = (x: MockStudent) => MOCK_MERGE_DETAILS[mockStudentNumber(x.id)] ?? {};
+    const values = (x: MockStudent): Record<string, string | null> => ({
+      full_name: x.fullName,
+      preferred_name: x.preferredName ?? null,
+      date_of_birth: x.dateOfBirth,
+      home_language: extra(x).homeLanguage ?? null,
+      group_label: x.groupLabel ?? null,
+      admin_note: extra(x).adminNote ?? null,
+    });
+    const a = values(src);
+    const b = values(dst);
+    return Object.keys(a)
+      .map((field) => ({
+        field,
+        state: mergeState(a[field] ?? null, b[field] ?? null),
+        keptValue: b[field] ?? null,
+        mergedValue: a[field] ?? null,
+      }))
+      .filter((f) => !(f.state === "same" && f.keptValue === null));
+  };
+  const mergeToken = (src: MockStudent, dst: MockStudent) => `gia-lap.${src.id}.${dst.id}.${state.seq}`;
 
   const profile = (s: MockStudent, kind: string) =>
     (MOCK_PROFILE[mockStudentNumber(s.id)] ?? []).filter((i) => i.kind === kind && i.status === "active");
@@ -222,6 +334,7 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
               ? [{ code: "restricted_guardian" as const }]
               : [],
         version: 1,
+        ...(s.mergedIntoCode ? { mergedIntoCode: s.mergedIntoCode } : {}),
       };
     },
 
@@ -266,9 +379,92 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
             ? "no_data"
             : "none_confirmed",
         primaryContactName:
-          MOCK_GUARDIANS[n]?.find((g) => g.isPrimaryContact)?.guardian.fullName ?? "Phụ huynh (GIẢ LẬP)",
-        hasRestrictedGuardian: MOCK_GUARDIANS[n]?.some((g) => g.status === "restricted") ?? false,
+          state.guardians[n]?.find((g) => g.isPrimaryContact)?.guardian.fullName ?? "Phụ huynh (GIẢ LẬP)",
+        hasRestrictedGuardian: state.guardians[n]?.some((g) => g.status === "restricted") ?? false,
       };
+    },
+
+    async mergePreview(sid, keptId): Promise<MergePreview> {
+      await pause();
+      if (viewer.role !== "owner" && viewer.role !== "branch_manager") throw notFound();
+      const src = find(sid);
+      const dst = find(keptId);
+      if (src.id === dst.id || src.status === "merged" || dst.status === "merged")
+        throw new ApiError({ status: 409, code: "invalid_transition" });
+      const n = mockStudentNumber(src.id);
+      const keptAssignees = assigneesOf(dst);
+      const summary = (x: MockStudent) => ({
+        id: x.id,
+        studentCode: x.studentCode,
+        fullName: x.fullName,
+        branchName: x.branch.name,
+        status: x.status,
+      });
+      return {
+        kept: summary(dst),
+        merged: summary(src),
+        fields: mergeFields(src, dst),
+        history: {
+          timelineEvents: 3,
+          profileItems: (MOCK_PROFILE[n] ?? []).length,
+          externalAssessments: (MOCK_EXTERNAL[n] ?? []).length,
+          documents: 0,
+          guardianRelationships: (state.guardians[n] ?? []).length,
+          assignments: assigneesOf(src).length,
+        },
+        guardians: (state.guardians[n] ?? [])
+          .filter((g) => g.status !== "ended")
+          .map((g) => ({
+            relationshipId: g.id,
+            guardianName: g.guardian.fullName,
+            outcome: "move" as const,
+            verificationLowered: false,
+            restrictionKept: false,
+          })),
+        consentRecords: 0,
+        assignments: assigneesOf(src).map((a, i) => ({
+          assignmentId: `${src.id}-a${i}`,
+          memberName: a.displayName,
+          careRole: a.careRole,
+          outcome: keptAssignees.some((k) => k.membershipId === a.membershipId && k.careRole === a.careRole)
+            ? ("duplicate" as const)
+            : ("move" as const),
+        })),
+        previewToken: mergeToken(src, dst),
+        expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      };
+    },
+
+    async merge(sid, input) {
+      await pause();
+      if (viewer.role !== "owner" && viewer.role !== "branch_manager") throw notFound();
+      const src = find(sid);
+      const dst = find(input.mergeIntoId);
+      if (input.previewToken !== mergeToken(src, dst))
+        throw new ApiError({ status: 409, code: "merge_preview_stale" });
+      const fields = mergeFields(src, dst);
+      const missing = fields.filter((f) => f.state === "conflict" && !input.choices[f.field]);
+      if (missing.length) throw new ApiError({ status: 400, code: "validation_failed" });
+      const taken = fields
+        .filter((f) =>
+          f.state === "conflict"
+            ? input.choices[f.field] === "merged"
+            : f.state === "fill" && !input.skipFill.includes(f.field),
+        )
+        .map((f) => f.field);
+      const kept = state.students.find((x) => x.id === dst.id)!;
+      if (taken.includes("full_name")) kept.fullName = src.fullName;
+      if (taken.includes("preferred_name") && src.preferredName) kept.preferredName = src.preferredName;
+      if (taken.includes("date_of_birth")) {
+        kept.dateOfBirth = src.dateOfBirth;
+        kept.birthMonth = src.birthMonth;
+      }
+      if (taken.includes("group_label") && src.groupLabel) kept.groupLabel = src.groupLabel;
+      const gone = state.students.find((x) => x.id === src.id)!;
+      gone.status = "merged";
+      gone.mergedIntoCode = kept.studentCode;
+      state.seq += 1;
+      return { mergedId: src.id, mergedIntoId: dst.id, moved: { timelineEvents: 3 }, takenFromMerged: taken };
     },
 
     async getSpecialistOverview(sid) {
@@ -295,7 +491,141 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
       await pause();
       if (viewer.role === "teacher") throw notFound();
       if (empty()) return [];
-      return structuredClone(MOCK_GUARDIANS[mockStudentNumber(find(sid).id)] ?? []);
+      return structuredClone(state.guardians[mockStudentNumber(find(sid).id)] ?? []);
+    },
+
+    // T197 — same rules as the API: guardian.manage roles only, new relationships unverified, optimistic version.
+    async addGuardian(sid, input) {
+      await pause();
+      const s = guardianScope(sid);
+      const n = mockStudentNumber(s.id);
+      const list = (state.guardians[n] ??= []);
+      let guardian: GuardianRelationship["guardian"];
+      if (input.guardianId) {
+        const known = allGuardians().find((g) => g.id === input.guardianId);
+        if (!known) throw notFound();
+        if (list.some((r) => r.guardian.id === known.id && r.status !== "ended"))
+          throw new ApiError({ status: 409, code: "conflict" });
+        guardian = known;
+      } else {
+        state.seq += 1;
+        guardian = {
+          id: `00000000-0000-7002-8000-${String(900000 + state.seq).padStart(12, "0")}`,
+          fullName: input.guardian!.fullName,
+          phone: toE164(input.guardian!.phone),
+          ...(input.guardian!.email ? { email: input.guardian!.email } : {}),
+        };
+      }
+      if (input.isPrimaryContact) for (const r of list) r.isPrimaryContact = false;
+      state.seq += 1;
+      const rel: GuardianRelationship = {
+        id: `00000000-0000-7002-8000-${String(910000 + state.seq).padStart(12, "0")}`,
+        guardian,
+        relationType: input.relationType,
+        hasConsentAuthority: input.hasConsentAuthority,
+        mayBeContacted: input.mayBeContacted,
+        isPrimaryContact: input.isPrimaryContact,
+        status: "active",
+        verificationStatus: "unverified",
+        version: 1,
+        accountLinks: [],
+      };
+      list.push(rel);
+      record(rel.id, "created");
+      return structuredClone(rel);
+    },
+
+    async lookupGuardians(q) {
+      await pause();
+      if (!isGuardianManager) throw notFound();
+      const phone = q.phone ? toE164(q.phone) : null;
+      const name = q.name ? normalizeForSearch(q.name) : null;
+      const inScope = allGuardians()
+        .filter(
+          (g) =>
+            (phone && g.phone === phone) ||
+            (q.email && g.email === q.email.toLowerCase()) ||
+            (name && normalizeForSearch(g.fullName).includes(name)),
+        )
+        .map((g) => ({
+          id: g.id,
+          fullName: g.fullName,
+          phone: g.phone ?? "",
+          ...(g.email ? { email: g.email } : {}),
+        }));
+      return { inScope, existsOutOfScope: !inScope.length && phone === MOCK_OUT_OF_SCOPE_PHONE };
+    },
+
+    async relationshipHistory(rid) {
+      await pause();
+      const rel = findRelationship(rid);
+      return structuredClone(state.history[rid] ?? seededHistory(rel)).sort((a, b) =>
+        b.occurredAt.localeCompare(a.occurredAt),
+      );
+    },
+
+    async updateRelationship(rid, input) {
+      await pause();
+      const rel = findRelationship(rid);
+      if (input.version !== rel.version) throw new ApiError({ status: 409, code: "version_conflict" });
+      const reverify =
+        rel.verificationStatus === "verified" &&
+        ((input.relationType !== undefined && input.relationType !== rel.relationType) ||
+          (input.hasConsentAuthority !== undefined && input.hasConsentAuthority !== rel.hasConsentAuthority));
+      if (input.isPrimaryContact)
+        for (const list of Object.values(state.guardians))
+          if (list.includes(rel)) for (const r of list) r.isPrimaryContact = r === rel;
+      if (input.relationType) rel.relationType = input.relationType;
+      if (input.hasConsentAuthority !== undefined) rel.hasConsentAuthority = input.hasConsentAuthority;
+      if (input.mayBeContacted !== undefined) rel.mayBeContacted = input.mayBeContacted;
+      rel.version += 1;
+      record(rid, "updated");
+      if (reverify) {
+        rel.verificationStatus = "unverified";
+        delete rel.verifiedAt;
+        delete rel.verifiedByName;
+        record(rid, "unverified");
+      }
+      return relState(rel, 0);
+    },
+
+    async restrictRelationship(rid) {
+      await pause();
+      const rel = findRelationship(rid);
+      if (rel.status !== "active") throw new ApiError({ status: 409, code: "invalid_transition" });
+      rel.status = "restricted";
+      rel.version += 1;
+      const affected = rel.accountLinks.filter((l) => l.status === "verified" || l.status === "pending");
+      for (const l of affected) l.status = "revoked";
+      record(rid, "restricted");
+      return relState(rel, affected.length);
+    },
+
+    async endRelationship(rid) {
+      await pause();
+      const rel = findRelationship(rid);
+      if (rel.status === "ended") throw new ApiError({ status: 409, code: "invalid_transition" });
+      rel.status = "ended";
+      rel.isPrimaryContact = false;
+      rel.version += 1;
+      const affected = rel.accountLinks.filter((l) => l.status === "verified" || l.status === "pending");
+      for (const l of affected) l.status = "revoked";
+      record(rid, "ended");
+      return relState(rel, affected.length);
+    },
+
+    async verifyRelationship(rid, input) {
+      await pause();
+      if (viewer.role !== "owner" && viewer.role !== "branch_manager") throw notFound();
+      const rel = findRelationship(rid);
+      if (!input.evidenceTypes.length) throw new ApiError({ status: 400, code: "validation_failed" });
+      if (rel.status !== "active" || rel.verificationStatus === "verified")
+        throw new ApiError({ status: 409, code: "invalid_transition" });
+      rel.verificationStatus = "verified";
+      rel.verifiedAt = new Date().toISOString();
+      rel.verifiedByName = actorName();
+      rel.version += 1;
+      record(rid, "verified");
     },
 
     async listAssignments(sid) {

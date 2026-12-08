@@ -11,6 +11,17 @@ import type {
   ImportField,
   ImportPreview,
   MappingSuggestion,
+  MergeInput,
+  MergePreview,
+  MergeResult,
+  AddGuardianInput,
+  EndRelationshipReason,
+  GuardianLookupResult,
+  RelationshipHistoryItem,
+  RelationshipState,
+  RelationshipUpdate,
+  RestrictReason,
+  VerifyRelationshipInput,
   SpecialistOverview,
   StudentAssignment,
   StudentDetail,
@@ -72,6 +83,31 @@ export interface StudentDataSource {
   getMappingSuggestion(batchId: string): Promise<MappingSuggestion>;
   /** POST /imports/{bid}/mapping then GET /imports/{bid}/rows */
   confirmMapping(batchId: string, mapping: Record<string, ImportField | null>): Promise<ImportPreview>;
+  /** POST /students/{id}/merge-preview — `sourceId` would be merged INTO `keptId` (T196, FR-006a). */
+  mergePreview(sourceId: string, keptId: string): Promise<MergePreview>;
+  /** POST /students/{id}/merge 🔐 — needs the preview token and a choice for every conflicting field. */
+  merge(sourceId: string, input: MergeInput): Promise<MergeResult>;
+  // T197 — full "Người giám hộ" tab: the existing guardian endpoints (no new business flow).
+  /** POST /students/{id}/guardians — the new relationship is always unverified (grants no access). */
+  addGuardian(studentId: string, input: AddGuardianInput): Promise<GuardianRelationship>;
+  /** POST /guardians/lookup — phone, email or name; name only searches in the caller's scope. */
+  lookupGuardians(query: { phone?: string; email?: string; name?: string }): Promise<GuardianLookupResult>;
+  /** GET /guardian-relationships/{rid}/history */
+  relationshipHistory(relationshipId: string): Promise<RelationshipHistoryItem[]>;
+  /** PATCH /guardian-relationships/{rid} (optimistic version; a stale one → 409 version_conflict). */
+  updateRelationship(relationshipId: string, input: RelationshipUpdate): Promise<RelationshipState>;
+  /** POST /guardian-relationships/{rid}/restrict */
+  restrictRelationship(
+    relationshipId: string,
+    input: { reasonCode: RestrictReason; note?: string },
+  ): Promise<RelationshipState>;
+  /** POST /guardian-relationships/{rid}/end */
+  endRelationship(
+    relationshipId: string,
+    input: { endsOn: string; reasonCode: EndRelationshipReason },
+  ): Promise<RelationshipState>;
+  /** POST /guardian-relationships/{rid}/verify (US3 verification, V1 in person). */
+  verifyRelationship(relationshipId: string, input: VerifyRelationshipInput): Promise<void>;
 }
 
 /**

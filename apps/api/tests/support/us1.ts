@@ -85,3 +85,28 @@ export const auditRows = (admin: Kysely<DB>, orgId: string, action: string, targ
   if (targetId) q = q.where("target_id", "=", targetId);
   return q.execute();
 };
+
+/**
+ * T195 (FR-006a): preview then merge `sourceId` INTO `targetId`; every conflicting field keeps the kept profile's
+ * value unless `choices` says otherwise. Returns both responses.
+ */
+export async function previewAndMerge(
+  b: Browser,
+  sourceId: string,
+  targetId: string,
+  extra: { choices?: Record<string, "kept" | "merged">; skipFill?: string[]; reason?: string } = {},
+) {
+  const preview = await b.post(`/api/v1/students/${sourceId}/merge-preview`, { mergeIntoId: targetId });
+  if (preview.statusCode !== 200) return { preview, merge: preview };
+  const p = preview.json() as { previewToken: string; fields: { field: string; state: string }[] };
+  const choices: Record<string, "kept" | "merged"> = {};
+  for (const f of p.fields) if (f.state === "conflict") choices[f.field] = extra.choices?.[f.field] ?? "kept";
+  const merge = await b.post(`/api/v1/students/${sourceId}/merge`, {
+    mergeIntoId: targetId,
+    reason: extra.reason ?? "duplicate_profile",
+    previewToken: p.previewToken,
+    choices,
+    ...(extra.skipFill ? { skipFill: extra.skipFill } : {}),
+  });
+  return { preview, merge };
+}

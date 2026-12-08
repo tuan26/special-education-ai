@@ -9,6 +9,8 @@ import type { TeacherCard } from "@/lib/students/types";
 import { vi } from "@/messages/vi";
 import { viAccess } from "@/messages/vi-access";
 import { viConsent } from "@/messages/vi-consent";
+import { viGuardians } from "@/messages/vi-guardians";
+import { viMerge } from "@/messages/vi-merge";
 
 // T182 (FR-081a): what a user reads on the 002 screens has no internal codes (sensitivity S0–S3, consent purposes
 // M1–M5, sources N1–N6, raw states such as `pending`/`failed`, API error codes) and nothing that ranks or compares
@@ -45,6 +47,8 @@ describe("002 message bundles (FR-081a)", () => {
     apiErrors: strings(vi.apiErrors),
     consent: strings(viConsent),
     access: strings(viAccess),
+    merge: strings(viMerge),
+    guardians: strings(viGuardians),
   };
   it("covers the 002 bundles", () => {
     expect(bundles.students.length).toBeGreaterThan(300);

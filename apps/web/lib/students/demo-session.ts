@@ -17,9 +17,11 @@ const MANAGE = [
   "student.create",
   "assignment.manage",
   "guardian.manage",
+  "guardian.verify_relationship",
   "import.run",
   "transfer.request",
   "transfer.decide",
+  "student.merge",
 ];
 
 export const DEMO_ROLES = {

@@ -7,6 +7,7 @@ import {
   CreateStudentRequest,
   DeleteStudentRequest,
   GuardianLookupRequest,
+  MergePreviewRequest,
   MergeStudentRequest,
   StudentDraftRequest,
   StudentSearchRequest,
@@ -28,7 +29,7 @@ import {
 } from "../core/assignment-service.ts";
 import { createDraft, deleteDraft, listDrafts, updateDraft } from "../core/drafts.ts";
 import { PossibleDuplicateError } from "../core/duplicates.ts";
-import { deleteMistakenStudent, mergeStudents } from "../core/merge.ts";
+import { deleteMistakenStudent, mergeStudents, previewMerge } from "../core/merge.ts";
 import { assertCan } from "../core/tx.ts";
 import { requireRecentAuth } from "../../identity/index.ts";
 import { getStudentSettings, updateStudentSettings } from "../core/settings.ts";
@@ -111,6 +112,13 @@ export function studentsRoutes(r: FastifyInstance, deps: ServiceDeps, res: Res):
     assertCan(ctx(req), "student.merge");
     requireRecentAuth(req.auth!, deps.clock.now());
     return mergeStudents(deps, ctx(req), id, body, meta(req));
+  });
+  // T195 (FR-006a, D-40): read-only preview; the merge above needs its token (bound to both profiles' data).
+  r.post("/api/v1/students/:id/merge-preview", res("student"), async (req) => {
+    const id = idOf(req);
+    await getStudentLevelGuard(deps, req, id, "S1");
+    const body = MergePreviewRequest.parse(req.body);
+    return previewMerge(deps, ctx(req), id, body);
   });
   r.delete("/api/v1/students/:id", res("student"), async (req, reply) => {
     const id = idOf(req);

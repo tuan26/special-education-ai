@@ -1881,6 +1881,9 @@ export const vi = {
     // 002 Phase 15 (Lane J): FR-078a, FR-065a.
     branch_code_taken: "Mã chi nhánh này đã được dùng trong trung tâm.",
     export_scope_changed: "Quyền đã thay đổi — hãy tạo lại bản xuất.",
+    merge_preview_required: "Hãy xem trước kết quả gộp trước khi xác nhận.",
+    merge_preview_stale:
+      "Dữ liệu của hai hồ sơ vừa thay đổi hoặc bản xem trước đã quá 15 phút. Hãy xem trước lại rồi xác nhận.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",
