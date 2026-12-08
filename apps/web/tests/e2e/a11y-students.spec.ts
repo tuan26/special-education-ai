@@ -74,8 +74,13 @@ test.describe("owner", () => {
     await page.getByRole("button", { name: "Thêm người giám hộ" }).click();
     await check(page, "thêm người giám hộ", { dialog: true });
     await page.keyboard.press("Escape");
-    await page.getByText("Lịch sử thay đổi").first().click();
-    await expect(page.locator("details li").first()).toBeVisible();
+    const history = page
+      .locator("details")
+      .filter({ has: page.locator("summary", { hasText: "Lịch sử thay đổi" }) })
+      .first();
+    await history.locator("summary").click();
+    // Seeded relationships may have no audit trail yet ("Chưa có thay đổi…"); wait until loading ends.
+    await expect(history.getByText("Đang tải lịch sử…")).toBeHidden();
     await check(page, "lịch sử thay đổi quan hệ");
     await page.goto(`/hoc-sinh/${specialistChild}/phan-cong`);
     await check(page, "phân công");
