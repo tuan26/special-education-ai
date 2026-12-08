@@ -218,10 +218,13 @@ describe("ZIP export: permission at creation AND at download", () => {
     const token = await fileDownloadLink(deps(), owner, fileId, meta);
     expect((await readSignedFile(deps(), owner, token)).contentType).toBe("application/zip");
 
-    // Same person, active role without the export action → neither a new link nor the issued one.
+    // Same person, active role without the export action → neither a new link nor the issued one. Since T193
+    // (FR-065a) the requester is told why: 409 export_scope_changed, audited export.scope_changed.
     const demoted = { ...owner, activeRole: "teacher" as const };
-    expect(await checkFileAccess(deps(), demoted, fileId)).toBeNull();
-    expect(await status(readSignedFile(deps(), demoted, token))).toBe("404:not_found");
+    await expect(checkFileAccess(deps(), demoted, fileId)).rejects.toMatchObject({
+      code: "export_scope_changed",
+    });
+    expect(await status(readSignedFile(deps(), demoted, token))).toBe("409:export_scope_changed");
     // A colleague / another organization never.
     expect(
       await checkFileAccess(deps(), ctxOf(org, org.managerAUserId, "branch_manager"), fileId),
