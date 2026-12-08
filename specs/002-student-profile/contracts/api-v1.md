@@ -24,7 +24,8 @@
 | `PATCH /students/{id}` | trường S0/S1 + `version` | `200` / `409 version_conflict` | `student.update_basic` | `student.updated` |
 | `POST /students/{id}/status` | `{ status, effectiveOn, reasonCode, reasonNote? }` | `200` | `student.set_status` (+ M1 khi `active`) | `student.status_changed` |
 | `GET /students/{id}/enrollments` | — | đoạn theo học | S1 | — |
-| `POST /students/{id}/merge` 🔐Ⓜ | `{ mergeIntoId, reason }` | `200` | `student.merge` | `student.merged` |
+| `POST /students/{id}/merge-preview` Ⓜ | `{ mergeIntoId }` | `200` xem trước + `previewToken` (T195) | `student.merge` | — |
+| `POST /students/{id}/merge` 🔐Ⓜ | `{ mergeIntoId, reason, previewToken, choices, skipFill? }` | `200` | `student.merge` | `student.merged` |
 | `DELETE /students/{id}` 🔐Ⓜ | `{ reason }` | `204` / `409 has_dependent_data` | `student.delete_mistaken` | `student.deleted` |
 | `GET /students/{id}/completeness` | — | `{ done, total: 8, missing: [{ group, actionHint }] }` (chỉ nhóm người xem có quyền) | S0 | — |
 | `GET /me/students` | — | trẻ được phân công + vai trò chăm sóc | PC | — |
@@ -83,6 +84,18 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
 
 - `POST /students/{id}/merge` 🔐Ⓜ body `{ mergeIntoId, reason: "duplicate_profile"|"duplicate_import"|"other" }` →
   `200 { mergedId, mergedIntoId, moved: Record<kind, count> }`; hồ sơ đã gộp / cùng một trẻ → `409 invalid_transition`.
+- *(2026-12-08, T195, FR-006a, D-40)* `POST /students/{id}/merge-preview` Ⓜ body `{ mergeIntoId }` → `200 { kept, merged,
+  fields: [{ field, state: same|kept|fill|conflict, keptValue, mergedValue }], history: Record<kind, count>,
+  guardians: [{ relationshipId, guardianName, outcome: move|merge, verificationLowered, restrictionKept }],
+  consentRecords, assignments: [{ assignmentId, memberName, careRole, outcome: move|duplicate|second_lead|no_role_in_branch }],
+  previewToken, expiresAt }`. Trường: `full_name`, `preferred_name`, `date_of_birth`, `gender`, `home_language`,
+  `group_label`, `admin_note`, `domain.<mã lĩnh vực>`. `previewToken` = HMAC(tổ chức, người dùng, hai hồ sơ, dấu vân tay
+  dữ liệu, trường mâu thuẫn/bổ sung), hết hạn 15 phút.
+  `POST …/merge` bắt buộc `previewToken` (thiếu → `409 merge_preview_required`; token sai/hết hạn/người khác hoặc dữ liệu
+  đã đổi sau xem trước → `409 merge_preview_stale`); `choices: Record<field, kept|merged>` phải có mọi trường mâu thuẫn
+  (thiếu → `400 validation_failed`, `errors[].path = choices.<field>`); `skipFill: field[]` = đề xuất bổ sung bị bỏ chọn.
+  Phản hồi thêm `takenFromMerged: field[]`. Audit: định danh, số lượng, mã lý do, **tên** trường (`takenFromMerged`,
+  `keptOwn`, `skippedFill`) — không ghi giá trị.
 - `DELETE /students/{id}` 🔐Ⓜ body `{ reason: "created_by_mistake"|"duplicate_entry"|"test_entry" }` → `204`;
   `409 has_dependent_data` (mã mới, `errors[].message` = mã loại dữ liệu chặn); quá 7 ngày → `409 invalid_transition`.
 - `DELETE /import-mapping-templates/{id}` → `204` (người tạo hoặc Chủ TT; khác → 404).
@@ -106,7 +119,8 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
 | Method & Path | Body | Response | Quyền | Audit |
 |---|---|---|---|---|
 | `GET /students/{id}/guardians` | — | quan hệ + người giám hộ (S1); GV: `{ primaryContactName, hasRestrictedGuardian }` | S1 / GV PC | gộp `student.section.viewed` |
-| `POST /guardians/lookup` | `{ phone?, email? }` | `{ inScope: Guardian[] , existsOutOfScope: boolean }` | `guardian.manage` | — |
+| `POST /guardians/lookup` | `{ phone?, email?, name? }` (T197: `name` chỉ tìm trong phạm vi) | `{ inScope: Guardian[] , existsOutOfScope: boolean }` | `guardian.manage` | — |
+| `GET /guardian-relationships/{rid}/history` | — | `{ items: [{ id, occurredAt, change, actorName }] }` (T197, FR-011a: chỉ loại thay đổi, người, thời điểm) | `guardian.manage` | — |
 | `POST /students/{id}/guardians` | `{ guardianId? \| guardian{…}, relationType, hasConsentAuthority, mayBeContacted, isPrimaryContact }` | `201 Relationship (unverified)` | `guardian.manage` | `guardian.relationship.created` |
 | `PATCH /guardians/{gid}` | liên hệ + `version` | | `guardian.manage` | `guardian.updated` |
 | `PATCH /guardian-relationships/{rid}` | cờ, loại quan hệ + `version` | đổi loại/thẩm quyền → `unverified` | `guardian.manage` | `guardian.relationship.updated` (+ `…unverified`) |
