@@ -103,6 +103,7 @@ export async function visibleChildren(trx: Transaction<DB>, branchId?: string) {
       "s.enrollment_status",
       "s.is_synthetic",
       "s.current_branch_id",
+      "b.code as branch_code",
       "b.name as branch_name",
     ])
     .where("s.enrollment_status", "<>", "merged");

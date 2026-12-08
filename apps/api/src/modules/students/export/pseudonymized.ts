@@ -130,7 +130,8 @@ export const PSEUDONYMIZED_EXPORTER = {
       input.push({
         ageMonths: ageInMonths(c.birth_month, now),
         gender: GENDER_LABEL[genders.get(c.id) ?? "unspecified"] ?? GENDER_LABEL.unspecified!,
-        branch: c.branch_name,
+        // Branch code + name in ONE categorical column, so small-group suppression covers both (FR-067, FR-078a).
+        branch: `${c.branch_code} — ${c.branch_name}`,
         status: STATUS_LABEL[c.enrollment_status] ?? c.enrollment_status,
         domains: Object.fromEntries(
           domains

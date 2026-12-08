@@ -37,7 +37,13 @@ test("1. manager creates the child with a guardian (3 steps)", async ({ browser 
   await page.getByLabel("Ngày sinh (bắt buộc)").fill("2021-02-14");
   const branch = page.getByLabel("Chi nhánh (bắt buộc)");
   if (await branch.isEditable().catch(() => false))
-    await branch.selectOption({ label: "Cơ sở Hoàn Kiếm" }).catch(() => undefined);
+    // Options read "CNnnn — name" since FR-078a (T192): pick by the visible name.
+    await branch
+      .selectOption({
+        value:
+          (await branch.locator("option", { hasText: "Cơ sở Hoàn Kiếm" }).first().getAttribute("value")) ?? "",
+      })
+      .catch(() => undefined);
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText("Bước 2/3")).toBeVisible();
   await page.getByLabel("Họ tên người giám hộ").fill(GUARDIAN);

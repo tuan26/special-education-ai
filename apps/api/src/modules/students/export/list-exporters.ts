@@ -83,6 +83,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
               { key: "preferred", header: "Tên thường gọi" },
               { key: "dob", header: "Ngày sinh" },
               { key: "gender", header: "Giới tính" },
+              { key: "branchCode", header: "Mã chi nhánh" },
               { key: "branch", header: "Chi nhánh" },
               { key: "status", header: "Trạng thái theo học" },
               { key: "group", header: "Nhóm/lớp" },
@@ -93,6 +94,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
               preferred: c.preferred_name ?? "",
               dob: dateText(d.get(c.id)?.date_of_birth),
               gender: GENDER_LABEL[d.get(c.id)?.gender ?? ""] ?? "",
+              branchCode: c.branch_code,
               branch: c.branch_name,
               status: STATUS_LABEL[c.enrollment_status] ?? c.enrollment_status,
               group: d.get(c.id)?.group_label ?? "",
@@ -166,7 +168,15 @@ export const LIST_EXPORTERS: ListExporter[] = [
         const rows = await trx
           .selectFrom("enrollments as e")
           .innerJoin("branches as b", "b.id", "e.branch_id")
-          .select(["e.student_id", "b.name", "e.status", "e.starts_on", "e.ends_on", "e.end_reason_code"])
+          .select([
+            "e.student_id",
+            "b.code",
+            "b.name",
+            "e.status",
+            "e.starts_on",
+            "e.ends_on",
+            "e.end_reason_code",
+          ])
           .where("e.student_id", "in", ids(children))
           .orderBy("e.student_id")
           .orderBy("e.starts_on")
@@ -176,6 +186,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
             name: "Lịch sử theo học",
             columns: [
               ...childCols,
+              { key: "branchCode", header: "Mã chi nhánh" },
               { key: "branch", header: "Chi nhánh" },
               { key: "status", header: "Trạng thái" },
               { key: "from", header: "Từ ngày" },
@@ -184,6 +195,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
             ],
             rows: rows.map((r) => ({
               ...childCells(byId.get(r.student_id)!),
+              branchCode: r.code,
               branch: r.name,
               status: STATUS_LABEL[r.status] ?? r.status,
               from: dateText(r.starts_on),
