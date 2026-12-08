@@ -22,7 +22,7 @@
 | `POST /students` | `{ fullName, dateOfBirth, dobPrecision, branchId, startsOn, preferredName?, gender?, homeLanguage?, groupLabel?, adminNote?, guardian?: {…3 trường bắt buộc…, guardianId?}, duplicateAcknowledged?: boolean, draftId? }` | `201 Student` hoặc `409 possible_duplicate { candidates: [{ studentId?, studentCode, branchName, inScope }] }` | `student.create` | `student.created` |
 | `GET /students/{id}` | — | `StudentDetail` (theo mức: S0 luôn; S1/S2… nếu có) + `tabs[]` được phép + `completeness` (FR-043a) + `warnings[]` | `student.read_minimal` | `student.viewed` (gộp 15') |
 | `PATCH /students/{id}` | trường S0/S1 + `version` | `200` / `409 version_conflict` | `student.update_basic` | `student.updated` |
-| `POST /students/{id}/status` | `{ status, effectiveOn, reasonCode, reasonNote? }` | `200` | `student.set_status` (+ M1 khi `active`) | `student.status_changed` |
+| `POST /students/{id}/status` | `{ status, effectiveOn, reasonCode, reasonNote? }` | `200` (hồ sơ; khi chính việc chuyển "Đã nghỉ" làm người gọi mất quyền xem — Hành chính, FR-007a — chỉ `{ id, enrollmentStatus, version, accessEnded: true }`) | `student.set_status` (+ M1 khi `active`) | `student.status_changed` |
 | `GET /students/{id}/enrollments` | — | đoạn theo học | S1 | — |
 | `POST /students/{id}/merge` 🔐Ⓜ | `{ mergeIntoId, reason }` | `200` | `student.merge` | `student.merged` |
 | `DELETE /students/{id}` 🔐Ⓜ | `{ reason }` | `204` / `409 has_dependent_data` | `student.delete_mistaken` | `student.deleted` |

@@ -68,6 +68,7 @@ export function computeStudentLevels(
       levels = ["S0", "S2"];
       break;
     case "admin_staff":
+      if (status === "withdrawn") return EMPTY; // FR-007a (migration 0034)
       levels = ["S0", "S1"];
       break;
     case "parent":

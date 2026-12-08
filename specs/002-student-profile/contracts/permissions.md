@@ -91,7 +91,7 @@ có action nào dưới đây (001/FR-025).
 | admin_staff | CN trong phạm vi | ✔ | ✔ | — | — | — | — | — |
 | parent | liên kết + quan hệ đã xác minh, vai trò bao phủ CN | — | — | — | — | — | — | ✔ |
 | parent | liên kết `pending/rejected/revoked`, quan hệ `restricted/ended/unverified` | — | — | — | — | — | — | — |
-| bất kỳ | trẻ `withdrawn`: GV/CG mất mọi mức; PH mất P0 | | | | | | | |
+| bất kỳ | trẻ `withdrawn` (FR-007a): chỉ Chủ TT và QL CN của đoạn theo học cuối giữ mức (vẫn gỡ theo rút đồng ý); GV/CG/HC mất mọi mức; PH mất P0 | | | | | | | |
 
 Gỡ mức khi rút đồng ý: xem data-model §3.1 (ngoại lệ duy nhất: mục `essential_safety` đã xác nhận căn cứ — FR-018c). "R" = chỉ khi có phiên mở có lý do hợp lệ (trẻ đó, người đó, ≤ 30 phút).
 Thay đổi so với ma trận R0 của 001: Chuyên gia phạm vi chi nhánh chỉ thấy S0 của trẻ không được phân công (spec 002,
