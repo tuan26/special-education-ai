@@ -13,6 +13,7 @@ import { FormAlert, focusFirstInvalid } from "@/components/ui/form-alert";
 import { api } from "@/lib/api/instance";
 import { BranchList, type Branch } from "@/lib/api/org-schemas";
 import { isReauthCancelled, splitApiError, toApiError } from "@/lib/forms";
+import { filterBranches } from "@/lib/org/branch-search";
 import { can } from "@/lib/org/roles";
 import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
@@ -116,20 +117,6 @@ export function Branches() {
       />
     </div>
   );
-}
-
-/** Search by branch code or name (FR-078a), case- and accent-insensitive. */
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase();
-export function filterBranches(items: Branch[], query: string): Branch[] {
-  const q = fold(query.trim());
-  if (!q) return items;
-  return items.filter((b) => fold(b.code).includes(q) || fold(b.name).includes(q));
 }
 
 const managerText = (b: Branch) =>

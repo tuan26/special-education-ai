@@ -22,7 +22,9 @@ test("danh sách, tạo hồ sơ, chi tiết", async ({ page }, info) => {
   await page.goto("/hoc-sinh/tao-moi");
   await page.getByLabel("Họ và tên trẻ (bắt buộc)").fill("Nguyễn Hoàng Phúc");
   await page.getByLabel("Ngày sinh (bắt buộc)").fill("2021-04-18");
-  await page.getByLabel("Chi nhánh (bắt buộc)").selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
+  await page
+    .getByLabel("Chi nhánh (bắt buộc)")
+    .selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
   await page.getByRole("button", { name: "Lưu nháp" }).click();
   await expect(page.getByText(/Đã lưu nháp lúc/)).toBeVisible();
   await shot(page, info, G, "03-tao-buoc-1-thong-tin-tre", { full: true });

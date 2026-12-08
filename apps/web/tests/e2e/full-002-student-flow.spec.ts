@@ -41,7 +41,8 @@ test("1. manager creates the child with a guardian (3 steps)", async ({ browser 
     await branch
       .selectOption({
         value:
-          (await branch.locator("option", { hasText: "Cơ sở Hoàn Kiếm" }).first().getAttribute("value")) ?? "",
+          (await branch.locator("option", { hasText: "Cơ sở Hoàn Kiếm" }).first().getAttribute("value")) ??
+          "",
       })
       .catch(() => undefined);
   await page.getByRole("button", { name: "Tiếp tục" }).click();

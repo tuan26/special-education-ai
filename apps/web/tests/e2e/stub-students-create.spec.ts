@@ -26,7 +26,9 @@ test("create in 3 steps on 360 px, offline draft then synced", async ({ page, co
   await expect(page.getByText("Bước 1/3: Thông tin trẻ")).toBeVisible();
   await page.getByLabel("Họ và tên trẻ (bắt buộc)").fill("Lê Minh Thử (GIẢ LẬP)");
   await page.getByLabel("Ngày sinh (bắt buộc)").fill("2021-06-02");
-  await page.getByLabel("Chi nhánh (bắt buộc)").selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
+  await page
+    .getByLabel("Chi nhánh (bắt buộc)")
+    .selectOption({ label: "CN001 — Chi nhánh Hoa Sen (GIẢ LẬP)" });
 
   // Network lost while typing → kept on the device.
   await context.setOffline(true);

@@ -157,7 +157,11 @@ export async function loadBranches(
     rows.map((b) => ({
       code: b.code,
       name: b.name,
-      ref: { id: b.id, active: b.status === "active", inScope: can(ctx, "import.run", { branchId: b.id }).allowed },
+      ref: {
+        id: b.id,
+        active: b.status === "active",
+        inScope: can(ctx, "import.run", { branchId: b.id }).allowed,
+      },
     })),
   );
 }

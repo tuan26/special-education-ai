@@ -64,7 +64,10 @@ describe("POST /exports branchId (student list exports)", () => {
     await admin.updateTable("branches").set({ code: "XB-02" }).where("id", "=", w.org.branchB).execute();
     for (const exportKey of ["students.list", "students.enrollments"]) {
       const { csv } = await exportCsv(o, { exportKey, branchId: w.org.branchB });
-      const [header, ...lines] = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+      const [header, ...lines] = csv
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .filter(Boolean);
       const cols = header!.split(",");
       const at = cols.indexOf("Mã chi nhánh");
       expect(at, exportKey).toBeGreaterThan(-1);

@@ -143,14 +143,15 @@ test("empty and error states", async ({ page }) => {
   await expectNoA11yViolations(page);
 });
 
-test("branch code (FR-078a): shown, searchable by code, edited with 409 on a duplicate", async ({ page }, info) => {
+test("branch code (FR-078a): shown, searchable by code, edited with 409 on a duplicate", async ({
+  page,
+}, info) => {
   await stubSession(page, () => OWNER_SESSION);
   await stubApi(page, "GET", "/branches", (r) => r.fulfill(json({ items: BRANCHES })));
   let patch: Record<string, unknown> | null = null;
   await stubApi(page, "PATCH", `/branches/${BRANCH_1}`, (r, req) => {
     patch = req.postDataJSON() as Record<string, unknown>;
-    if (patch.code === "CN002")
-      return r.fulfill(problem(409, "branch_code_taken"));
+    if (patch.code === "CN002") return r.fulfill(problem(409, "branch_code_taken"));
     return r.fulfill(json({ ...BRANCHES[0], code: patch.code, version: 3 }));
   });
   await page.goto("/chi-nhanh");
@@ -173,7 +174,9 @@ test("branch code (FR-078a): shown, searchable by code, edited with 409 on a dup
   await expect(code).toHaveValue("CN001");
   await code.fill("C");
   await dialog.getByRole("button", { name: "Lưu" }).click();
-  await expect(dialog.getByText("Mã chi nhánh gồm 2–20 ký tự chữ (không dấu), số hoặc dấu gạch ngang.")).toBeVisible();
+  await expect(
+    dialog.getByText("Mã chi nhánh gồm 2–20 ký tự chữ (không dấu), số hoặc dấu gạch ngang."),
+  ).toBeVisible();
   await code.fill("CN002");
   await dialog.getByRole("button", { name: "Lưu" }).click();
   await expect(dialog.getByText("Mã chi nhánh này đã được dùng trong trung tâm.")).toBeVisible();

@@ -42,6 +42,8 @@ describe("import: branch by code or name", () => {
       .where("row_number", "in", [2, 3, 4])
       .execute();
     for (const r of staged)
-      expect((r.normalized as { enrollment?: { branchId?: string } }).enrollment?.branchId).toBe(w.org.branchA);
+      expect((r.normalized as { enrollment?: { branchId?: string } }).enrollment?.branchId).toBe(
+        w.org.branchA,
+      );
   });
 });
