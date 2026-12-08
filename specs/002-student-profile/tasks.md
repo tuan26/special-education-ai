@@ -378,6 +378,25 @@ seed giả lập. **Không story nào bắt đầu trước khi phase này xong.
 - [ ] T172 [HUMAN] Rà soát bảo mật độc lập (NB-04) cho bề mặt 002, gồm giấy phép `heic-decode` (LGPL-3.0) và cấu hình ClamAV — trước dữ liệu thật
 - [ ] T173 [HUMAN] Demo cho founder bằng dữ liệu giả lập; ghi giới hạn còn tồn tại và việc chờ NB-03 vào `specs/002-student-profile/acceptance-report.md` (DoD 8)
 
+## Phase 15: Hoàn thiện theo quyết định founder 2026-12-08 (D-37 → D-41, mục II)
+
+Lane I = `students` (người giám hộ, gộp, tách) · Lane J = `org` + xuất (mã chi nhánh, quyền export, trẻ đã nghỉ) · Lane K = thời gian, hoàn tác nhập, nháp offline, audit xóa · agent chính = CI, dependency, nghiệm thu. Migration: Lane I 0030–0031, Lane J 0032–0034, Lane K 0035–0036.
+
+- [ ] T190 [P] Job CI `e2e-full-002` chạy TC-19 + axe 002 với frontend, API, worker, PostgreSQL, ClamAV thật, dữ liệu giả lập; chỉ `pull_request` (opened/synchronize/reopened/ready_for_review, bỏ PR nháp), `concurrency` hủy lần chạy cũ, cache pnpm + Playwright + build Next; ước tính phút chạy; trong `.github/workflows/ci.yml` (D-37)
+- [ ] T191 [Lane J] Migration mã chi nhánh: cột `code` (citext, UNIQUE theo tổ chức, CHECK định dạng), cấp CN001… cho chi nhánh hiện có theo thứ tự tạo, tự sinh khi tạo mới; API tạo/sửa chi nhánh nhận/sửa mã (quyền quản lý chi nhánh, 409 khi trùng, audit `org.branch_code_changed` mã cũ → mới); contract bổ sung tương thích ngược; test 001 hồi quy + isolation (FR-078a, D-38)
+- [ ] T192 [P] [Lane J] Web + dữ liệu dùng mã chi nhánh: màn hình chi nhánh hiển thị/sửa mã; chuyển chi nhánh hiện mã + tên (`GET /branches?purpose=transfer_target` trả `code`); tìm/lọc chi nhánh theo mã; nhập Excel nhận mã hoặc tên chi nhánh; xuất danh sách có cột mã chi nhánh; ảnh chụp màn hình thay đổi (FR-078a)
+- [ ] T193 [Lane J] Kiểm tra quyền 4 bước cho mọi export (yêu cầu, job, cấp liên kết, tải): lưu dấu phạm vi khi tạo; kiểm lại trong job và khi tải; từ chối "Quyền đã thay đổi — hãy tạo lại bản xuất" (409, audit); áp dụng danh sách, theo chi nhánh, bí danh hóa, trọn bộ một trẻ và export audit của 001; test từng loại × từng thay đổi quyền (mất vai trò, đổi chi nhánh, kết thúc phân công, rút đồng ý) (FR-065a, D-39)
+- [ ] T194 [Lane J] Trẻ đã nghỉ: quyền xem/xuất hồ sơ lịch sử theo FR-007a (Chủ TT, QL chi nhánh đoạn cuối, có căn cứ; GV/CG hết phân công bị từ chối; phụ huynh theo quan hệ + liên kết hiện tại; rút đồng ý theo mục đích); test API + tầng dữ liệu + audit (FR-007a, D-39)
+- [ ] T195 [Lane I] Gộp có xem trước: API `POST /students/:id/merge-preview` (giống, thiếu, mâu thuẫn, số lượng lịch sử theo loại, quan hệ/đồng ý/phân công cần xem xét, `preview_token` gắn phiên bản hai hồ sơ); `POST …/merge` nhận lựa chọn cho từng trường mâu thuẫn + bổ sung; hàm definer cập nhật theo FR-006a (không ghi đè hồ sơ khám đã xác minh, không hợp nhất đồng ý, không mở rộng quyền, quan hệ trùng giữ xác minh thấp hơn), khóa hai hồ sơ, từ chối khi dữ liệu đổi sau xem trước; test đồng thời, khác tổ chức, thiếu quyền, audit không chứa giá trị (FR-006a, D-40)
+- [ ] T196 [P] [Lane I] Web màn hình gộp: chọn hồ sơ giữ lại, bảng xem trước dễ hiểu (giống/thiếu/mâu thuẫn), chọn giá trị cho trường mâu thuẫn, danh sách cần xem xét, xác nhận + xác thực lại; 360 px; axe; ảnh chụp (FR-006a)
+- [ ] T197 [Lane I] Tab Người giám hộ đầy đủ: thêm mới, tìm người đã có trong phạm vi và liên kết, loại quan hệ + thẩm quyền đồng ý + liên hệ, xác minh (luồng tiếp nhận có sẵn), sửa (có `version`), Hạn chế, kết thúc quan hệ, lịch sử thay đổi (API đọc audit theo quan hệ, chỉ định danh/loại thay đổi/người/thời điểm); dùng lại component wizard bước 2 + "Sửa quan hệ"; test API + web + e2e stub; ảnh chụp (FR-011a, D-41)
+- [ ] T198 [Lane K] Audit `ops.manual_erasure` (FR-064) và `ops.manual_split` (FR-006, runbook R6): đăng ký loại sự kiện, ghi từ hàm database/CLI runbook, chỉ định danh + phạm vi + lý do + người duyệt; test audit không chứa nội dung cá nhân và còn lại sau khi dữ liệu cá nhân bị xóa; cập nhật runbook R3/R6 (FR-074)
+- [ ] T199 [Lane K] Hoàn tác nhập Excel kiểm 48 giờ ở service + hàm database theo `now()` của DB: test gọi thẳng service, job, hai yêu cầu đồng thời (một thành công), hết hạn giữa chừng, hồ sơ đã sửa sau nhập, hồ sơ có quan hệ với chức năng khác (giữ, liệt kê) (FR-063b)
+- [ ] T200 [Lane K] Rà nguồn thời gian 10 luồng (phiên, khôi phục MFA, hết hạn đồng ý, lưu giữ tệp nhập, hết hạn export, dọn tệp, hết hạn đề nghị chuyển, lịch job, nháp, hạn yêu cầu dữ liệu): bảng luồng → nguồn thời gian → nơi kiểm trong `plan.md`; sửa chỗ so sánh lệch nguồn thực tế; test sát hạn, lệch đồng hồ app–DB, job chậm (FR-086a)
+- [ ] T201 [Lane K] Nháp offline: gắn tài khoản (khóa theo user id), xóa khi đăng xuất/đổi tài khoản/hết 7 ngày/mất quyền, không lưu S3/tệp, máy chủ kiểm lại quyền + đồng ý khi đồng bộ, xung đột không ghi đè (hiện để chọn); ghi giới hạn (không xóa từ xa khi mất mạng) + biện pháp giảm thiểu trong `plan.md`; test web unit + e2e stub (FR-073)
+- [ ] T202 [P] Lỗ hổng phụ thuộc mức Moderate còn lại: GHSA/CVE, gói + phiên bản, đường phụ thuộc, điều kiện khai thác, bản vá, biện pháp giảm thiểu; vá nếu có bản an toàn; ghi trong `specs/002-student-profile/acceptance-report.md`
+- [ ] T203 Nghiệm thu đợt 2026-12-08: `/speckit-analyze`; hồi quy toàn bộ 001 + 002; E2E toàn hệ thống; kiểm tra quyền + đồng ý; nâng cấp migration từ bản trước (dữ liệu giả lập ở `83f6104` → HEAD); CI xanh trên commit cuối; cập nhật ảnh giao diện; chuẩn bị PR Feature 002
+
 ---
 
 ## Dependencies & Execution Order
@@ -417,6 +436,7 @@ Test trước (phải thất bại) → migration/registry (đã ở Phase 2) �
 - Sau Phase 2: lane A (US1→US2→US6→US10) ‖ lane B (US3); sau US2: lane C (US4→US5→US8); sau T048: lane D (US7); sau US4+US5: lane E (US9, US11).
 - Trong story: các task test [P] song song; web [P] song song với route khi schema Zod đã chốt.
 - [HUMAN] T166–T173 chạy bất kỳ lúc nào, không chặn.
+- Phase 15: Lane I (T195–T197) ‖ Lane J (T191–T194); Lane K (T198–T201) sau khi một lane xong; T190, T202 do agent chính; T203 cuối cùng.
 
 ## Parallel Example: Phase 2 tests
 
@@ -449,7 +469,7 @@ Mỗi story kết thúc bằng test thật + demo dữ liệu giả lập.
 
 ## Notes
 
-- Tổng: **189 task** (T001–T189; T174 thêm sau `/speckit-analyze` lần 1; T175–T189 thêm sau quyết định FQ lần 3), trong đó 8 task [HUMAN] (T166 đã xong).
+- Tổng: **203 task** (T001–T203; T190–T203 thêm 2026-12-08 theo D-37 → D-41; T174 thêm sau `/speckit-analyze` lần 1; T175–T189 thêm sau quyết định FQ lần 3), trong đó 8 task [HUMAN] (T166 đã xong).
 - Không viết production code cho tới khi founder duyệt spec + plan (CLAUDE.md).
 - Phát hiện mâu thuẫn spec khi triển khai → dừng và hỏi; không tự đổi yêu cầu.
 - Commit message tiếng Anh, tham chiếu FR/TC (Hiến chương IX).

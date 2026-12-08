@@ -479,6 +479,16 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     hình: `family_moved|closer_to_home|schedule|branch_closing|other`. Lịch sử: `GET /students/{id}/transfers` (FR-080).
   - D-36: `branches` (001) không có cột mã → `GET /branches?purpose=transfer_target` trả `{ id, name }` (câu hỏi mở).
 
+## Đợt hoàn thiện 2026-12-08 (D-37 → D-41)
+
+- **Contract 001 (bổ sung tương thích ngược):** `branches.code` (citext, UNIQUE `(org_id, lower(code))`, CHECK `^[A-Za-z0-9-]{2,20}$`), tự sinh `CN` + 3 chữ số; trường `code` thêm vào phản hồi chi nhánh (không bỏ trường cũ). Không làm khóa chính, không dùng làm khóa ngoại.
+- **Export (FR-065a):** bảng `data_exports` thêm `scope_stamp` (jsonb: người yêu cầu, chi nhánh/trẻ, mức dữ liệu, căn cứ đồng ý, phiên bản quyền). Một hàm `assertExportStillAllowed(export, actor, stage)` dùng chung cho 4 bước; job và route tải gọi cùng hàm; lỗi `export_scope_changed` (409).
+- **Gộp (FR-006a):** xem trước tính ở service (đọc qua `app_student_levels`), `preview_token` = HMAC(phiên bản hai hồ sơ + danh sách lựa chọn hợp lệ, hết hạn 15 phút); hàm definer `students_merge` nhận `choices jsonb`, khóa `FOR UPDATE` hai hồ sơ theo thứ tự id, so phiên bản trước khi ghi.
+- **Người giám hộ (FR-011a):** dùng lại `POST /students/:id/guardians`, `PATCH /guardian-relationships/:id`, luồng tiếp nhận; thêm đọc lịch sử thay đổi quan hệ từ audit (chỉ loại thay đổi, người, thời điểm).
+- **Thời gian (FR-086a):** điều kiện ghi/kiểm tại DB dùng `now()` của DB; app chỉ dùng đồng hồ cho hiển thị và cho điều kiện không ghi xuống DB. Bảng luồng → nguồn thời gian do Lane K điền dưới đây.
+- **Nháp offline (FR-073):** khóa lưu theo user id; giới hạn: không xóa từ xa khi thiết bị mất mạng — giảm thiểu bằng hạn 7 ngày, xóa khi đăng nhập tài khoản khác, không lưu S3/tệp, kiểm lại quyền khi đồng bộ.
+- **CI (D-37):** job riêng `e2e-full-002`, chỉ `pull_request`; repo công khai → runner chuẩn miễn phí.
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |
