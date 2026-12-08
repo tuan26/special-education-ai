@@ -122,6 +122,8 @@ export const ExportJob = z.object({
   exportKey: z.string(),
   format: z.string(),
   status: z.enum(["queued", "running", "ready", "failed", "expired"]),
+  /** 002 T193: reason of a failed export (e.g. export_scope_changed, FR-065a). */
+  errorCode: z.string().nullable().optional(),
   createdAt: z.string(),
   expiresAt: z.string().nullable(),
 });

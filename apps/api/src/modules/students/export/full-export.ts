@@ -54,7 +54,7 @@ export async function requestFullExport(
     {
       exportKey: FULL_BUNDLE_KEY,
       params: { studentId, s3: facts.s3 ? "1" : "0" },
-      subject: { studentId, levels: BUNDLE_LEVELS.filter((l) => current.has(l)) },
+      subject: { studentId, levels: BUNDLE_LEVELS.filter((l) => current.has(l)), branchId: facts.branchId },
     },
     meta,
   );

@@ -44,6 +44,17 @@ export {
   type ExportOptions,
 } from "./export/export.ts";
 export { registerAuditExporter } from "./export/audit-exporter.ts";
+// 002 T193 (FR-065a): export scope stamp + the shared 4-stage check.
+export {
+  assertExportStillAllowed,
+  buildScopeStamp,
+  ExportScopeChangedError,
+  SCOPE_CHANGED_TITLE,
+  type ExportStage,
+  type ExportSubject,
+  type ScopeStamp,
+  type SubjectsCheck,
+} from "./export/scope.ts";
 export { EXPORT_CLEANUP_JOB } from "./export/cleanup.ts";
 export { neutralize, toCsv, toXlsx, type Sheet } from "./export/format.ts";
 export { sanitizeImage, type UploadPurpose } from "./files/upload.ts";

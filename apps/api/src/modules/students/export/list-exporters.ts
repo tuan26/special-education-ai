@@ -5,6 +5,7 @@ import type { ExportOptions, Sheet } from "../../platform/index.ts";
 import {
   auditChildrenIncluded,
   CARE_ROLE_LABEL,
+  childSubjects,
   CONSENT_LABEL,
   consentStateOf,
   DATA_STATE_LABEL,
@@ -32,7 +33,12 @@ export interface ListExporter {
   action: "export.students_list";
   branchFilter: true;
   build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions): Promise<Sheet[]>;
+  subjects: ReturnType<typeof childSubjects>;
 }
+
+/** Levels each list reads (FR-065a stamp): identity/administrative lists S0–S1; the profile list adds S2/S2F (M1). */
+const S1_LIST = ["S0", "S1"] as const;
+const S2_LIST = ["S0", "S1", "S2", "S2F"] as const;
 
 const childCols = [
   { key: "label", header: "Nhãn" },
@@ -67,6 +73,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.list",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S1_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.list", options, async (children) => {
         const details = await trx
@@ -108,6 +115,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.guardians",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S1_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.guardians", options, async (children, byId) => {
         const rows = await trx
@@ -163,6 +171,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.enrollments",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S1_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.enrollments", options, async (children, byId) => {
         const rows = await trx
@@ -210,6 +219,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.assignments",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S1_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.assignments", options, async (children, byId) => {
         const rows = await trx
@@ -246,6 +256,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.consents",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S1_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.consents", options, async (children) => {
         const rows: Record<string, unknown>[] = [];
@@ -267,6 +278,7 @@ export const LIST_EXPORTERS: ListExporter[] = [
     key: "students.profile",
     action: "export.students_list",
     branchFilter: true,
+    subjects: childSubjects(S2_LIST),
     build: (trx, ctx, options) =>
       withChildren(trx, ctx, "students.profile", options, async (children, byId) => {
         const domains = await trx

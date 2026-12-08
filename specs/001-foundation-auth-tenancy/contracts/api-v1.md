@@ -114,7 +114,7 @@ Không có endpoint khôi phục C3 (cờ `recovery_c3` tắt). QT SaaS không c
 | `GET /audit-events` | `?from&to&actorId&action&branchId&cursor` | `audit.read` (Chủ TT: toàn tổ chức; QL CN: CN mình) | — |
 | `POST /exports` 🔐 | `{ exportKey: "org_admin" \| "audit_events", format: "csv" \| "xlsx", filters? }` | `export.<key>` | `export.requested` |
 | `GET /exports/{id}` | — | Người yêu cầu | — |
-| `GET /exports/{id}/download` | — | Người yêu cầu; trả `302` tới URL ký ≤ 5 phút | `export.downloaded` |
+| `GET /exports/{id}/download` | `?mode=link` (002 T193, bổ sung: trả `{ url }` thay cho `302`) | Người yêu cầu; trả `302` tới URL ký ≤ 5 phút; quyền/phạm vi lúc yêu cầu không còn → `409 export_scope_changed` (002 FR-065a) | `export.downloaded`; từ chối: `export.scope_changed` |
 | `GET /files/{id}/download` | — | Theo `purpose` của tệp | `file.downloaded` (với tệp nhạy cảm) |
 
 Không có endpoint nào cho phép sửa hoặc xóa `audit-events`.

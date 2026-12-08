@@ -310,6 +310,8 @@ export interface DataExportsTable {
   /** 002 T155 (migration 0028): child of a single-child bundle; NULL for list / 001 exports. */
   student_id: Generated<string | null>;
   student_levels: Generated<string[] | null>;
+  /** 002 T193 (FR-065a, migration 0033): write-once scope stamp, see platform/export/scope.ts. */
+  scope_stamp: ColumnType<unknown, string | undefined, string>;
 }
 
 export interface AuditAnchorsTable {

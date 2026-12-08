@@ -177,7 +177,12 @@ export function tenantRoutes(app: FastifyInstance, deps: ServiceDeps): void {
         z.object({ id: z.uuid() }).parse(req.params).id,
         meta(req),
       );
-      return reply.redirect(`/api/v1/files/blob?t=${encodeURIComponent(token)}`, 302);
+      const url = `/api/v1/files/blob?t=${encodeURIComponent(token)}`;
+      // 002 T193 (additive): `?mode=link` returns the signed link as JSON so the web app can show a 409
+      // export_scope_changed in the page instead of navigating to an error body.
+      const { mode } = z.object({ mode: z.enum(["link"]).optional() }).parse(req.query);
+      if (mode === "link") return reply.send({ url });
+      return reply.redirect(url, 302);
     });
 
     // ---- Feature 002 route skeleton (T035) -------------------------------------------------------------------

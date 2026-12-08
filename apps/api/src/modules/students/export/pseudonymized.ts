@@ -5,6 +5,7 @@ import type { TenantContext } from "../../authz/index.ts";
 import type { ExportOptions, Sheet } from "../../platform/index.ts";
 import {
   auditChildrenIncluded,
+  childSubjects,
   CONSENT_LABEL,
   consentStateOf,
   DATA_STATE_LABEL,
@@ -98,6 +99,8 @@ export const PSEUDONYMIZED_EXPORTER = {
   key: "students.pseudonymized",
   action: "export.students_pseudonymized" as const,
   branchFilter: true,
+  // FR-065a: children behind the pseudonymized rows and the levels used (domains/items are S2/S2F, M1).
+  subjects: childSubjects(["S0", "S1", "S2", "S2F"]),
   async build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions = {}): Promise<Sheet[]> {
     const children = await visibleChildren(trx, options.branchId);
     const ids = children.length ? children.map((c) => c.id) : ["00000000-0000-0000-0000-000000000000"];

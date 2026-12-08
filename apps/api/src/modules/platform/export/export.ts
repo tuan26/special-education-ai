@@ -14,6 +14,16 @@ import { enqueueTenantJob, registerJob } from "../jobs/jobs.ts";
 import { bundleExporterAction, getBundleExporter } from "./bundle-registry.ts";
 import { registerExportCleanupJob } from "./cleanup.ts";
 import { toCsv, toXlsx, type Sheet } from "./format.ts";
+import {
+  assertExportStillAllowed,
+  buildScopeStamp,
+  ExportScopeChangedError,
+  parseStamp,
+  type ExportRowForCheck,
+  type ExportStage,
+  type ExportSubject,
+  type SubjectsCheck,
+} from "./scope.ts";
 
 /**
  * Administrative data export (T084, T085, FR-039, FR-031). Features register exporters; each export runs in a
@@ -30,6 +40,15 @@ export interface Exporter {
   /** True when the exporter narrows to `options.branchId` (002 student lists). 001 exporters omit it. */
   branchFilter?: boolean;
   build(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions): Promise<Sheet[]>;
+  /**
+   * 002 T193 (FR-065a): exporters whose content depends on per-child access record the children in the file with the
+   * levels used (`stamp`, called by the job in the build transaction) and re-check them at every later stage
+   * (`covered`). 001 exporters omit it: their stamp is the role + scope only.
+   */
+  subjects?: {
+    stamp(trx: Transaction<DB>, ctx: TenantContext, options: ExportOptions): Promise<ExportSubject[]>;
+    covered: SubjectsCheck;
+  };
 }
 const exporters = new Map<string, Exporter>();
 export function registerExporter(e: Exporter) {
@@ -43,12 +62,6 @@ type Meta = { ip: string; requestId: string };
 /** Action guarding an export key: single-file exporters and ZIP bundle exporters (002 T032). */
 function actionOf(key: string): Action | undefined {
   return exporters.get(key)?.action ?? bundleExporterAction(key);
-}
-
-/** Non-throwing variant used when re-checking a download (the exporter's action for the current role). */
-export function exportAllowed(ctx: TenantContext, key: string): boolean {
-  const action = actionOf(key);
-  return !!action && can(ctx, action).allowed;
 }
 
 export function assertExportAction(ctx: TenantContext, key: string): Action {
@@ -69,38 +82,57 @@ function assertExport(ctx: TenantContext, key: string): Exporter {
   return e;
 }
 
-type SubjectRow = { export_key: string; student_id: string | null; student_levels: string[] | null };
+type CheckRow = ExportRowForCheck & { student_id: string | null; student_levels: string[] | null };
 
 /**
- * 002 T155 (founder rule "kiểm quyền lúc tạo và lúc tải"): a single-child bundle is re-checked against THAT child
- * with the requester's current level. `trx` must carry the active role. Other exports → true.
+ * Hooks of the shared check for one export row: the exporter's action, and the per-child re-check — list exporters
+ * (`subjects.covered`) or a single-child bundle (`canDownload` against THAT child, 002 T155, with the child named by
+ * the row and by the stamp).
  */
-async function bundleSubjectAllowed(
-  trx: Transaction<DB>,
-  ctx: TenantContext,
-  e: SubjectRow,
-): Promise<boolean> {
+function hooksFor(e: CheckRow): { action: Action | undefined; subjects?: SubjectsCheck } {
+  const action = actionOf(e.export_key);
+  const list = exporters.get(e.export_key)?.subjects?.covered;
+  if (list) return { action, subjects: list };
   const b = getBundleExporter(e.export_key);
-  if (!b?.canDownload) return true;
-  return b.canDownload(trx, ctx, { studentId: e.student_id, levels: e.student_levels });
+  const canDownload = b?.canDownload;
+  if (!canDownload) return { action };
+  return {
+    action,
+    subjects: async (trx, ctx, stamp) => {
+      const named = stamp.subjects?.[0]?.id;
+      if (named !== undefined && named !== e.student_id) return false;
+      return canDownload(trx, ctx, { studentId: e.student_id, levels: e.student_levels });
+    },
+  };
 }
 
-const subjectDenied = (ctx: TenantContext, exportId: string, requestId: string, ip?: string) => ({
-  organizationId: ctx.organizationId,
-  actorType: "user" as const,
-  actorUserId: ctx.userId,
-  action: "access.denied",
-  outcome: "denied" as const,
-  targetType: "export",
-  targetId: exportId,
-  reason: "export_download:student_access",
-  ...(ip ? { ipAddress: ip } : {}),
-  requestId,
-});
+/**
+ * FR-065a: the one check of the 4 stages, run in a tenant transaction carrying the requester's active role. A refusal
+ * is audited OUTSIDE that transaction (it rolls back) and rethrown as 409 export_scope_changed.
+ */
+export async function checkExportStage(
+  db: Deps["db"],
+  ctx: TenantContext,
+  e: CheckRow,
+  stage: ExportStage,
+  meta: { ip?: string | undefined; requestId: string },
+): Promise<void> {
+  try {
+    await withDbContext(
+      db,
+      { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+      (trx) => assertExportStillAllowed(trx, ctx, e, stage, hooksFor(e), meta),
+    );
+  } catch (err) {
+    if (err instanceof ExportScopeChangedError) await recordAuditDetached(db, err.auditEvent);
+    throw err;
+  }
+}
 
 /**
- * File purposes of exports (002 T030 registry; same rule as the 001 download.ts branch): only the requester,
- * not expired, and still allowed to export that dataset with the current role. Never scanned (generated).
+ * File purposes of exports (002 T030 registry; same rule as the 001 download.ts branch): only the requester, not
+ * expired, and — stage "download" of FR-065a — the stamp still covered by the requester's current permission (else
+ * ExportScopeChangedError, audited by checkFileAccess). Never scanned (generated).
  */
 const exportFileRule = {
   maxBytes: 512 * 1024 * 1024,
@@ -114,20 +146,26 @@ const exportFileRule = {
   async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {
     const exp = await trx
       .selectFrom("data_exports")
-      .select(["id", "requested_by", "expires_at", "export_key", "student_id", "student_levels"])
+      .select([
+        "id",
+        "requested_by",
+        "expires_at",
+        "export_key",
+        "student_id",
+        "student_levels",
+        "scope_stamp",
+      ])
       .where("file_object_id", "=", file.id)
       .executeTakeFirst();
     if (!(
       exp &&
       exp.requested_by === ctx.userId &&
       exp.expires_at &&
-      exp.expires_at.getTime() > at.now.getTime() &&
-      exportAllowed(ctx, exp.export_key)
+      exp.expires_at.getTime() > at.now.getTime()
     ))
       return false;
-    if (await bundleSubjectAllowed(trx, ctx, exp)) return true;
-    await recordAudit(trx, subjectDenied(ctx, exp.id, ctx.requestId));
-    return false;
+    await assertExportStillAllowed(trx, ctx, exp, "download", hooksFor(exp), { requestId: ctx.requestId });
+    return true;
   },
 };
 registerFilePurpose("data_export", exportFileRule);
@@ -149,6 +187,8 @@ export async function requestExport(
     if (!d.allowed) throw NotFoundError();
   }
   const id = newId();
+  // FR-065a stage "request": the scope stamp is taken from the permission checked just above.
+  const stamp = buildScopeStamp(ctx, input.exportKey, exporter.action, { branchId });
   await withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
     if (branchId !== undefined) {
       const b = await trx.selectFrom("branches").select("id").where("id", "=", branchId).executeTakeFirst();
@@ -167,6 +207,7 @@ export async function requestExport(
         error_code: null,
         completed_at: null,
         expires_at: null,
+        scope_stamp: JSON.stringify(stamp),
       })
       .execute();
     await recordAudit(trx, {
@@ -204,12 +245,14 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.export_key",
         "d.format",
         "d.status",
+        "d.error_code",
         "d.created_at",
         "d.completed_at",
         "d.expires_at",
         "d.requested_by",
         "d.student_id",
         "d.student_levels",
+        "d.scope_stamp",
         "f.storage_key",
         "f.content_type",
         "f.id as file_id",
@@ -230,6 +273,8 @@ export async function getExport(deps: Deps, ctx: TenantContext, id: string) {
     exportKey: e.export_key,
     format: e.format,
     status: expired ? "expired" : e.status,
+    // 002 T193 (additive): why a failed export failed, e.g. export_scope_changed (FR-065a).
+    errorCode: e.status === "failed" ? e.error_code : null,
     createdAt: e.created_at,
     completedAt: e.completed_at,
     expiresAt: e.expires_at,
@@ -240,7 +285,7 @@ export async function listOwnExports(deps: Deps, ctx: TenantContext) {
   return withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
     const rows = await trx
       .selectFrom("data_exports")
-      .select(["id", "export_key", "format", "status", "created_at", "expires_at"])
+      .select(["id", "export_key", "format", "status", "error_code", "created_at", "expires_at"])
       .where("requested_by", "=", ctx.userId)
       .orderBy("created_at", "desc")
       .limit(20)
@@ -252,6 +297,7 @@ export async function listOwnExports(deps: Deps, ctx: TenantContext) {
         exportKey: r.export_key,
         format: r.format,
         status: r.expires_at && r.expires_at.getTime() <= now ? "expired" : r.status,
+        errorCode: r.status === "failed" ? r.error_code : null,
         createdAt: r.created_at,
         expiresAt: r.expires_at,
       })),
@@ -270,17 +316,8 @@ export async function exportDownloadLink(
   const now = deps.clock.now();
   if (e.status !== "ready" || !e.storage_key || !e.expires_at || e.expires_at.getTime() <= now.getTime())
     throw NotFoundError();
-  // Re-check authorization at download time: the requester must still be allowed to export this data.
-  assertExportAction(ctx, e.export_key);
-  const subjectOk = await withDbContext(
-    deps.db,
-    { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
-    (trx) => bundleSubjectAllowed(trx, ctx, e),
-  );
-  if (!subjectOk) {
-    await recordAuditDetached(deps.db, subjectDenied(ctx, id, meta.requestId, meta.ip));
-    throw NotFoundError();
-  }
+  // FR-065a stage "link": the stamp must still be covered by the requester's current permission (else 409, audited).
+  await checkExportStage(deps.db, ctx, e, "link", meta);
   await recordAuditDetached(deps.db, {
     organizationId: ctx.organizationId,
     actorType: "user",
@@ -350,21 +387,40 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
         mfaVerified: true,
         lastAuthAt: deps.now(),
       };
-      const resource = p.branchId ? { branchId: p.branchId } : undefined;
-      if (
-        !exporter ||
-        assignments.length === 0 ||
-        (p.branchId && !exporter.branchFilter) ||
-        !can(ctx, exporter.action, resource).allowed
-      ) {
-        await trx
+      const fail = (code: string) =>
+        trx
           .updateTable("data_exports")
-          .set({ status: "failed", error_code: "not_allowed", completed_at: deps.now() })
+          .set({ status: "failed", error_code: code, completed_at: deps.now() })
           .where("id", "=", p.exportId)
           .execute();
-        return;
+      const stamp = parseStamp(exp.scope_stamp);
+      if (!exporter || (p.branchId && !exporter.branchFilter) || (stamp && stamp.branchId !== p.branchId))
+        return void (await fail("not_allowed"));
+      // FR-065a stage "job": same check as link issue and download, against the requester's permission NOW.
+      try {
+        await assertExportStillAllowed(
+          trx,
+          ctx,
+          exp,
+          "job",
+          { action: exporter.action },
+          { requestId: ctx.requestId },
+        );
+      } catch (err) {
+        if (!(err instanceof ExportScopeChangedError)) throw err;
+        await recordAudit(trx, err.auditEvent);
+        return void (await fail("export_scope_changed"));
       }
-      const sheets = await exporter.build(trx, ctx, p.branchId ? { branchId: p.branchId } : {});
+      const options = p.branchId ? { branchId: p.branchId } : {};
+      const sheets = await exporter.build(trx, ctx, options);
+      if (exporter.subjects && stamp) {
+        const subjects = await exporter.subjects.stamp(trx, ctx, options);
+        await trx
+          .updateTable("data_exports")
+          .set({ scope_stamp: JSON.stringify({ ...stamp, subjects }) })
+          .where("id", "=", p.exportId)
+          .execute();
+      }
       const data = exp.format === "csv" ? toCsv(sheets) : await toXlsx(sheets);
       const fileId = newId();
       const key = `org/${orgId}/data_export/${fileId}`;

@@ -31,6 +31,7 @@ import * as m0027 from "./migrations/0027_parent_child_assignees.ts";
 import * as m0028 from "./migrations/0028_data_exports_student.ts";
 import * as m0029 from "./migrations/0029_student_access_revoked.ts";
 import * as m0032 from "./migrations/0032_branch_code.ts";
+import * as m0033 from "./migrations/0033_export_scope_stamp.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -63,6 +64,7 @@ export const migrations: Record<string, Migration> = {
   "0028_data_exports_student": m0028,
   "0029_student_access_revoked": m0029,
   "0032_branch_code": m0032,
+  "0033_export_scope_stamp": m0033,
 };
 
 /**
