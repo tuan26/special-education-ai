@@ -42,6 +42,13 @@ quản lý tài liệu: tài liệu nội bộ chỉ là một phần nhỏ, ph�
 - Thư viện **không có trường chẩn đoán** và không có "gói theo chẩn đoán"; AI lọc theo hồ sơ (kỹ năng, mức hỗ trợ,
   phương thức giao tiếp, sở thích, nhu cầu hỗ trợ), không theo chẩn đoán. → FR-006, FR-062.
 
+### Session 2026-12-08 (founder trả lời — D-42 → D-45)
+
+- Q: Thư viện chung do ai biên soạn và sở hữu? → A: **Vai trò nền tảng** do founder chỉ định chuyên gia; luôn kiểm định độc lập; nội dung riêng của trung tâm không tự động lên thư viện chung (D-42). → FR-031, ma trận quyền.
+- Q: Mức bằng chứng D có vào nguồn AI? → A: **Không**; chỉ A–C đã công bố (D-43). → FR-058, FR-063.
+- Q: Hành vi thách thức trong R1? → A: **Chỉ kỹ năng thay thế tích cực** (xin nghỉ, xin giúp bằng phương thức của trẻ), bắt buộc kiểm định viên hành vi; không quy trình giảm hành vi (D-44). → FR-018, Out of Scope.
+- Q: Cảm giác, vận động miệng, ăn uống? → A: **Điều chỉnh môi trường** + mục tiêu trẻ tự yêu cầu điều chỉnh + đánh dấu cần chuyên gia chuyên ngành; không can thiệp chuyên sâu (D-45). → FR-018, Out of Scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Giáo viên tìm và hiểu cách thực hiện một hoạt động (Priority: P1)
@@ -266,6 +273,12 @@ cảnh, lưu ý an toàn, thẻ thực hành dựa trên bằng chứng, bảng 
   (ăn, uống, vệ sinh) làm hệ quả. Hệ thống chặn gửi kiểm định khi thiếu điều kiện dừng ở hoạt động có hỗ trợ thể chất,
   vận động hoặc cảm giác.
 - **FR-016**: Lưu ý an toàn PHẢI hiển thị **trước** các bước khi mở hoạt động.
+
+- **FR-018** *(D-44, D-45)*: Phạm vi nội dung R1: (a) mục tiêu liên quan hành vi thách thức chỉ ở dạng **kỹ năng thay thế
+  tích cực** (xin nghỉ, xin giúp, từ chối phù hợp — bằng phương thức của trẻ), bắt buộc người kiểm định hành vi, không có
+  quy trình giảm hành vi; (b) lĩnh vực cảm giác, vận động miệng, ăn uống chỉ gồm hướng dẫn **điều chỉnh môi trường** và mục
+  tiêu trẻ tự yêu cầu điều chỉnh, gắn cờ "cần chuyên gia chuyên ngành", bắt buộc người kiểm định OT/ngôn ngữ; không có quy
+  trình can thiệp chuyên sâu. Hệ thống chặn công bố mục gắn các cờ này khi thiếu quyết định của người kiểm định chuyên ngành.
 
 #### D. Hệ thống đo lường (founder mục V-D; nghiên cứu mục 6)
 
