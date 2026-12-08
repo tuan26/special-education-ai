@@ -85,6 +85,8 @@ export interface BranchesTable {
   name: string;
   address: string | null;
   phone: string | null;
+  /** 002 T191 (FR-078a, migration 0032): unique per organization (lower(code)); filled by a trigger when omitted. */
+  code: Generated<string>;
   status: Generated<"active" | "inactive">;
   version: Generated<number>;
   created_at: Generated<Date>;

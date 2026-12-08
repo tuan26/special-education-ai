@@ -12,20 +12,35 @@ type Meta = { ip: string; requestId: string };
 
 const DUP = () => ValidationError([{ path: "name", message: "Trung tâm đã có chi nhánh với tên này" }]);
 const isUnique = (e: unknown) => (e as { code?: string }).code === "23505";
+/** 002 T191 (FR-078a): the branch code is unique per organization, case-insensitively → 409. */
+const CODE_TAKEN = () =>
+  new AppError(409, "branch_code_taken", "Mã chi nhánh đã được dùng trong trung tâm", [
+    { path: "code", message: "Mã chi nhánh đã được dùng trong trung tâm" },
+  ]);
+const uniqueError = (e: unknown) =>
+  (e as { constraint?: string }).constraint === "branches_code_per_org" ? CODE_TAKEN() : DUP();
+/** Format of a branch code (FR-078a); the database CHECK is the second layer. */
+export const BRANCH_CODE_PATTERN = /^[A-Za-z0-9-]{2,20}$/;
 
 export async function listBranches(
   deps: Deps,
   ctx: TenantContext,
-  q: { status?: "active" | "inactive" | undefined },
+  q: { status?: "active" | "inactive" | undefined; q?: string | undefined },
 ) {
   assertCan(ctx, "branch.read");
   const only = branchFilter(ctx, "branch.read");
   return inTenant(deps, ctx, async (trx) => {
     let query = trx
       .selectFrom("branches")
-      .select(["id", "name", "address", "phone", "status", "version", "created_at"])
+      .select(["id", "code", "name", "address", "phone", "status", "version", "created_at"])
       .orderBy(sql`lower(name)`);
     if (q.status) query = query.where("status", "=", q.status);
+    // 002 T192 (FR-078a): search by code or name, case-insensitive substring.
+    const term = q.q?.trim();
+    if (term) {
+      const like = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      query = query.where((eb) => eb.or([eb("code", "ilike", like), eb("name", "ilike", like)]));
+    }
     if (only) query = only.length ? query.where("id", "in", only) : query.where(sql<boolean>`false`);
     const branches = await query.execute();
     const managers = branches.length
@@ -47,6 +62,7 @@ export async function listBranches(
     return {
       items: branches.map((b) => ({
         id: b.id,
+        code: b.code,
         name: b.name,
         address: b.address,
         phone: b.phone,
@@ -64,14 +80,21 @@ export async function listBranches(
 export async function createBranch(
   deps: Deps,
   ctx: TenantContext,
-  input: { name: string; address?: string | null | undefined; phone?: string | null | undefined },
+  input: {
+    name: string;
+    address?: string | null | undefined;
+    phone?: string | null | undefined;
+    /** 002 T191: optional; omitted → the database gives the next free `CNnnn`. */
+    code?: string | null | undefined;
+  },
   meta: Meta,
 ) {
   assertCan(ctx, "branch.create");
   const id = newId();
   try {
-    await inTenant(deps, ctx, async (trx) => {
-      await trx
+    return await inTenant(deps, ctx, async (trx) => {
+      const code = input.code?.trim() || null;
+      const row = await trx
         .insertInto("branches")
         .values({
           id,
@@ -79,8 +102,10 @@ export async function createBranch(
           name: input.name.trim(),
           address: input.address?.trim() || null,
           phone: input.phone?.trim() || null,
+          ...(code ? { code } : {}),
         })
-        .execute();
+        .returning("code")
+        .executeTakeFirstOrThrow();
       await recordAudit(trx, {
         organizationId: ctx.organizationId,
         branchId: id,
@@ -90,16 +115,21 @@ export async function createBranch(
         outcome: "success",
         targetType: "branch",
         targetId: id,
-        after: { name: input.name.trim(), address: input.address ?? null, phone: input.phone ?? null },
+        after: {
+          name: input.name.trim(),
+          branchCode: row.code,
+          address: input.address ?? null,
+          phone: input.phone ?? null,
+        },
         ipAddress: meta.ip,
         requestId: meta.requestId,
       });
+      return { id, code: row.code };
     });
   } catch (e) {
-    if (isUnique(e)) throw DUP();
+    if (isUnique(e)) throw uniqueError(e);
     throw e;
   }
-  return { id };
 }
 
 export async function updateBranch(
@@ -110,6 +140,7 @@ export async function updateBranch(
     name?: string | undefined;
     address?: string | null | undefined;
     phone?: string | null | undefined;
+    code?: string | undefined;
     version: number;
   },
   meta: Meta,
@@ -132,11 +163,31 @@ export async function updateBranch(
         address: input.address === undefined ? b.address : input.address?.trim() || null,
         phone: input.phone === undefined ? b.phone : input.phone?.trim() || null,
       };
+      // 002 T191: a code change (letter case included) is audited as its own event, old → new.
+      const code = input.code?.trim() ?? b.code;
+      const codeChanged = code !== b.code;
       await trx
         .updateTable("branches")
-        .set({ ...next, version: b.version + 1 })
+        .set({ ...next, ...(codeChanged ? { code } : {}), version: b.version + 1 })
         .where("id", "=", id)
         .execute();
+      if (codeChanged)
+        await recordAudit(trx, {
+          organizationId: ctx.organizationId,
+          branchId: id,
+          actorType: "user",
+          actorUserId: ctx.userId,
+          action: "org.branch_code_changed",
+          outcome: "success",
+          targetType: "branch",
+          targetId: id,
+          // Branch codes are not personal data (FR-078a): old → new kept in the event. Key `branchCode`: the audit
+          // allow-list always drops keys containing "code" (activation/recovery codes).
+          before: { branchCode: b.code },
+          after: { branchCode: code },
+          ipAddress: meta.ip,
+          requestId: meta.requestId,
+        });
       await recordAudit(trx, {
         organizationId: ctx.organizationId,
         branchId: id,
@@ -151,10 +202,10 @@ export async function updateBranch(
         ipAddress: meta.ip,
         requestId: meta.requestId,
       });
-      return { id, ...next, status: b.status, version: b.version + 1 };
+      return { id, code, ...next, status: b.status, version: b.version + 1 };
     });
   } catch (e) {
-    if (isUnique(e)) throw DUP();
+    if (isUnique(e)) throw uniqueError(e);
     throw e;
   }
 }
@@ -205,17 +256,17 @@ export async function setBranchStatus(
 /**
  * GET /branches?purpose=transfer_target (002 US10, founder D-36): whoever may create a branch transfer request gets
  * the ACTIVE branches of the organization — even outside their own scope — as `{ id, name }` only, to choose the
- * destination. No status, address, phone, managers, counts. (`code`: branches have no code column — open question.)
+ * destination. No status, address, phone, managers, counts. `code` added by T191 (FR-078a, D-38): code + name.
  */
 export async function listTransferTargetBranches(deps: Deps, ctx: TenantContext) {
   assertCan(ctx, "transfer.request");
   return inTenant(deps, ctx, async (trx) => {
     const rows = await trx
       .selectFrom("branches")
-      .select(["id", "name"])
+      .select(["id", "code", "name"])
       .where("status", "=", "active")
       .orderBy(sql`lower(name)`)
       .execute();
-    return rows.map((r) => ({ id: r.id, name: r.name }));
+    return rows.map((r) => ({ id: r.id, code: r.code, name: r.name }));
   });
 }

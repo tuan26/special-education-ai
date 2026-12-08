@@ -77,9 +77,9 @@ Mọi endpoint `/platform/*` yêu cầu: `platform_admins` + MFA + phiên đang 
 | `PATCH /org` | `{ displayName?, address?, contactPhone?, timezone?, version }` | `org.update` | `org.updated` (trước/sau) |
 | `PUT /org/logo` | multipart, ≤ 1 MB, png/jpg/webp | `org.update` | `org.logo_updated` |
 | `GET /org/modules` | — | Thành viên | — |
-| `GET /branches` | `?status` | `branch.read` (lọc theo phạm vi) | — |
-| `POST /branches` | `{ name, address?, phone? }` | `branch.create` | `branch.created` |
-| `PATCH /branches/{id}` | `{ name?, address?, phone?, version }` | `branch.update` | `branch.updated` |
+| `GET /branches` | `?status`, `?q` (tìm theo mã hoặc tên — bổ sung 002 T192) | `branch.read` (lọc theo phạm vi) | — |
+| `POST /branches` | `{ name, address?, phone?, code? }` (`code` bổ sung 002 T191: bỏ trống → tự sinh `CNnnn`; trùng → 409 `branch_code_taken`) | `branch.create` | `branch.created` |
+| `PATCH /branches/{id}` | `{ name?, address?, phone?, code?, version }` | `branch.update` | `branch.updated`; đổi mã → thêm `org.branch_code_changed` (mã cũ → mã mới) |
 | `POST /branches/{id}/deactivate` / `/activate` | `{ reason? }` | `branch.set_status` | `branch.deactivated` / `branch.activated` |
 
 ## 4. Nhân sự, vai trò, lời mời (module tenancy)

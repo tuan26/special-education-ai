@@ -5,6 +5,7 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import { requireRecentAuth } from "../../identity/index.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
 import {
+  BRANCH_CODE_PATTERN,
   createBranch,
   listBranches,
   listTransferTargetBranches,
@@ -36,6 +37,11 @@ const RoleInput = z.object({
     .transform((v) => v ?? null),
 });
 const Text = (max: number) => z.string().trim().max(max);
+/** 002 T191 (FR-078a): branch code, 2–20 letters, digits or hyphens; unique per organization (409 branch_code_taken). */
+const BranchCode = z
+  .string()
+  .trim()
+  .regex(BRANCH_CODE_PATTERN, "Mã chi nhánh gồm 2–20 ký tự chữ, số hoặc dấu gạch ngang");
 
 /**
  * onError hook of the tenant routes. FR-026: every refused access inside an organization context is audited (403,
@@ -140,14 +146,21 @@ export function tenancyTenantRoutes(
           status: z.enum(["active", "inactive"]).optional(),
           // 002 D-36: destination branches for a transfer request (id + name of active branches only).
           purpose: z.enum(["transfer_target"]).optional(),
+          // 002 T192 (FR-078a): search by branch code or name.
+          q: Text(100).optional(),
         })
         .parse(req.query);
       if (q.purpose === "transfer_target") return listTransferTargetBranches(deps, ctx(req));
-      return listBranches(deps, ctx(req), { status: q.status });
+      return listBranches(deps, ctx(req), { status: q.status, q: q.q });
     });
     r.post("/api/v1/branches", async (req, reply) => {
       const body = z
-        .object({ name: Text(200).min(1), address: Text(500).nullish(), phone: Text(30).nullish() })
+        .object({
+          name: Text(200).min(1),
+          address: Text(500).nullish(),
+          phone: Text(30).nullish(),
+          code: BranchCode.nullish(),
+        })
         .parse(req.body);
       return reply.code(201).send(await createBranch(deps, ctx(req), body, meta(req)));
     });
@@ -157,6 +170,7 @@ export function tenancyTenantRoutes(
           name: Text(200).min(1).optional(),
           address: Text(500).nullish(),
           phone: Text(30).nullish(),
+          code: BranchCode.optional(),
           version: z.number().int(),
         })
         .parse(req.body);

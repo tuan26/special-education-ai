@@ -100,8 +100,30 @@ describe("migration upgrade paths", () => {
       values ('0190b5a0-0000-7000-8000-000000000001', 'Tổ chức 001 (giả lập)', 'Tổ chức 001 (giả lập)', true, '{}', '{}')`.execute(
       superuser,
     );
+    // 002 T191 (FR-078a): existing branches get CN001… per organization in creation order (migration 0032).
+    await sql`insert into organizations (id, name, display_name, is_synthetic, session_policy, settings)
+      values ('0190b5a0-0000-7000-8000-000000000002', 'Tổ chức 001 B (giả lập)', 'Tổ chức 001 B (giả lập)', true, '{}', '{}')`.execute(
+      superuser,
+    );
+    await sql`insert into branches (id, organization_id, name, created_at) values
+      ('0190b5a0-0000-7000-8000-0000000000b1', '0190b5a0-0000-7000-8000-000000000001', 'CN Mới (giả lập)', '2026-03-01'),
+      ('0190b5a0-0000-7000-8000-0000000000b2', '0190b5a0-0000-7000-8000-000000000001', 'CN Cũ (giả lập)', '2026-01-01'),
+      ('0190b5a0-0000-7000-8000-0000000000b3', '0190b5a0-0000-7000-8000-000000000001', 'CN Giữa (giả lập)', '2026-02-01'),
+      ('0190b5a0-0000-7000-8000-0000000000b4', '0190b5a0-0000-7000-8000-000000000002', 'CN Khác (giả lập)', '2026-05-01')`.execute(
+      superuser,
+    );
     assertMigrationResult(await migrator(db, HEAD).migrateToLatest());
     expect(await schemaOf(db)).toBe(reference);
+    const codes = await sql<{
+      name: string;
+      code: string;
+    }>`select name, code from branches order by name`.execute(superuser);
+    expect(Object.fromEntries(codes.rows.map((r) => [r.name, r.code]))).toEqual({
+      "CN Cũ (giả lập)": "CN001",
+      "CN Giữa (giả lập)": "CN002",
+      "CN Mới (giả lập)": "CN003",
+      "CN Khác (giả lập)": "CN001",
+    });
     const kept = await sql<{
       n: number;
     }>`select count(*)::int as n from organizations where name = 'Tổ chức 001 (giả lập)'`.execute(superuser);

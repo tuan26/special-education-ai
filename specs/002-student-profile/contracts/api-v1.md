@@ -90,8 +90,17 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
   response `BranchTransfer` (tên trẻ chỉ có khi người gọi thấy trẻ ở S0; `canDecide`, `canCancel`,
   `parentRoleReminder`). `POST /branch-transfers/{tid}/accept` body `{ keepAssignmentIds? }`. Thêm
   `GET /students/{id}/transfers` (lịch sử, S1 — FR-080). Resource route mới: `transfer` (`/branch-transfers/{id}`).
-- `GET /branches?purpose=transfer_target` → mảng `{ id, name }` (chưa có `code`: bảng `branches` không có cột mã —
-  chờ founder).
+- `GET /branches?purpose=transfer_target` → mảng `{ id, code, name }` (`code` có từ T191, D-38 — xem §1c).
+
+### 1c. Mã chi nhánh (T191–T192, FR-078a, D-38, 2026-12-08) — chỉ thêm, tương thích ngược
+
+- Cột `branches.code` (migration 0032): duy nhất trong tổ chức không phân biệt hoa thường, 2–20 ký tự `[A-Za-z0-9-]`,
+  chi nhánh cũ được cấp `CN001…` theo thứ tự tạo; tạo mới không có mã → hệ thống tự sinh `CNnnn` kế tiếp.
+- Mọi phản hồi chi nhánh thêm trường `code` (không bỏ trường cũ). `POST /branches` nhận `code?`; `PATCH /branches/{id}`
+  nhận `code?` (quyền `branch.update`); trùng → `409 branch_code_taken`; sai định dạng → `400 validation_failed`
+  (`errors[].path = "code"`). Đổi mã ghi audit `org.branch_code_changed` (`before/after.branchCode`; mã chi nhánh không
+  là dữ liệu cá nhân). `GET /branches?q=` tìm theo mã hoặc tên.
+- Mã không là khóa chính/khóa ngoại; đổi mã không ảnh hưởng dữ liệu liên quan.
 
 ## 2. Phân công (students/core)
 

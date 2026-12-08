@@ -488,6 +488,12 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 - **Thời gian (FR-086a):** điều kiện ghi/kiểm tại DB dùng `now()` của DB; app chỉ dùng đồng hồ cho hiển thị và cho điều kiện không ghi xuống DB. Bảng luồng → nguồn thời gian do Lane K điền dưới đây.
 - **Nháp offline (FR-073):** khóa lưu theo user id; giới hạn: không xóa từ xa khi thiết bị mất mạng — giảm thiểu bằng hạn 7 ngày, xóa khi đăng nhập tài khoản khác, không lưu S3/tệp, kiểm lại quyền khi đồng bộ.
 - **CI (D-37):** job riêng `e2e-full-002`, chỉ `pull_request`; repo công khai → runner chuẩn miễn phí.
+- **Ghi chú triển khai Lane J (T191):** cột `code` lưu kiểu `text` + UNIQUE `(organization_id, lower(code))` + CHECK
+  thay cho kiểu `citext` — cùng bảo đảm "duy nhất không phân biệt hoa thường" mà không cần cài extension (chưa có
+  extension nào; hàm tổng hợp của `citext` làm hỏng phép so sánh catalog của test nâng cấp migration). Mã tự sinh bằng
+  trigger `BEFORE INSERT` (`CN` + số lớn nhất hiện có + 1, tối thiểu 3 chữ số, khóa tư vấn theo tổ chức) nên mọi đường
+  tạo chi nhánh (API, seed, fixture) đều có mã. Audit dùng khóa `branchCode` vì danh sách cho phép của audit luôn bỏ
+  khóa chứa "code" (mã kích hoạt/khôi phục); chỉ riêng `branchCode` được giữ.
 
 ## Rủi ro và cách giảm thiểu
 
