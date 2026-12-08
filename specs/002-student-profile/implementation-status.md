@@ -83,3 +83,18 @@ Tệp ngắn để tiếp tục công việc sau khi agent dừng hoặc môi tr
 
 - 2026-12-03: hai agent đợt 2 dừng vì giới hạn sử dụng; container khởi động lại làm mất thay đổi chưa commit.
   Biện pháp: cơ chế checkpoint ở trên.
+
+## Phân loại task cần người thật (founder 2026-12-08, mục IV)
+
+Không task nào dưới đây chặn phát triển bằng dữ liệu giả lập hay Feature 003. Agent không đánh dấu [X] khi chưa thực hiện thật.
+
+| Task | Nội dung | Phân loại | Ghi chú |
+|---|---|---|---|
+| T173 | Demo cho founder bằng dữ liệu giả lập | **Trước merge** | Có thể gộp vào buổi duyệt PR 002 (hướng dẫn demo + trang ảnh) |
+| T085 | Diễn tập 6 runbook bằng dữ liệu giả lập | **Trước pilot** | Cần người chịu trách nhiệm vận hành thật |
+| T167 | Mẫu bảng tính đã xóa dữ liệu từ 7 chi nhánh | **Trước pilot** | Chạy song song với 003; bổ sung fixture nhập |
+| T168 | Buổi prototype vòng 1 | **Trước pilot** | Chạy song song với 003 |
+| T169 | Buổi kiểm thử vòng 2 (SC-001/002/006/008) | **Trước pilot** | Chạy song song với 003 |
+| T170 | Tổng hợp phản hồi thành backlog | **Trước pilot** | Sau T168/T169 |
+| T171 | Chuyên gia pháp lý xác nhận đồng ý, giám hộ, DSR, rút đồng ý | **Trước dữ liệu thật (G3)** | Gồm quy tắc rút đồng ý/căn cứ xử lý (D-39) |
+| T172 | Rà soát bảo mật độc lập (gồm `heic-decode` LGPL-3.0, ClamAV) | **Trước dữ liệu thật** | |
