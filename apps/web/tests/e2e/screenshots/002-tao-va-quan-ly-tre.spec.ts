@@ -8,7 +8,7 @@ const G = "tao-va-quan-ly-tre";
 test("danh sách, tạo hồ sơ, chi tiết", async ({ page }, info) => {
   await signInAs(page, STUDENT_OWNER);
   await page.goto("/hoc-sinh");
-  await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "14 trẻ" })).toBeVisible();
   await shot(page, info, G, "01-danh-sach-quan-ly", { full: true });
 
   await page.getByRole("button", { name: "Thiếu thông tin", exact: true }).click();

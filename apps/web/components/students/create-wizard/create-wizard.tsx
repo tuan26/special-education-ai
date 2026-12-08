@@ -22,17 +22,10 @@ import {
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
 import { PrototypeNotice } from "../prototype-notice";
+import { GuardianFields } from "./guardian-fields";
 import { validateChild, validateGuardian, type ChildForm, type GuardianForm } from "./validation";
 
 const t = vi.students.create;
-const RELATIONS: RelationType[] = [
-  "mother",
-  "father",
-  "grandparent",
-  "sibling",
-  "legal_guardian",
-  "other_caregiver",
-];
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -338,45 +331,7 @@ export function CreateWizard() {
           className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6"
         >
           <p className="text-ink-muted">{t.guardianIntro}</p>
-          <TextField
-            label={t.guardianName}
-            value={guardian.fullName}
-            onChange={(e) => setGuardian({ ...guardian, fullName: e.target.value })}
-            onBlur={saveDraft}
-            autoComplete="off"
-            error={errors.guardianName}
-          />
-          <TextField
-            label={t.guardianPhone}
-            type="tel"
-            inputMode="tel"
-            value={guardian.phone}
-            onChange={(e) => setGuardian({ ...guardian, phone: e.target.value })}
-            onBlur={saveDraft}
-            autoComplete="off"
-            error={errors.guardianPhone}
-          />
-          <SelectField
-            label={t.relationType}
-            value={guardian.relationType}
-            onChange={(e) => setGuardian({ ...guardian, relationType: e.target.value as RelationType | "" })}
-            error={errors.relationType}
-            options={[
-              { value: "", label: t.chooseRelation },
-              ...RELATIONS.map((r) => ({ value: r, label: vi.students.relation[r] })),
-            ]}
-          />
-          <CheckboxField
-            label={t.consentAuthority}
-            hint={t.consentAuthorityHint}
-            checked={guardian.hasConsentAuthority ?? false}
-            onChange={(e) => setGuardian({ ...guardian, hasConsentAuthority: e.target.checked })}
-          />
-          <CheckboxField
-            label={t.mayBeContacted}
-            checked={guardian.mayBeContacted ?? true}
-            onChange={(e) => setGuardian({ ...guardian, mayBeContacted: e.target.checked })}
-          />
+          <GuardianFields value={guardian} onChange={setGuardian} errors={errors} onBlur={saveDraft} />
           <WizardFooter draft={draftWhere} savingDraft={savingDraft} onDraft={saveDraft}>
             <Button type="button" variant="ghost" onClick={() => setStep(0)}>
               {vi.common.back}

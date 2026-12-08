@@ -1,7 +1,7 @@
 "use client";
 
 import { StudentErrorState } from "./student-error";
-import { ArrowLeft, Construction, UserPlus } from "lucide-react";
+import { ArrowLeft, Construction, GitMerge, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +14,7 @@ import type { SpecialistOverview, StudentDetail, StudentTab, TeacherCard } from 
 import { useStudentData } from "@/lib/students/use-student-data";
 import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
+import { viMerge } from "@/messages/vi-merge";
 import { CompletenessMeter } from "./completeness-meter";
 import { FullExportButton } from "./export-dialog";
 import { GuardiansTab } from "./guardians/guardians-tab";
@@ -59,6 +60,8 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
   const tab: StudentTab = requested && s.tabs.includes(requested) ? requested : "overview";
   const manager = role === "owner" || role === "branch_manager" || role === "admin_staff";
   const canAssign = session.permissions.includes("assignment.manage");
+  // T196 (FR-006a): owner / branch manager; the server re-checks rights on BOTH profiles.
+  const canMerge = session.permissions.includes("student.merge") && s.status !== "merged";
 
   return (
     <div className="flex flex-col gap-3">
@@ -85,8 +88,20 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
               </Link>
             </Button>
           ) : null}
+          {canMerge ? (
+            <Button asChild variant="ghost">
+              <Link href={`/hoc-sinh/${s.id}/gop-ho-so`}>
+                <GitMerge className="size-5" aria-hidden />
+                {viMerge.open}
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </header>
+
+      {s.status === "merged" && s.mergedIntoCode ? (
+        <Alert tone="info">{format(viMerge.mergedNotice, { code: s.mergedIntoCode })}</Alert>
+      ) : null}
 
       {s.warnings.map((w) => (
         <Alert key={w.code} tone="warning">

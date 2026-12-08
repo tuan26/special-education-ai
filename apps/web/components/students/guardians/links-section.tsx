@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
 import { toApiError } from "@/lib/forms";
-import type { GuardianRelationship } from "@/lib/students/types";
+import type { EndRelationshipReason, GuardianRelationship, RestrictReason } from "@/lib/students/types";
+import { useStudentData } from "@/lib/students/use-student-data";
 import { format } from "@/messages/vi";
 import { viAccess } from "@/messages/vi-access";
 import { viConsent } from "@/messages/vi-consent";
@@ -46,9 +47,10 @@ export function linkActions(link: Link, perms: LinkPermissions): ("verify" | "re
 export function relationshipActions(
   r: Pick<GuardianRelationship, "status">,
   perms: LinkPermissions,
+  accountLinks = true,
 ): ("link" | "restrict" | "end")[] {
   const out: ("link" | "restrict" | "end")[] = [];
-  if (r.status === "active" && perms.create) out.push("link");
+  if (r.status === "active" && perms.create && accountLinks) out.push("link");
   if (r.status === "active" && perms.manage) out.push("restrict");
   if (r.status !== "ended" && perms.manage) out.push("end");
   return out;
@@ -76,16 +78,21 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 /**
  * Account-link part of a guardian card (T119, FR-026 → FR-030, FR-013): create a pending link, verify it in person
  * (evidence types only, never document numbers), reject or revoke with a reason code, restrict or end the relationship.
- * Real API only (STUDENT_DATA_KIND === "http"); the server decides permissions, branch scope and self-verification.
+ * Account links talk to the real API only; restrict / end go through the StudentDataSource port (T197), so with
+ * `accountLinks={false}` (synthetic prototype) the section shows link states read-only and keeps restrict / end.
+ * The server decides permissions, branch scope and self-verification.
  */
 export function AccountLinksSection({
   relationship: r,
   onChanged,
+  accountLinks = true,
 }: {
   relationship: GuardianRelationship;
   onChanged: (notice: string) => void;
+  accountLinks?: boolean;
 }) {
   const perms = useLinkPermissions();
+  const data = useStudentData();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,24 +178,24 @@ export function AccountLinksSection({
         });
       case "restrict":
         return run(async () => {
-          const res = await linksApi.restrict(r.id, {
-            reasonCode: reason as keyof typeof rt.restrictReason,
+          const res = await data.restrictRelationship(r.id, {
+            reasonCode: reason as RestrictReason,
             ...noteBody,
           });
           return format(rt.restricted, { count: String(res.affectedLinks) });
         });
       case "end":
         return run(async () => {
-          const res = await linksApi.end(r.id, {
+          const res = await data.endRelationship(r.id, {
             endsOn,
-            reasonCode: reason as keyof typeof rt.endReason,
+            reasonCode: reason as EndRelationshipReason,
           });
           return format(rt.ended, { count: String(res.affectedLinks) });
         });
     }
   }
 
-  const relActions = relationshipActions(r, perms);
+  const relActions = relationshipActions(r, perms, accountLinks);
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-3 text-sm">
       <span className="flex items-center gap-1 font-semibold">
@@ -201,7 +208,7 @@ export function AccountLinksSection({
             <li key={l.id} className="flex flex-wrap items-center gap-2">
               <span>{l.accountName}</span>
               <StatusBadge kind="link" value={l.status} />
-              {linkActions(l, perms).map((a) => (
+              {(accountLinks ? linkActions(l, perms) : []).map((a) => (
                 <Button
                   key={a}
                   variant={a === "verify" ? "secondary" : "ghost"}

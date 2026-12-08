@@ -228,11 +228,19 @@ export const StudentDraft = z.object({
 });
 export const StudentDraftList = z.object({ items: z.array(StudentDraft) });
 
+/**
+ * Additive (T197, FR-011): `name` searches only guardians the caller may already see (in scope); a name search never
+ * reveals that someone exists elsewhere in the organization (`existsOutOfScope` stays false for it).
+ */
 export const GuardianLookupRequest = z
-  .object({ phone: Text(20).min(8).optional(), email: Text(254).min(3).optional() })
+  .object({
+    phone: Text(20).min(8).optional(),
+    email: Text(254).min(3).optional(),
+    name: Text(120).min(2).optional(),
+  })
   .strict()
-  .refine((v) => v.phone !== undefined || v.email !== undefined, {
-    message: "Nhập số điện thoại hoặc email",
+  .refine((v) => v.phone !== undefined || v.email !== undefined || v.name !== undefined, {
+    message: "Nhập số điện thoại, email hoặc tên",
   });
 export const GuardianSummary = z.object({
   id: z.uuid(),

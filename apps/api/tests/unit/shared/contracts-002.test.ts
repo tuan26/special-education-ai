@@ -37,7 +37,7 @@ const CODES_001 = [
 ];
 
 describe("ErrorCode (shared contract)", () => {
-  it("keeps every 001 code in order and only appends the 002 codes (T036, then US1/US2 T052/T064, US3, US4/US5, US7 T135, Lane A2 D-35, US6 T118, Lane J T191/T193)", () => {
+  it("keeps every 001 code in order and only appends the 002 codes (T036, then US1/US2 T052/T064, US3, US4/US5, US7 T135, Lane A2 D-35, US6 T118, Lane J T191/T193, Lane I T195)", () => {
     expect(ErrorCode.options.slice(0, CODES_001.length)).toEqual(CODES_001);
     expect(ErrorCode.options.slice(CODES_001.length)).toEqual([
       "consent_required",
@@ -63,6 +63,9 @@ describe("ErrorCode (shared contract)", () => {
       "self_verification",
       "branch_code_taken", // T191 (FR-078a)
       "export_scope_changed", // T193 (FR-065a)
+      // Lane I T195 (FR-006a, D-40)
+      "merge_preview_required",
+      "merge_preview_stale",
     ]);
   });
 

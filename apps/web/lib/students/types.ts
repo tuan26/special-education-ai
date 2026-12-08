@@ -124,6 +124,8 @@ export interface StudentDetail extends StudentListItem {
   completeness: Completeness;
   warnings: StudentWarning[];
   version: number;
+  /** Merged profile only: code of the kept profile ("Đã gộp vào [mã]", FR-006). */
+  mergedIntoCode?: string;
 }
 
 export interface GuardianInput {
@@ -421,4 +423,107 @@ export type ImportReason =
 export interface ImportPreview {
   counts: { total: number; ok: number; warning: number; error: number; rejectedFields: number };
   rows: ImportRowPreview[];
+}
+
+// ---- Merge with preview (T195/T196, FR-006a) -------------------------------------------------------------------
+
+export type MergeFieldState = "same" | "kept" | "fill" | "conflict";
+export interface MergePreview {
+  kept: MergeProfileSummary;
+  merged: MergeProfileSummary;
+  fields: { field: string; state: MergeFieldState; keptValue: string | null; mergedValue: string | null }[];
+  history: Record<string, number>;
+  guardians: {
+    relationshipId: string;
+    guardianName: string | null;
+    outcome: "move" | "merge";
+    verificationLowered: boolean;
+    restrictionKept: boolean;
+  }[];
+  consentRecords: number;
+  assignments: {
+    assignmentId: string;
+    memberName: string | null;
+    careRole: string;
+    outcome: "move" | "duplicate" | "second_lead" | "no_role_in_branch";
+  }[];
+  previewToken: string;
+  expiresAt: string;
+}
+export interface MergeProfileSummary {
+  id: string;
+  studentCode: string;
+  fullName: string;
+  branchName: string;
+  status: string;
+}
+export interface MergeInput {
+  mergeIntoId: string;
+  reason: "duplicate_profile" | "duplicate_import" | "other";
+  previewToken: string;
+  choices: Record<string, "kept" | "merged">;
+  skipFill: string[];
+}
+export interface MergeResult {
+  mergedId: string;
+  mergedIntoId: string;
+  moved: Record<string, number>;
+  takenFromMerged?: string[];
+}
+
+/** POST /students/{id}/guardians (T197, FR-010 → FR-012): an existing guardian (`guardianId`) XOR a new one. */
+export interface AddGuardianInput {
+  guardianId?: string;
+  guardian?: { fullName: string; phone: string; email?: string };
+  relationType: RelationType;
+  hasConsentAuthority: boolean;
+  mayBeContacted: boolean;
+  isPrimaryContact: boolean;
+}
+
+/** POST /guardians/lookup — `existsOutOfScope` only ever says "đã có trong tổ chức" (FR-011). */
+export interface GuardianLookupResult {
+  inScope: { id: string; fullName: string; phone: string; email?: string }[];
+  existsOutOfScope: boolean;
+}
+
+export type RelationshipChange =
+  "created" | "updated" | "verified" | "unverified" | "restricted" | "ended" | "account_link";
+
+/** GET /guardian-relationships/{rid}/history (FR-011a): change type, who and when only. */
+export interface RelationshipHistoryItem {
+  id: string;
+  occurredAt: string;
+  change: RelationshipChange;
+  actorName: string | null;
+}
+
+/** PATCH /guardian-relationships/{rid}: only the changed fields + the read model's version. */
+export interface RelationshipUpdate {
+  relationType?: RelationType;
+  hasConsentAuthority?: boolean;
+  mayBeContacted?: boolean;
+  isPrimaryContact?: boolean;
+  version: number;
+}
+
+export interface RelationshipState {
+  relationshipId: string;
+  status: "active" | "restricted" | "ended";
+  verificationStatus: "unverified" | "verified";
+  version: number;
+  affectedLinks: number;
+}
+
+export type RestrictReason = "court_order" | "guardian_request" | "safety_concern" | "other";
+export type EndRelationshipReason =
+  "guardianship_changed" | "guardian_request" | "recorded_by_mistake" | "other";
+export type VerificationEvidence =
+  "birth_certificate" | "guardianship_decision" | "guardian_id_document" | "other";
+
+/** POST /guardian-relationships/{rid}/verify — V1 in person; evidence TYPES only, never document numbers (FR-027). */
+export interface VerifyRelationshipInput {
+  method: "V1_IN_PERSON_ORIGINALS";
+  evidenceTypes: VerificationEvidence[];
+  note?: string;
 }

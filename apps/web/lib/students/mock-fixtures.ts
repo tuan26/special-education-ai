@@ -61,6 +61,8 @@ export interface MockStudent {
   status: EnrollmentStatus;
   startsOn: string;
   groupLabel?: string;
+  /** Set by the synthetic merge (T196). */
+  mergedIntoCode?: string;
   assignees: AssigneeRef[];
   missing: CompletenessGroup[];
   flags: StudentFlag[];
@@ -224,7 +226,27 @@ export const MOCK_STUDENTS: MockStudent[] = [
     [lead(maiAnh, "teacher"), lead(ngocLan, "consulting_specialist")],
     ["support_need"],
   ),
+  // Probable duplicate of #12 created by an import without diacritics (merge preview demo, T196 / FR-006a).
+  s(
+    14,
+    "Ly Tuong Vi",
+    undefined,
+    "2020-10-01",
+    B1,
+    "intake",
+    [lead(maiAnh, "teacher")],
+    ["guardian_with_authority", "consent_m1", "safety_notes", "strength", "interest", "development_domains"],
+  ),
 ];
+
+/**
+ * Identity details used only by the synthetic merge preview (T196): fields the list/detail mocks do not carry.
+ * GIẢ LẬP — invented values.
+ */
+export const MOCK_MERGE_DETAILS: Record<number, { homeLanguage?: string; adminNote?: string }> = {
+  12: { adminNote: "Đón bằng cổng phụ (GIẢ LẬP)" },
+  14: { homeLanguage: "Tiếng Việt (GIẢ LẬP)", adminNote: "Nhập từ danh sách cũ (GIẢ LẬP)" },
+};
 
 const item = (
   n: number,
@@ -473,6 +495,14 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
   ],
 };
 
+/**
+ * T197: a synthetic phone that belongs to a guardian OUTSIDE the viewer's scope — the lookup only answers
+ * "đã có trong tổ chức" for it (FR-011), never the person.
+ */
+export const MOCK_OUT_OF_SCOPE_PHONE = "+84900000999";
+/** Who recorded the seeded relationships (history of the synthetic data). */
+export const MOCK_RECORDED_BY = "Quản lý Hoa Sen (GIẢ LẬP)";
+
 export const MOCK_ASSIGNMENT_HISTORY: Record<number, StudentAssignment[]> = {
   1: [
     {
@@ -509,6 +539,8 @@ export const MOCK_ASSIGNABLE: AssignableMember[] = [
 ];
 
 export const mockStudentNumber = (studentId: string) => Number(studentId.slice(-12));
+/** Synthetic id of mock child `n` (tests). */
+export const mockStudentId = (n: number) => id(n);
 
 /** Recent professional updates per child (GET /students/{id}/revisions). */
 export const MOCK_UPDATES: Record<number, ProfessionalUpdate[]> = {

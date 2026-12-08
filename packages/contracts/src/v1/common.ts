@@ -64,6 +64,9 @@ export const ErrorCode = z.enum([
   // permission/scope (FR-065a, D-39).
   "branch_code_taken",
   "export_scope_changed",
+  // 002 T195 (Lane I, D-40): merge without a preview / data changed (or preview expired) since the preview.
+  "merge_preview_required",
+  "merge_preview_stale",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
