@@ -17,6 +17,7 @@ const MANAGE = [
   "student.create",
   "assignment.manage",
   "guardian.manage",
+  "guardian.verify_relationship",
   "import.run",
   "transfer.request",
   "transfer.decide",

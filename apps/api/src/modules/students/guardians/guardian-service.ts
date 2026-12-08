@@ -310,15 +310,19 @@ export async function listGuardians(
 export async function lookupGuardians(
   deps: Deps,
   ctx: TenantContext,
-  input: { phone?: string | undefined; email?: string | undefined },
+  input: { phone?: string | undefined; email?: string | undefined; name?: string | undefined },
 ) {
   assertCan(ctx, "guardian.manage");
   const phone = input.phone !== undefined ? normalizePhoneVN(input.phone) : null;
   const email = input.email !== undefined ? normalizeEmail(input.email) : null;
+  // LIKE metacharacters are stripped from the search key before the length check (T197).
+  const name = input.name !== undefined ? normalizeVietnameseName(input.name).replace(/[%_\\]/g, "") : null;
   if (input.phone !== undefined && !phone)
     throw ValidationError([{ path: "phone", message: "Số điện thoại Việt Nam không hợp lệ" }]);
   if (input.email !== undefined && !email)
     throw ValidationError([{ path: "email", message: "Email không hợp lệ" }]);
+  if (input.name !== undefined && (!name || name.length < 2))
+    throw ValidationError([{ path: "name", message: "Nhập ít nhất 2 ký tự" }]);
   // Per-guardian visibility is decided by RLS (`app_guardian_visible`): only guardians of children seen at S1.
   return inStudentTx(deps, ctx, async (trx) => {
     const visible = await trx
@@ -328,14 +332,19 @@ export async function lookupGuardians(
         eb.or([
           ...(phone ? [eb("phone_e164", "=", phone)] : []),
           ...(email ? [eb("email", "=", email)] : []),
+          // T197: name search is in-scope only (RLS above).
+          ...(name ? [eb("name_search", "like", `%${name}%`)] : []),
         ]),
       )
       .orderBy("full_name")
       .limit(10)
       .execute();
-    const exists = (
-      await sql<{ e: boolean }>`select guardians_exist_in_org(${phone}, ${email}) as e`.execute(trx)
-    ).rows[0]?.e;
+    // Only an exact phone/email may reveal "already in the organization" (FR-011); a name never does.
+    const exists =
+      phone || email
+        ? (await sql<{ e: boolean }>`select guardians_exist_in_org(${phone}, ${email}) as e`.execute(trx))
+            .rows[0]?.e
+        : false;
     return {
       inScope: visible.map((g) => ({
         id: g.id,

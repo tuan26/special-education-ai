@@ -495,6 +495,14 @@ export const MOCK_GUARDIANS: Record<number, GuardianRelationship[]> = {
   ],
 };
 
+/**
+ * T197: a synthetic phone that belongs to a guardian OUTSIDE the viewer's scope — the lookup only answers
+ * "đã có trong tổ chức" for it (FR-011), never the person.
+ */
+export const MOCK_OUT_OF_SCOPE_PHONE = "+84900000999";
+/** Who recorded the seeded relationships (history of the synthetic data). */
+export const MOCK_RECORDED_BY = "Quản lý Hoa Sen (GIẢ LẬP)";
+
 export const MOCK_ASSIGNMENT_HISTORY: Record<number, StudentAssignment[]> = {
   1: [
     {

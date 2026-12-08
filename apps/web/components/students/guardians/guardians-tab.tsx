@@ -15,8 +15,11 @@ import { useLoader } from "@/lib/use-loader";
 import { format, vi } from "@/messages/vi";
 import { viConsent } from "@/messages/vi-consent";
 import { StatusBadge } from "../status-badge";
+import { AddGuardian } from "./add-guardian";
 import { AccountLinksSection, useLinkPermissions } from "./links-section";
 import { RelationshipEdit } from "./relationship-edit";
+import { RelationshipHistory } from "./relationship-history";
+import { VerifyRelationship } from "./verify-relationship";
 
 const g = vi.students.guardians;
 
@@ -38,51 +41,68 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
   const [intake, setIntake] = useState<GuardianRelationship | null>(null);
   const [consentKey, setConsentKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [changes, setChanges] = useState(0);
   if (state.status === "loading") return <PageSkeleton />;
   if (state.status === "error") return <StudentErrorState message={state.message} onRetry={retry} />;
-  if (!state.data.length) return <EmptyState icon={UserRound} title={g.empty} body={g.emptyBody} />;
+  const changed = (msg: string) => {
+    setNotice(msg);
+    setConsentKey((k) => k + 1);
+    setChanges((c) => c + 1);
+    void reload();
+  };
+  // T197: add / edit / restrict / end / verify / history go through the StudentDataSource port (both adapters).
+  const add = linkPerms.manage ? (
+    <div className="flex flex-wrap gap-2">
+      <AddGuardian studentId={studentId} onAdded={changed} />
+    </div>
+  ) : null;
+  if (!state.data.length)
+    return (
+      <div className="flex flex-col gap-4">
+        {notice ? <Alert tone="success">{notice}</Alert> : null}
+        {add}
+        <EmptyState icon={UserRound} title={g.empty} body={g.emptyBody} />
+      </div>
+    );
   // US3 (T081/T082): the intake button only for roles that may both verify and record consent (owner / branch manager).
   // The consent part talks to the real API only; the mock demo data (prototype) has no consent records.
+  // Account links (create / decide) are real API only; the prototype shows their states read-only.
   const live = STUDENT_DATA_KIND === "http";
   const canIntake = live && perms.verifyRelationship && perms.recordConsent;
   return (
     <div className="flex flex-col gap-4">
       {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {add}
       <ul className="grid gap-3 lg:grid-cols-2">
-        {state.data.map((r) => (
-          <GuardianCard
-            key={r.id}
-            r={r}
-            links={
-              live ? (
-                <AccountLinksSection
-                  relationship={r}
-                  onChanged={(msg) => {
-                    setNotice(msg);
-                    void reload();
-                  }}
-                />
-              ) : undefined
-            }
-            edit={
-              live && linkPerms.manage && r.status !== "ended" ? (
-                <RelationshipEdit
-                  relationship={r}
-                  onSaved={(msg) => {
-                    setNotice(msg);
-                    setConsentKey((k) => k + 1);
-                    void reload();
-                  }}
-                />
-              ) : undefined
-            }
-            onIntake={
-              canIntake && r.status === "active" && r.hasConsentAuthority && !canConsent(r)
-                ? () => setIntake(r)
-                : undefined
-            }
-          />
-        ))}
+        {state.data.map((r) => {
+          const intakeHere = canIntake && r.status === "active" && r.hasConsentAuthority && !canConsent(r);
+          return (
+            <GuardianCard
+              key={r.id}
+              r={r}
+              links={<AccountLinksSection relationship={r} accountLinks={live} onChanged={changed} />}
+              edit={
+                linkPerms.manage && r.status !== "ended" ? (
+                  <RelationshipEdit relationship={r} onSaved={changed} />
+                ) : undefined
+              }
+              verify={
+                perms.verifyRelationship &&
+                !intakeHere &&
+                r.status === "active" &&
+                r.verificationStatus === "unverified" ? (
+                  <VerifyRelationship relationship={r} onVerified={changed} />
+                ) : undefined
+              }
+              history={
+                linkPerms.manage ? (
+                  <RelationshipHistory relationshipId={r.id} refreshKey={changes} />
+                ) : undefined
+              }
+              onIntake={intakeHere ? () => setIntake(r) : undefined}
+            />
+          );
+        })}
       </ul>
       {live ? (
         <ConsentSection studentId={studentId} relationships={state.data} refreshKey={consentKey} />
@@ -94,9 +114,7 @@ export function GuardiansTab({ studentId }: { studentId: string }) {
           onClose={() => setIntake(null)}
           onDone={() => {
             setIntake(null);
-            setNotice(viConsent.intake.done);
-            setConsentKey((k) => k + 1);
-            void reload();
+            changed(viConsent.intake.done);
           }}
         />
       ) : null}
@@ -109,9 +127,15 @@ function GuardianCard({
   onIntake,
   links,
   edit,
+  verify,
+  history,
 }: {
   r: GuardianRelationship;
   onIntake?: () => void;
+  /** T197: "Xác minh quan hệ" (verification step of the intake flow, without consent). */
+  verify?: ReactNode;
+  /** T197: "Lịch sử thay đổi" (change type, actor, time). */
+  history?: ReactNode;
   /** Lane H: "Sửa quan hệ" (PATCH with optimistic version), live API + guardian.manage only. */
   edit?: ReactNode;
   /** Lane E (T119): live account-link section; the static list below stays for the synthetic prototype. */
@@ -196,7 +220,12 @@ function GuardianCard({
         {r.hasConsentAuthority ? g.consentAuthority : g.noConsentAuthority}
         {r.mayBeContacted ? null : ` · ${vi.students.create.reviewNotContacted}`}
       </p>
-      {edit ? <div className="flex flex-wrap gap-2">{edit}</div> : null}
+      {edit || verify ? (
+        <div className="flex flex-wrap gap-2">
+          {verify}
+          {edit}
+        </div>
+      ) : null}
       {onIntake ? (
         <Button variant="secondary" onClick={onIntake}>
           {viConsent.intake.open}
@@ -223,6 +252,7 @@ function GuardianCard({
           )}
         </div>
       )}
+      {history}
     </li>
   );
 }

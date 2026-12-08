@@ -47,6 +47,27 @@ export const RelationshipStateResponse = z.object({
   affectedLinks: z.number().int(),
 });
 
+/**
+ * GET /guardian-relationships/{rid}/history (T197, FR-011a): change type, who and when — never values, notes or
+ * reasons. `account_link` covers every parent-account link change of the relationship.
+ */
+export const RelationshipChange = z.enum([
+  "created",
+  "updated",
+  "verified",
+  "unverified",
+  "restricted",
+  "ended",
+  "account_link",
+]);
+export const RelationshipHistoryItem = z.object({
+  id: z.uuid(),
+  occurredAt: z.iso.datetime(),
+  change: RelationshipChange,
+  actorName: z.string().nullable(),
+});
+export const RelationshipHistoryResponse = z.object({ items: z.array(RelationshipHistoryItem) });
+
 export const CreateGuardianLinkRequest = z.object({ membershipId: z.uuid() }).strict();
 export const VerifyGuardianLinkRequest = z
   .object({
