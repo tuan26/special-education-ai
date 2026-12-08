@@ -19,6 +19,8 @@ import { format, vi } from "@/messages/vi";
 import { useActor } from "./use-actor";
 
 const t = vi.branches;
+/** Same rule as the API and the database CHECK (FR-078a). */
+const BRANCH_CODE = /^[A-Za-z0-9-]{2,20}$/;
 
 /** Branches (FR-004): list, create, edit, deactivate/reactivate. Actions follow the role's permissions. */
 export function Branches() {
@@ -31,7 +33,9 @@ export function Branches() {
   const canUpdate = can(actor, "branch.update");
   const canSetStatus = can(actor, "branch.set_status");
 
-  const items = list.state.status === "ready" ? list.state.data.items : [];
+  const [query, setQuery] = useState("");
+  const all = list.state.status === "ready" ? list.state.data.items : [];
+  const items = filterBranches(all, query);
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,7 +60,19 @@ export function Branches() {
 
       {list.state.status === "loading" ? <PageSkeleton /> : null}
       {list.state.status === "error" ? <ErrorState body={list.state.message} onRetry={list.retry} /> : null}
-      {list.state.status === "ready" && items.length === 0 ? (
+      {all.length > 0 ? (
+        <div className="max-w-md">
+          <TextField
+            label={t.search}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            maxLength={100}
+          />
+        </div>
+      ) : null}
+      {all.length > 0 && items.length === 0 ? <p className="text-ink-muted">{t.searchEmpty}</p> : null}
+      {list.state.status === "ready" && all.length === 0 ? (
         <EmptyState
           icon={Building2}
           title={t.emptyTitle}
@@ -100,6 +116,20 @@ export function Branches() {
       />
     </div>
   );
+}
+
+/** Search by branch code or name (FR-078a), case- and accent-insensitive. */
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+export function filterBranches(items: Branch[], query: string): Branch[] {
+  const q = fold(query.trim());
+  if (!q) return items;
+  return items.filter((b) => fold(b.code).includes(q) || fold(b.name).includes(q));
 }
 
 const managerText = (b: Branch) =>
@@ -169,6 +199,7 @@ function BranchTable(props: {
           <li key={b.id} className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card">
             <div className="flex flex-col gap-1.5">
               <p className="text-lg font-semibold break-words">{b.name}</p>
+              <p className="text-sm text-ink-muted">{format(t.codeLabel, { code: b.code })}</p>
               <span>
                 <StatusBadge b={b} />
               </span>
@@ -185,6 +216,9 @@ function BranchTable(props: {
           <caption className="sr-only">{t.listLabel}</caption>
           <thead className="border-b border-line text-sm text-ink-muted">
             <tr>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                {t.colCode}
+              </th>
               <th scope="col" className="px-4 py-3 font-semibold">
                 {t.colName}
               </th>
@@ -207,6 +241,7 @@ function BranchTable(props: {
           <tbody>
             {items.map((b) => (
               <tr key={b.id} className="border-b border-line align-top last:border-0">
+                <td className="px-4 py-3 font-mono text-sm whitespace-nowrap">{b.code}</td>
                 <th scope="row" className="px-4 py-3 font-semibold">
                   {b.name}
                   {b.phone ? (
@@ -269,6 +304,7 @@ function BranchForm({
   const [name, setName] = useState(isNew ? "" : branch.name);
   const [address, setAddress] = useState(isNew ? "" : (branch.address ?? ""));
   const [phone, setPhone] = useState(isNew ? "" : (branch.phone ?? ""));
+  const [code, setCode] = useState(isNew ? "" : branch.code);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -276,22 +312,33 @@ function BranchForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
-    if (!name.trim()) {
-      setErrors({ name: t.nameRequired });
+    const codeValue = code.trim();
+    const invalid: Record<string, string> = {};
+    if (!name.trim()) invalid.name = t.nameRequired;
+    if ((codeValue || !isNew) && !BRANCH_CODE.test(codeValue)) invalid.code = t.codeInvalid;
+    if (Object.keys(invalid).length) {
+      setErrors(invalid);
       return focusFirstInvalid(formRef);
     }
     setErrors({});
     setBusy(true);
     const body = { name: name.trim(), address: address.trim() || null, phone: phone.trim() || null };
     try {
-      if (isNew) await api.post("/branches", { body });
+      if (isNew) await api.post("/branches", { body: codeValue ? { ...body, code: codeValue } : body });
       else
         await api.patch(`/branches/${encodeURIComponent(branch.id)}`, {
-          body: { ...body, version: branch.version },
+          body: { ...body, code: codeValue, version: branch.version },
         });
       onSaved(format(isNew ? t.created : t.updated, { name: body.name }));
     } catch (e) {
-      const { fields, form } = splitApiError(toApiError(e), ["name", "address", "phone"]);
+      const err = toApiError(e);
+      if (err.code === "branch_code_taken") {
+        setErrors({ code: t.codeTaken });
+        focusFirstInvalid(formRef);
+        setBusy(false);
+        return;
+      }
+      const { fields, form } = splitApiError(err, ["name", "code", "address", "phone"]);
       setErrors(fields);
       setFormError(form);
       if (Object.keys(fields).length) focusFirstInvalid(formRef);
@@ -311,6 +358,17 @@ function BranchForm({
         onChange={(e) => setName(e.target.value)}
         error={errors.name}
         maxLength={200}
+      />
+      <TextField
+        label={t.code}
+        hint={isNew ? t.codeHint : t.codeHintEdit}
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        error={errors.code}
+        maxLength={20}
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
       />
       <TextAreaField
         label={t.address}

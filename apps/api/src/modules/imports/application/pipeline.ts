@@ -19,8 +19,8 @@ import {
   normalizeVietnameseName,
 } from "../../students/index.ts";
 import { type BatchMapping, isS2Field, S2_KIND, type S2Field, type S2SourceCode } from "../domain/fields.ts";
-import { headerKey } from "../domain/mapping.ts";
 import {
+  branchLookup,
   type BranchRef,
   issue,
   type NormalizedRow,
@@ -152,16 +152,13 @@ export async function loadBranches(
   trx: Transaction<DB>,
   ctx: TenantContext,
 ): Promise<Map<string, BranchRef>> {
-  const rows = await trx.selectFrom("branches").select(["id", "name", "status"]).execute();
-  return new Map(
-    rows.map((b) => [
-      headerKey(b.name),
-      {
-        id: b.id,
-        active: b.status === "active",
-        inScope: can(ctx, "import.run", { branchId: b.id }).allowed,
-      },
-    ]),
+  const rows = await trx.selectFrom("branches").select(["id", "code", "name", "status"]).execute();
+  return branchLookup(
+    rows.map((b) => ({
+      code: b.code,
+      name: b.name,
+      ref: { id: b.id, active: b.status === "active", inScope: can(ctx, "import.run", { branchId: b.id }).allowed },
+    })),
   );
 }
 

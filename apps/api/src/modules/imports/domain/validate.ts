@@ -51,8 +51,28 @@ export interface BranchRef {
   active: boolean;
 }
 
+/**
+ * 002 T192 (FR-078a): the branch column accepts the branch CODE or its NAME (normalized with headerKey). A key that
+ * would name two different branches (e.g. a branch named like another branch's code) is left out → unknown_branch,
+ * never a guess.
+ */
+export function branchLookup(
+  rows: readonly { code: string; name: string; ref: BranchRef }[],
+): Map<string, BranchRef> {
+  const map = new Map<string, BranchRef>();
+  const ambiguous = new Set<string>();
+  for (const r of rows)
+    for (const key of new Set([headerKey(r.name), headerKey(r.code)])) {
+      const seen = map.get(key);
+      if (seen && seen.id !== r.ref.id) ambiguous.add(key);
+      else map.set(key, r.ref);
+    }
+  for (const key of ambiguous) map.delete(key);
+  return map;
+}
+
 export interface ValidationLookups {
-  /** Branches of the organization keyed by `headerKey(name)`. */
+  /** Branches of the organization keyed by `headerKey(name)` and `headerKey(code)` (see branchLookup). */
   branches: ReadonlyMap<string, BranchRef>;
   today: string;
   normalizePhone(input: string): string | null;
@@ -69,7 +89,8 @@ export const MESSAGES: Record<string, (f?: ImportField) => string> = {
   ambiguous_date: (f) =>
     `${label(f!)} có thể hiểu theo hai cách (ngày/tháng hoặc tháng/ngày). Chọn định dạng ngày cho cả cột ở bước ánh xạ.`,
   future_date: () => "Ngày sinh không được ở tương lai. Kiểm tra lại năm sinh.",
-  unknown_branch: () => "Không tìm thấy chi nhánh có tên này trong trung tâm. Kiểm tra lại tên chi nhánh.",
+  unknown_branch: () =>
+    "Không tìm thấy chi nhánh có mã hoặc tên này trong trung tâm. Kiểm tra lại mã hoặc tên chi nhánh.",
   branch_out_of_scope: () => "Bạn không có quyền nhập vào chi nhánh này. Chọn chi nhánh bạn quản lý.",
   branch_inactive: () => "Chi nhánh đã ngừng hoạt động. Chọn chi nhánh đang hoạt động.",
   invalid_phone: () => "Số điện thoại Việt Nam không hợp lệ. Ví dụ đúng: 0912 345 678.",

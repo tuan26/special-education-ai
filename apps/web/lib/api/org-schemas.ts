@@ -23,6 +23,8 @@ export const ModuleList = z.array(z.object({ moduleKey: z.string(), enabled: z.b
 
 export const Branch = z.object({
   id: z.string(),
+  /** Branch code (002 T191/T192, FR-078a), e.g. CN001. */
+  code: z.string(),
   name: z.string(),
   address: z.string().nullable(),
   phone: z.string().nullable(),
