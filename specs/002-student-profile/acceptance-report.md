@@ -167,3 +167,14 @@ Không có người thật thao tác. Mỗi kịch bản được chạy bằng 
 
 - (j) chưa có job CI cho full-002 (cần founder duyệt chi phí).
 - Trẻ tạo mà bỏ qua bước người giám hộ: web chưa có form "Thêm người giám hộ" (API `POST /students/:id/guardians` đã có). Không nằm trong danh sách (a)–(i).
+
+## Lỗ hổng phụ thuộc — đợt 2026-12-08 (T202)
+
+`pnpm audit --prod` ngày 2026-12-08 báo 2 mục; một mục **high mới công bố** (sẽ làm job CI `static` thất bại) đã được vá.
+
+| Mục | Gói / phiên bản | Đường phụ thuộc | Điều kiện khai thác | Bản vá | Xử lý |
+|---|---|---|---|---|---|
+| GHSA-2756-j7rr-9464 / CVE-2026-59972 (**high**) — Zip Slip, ghi tệp tùy ý qua kiểm tra tiền tố đường dẫn | `unzipper` 0.10.14 | `apps/api > exceljs 4.4.0 > unzipper` | Chỉ khi giải nén ra đĩa bằng `unzipper.Extract`. Ứng dụng đọc XLSX bằng `ExcelJS.stream.xlsx.WorkbookReader` (dùng `unzipper.Parse` trong bộ nhớ, không ghi đĩa), nên thực tế không khai thác được; vẫn vá để không phụ thuộc vào điều đó | ≥ 0.12.4 | **Đã vá**: override `"exceljs>unzipper": "0.12.4"` trong `pnpm-workspace.yaml`. Đã chạy lại: API unit 229/229, integration nhập Excel 30/30 (7 tệp). |
+| GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (moderate) — mẫu `ignore` tuyệt đối bị bỏ qua khi `root`/`cwd` chứa dấu ngoặc nhọn | `glob` 7.2.3 | `apps/api > exceljs 4.4.0 > archiver 5 > archiver-utils > glob` | Cần gọi `glob` với `ignore` tuyệt đối và `cwd` chứa `{}`. `archiver` chỉ dùng `glob` trong phương thức `archive.glob()`; exceljs chỉ dùng `archiver` để **ghi** XLSX (`append`), không gọi `glob()`; ứng dụng không truyền đường dẫn của người dùng | `glob` ≥ 14.0.6 | **Chưa vá**: bản vá là major 14 (API promise), không tương thích `archiver-utils` (API callback của glob 7) — ép phiên bản có thể làm hỏng xuất XLSX. Giảm thiểu: không gọi `archive.glob()`; ngưỡng CI `--audit-level high` vẫn đạt; theo dõi exceljs bản mới (thay `archiver` 5) hoặc thay thư viện ghi XLSX trước G3. |
+
+Sau khi vá: `pnpm audit --prod` → 1 moderate, 0 high, 0 critical.
