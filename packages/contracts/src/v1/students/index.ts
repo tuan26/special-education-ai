@@ -30,6 +30,7 @@ import {
   LinkableParentsResponse,
   MyChildrenResponse,
   RejectGuardianLinkRequest,
+  RelationshipHistoryResponse,
   RelationshipStateResponse,
   RestrictRelationshipRequest,
   RevokeGuardianLinkRequest,
@@ -40,6 +41,7 @@ import { AccessLogPage } from "./access-log.ts";
 import { ExportRequest, FullExportCreated, FullExportRequest } from "./exports.ts";
 import {
   CreateStudentRequest,
+  GuardianLookupRequest,
   GuardianLookupResponse,
   GuardianRelationship,
   PossibleDuplicateProblem,
@@ -135,6 +137,9 @@ export const studentsComponents: Record<string, z.ZodType> = {
   GuardianLink,
   LinkableParentsResponse,
   MyChildrenResponse,
+  // T197 (Lane I)
+  GuardianLookupRequest,
+  RelationshipHistoryResponse,
   AccessLogPage,
   ExportRequest,
   FullExportRequest,

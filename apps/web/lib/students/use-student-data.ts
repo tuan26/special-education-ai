@@ -39,6 +39,13 @@ function lazyMock(viewer: MockViewer): StudentDataSource {
     confirmMapping: call("confirmMapping"),
     mergePreview: call("mergePreview"),
     merge: call("merge"),
+    addGuardian: call("addGuardian"),
+    lookupGuardians: call("lookupGuardians"),
+    relationshipHistory: call("relationshipHistory"),
+    updateRelationship: call("updateRelationship"),
+    restrictRelationship: call("restrictRelationship"),
+    endRelationship: call("endRelationship"),
+    verifyRelationship: call("verifyRelationship"),
   } as unknown as StudentDataSource;
 }
 

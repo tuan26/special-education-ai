@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { getMyChildren } from "./links-recipients.ts";
 import { endRelationship, restrictRelationship, updateRelationship } from "./links-relationship.ts";
+import { getRelationshipHistory } from "./relationship-history.ts";
 import {
   assertLinkReachable,
   assertRelationshipReachable,
@@ -59,6 +60,11 @@ export function guardianLinksRoutes(r: FastifyInstance, deps: ServiceDeps, res: 
   r.post("/api/v1/guardian-relationships/:id/end", res("relationship"), async (req) => {
     await assertRelationshipReachable(deps, ctx(req), idOf(req), "guardian.manage");
     return endRelationship(deps, ctx(req), idOf(req), EndRelationshipRequest.parse(req.body), meta(req));
+  });
+  // T197 (FR-011a): change type, actor and time only.
+  r.get("/api/v1/guardian-relationships/:id/history", res("relationship"), async (req) => {
+    await assertRelationshipReachable(deps, ctx(req), idOf(req), "guardian.manage");
+    return getRelationshipHistory(deps, ctx(req), idOf(req));
   });
   r.get("/api/v1/guardian-relationships/:id/linkable-parents", res("relationship"), async (req) =>
     listLinkableParents(deps, ctx(req), idOf(req)),
