@@ -1866,6 +1866,9 @@ export const vi = {
     document_in_use: "Tài liệu đang là căn cứ của hồ sơ khám còn hiệu lực nên không xóa được.",
     has_dependent_data:
       "Hồ sơ đã có dữ liệu phát sinh (đồng ý, hồ sơ khám, tài liệu…) nên không xóa được. Hãy gộp hồ sơ hoặc chuyển sang Đã nghỉ.",
+    merge_preview_required: "Hãy xem trước kết quả gộp trước khi xác nhận.",
+    merge_preview_stale:
+      "Dữ liệu của hai hồ sơ vừa thay đổi hoặc bản xem trước đã quá 15 phút. Hãy xem trước lại rồi xác nhận.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",

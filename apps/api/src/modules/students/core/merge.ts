@@ -139,7 +139,14 @@ export async function previewMerge(
       if (!src || !dst) throw NotFoundError();
       const domains = await trx
         .selectFrom("development_profile_domains")
-        .select(["student_id", "domain_code", "data_state", "current_description", "does_well", "difficulties"])
+        .select([
+          "student_id",
+          "domain_code",
+          "data_state",
+          "current_description",
+          "does_well",
+          "difficulties",
+        ])
         .where("student_id", "in", ids)
         .execute();
       const identity = (p: typeof src, f: (typeof IDENTITY_FIELDS)[number]): string | null => {

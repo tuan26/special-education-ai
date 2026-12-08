@@ -478,6 +478,29 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     và hàm job cũ. Thông báo nhắc cấp vai trò Phụ huynh (FR-079) gửi người duyệt, nội dung cố định. Mã lý do theo màn
     hình: `family_moved|closer_to_home|schedule|branch_closing|other`. Lịch sử: `GET /students/{id}/transfers` (FR-080).
   - D-36: `branches` (001) không có cột mã → `GET /branches?purpose=transfer_target` trả `{ id, name }` (câu hỏi mở).
+- **Lane I (2026-12-08) — T195 gộp có xem trước** (migration `0030_students_merge_preview`, FR-006a, D-40):
+  - Phân loại trường do **một** hàm DB `students_merge_plan_internal` quyết định (xem trước và gộp gọi chung): `same`
+    (giống/cả hai trống) · `kept` (chỉ hồ sơ giữ lại có) · `fill` (hồ sơ giữ lại trống → đề xuất bổ sung, bỏ chọn được)
+    · `conflict` (khác nhau → bắt buộc chọn). Trường so sánh: `full_name` (kèm `name_search`), `preferred_name`,
+    `date_of_birth` (kèm độ chính xác + `birth_month`), `gender` (`unspecified` = trống), `home_language`,
+    `group_label`, `admin_note`, và mỗi lĩnh vực hồ sơ phát triển `domain.<mã>` (nội dung khi `has_data`). Chi nhánh
+    hiện tại, mã học sinh, bí danh luôn theo hồ sơ giữ lại (không phải giá trị người dùng nhập để chọn).
+  - "Dấu vân tay" (md5) gồm phiên bản hai hồ sơ + chi tiết, trạng thái, chi nhánh, quan hệ giám hộ (id, phiên bản,
+    trạng thái, xác minh), phân công (id, ngày kết thúc), lĩnh vực (id, phiên bản), hồ sơ khám (id, xác minh), số lượng
+    lịch sử. `previewToken` = HMAC-SHA256 (khóa ký liên kết tệp, nhãn miền riêng `sea.merge-preview.v1`) của tổ chức,
+    người dùng, hai id, dấu vân tay, danh sách trường mâu thuẫn/bổ sung; hết hạn 15 phút. Hàm gộp khóa hai hồ sơ
+    `FOR UPDATE` theo id, tính lại kế hoạch; khác dấu vân tay → `P0033` → `409 merge_preview_stale`. Hàm cũ
+    `students_merge(uuid, uuid)` bị xóa: không còn đường gộp không xem trước.
+  - Quan hệ giám hộ trùng người: giữ quan hệ của hồ sơ giữ lại, trạng thái xác minh **thấp hơn** (liên kết phụ huynh
+    tương ứng về "Chờ xác minh" qua trigger có sẵn); tự quyết thêm: nếu bản của hồ sơ bị gộp đang **Hạn chế** thì quan hệ
+    giữ lại cũng chuyển Hạn chế (giữ mã lý do) — không để gộp làm mất hạn chế. Bản trùng chuyển "ended" (đồng ý cũ vẫn
+    trỏ tới nó, không sửa). Phân công: trùng người + vai trò giữ một; người phụ trách chính thứ hai kết thúc; người không
+    còn vai trò Giáo viên/Chuyên gia ở chi nhánh của hồ sơ giữ lại → kết thúc (`transferred`) — không mở rộng quyền.
+  - Trạng thái mục (`student_profile_section_states`) không phải trường người dùng chọn: đi theo mục đã chuyển (hồ sơ bị
+    gộp `has_data` → hồ sơ giữ lại `has_data`, kể cả khi trước đó "không có lưu ý an toàn"), còn lại như D-35.
+  - Lĩnh vực không được chọn ở lại hồ sơ "Đã gộp" (chỉ đọc). Giá trị hiển thị ở xem trước đọc qua RLS (S1; nội dung lĩnh
+    vực chỉ khi có S2, nếu không hiện "không hiển thị"). Audit `student.merged` (hồ sơ giữ lại): `movedCounts`,
+    `takenFromMerged`, `keptOwn`, `skippedFill` — chỉ tên trường.
 
 ## Đợt hoàn thiện 2026-12-08 (D-37 → D-41)
 

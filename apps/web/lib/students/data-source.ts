@@ -11,6 +11,9 @@ import type {
   ImportField,
   ImportPreview,
   MappingSuggestion,
+  MergeInput,
+  MergePreview,
+  MergeResult,
   SpecialistOverview,
   StudentAssignment,
   StudentDetail,
@@ -72,6 +75,10 @@ export interface StudentDataSource {
   getMappingSuggestion(batchId: string): Promise<MappingSuggestion>;
   /** POST /imports/{bid}/mapping then GET /imports/{bid}/rows */
   confirmMapping(batchId: string, mapping: Record<string, ImportField | null>): Promise<ImportPreview>;
+  /** POST /students/{id}/merge-preview — `sourceId` would be merged INTO `keptId` (T196, FR-006a). */
+  mergePreview(sourceId: string, keptId: string): Promise<MergePreview>;
+  /** POST /students/{id}/merge 🔐 — needs the preview token and a choice for every conflicting field. */
+  merge(sourceId: string, input: MergeInput): Promise<MergeResult>;
 }
 
 /**

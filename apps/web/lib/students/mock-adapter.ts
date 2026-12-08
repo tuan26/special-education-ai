@@ -14,6 +14,7 @@ import {
   MOCK_DOMAINS,
   MOCK_EXTERNAL,
   MOCK_GUARDIANS,
+  MOCK_MERGE_DETAILS,
   MOCK_PRIOR_ASSESSMENTS,
   MOCK_PROFILE,
   MOCK_STUDENTS,
@@ -29,6 +30,8 @@ import {
   type BranchTransfer,
   type CompletenessGroup,
   type ImportField,
+  type MergeFieldState,
+  type MergePreview,
   type StudentAssignment,
   type StudentListItem,
   type StudentTab,
@@ -170,6 +173,32 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
     branchName: s.branch.name,
   });
 
+  /** Same classification as the database plan (migration 0030): same / kept / fill / conflict. */
+  const mergeState = (merged: string | null, kept: string | null): MergeFieldState =>
+    (merged ?? "") === (kept ?? "") ? "same" : !merged ? "kept" : !kept ? "fill" : "conflict";
+  const mergeFields = (src: MockStudent, dst: MockStudent) => {
+    const extra = (x: MockStudent) => MOCK_MERGE_DETAILS[mockStudentNumber(x.id)] ?? {};
+    const values = (x: MockStudent): Record<string, string | null> => ({
+      full_name: x.fullName,
+      preferred_name: x.preferredName ?? null,
+      date_of_birth: x.dateOfBirth,
+      home_language: extra(x).homeLanguage ?? null,
+      group_label: x.groupLabel ?? null,
+      admin_note: extra(x).adminNote ?? null,
+    });
+    const a = values(src);
+    const b = values(dst);
+    return Object.keys(a)
+      .map((field) => ({
+        field,
+        state: mergeState(a[field] ?? null, b[field] ?? null),
+        keptValue: b[field] ?? null,
+        mergedValue: a[field] ?? null,
+      }))
+      .filter((f) => !(f.state === "same" && f.keptValue === null));
+  };
+  const mergeToken = (src: MockStudent, dst: MockStudent) => `gia-lap.${src.id}.${dst.id}.${state.seq}`;
+
   const profile = (s: MockStudent, kind: string) =>
     (MOCK_PROFILE[mockStudentNumber(s.id)] ?? []).filter((i) => i.kind === kind && i.status === "active");
 
@@ -222,6 +251,7 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
               ? [{ code: "restricted_guardian" as const }]
               : [],
         version: 1,
+        ...(s.mergedIntoCode ? { mergedIntoCode: s.mergedIntoCode } : {}),
       };
     },
 
@@ -269,6 +299,89 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
           MOCK_GUARDIANS[n]?.find((g) => g.isPrimaryContact)?.guardian.fullName ?? "Phụ huynh (GIẢ LẬP)",
         hasRestrictedGuardian: MOCK_GUARDIANS[n]?.some((g) => g.status === "restricted") ?? false,
       };
+    },
+
+    async mergePreview(sid, keptId): Promise<MergePreview> {
+      await pause();
+      if (viewer.role !== "owner" && viewer.role !== "branch_manager") throw notFound();
+      const src = find(sid);
+      const dst = find(keptId);
+      if (src.id === dst.id || src.status === "merged" || dst.status === "merged")
+        throw new ApiError({ status: 409, code: "invalid_transition" });
+      const n = mockStudentNumber(src.id);
+      const keptAssignees = assigneesOf(dst);
+      const summary = (x: MockStudent) => ({
+        id: x.id,
+        studentCode: x.studentCode,
+        fullName: x.fullName,
+        branchName: x.branch.name,
+        status: x.status,
+      });
+      return {
+        kept: summary(dst),
+        merged: summary(src),
+        fields: mergeFields(src, dst),
+        history: {
+          timelineEvents: 3,
+          profileItems: (MOCK_PROFILE[n] ?? []).length,
+          externalAssessments: (MOCK_EXTERNAL[n] ?? []).length,
+          documents: 0,
+          guardianRelationships: (MOCK_GUARDIANS[n] ?? []).length,
+          assignments: assigneesOf(src).length,
+        },
+        guardians: (MOCK_GUARDIANS[n] ?? [])
+          .filter((g) => g.status !== "ended")
+          .map((g) => ({
+            relationshipId: g.id,
+            guardianName: g.guardian.fullName,
+            outcome: "move" as const,
+            verificationLowered: false,
+            restrictionKept: false,
+          })),
+        consentRecords: 0,
+        assignments: assigneesOf(src).map((a, i) => ({
+          assignmentId: `${src.id}-a${i}`,
+          memberName: a.displayName,
+          careRole: a.careRole,
+          outcome: keptAssignees.some((k) => k.membershipId === a.membershipId && k.careRole === a.careRole)
+            ? ("duplicate" as const)
+            : ("move" as const),
+        })),
+        previewToken: mergeToken(src, dst),
+        expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      };
+    },
+
+    async merge(sid, input) {
+      await pause();
+      if (viewer.role !== "owner" && viewer.role !== "branch_manager") throw notFound();
+      const src = find(sid);
+      const dst = find(input.mergeIntoId);
+      if (input.previewToken !== mergeToken(src, dst))
+        throw new ApiError({ status: 409, code: "merge_preview_stale" });
+      const fields = mergeFields(src, dst);
+      const missing = fields.filter((f) => f.state === "conflict" && !input.choices[f.field]);
+      if (missing.length) throw new ApiError({ status: 400, code: "validation_failed" });
+      const taken = fields
+        .filter((f) =>
+          f.state === "conflict"
+            ? input.choices[f.field] === "merged"
+            : f.state === "fill" && !input.skipFill.includes(f.field),
+        )
+        .map((f) => f.field);
+      const kept = state.students.find((x) => x.id === dst.id)!;
+      if (taken.includes("full_name")) kept.fullName = src.fullName;
+      if (taken.includes("preferred_name") && src.preferredName) kept.preferredName = src.preferredName;
+      if (taken.includes("date_of_birth")) {
+        kept.dateOfBirth = src.dateOfBirth;
+        kept.birthMonth = src.birthMonth;
+      }
+      if (taken.includes("group_label") && src.groupLabel) kept.groupLabel = src.groupLabel;
+      const gone = state.students.find((x) => x.id === src.id)!;
+      gone.status = "merged";
+      gone.mergedIntoCode = kept.studentCode;
+      state.seq += 1;
+      return { mergedId: src.id, mergedIntoId: dst.id, moved: { timelineEvents: 3 }, takenFromMerged: taken };
     },
 
     async getSpecialistOverview(sid) {

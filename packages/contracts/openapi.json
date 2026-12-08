@@ -35,20 +35,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "path",
-                "message"
-              ],
+              "required": ["path", "message"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code"
-        ],
+        "required": ["type", "title", "status", "code"],
         "additionalProperties": {}
       },
       "ErrorCode": {
@@ -100,28 +92,15 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "ok",
-              "degraded"
-            ]
+            "enum": ["ok", "degraded"]
           }
         },
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "additionalProperties": false
       },
       "AccessLevel": {
         "type": "string",
-        "enum": [
-          "S0",
-          "S1",
-          "S2",
-          "S2F",
-          "S3M",
-          "S3",
-          "P0"
-        ]
+        "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
       },
       "SourceCode": {
         "type": "string",
@@ -181,13 +160,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "intake",
-              "active",
-              "paused",
-              "withdrawn",
-              "merged"
-            ]
+            "enum": ["intake", "active", "paused", "withdrawn", "merged"]
           },
           "photoUrl": {
             "type": "string"
@@ -210,19 +183,10 @@
                 },
                 "careRole": {
                   "type": "string",
-                  "enum": [
-                    "lead_teacher",
-                    "teacher",
-                    "lead_specialist",
-                    "consulting_specialist"
-                  ]
+                  "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
                 }
               },
-              "required": [
-                "membershipId",
-                "displayName",
-                "careRole"
-              ],
+              "required": ["membershipId", "displayName", "careRole"],
               "additionalProperties": false
             }
           },
@@ -236,15 +200,10 @@
               },
               "total": {
                 "type": "number",
-                "enum": [
-                  8
-                ]
+                "enum": [8]
               }
             },
-            "required": [
-              "done",
-              "total"
-            ],
+            "required": ["done", "total"],
             "additionalProperties": false
           },
           "flags": {
@@ -293,13 +252,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "intake",
-                "active",
-                "paused",
-                "withdrawn",
-                "merged"
-              ]
+              "enum": ["intake", "active", "paused", "withdrawn", "merged"]
             }
           },
           "careMembershipId": {
@@ -333,9 +286,7 @@
             "maximum": 100
           }
         },
-        "required": [
-          "limit"
-        ],
+        "required": ["limit"],
         "additionalProperties": false
       },
       "StudentDetail": {
@@ -370,13 +321,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "intake",
-              "active",
-              "paused",
-              "withdrawn",
-              "merged"
-            ]
+            "enum": ["intake", "active", "paused", "withdrawn", "merged"]
           },
           "photoUrl": {
             "type": "string"
@@ -399,19 +344,10 @@
                 },
                 "careRole": {
                   "type": "string",
-                  "enum": [
-                    "lead_teacher",
-                    "teacher",
-                    "lead_specialist",
-                    "consulting_specialist"
-                  ]
+                  "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
                 }
               },
-              "required": [
-                "membershipId",
-                "displayName",
-                "careRole"
-              ],
+              "required": ["membershipId", "displayName", "careRole"],
               "additionalProperties": false
             }
           },
@@ -425,9 +361,7 @@
               },
               "total": {
                 "type": "number",
-                "enum": [
-                  8
-                ]
+                "enum": [8]
               },
               "missing": {
                 "type": "array",
@@ -451,18 +385,12 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "group"
-                  ],
+                  "required": ["group"],
                   "additionalProperties": false
                 }
               }
             },
-            "required": [
-              "done",
-              "total",
-              "missing"
-            ],
+            "required": ["done", "total", "missing"],
             "additionalProperties": false
           },
           "flags": {
@@ -486,19 +414,11 @@
           },
           "dobPrecision": {
             "type": "string",
-            "enum": [
-              "day",
-              "month"
-            ]
+            "enum": ["day", "month"]
           },
           "gender": {
             "type": "string",
-            "enum": [
-              "female",
-              "male",
-              "other",
-              "unspecified"
-            ]
+            "enum": ["female", "male", "other", "unspecified"]
           },
           "homeLanguage": {
             "type": "string"
@@ -548,9 +468,7 @@
                   ]
                 }
               },
-              "required": [
-                "code"
-              ],
+              "required": ["code"],
               "additionalProperties": false
             }
           },
@@ -592,10 +510,7 @@
           },
           "dobPrecision": {
             "type": "string",
-            "enum": [
-              "day",
-              "month"
-            ]
+            "enum": ["day", "month"]
           },
           "branchId": {
             "type": "string",
@@ -614,12 +529,7 @@
           },
           "gender": {
             "type": "string",
-            "enum": [
-              "female",
-              "male",
-              "other",
-              "unspecified"
-            ]
+            "enum": ["female", "male", "other", "unspecified"]
           },
           "homeLanguage": {
             "type": "string",
@@ -651,14 +561,7 @@
               },
               "relationType": {
                 "type": "string",
-                "enum": [
-                  "mother",
-                  "father",
-                  "grandparent",
-                  "sibling",
-                  "legal_guardian",
-                  "other_caregiver"
-                ]
+                "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
               },
               "guardianId": {
                 "type": "string",
@@ -672,11 +575,7 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "fullName",
-              "phone",
-              "relationType"
-            ],
+            "required": ["fullName", "phone", "relationType"],
             "additionalProperties": false
           },
           "duplicateAcknowledged": {
@@ -688,13 +587,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "fullName",
-          "dateOfBirth",
-          "dobPrecision",
-          "branchId",
-          "startsOn"
-        ],
+        "required": ["fullName", "dateOfBirth", "dobPrecision", "branchId", "startsOn"],
         "additionalProperties": false
       },
       "PossibleDuplicateProblem": {
@@ -708,15 +601,11 @@
           },
           "status": {
             "type": "number",
-            "enum": [
-              409
-            ]
+            "enum": [409]
           },
           "code": {
             "type": "string",
-            "enum": [
-              "possible_duplicate"
-            ]
+            "enum": ["possible_duplicate"]
           },
           "candidates": {
             "type": "array",
@@ -738,22 +627,12 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "studentCode",
-                "branchName",
-                "inScope"
-              ],
+              "required": ["studentCode", "branchName", "inScope"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "candidates"
-        ],
+        "required": ["type", "title", "status", "code", "candidates"],
         "additionalProperties": false
       },
       "StudentDraft": {
@@ -779,12 +658,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": [
-          "id",
-          "payload",
-          "updatedAt",
-          "expiresAt"
-        ],
+        "required": ["id", "payload", "updatedAt", "expiresAt"],
         "additionalProperties": false
       },
       "GuardianRelationship": {
@@ -813,22 +687,12 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "fullName"
-            ],
+            "required": ["id", "fullName"],
             "additionalProperties": false
           },
           "relationType": {
             "type": "string",
-            "enum": [
-              "mother",
-              "father",
-              "grandparent",
-              "sibling",
-              "legal_guardian",
-              "other_caregiver"
-            ]
+            "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
           },
           "hasConsentAuthority": {
             "type": "boolean"
@@ -841,18 +705,11 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "restricted",
-              "ended"
-            ]
+            "enum": ["active", "restricted", "ended"]
           },
           "verificationStatus": {
             "type": "string",
-            "enum": [
-              "unverified",
-              "verified"
-            ]
+            "enum": ["unverified", "verified"]
           },
           "verifiedAt": {
             "type": "string",
@@ -879,22 +736,13 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "pending",
-                    "verified",
-                    "rejected",
-                    "revoked"
-                  ]
+                  "enum": ["pending", "verified", "rejected", "revoked"]
                 },
                 "accountName": {
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "status",
-                "accountName"
-              ],
+              "required": ["id", "status", "accountName"],
               "additionalProperties": false
             }
           }
@@ -936,11 +784,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "fullName",
-                "phone"
-              ],
+              "required": ["id", "fullName", "phone"],
               "additionalProperties": false
             }
           },
@@ -948,10 +792,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "inScope",
-          "existsOutOfScope"
-        ],
+        "required": ["inScope", "existsOutOfScope"],
         "additionalProperties": false
       },
       "StudentAssignment": {
@@ -972,12 +813,7 @@
           },
           "careRole": {
             "type": "string",
-            "enum": [
-              "lead_teacher",
-              "teacher",
-              "lead_specialist",
-              "consulting_specialist"
-            ]
+            "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
           },
           "startsOn": {
             "type": "string",
@@ -996,13 +832,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "membershipId",
-          "displayName",
-          "careRole",
-          "startsOn"
-        ],
+        "required": ["id", "membershipId", "displayName", "careRole", "startsOn"],
         "additionalProperties": false
       },
       "AssignableMember": {
@@ -1018,10 +848,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "teacher",
-              "specialist"
-            ]
+            "enum": ["teacher", "specialist"]
           },
           "activeStudentCount": {
             "type": "integer",
@@ -1029,12 +856,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "membershipId",
-          "displayName",
-          "role",
-          "activeStudentCount"
-        ],
+        "required": ["membershipId", "displayName", "role", "activeStudentCount"],
         "additionalProperties": false
       },
       "ProfileItem": {
@@ -1098,10 +920,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "ended"
-            ]
+            "enum": ["active", "ended"]
           },
           "recordedOn": {
             "type": "string",
@@ -1112,13 +931,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "content",
-          "sourceCode",
-          "status"
-        ],
+        "required": ["id", "kind", "content", "sourceCode", "status"],
         "additionalProperties": false
       },
       "TeacherCard": {
@@ -1157,13 +970,7 @@
               },
               "status": {
                 "type": "string",
-                "enum": [
-                  "intake",
-                  "active",
-                  "paused",
-                  "withdrawn",
-                  "merged"
-                ]
+                "enum": ["intake", "active", "paused", "withdrawn", "merged"]
               }
             },
             "required": [
@@ -1182,11 +989,7 @@
           },
           "safetyState": {
             "type": "string",
-            "enum": [
-              "has_data",
-              "none_confirmed",
-              "no_data"
-            ]
+            "enum": ["has_data", "none_confirmed", "no_data"]
           },
           "safetyNotes": {
             "type": "array",
@@ -1251,10 +1054,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1265,13 +1065,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1338,10 +1132,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1352,13 +1143,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1425,10 +1210,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1439,13 +1221,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1512,10 +1288,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1526,13 +1299,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1599,10 +1366,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1613,13 +1377,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1686,10 +1444,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1700,13 +1455,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1773,10 +1522,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -1787,13 +1533,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "kind",
-                "content",
-                "sourceCode",
-                "status"
-              ],
+              "required": ["id", "kind", "content", "sourceCode", "status"],
               "additionalProperties": false
             }
           },
@@ -1818,11 +1558,7 @@
                 },
                 "dataState": {
                   "type": "string",
-                  "enum": [
-                    "has_data",
-                    "unknown",
-                    "not_assessed"
-                  ]
+                  "enum": ["has_data", "unknown", "not_assessed"]
                 },
                 "doesWell": {
                   "type": "string"
@@ -1848,10 +1584,7 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 }
               },
-              "required": [
-                "domainCode",
-                "dataState"
-              ],
+              "required": ["domainCode", "dataState"],
               "additionalProperties": false
             }
           },
@@ -1884,13 +1617,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "interests",
-              "strengths",
-              "motivators",
-              "helpfulSupports",
-              "appliedApproaches"
-            ],
+            "required": ["interests", "strengths", "motivators", "helpfulSupports", "appliedApproaches"],
             "additionalProperties": false
           },
           "assignees": {
@@ -1908,19 +1635,10 @@
                 },
                 "careRole": {
                   "type": "string",
-                  "enum": [
-                    "lead_teacher",
-                    "teacher",
-                    "lead_specialist",
-                    "consulting_specialist"
-                  ]
+                  "enum": ["lead_teacher", "teacher", "lead_specialist", "consulting_specialist"]
                 }
               },
-              "required": [
-                "membershipId",
-                "displayName",
-                "careRole"
-              ],
+              "required": ["membershipId", "displayName", "careRole"],
               "additionalProperties": false
             }
           },
@@ -1946,12 +1664,7 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 }
               },
-              "required": [
-                "id",
-                "text",
-                "facilityName",
-                "examinedOn"
-              ],
+              "required": ["id", "text", "facilityName", "examinedOn"],
               "additionalProperties": false
             }
           },
@@ -1985,22 +1698,11 @@
         "properties": {
           "recordType": {
             "type": "string",
-            "enum": [
-              "diagnosis",
-              "developmental_assessment",
-              "specialty_assessment",
-              "other"
-            ]
+            "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
           },
           "specialty": {
             "type": "string",
-            "enum": [
-              "language",
-              "motor",
-              "hearing",
-              "vision",
-              "other"
-            ]
+            "enum": ["language", "motor", "hearing", "vision", "other"]
           },
           "facilityName": {
             "type": "string",
@@ -2009,12 +1711,7 @@
           },
           "facilityType": {
             "type": "string",
-            "enum": [
-              "hospital",
-              "clinic",
-              "assessment_center",
-              "other"
-            ]
+            "enum": ["hospital", "clinic", "assessment_center", "other"]
           },
           "examinedOn": {
             "type": "string",
@@ -2023,10 +1720,7 @@
           },
           "providedBy": {
             "type": "string",
-            "enum": [
-              "guardian",
-              "facility_direct"
-            ]
+            "enum": ["guardian", "facility_direct"]
           },
           "content": {
             "type": "object",
@@ -2057,10 +1751,7 @@
                 "maxLength": 2000
               }
             },
-            "required": [
-              "verbatimResult",
-              "isPartialTranscription"
-            ],
+            "required": ["verbatimResult", "isPartialTranscription"],
             "additionalProperties": false
           },
           "documentIds": {
@@ -2100,34 +1791,18 @@
           },
           "recordType": {
             "type": "string",
-            "enum": [
-              "diagnosis",
-              "developmental_assessment",
-              "specialty_assessment",
-              "other"
-            ]
+            "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
           },
           "specialty": {
             "type": "string",
-            "enum": [
-              "language",
-              "motor",
-              "hearing",
-              "vision",
-              "other"
-            ]
+            "enum": ["language", "motor", "hearing", "vision", "other"]
           },
           "facilityName": {
             "type": "string"
           },
           "facilityType": {
             "type": "string",
-            "enum": [
-              "hospital",
-              "clinic",
-              "assessment_center",
-              "other"
-            ]
+            "enum": ["hospital", "clinic", "assessment_center", "other"]
           },
           "examinedOn": {
             "type": "string",
@@ -2136,25 +1811,15 @@
           },
           "providedBy": {
             "type": "string",
-            "enum": [
-              "guardian",
-              "facility_direct"
-            ]
+            "enum": ["guardian", "facility_direct"]
           },
           "sourceCode": {
             "type": "string",
-            "enum": [
-              "N1_EXTERNAL_PROFESSIONAL"
-            ]
+            "enum": ["N1_EXTERNAL_PROFESSIONAL"]
           },
           "verificationStatus": {
             "type": "string",
-            "enum": [
-              "unverified",
-              "verified",
-              "unverifiable",
-              "superseded"
-            ]
+            "enum": ["unverified", "verified", "unverifiable", "superseded"]
           },
           "verifiedByName": {
             "type": "string"
@@ -2166,10 +1831,7 @@
           },
           "verificationDocumentType": {
             "type": "string",
-            "enum": [
-              "original",
-              "certified_copy"
-            ]
+            "enum": ["original", "certified_copy"]
           },
           "correctsId": {
             "type": "string",
@@ -2219,17 +1881,12 @@
                 "type": "string"
               }
             },
-            "required": [
-              "verbatimResult",
-              "isPartialTranscription"
-            ],
+            "required": ["verbatimResult", "isPartialTranscription"],
             "additionalProperties": false
           },
           "contentLocked": {
             "type": "string",
-            "enum": [
-              "reason_required"
-            ]
+            "enum": ["reason_required"]
           },
           "documents": {
             "type": "array",
@@ -2257,12 +1914,7 @@
                 },
                 "scanStatus": {
                   "type": "string",
-                  "enum": [
-                    "pending",
-                    "clean",
-                    "infected",
-                    "failed"
-                  ]
+                  "enum": ["pending", "clean", "infected", "failed"]
                 },
                 "uploadedByName": {
                   "type": "string"
@@ -2276,14 +1928,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "docType",
-                "displayName",
-                "scanStatus",
-                "uploadedByName",
-                "uploadedAt"
-              ],
+              "required": ["id", "docType", "displayName", "scanStatus", "uploadedByName", "uploadedAt"],
               "additionalProperties": false
             }
           },
@@ -2326,34 +1971,18 @@
                 },
                 "recordType": {
                   "type": "string",
-                  "enum": [
-                    "diagnosis",
-                    "developmental_assessment",
-                    "specialty_assessment",
-                    "other"
-                  ]
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
                 },
                 "specialty": {
                   "type": "string",
-                  "enum": [
-                    "language",
-                    "motor",
-                    "hearing",
-                    "vision",
-                    "other"
-                  ]
+                  "enum": ["language", "motor", "hearing", "vision", "other"]
                 },
                 "facilityName": {
                   "type": "string"
                 },
                 "facilityType": {
                   "type": "string",
-                  "enum": [
-                    "hospital",
-                    "clinic",
-                    "assessment_center",
-                    "other"
-                  ]
+                  "enum": ["hospital", "clinic", "assessment_center", "other"]
                 },
                 "examinedOn": {
                   "type": "string",
@@ -2362,25 +1991,15 @@
                 },
                 "providedBy": {
                   "type": "string",
-                  "enum": [
-                    "guardian",
-                    "facility_direct"
-                  ]
+                  "enum": ["guardian", "facility_direct"]
                 },
                 "sourceCode": {
                   "type": "string",
-                  "enum": [
-                    "N1_EXTERNAL_PROFESSIONAL"
-                  ]
+                  "enum": ["N1_EXTERNAL_PROFESSIONAL"]
                 },
                 "verificationStatus": {
                   "type": "string",
-                  "enum": [
-                    "unverified",
-                    "verified",
-                    "unverifiable",
-                    "superseded"
-                  ]
+                  "enum": ["unverified", "verified", "unverifiable", "superseded"]
                 },
                 "verifiedByName": {
                   "type": "string"
@@ -2392,10 +2011,7 @@
                 },
                 "verificationDocumentType": {
                   "type": "string",
-                  "enum": [
-                    "original",
-                    "certified_copy"
-                  ]
+                  "enum": ["original", "certified_copy"]
                 },
                 "correctsId": {
                   "type": "string",
@@ -2444,12 +2060,7 @@
               "properties": {
                 "recordType": {
                   "type": "string",
-                  "enum": [
-                    "diagnosis",
-                    "developmental_assessment",
-                    "specialty_assessment",
-                    "other"
-                  ]
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
                 },
                 "assessmentId": {
                   "type": "string",
@@ -2465,12 +2076,7 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 }
               },
-              "required": [
-                "recordType",
-                "assessmentId",
-                "facilityName",
-                "examinedOn"
-              ],
+              "required": ["recordType", "assessmentId", "facilityName", "examinedOn"],
               "additionalProperties": false
             }
           },
@@ -2489,17 +2095,11 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "active",
-              "canOpen"
-            ],
+            "required": ["active", "canOpen"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "items",
-          "summary"
-        ],
+        "required": ["items", "summary"],
         "additionalProperties": false
       },
       "OpenSensitiveAccessRequest": {
@@ -2526,10 +2126,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "reasonCode",
-          "note"
-        ],
+        "required": ["reasonCode", "note"],
         "additionalProperties": false
       },
       "SensitiveAccessSession": {
@@ -2566,13 +2163,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": [
-          "sessionId",
-          "studentId",
-          "reasonCode",
-          "startedAt",
-          "expiresAt"
-        ],
+        "required": ["sessionId", "studentId", "reasonCode", "startedAt", "expiresAt"],
         "additionalProperties": false
       },
       "SensitiveAccessLogItem": {
@@ -2618,11 +2209,7 @@
           },
           "activeRole": {
             "type": "string",
-            "enum": [
-              "owner",
-              "branch_manager",
-              "specialist"
-            ]
+            "enum": ["owner", "branch_manager", "specialist"]
           },
           "note": {
             "type": "string"
@@ -2634,12 +2221,7 @@
           },
           "endReason": {
             "type": "string",
-            "enum": [
-              "left",
-              "expired",
-              "switched_student",
-              "logout"
-            ]
+            "enum": ["left", "expired", "switched_student", "logout"]
           }
         },
         "required": [
@@ -2672,10 +2254,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "text",
-          "sourceVersion"
-        ],
+        "required": ["text", "sourceVersion"],
         "additionalProperties": false
       },
       "SharedRecommendation": {
@@ -2721,21 +2300,11 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "assessmentId",
-              "sourceVersion"
-            ],
+            "required": ["assessmentId", "sourceVersion"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "id",
-          "text",
-          "facilityName",
-          "examinedOn",
-          "sharedAt",
-          "version"
-        ],
+        "required": ["id", "text", "facilityName", "examinedOn", "sharedAt", "version"],
         "additionalProperties": false
       },
       "StudentDocument": {
@@ -2762,12 +2331,7 @@
           },
           "scanStatus": {
             "type": "string",
-            "enum": [
-              "pending",
-              "clean",
-              "infected",
-              "failed"
-            ]
+            "enum": ["pending", "clean", "infected", "failed"]
           },
           "uploadedByName": {
             "type": "string"
@@ -2781,14 +2345,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "docType",
-          "displayName",
-          "scanStatus",
-          "uploadedByName",
-          "uploadedAt"
-        ],
+        "required": ["id", "docType", "displayName", "scanStatus", "uploadedByName", "uploadedAt"],
         "additionalProperties": false
       },
       "DevelopmentProfile": {
@@ -2815,12 +2372,7 @@
                 },
                 "dataState": {
                   "type": "string",
-                  "enum": [
-                    "has_data",
-                    "unknown",
-                    "not_assessed",
-                    "no_data"
-                  ]
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data"]
                 },
                 "currentDescription": {
                   "type": "string"
@@ -2862,11 +2414,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "domainCode",
-                "dataState",
-                "version"
-              ],
+              "required": ["domainCode", "dataState", "version"],
               "additionalProperties": false
             }
           },
@@ -2874,10 +2422,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "domains",
-          "canEdit"
-        ],
+        "required": ["domains", "canEdit"],
         "additionalProperties": false
       },
       "UpdateDevelopmentDomainRequest": {
@@ -2885,12 +2430,7 @@
         "properties": {
           "dataState": {
             "type": "string",
-            "enum": [
-              "has_data",
-              "unknown",
-              "not_assessed",
-              "no_data"
-            ]
+            "enum": ["has_data", "unknown", "not_assessed", "no_data"]
           },
           "currentDescription": {
             "type": "string",
@@ -2924,10 +2464,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "dataState",
-          "version"
-        ],
+        "required": ["dataState", "version"],
         "additionalProperties": false
       },
       "CreateProfileItemRequest": {
@@ -2998,10 +2535,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "kind",
-          "content"
-        ],
+        "required": ["kind", "content"],
         "additionalProperties": false
       },
       "ProfileItemsResponse": {
@@ -3070,10 +2604,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3099,12 +2630,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -3154,19 +2680,10 @@
                 },
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "has_data",
-                    "unknown",
-                    "not_assessed",
-                    "no_data",
-                    "none_confirmed"
-                  ]
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data", "none_confirmed"]
                 }
               },
-              "required": [
-                "sectionCode",
-                "state"
-              ],
+              "required": ["sectionCode", "state"],
               "additionalProperties": false
             }
           },
@@ -3199,11 +2716,7 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "items",
-          "sections",
-          "permissions"
-        ],
+        "required": ["items", "sections", "permissions"],
         "additionalProperties": false
       },
       "Revision": {
@@ -3248,27 +2761,15 @@
                 },
                 "change": {
                   "type": "string",
-                  "enum": [
-                    "added",
-                    "removed",
-                    "changed"
-                  ]
+                  "enum": ["added", "removed", "changed"]
                 }
               },
-              "required": [
-                "field",
-                "change"
-              ],
+              "required": ["field", "change"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "revisionNo",
-          "changedAt",
-          "snapshot",
-          "diff"
-        ],
+        "required": ["revisionNo", "changedAt", "snapshot", "diff"],
         "additionalProperties": false
       },
       "PriorAssessment": {
@@ -3298,9 +2799,7 @@
           },
           "sourceCode": {
             "type": "string",
-            "enum": [
-              "N2_EDUCATIONAL_ASSESSMENT"
-            ]
+            "enum": ["N2_EDUCATIONAL_ASSESSMENT"]
           },
           "documentId": {
             "type": "string",
@@ -3329,15 +2828,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": [
-          "id",
-          "assessor",
-          "assessedOn",
-          "summary",
-          "isVerbatim",
-          "sourceCode",
-          "createdAt"
-        ],
+        "required": ["id", "assessor", "assessedOn", "summary", "isVerbatim", "sourceCode", "createdAt"],
         "additionalProperties": false
       },
       "SpecialistOverview": {
@@ -3372,14 +2863,7 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "id",
-              "fullName",
-              "birthMonth",
-              "status",
-              "branchName",
-              "isSynthetic"
-            ],
+            "required": ["id", "fullName", "birthMonth", "status", "branchName", "isSynthetic"],
             "additionalProperties": false
           },
           "safetyNotes": {
@@ -3445,10 +2929,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3474,12 +2955,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -3571,10 +3047,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3600,12 +3073,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -3697,10 +3165,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3726,12 +3191,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -3823,10 +3283,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3852,12 +3309,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -3949,10 +3401,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -3978,12 +3427,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -4075,10 +3519,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -4104,12 +3545,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -4201,10 +3637,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -4230,12 +3663,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -4327,10 +3755,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -4356,12 +3781,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -4453,10 +3873,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "active",
-                    "ended"
-                  ]
+                  "enum": ["active", "ended"]
                 },
                 "recordedOn": {
                   "type": "string",
@@ -4482,12 +3899,7 @@
                 },
                 "reviewStatus": {
                   "type": "string",
-                  "enum": [
-                    "none",
-                    "needs_review",
-                    "basis_confirmed",
-                    "closed_hidden"
-                  ]
+                  "enum": ["none", "needs_review", "basis_confirmed", "closed_hidden"]
                 },
                 "createdByName": {
                   "type": "string"
@@ -4537,12 +3949,7 @@
                 },
                 "dataState": {
                   "type": "string",
-                  "enum": [
-                    "has_data",
-                    "unknown",
-                    "not_assessed",
-                    "no_data"
-                  ]
+                  "enum": ["has_data", "unknown", "not_assessed", "no_data"]
                 },
                 "currentDescription": {
                   "type": "string"
@@ -4584,11 +3991,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "domainCode",
-                "dataState",
-                "version"
-              ],
+              "required": ["domainCode", "dataState", "version"],
               "additionalProperties": false
             }
           },
@@ -4599,12 +4002,7 @@
               "properties": {
                 "recordType": {
                   "type": "string",
-                  "enum": [
-                    "diagnosis",
-                    "developmental_assessment",
-                    "specialty_assessment",
-                    "other"
-                  ]
+                  "enum": ["diagnosis", "developmental_assessment", "specialty_assessment", "other"]
                 },
                 "assessmentId": {
                   "type": "string",
@@ -4620,12 +4018,7 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 }
               },
-              "required": [
-                "recordType",
-                "assessmentId",
-                "facilityName",
-                "examinedOn"
-              ],
+              "required": ["recordType", "assessmentId", "facilityName", "examinedOn"],
               "additionalProperties": false
             }
           },
@@ -4679,21 +4072,11 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "assessmentId",
-                    "sourceVersion"
-                  ],
+                  "required": ["assessmentId", "sourceVersion"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "id",
-                "text",
-                "facilityName",
-                "examinedOn",
-                "sharedAt",
-                "version"
-              ],
+              "required": ["id", "text", "facilityName", "examinedOn", "sharedAt", "version"],
               "additionalProperties": false
             }
           },
@@ -4726,9 +4109,7 @@
                 },
                 "sourceCode": {
                   "type": "string",
-                  "enum": [
-                    "N2_EDUCATIONAL_ASSESSMENT"
-                  ]
+                  "enum": ["N2_EDUCATIONAL_ASSESSMENT"]
                 },
                 "documentId": {
                   "type": "string",
@@ -4779,9 +4160,7 @@
               },
               "total": {
                 "type": "number",
-                "enum": [
-                  8
-                ]
+                "enum": [8]
               },
               "missing": {
                 "type": "array",
@@ -4795,19 +4174,12 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "group",
-                    "actionHint"
-                  ],
+                  "required": ["group", "actionHint"],
                   "additionalProperties": false
                 }
               }
             },
-            "required": [
-              "done",
-              "total",
-              "missing"
-            ],
+            "required": ["done", "total", "missing"],
             "additionalProperties": false
           },
           "recentUpdates": {
@@ -4847,12 +4219,7 @@
                   ]
                 }
               },
-              "required": [
-                "id",
-                "at",
-                "target",
-                "summary"
-              ],
+              "required": ["id", "at", "target", "summary"],
               "additionalProperties": false
             }
           }
@@ -4973,10 +4340,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "items",
-          "nextCursor"
-        ],
+        "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
       "MergeStudentRequest": {
@@ -4989,11 +4353,7 @@
           },
           "reason": {
             "type": "string",
-            "enum": [
-              "duplicate_profile",
-              "duplicate_import",
-              "other"
-            ]
+            "enum": ["duplicate_profile", "duplicate_import", "other"]
           },
           "previewToken": {
             "type": "string",
@@ -5004,10 +4364,7 @@
             "type": "object",
             "additionalProperties": {
               "type": "string",
-              "enum": [
-                "kept",
-                "merged"
-              ]
+              "enum": ["kept", "merged"]
             }
           },
           "skipFill": {
@@ -5019,10 +4376,7 @@
             }
           }
         },
-        "required": [
-          "mergeIntoId",
-          "reason"
-        ],
+        "required": ["mergeIntoId", "reason"],
         "additionalProperties": false
       },
       "MergeStudentResponse": {
@@ -5053,11 +4407,7 @@
             }
           }
         },
-        "required": [
-          "mergedId",
-          "mergedIntoId",
-          "moved"
-        ],
+        "required": ["mergedId", "mergedIntoId", "moved"],
         "additionalProperties": false
       },
       "MergePreviewRequest": {
@@ -5069,9 +4419,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "mergeIntoId"
-        ],
+        "required": ["mergeIntoId"],
         "additionalProperties": false
       },
       "MergePreviewResponse": {
@@ -5098,13 +4446,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "studentCode",
-              "fullName",
-              "branchName",
-              "status"
-            ],
+            "required": ["id", "studentCode", "fullName", "branchName", "status"],
             "additionalProperties": false
           },
           "merged": {
@@ -5128,13 +4470,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "studentCode",
-              "fullName",
-              "branchName",
-              "status"
-            ],
+            "required": ["id", "studentCode", "fullName", "branchName", "status"],
             "additionalProperties": false
           },
           "fields": {
@@ -5148,12 +4484,7 @@
                 },
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "same",
-                    "kept",
-                    "fill",
-                    "conflict"
-                  ]
+                  "enum": ["same", "kept", "fill", "conflict"]
                 },
                 "keptValue": {
                   "nullable": true,
@@ -5164,12 +4495,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "field",
-                "state",
-                "keptValue",
-                "mergedValue"
-              ],
+              "required": ["field", "state", "keptValue", "mergedValue"],
               "additionalProperties": false
             }
           },
@@ -5197,10 +4523,7 @@
                 },
                 "outcome": {
                   "type": "string",
-                  "enum": [
-                    "move",
-                    "merge"
-                  ]
+                  "enum": ["move", "merge"]
                 },
                 "verificationLowered": {
                   "type": "boolean"
@@ -5243,20 +4566,10 @@
                 },
                 "outcome": {
                   "type": "string",
-                  "enum": [
-                    "move",
-                    "duplicate",
-                    "second_lead",
-                    "no_role_in_branch"
-                  ]
+                  "enum": ["move", "duplicate", "second_lead", "no_role_in_branch"]
                 }
               },
-              "required": [
-                "assignmentId",
-                "memberName",
-                "careRole",
-                "outcome"
-              ],
+              "required": ["assignmentId", "memberName", "careRole", "outcome"],
               "additionalProperties": false
             }
           },
@@ -5287,16 +4600,10 @@
         "properties": {
           "reason": {
             "type": "string",
-            "enum": [
-              "created_by_mistake",
-              "duplicate_entry",
-              "test_entry"
-            ]
+            "enum": ["created_by_mistake", "duplicate_entry", "test_entry"]
           }
         },
-        "required": [
-          "reason"
-        ],
+        "required": ["reason"],
         "additionalProperties": false
       },
       "DependentDataCode": {
@@ -5327,13 +4634,7 @@
           },
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "family_moved",
-              "closer_to_home",
-              "schedule",
-              "branch_closing",
-              "other"
-            ]
+            "enum": ["family_moved", "closer_to_home", "schedule", "branch_closing", "other"]
           },
           "reasonNote": {
             "type": "string",
@@ -5350,11 +4651,7 @@
             }
           }
         },
-        "required": [
-          "toBranchId",
-          "effectiveOn",
-          "reasonCode"
-        ],
+        "required": ["toBranchId", "effectiveOn", "reasonCode"],
         "additionalProperties": false
       },
       "DecideTransferRequest": {
@@ -5423,14 +4720,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "accepted",
-              "rejected",
-              "expired",
-              "cancelled",
-              "applied"
-            ]
+            "enum": ["pending", "accepted", "rejected", "expired", "cancelled", "applied"]
           },
           "requestedByName": {
             "type": "string"
@@ -5547,14 +4837,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "pending",
-                    "accepted",
-                    "rejected",
-                    "expired",
-                    "cancelled",
-                    "applied"
-                  ]
+                  "enum": ["pending", "accepted", "rejected", "expired", "cancelled", "applied"]
                 },
                 "requestedByName": {
                   "type": "string"
@@ -5617,9 +4900,7 @@
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "TransferTargetBranchList": {
@@ -5639,10 +4920,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "id",
-            "name"
-          ],
+          "required": ["id", "name"],
           "additionalProperties": false
         }
       },
@@ -5651,12 +4929,7 @@
         "properties": {
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "court_order",
-              "guardian_request",
-              "safety_concern",
-              "other"
-            ]
+            "enum": ["court_order", "guardian_request", "safety_concern", "other"]
           },
           "note": {
             "type": "string",
@@ -5664,9 +4937,7 @@
             "maxLength": 200
           }
         },
-        "required": [
-          "reasonCode"
-        ],
+        "required": ["reasonCode"],
         "additionalProperties": false
       },
       "EndRelationshipRequest": {
@@ -5679,18 +4950,10 @@
           },
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "guardianship_changed",
-              "guardian_request",
-              "recorded_by_mistake",
-              "other"
-            ]
+            "enum": ["guardianship_changed", "guardian_request", "recorded_by_mistake", "other"]
           }
         },
-        "required": [
-          "endsOn",
-          "reasonCode"
-        ],
+        "required": ["endsOn", "reasonCode"],
         "additionalProperties": false
       },
       "UpdateRelationshipRequest": {
@@ -5698,14 +4961,7 @@
         "properties": {
           "relationType": {
             "type": "string",
-            "enum": [
-              "mother",
-              "father",
-              "grandparent",
-              "sibling",
-              "legal_guardian",
-              "other_caregiver"
-            ]
+            "enum": ["mother", "father", "grandparent", "sibling", "legal_guardian", "other_caregiver"]
           },
           "hasConsentAuthority": {
             "type": "boolean"
@@ -5722,9 +4978,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "version"
-        ],
+        "required": ["version"],
         "additionalProperties": false
       },
       "RelationshipStateResponse": {
@@ -5737,18 +4991,11 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "restricted",
-              "ended"
-            ]
+            "enum": ["active", "restricted", "ended"]
           },
           "verificationStatus": {
             "type": "string",
-            "enum": [
-              "unverified",
-              "verified"
-            ]
+            "enum": ["unverified", "verified"]
           },
           "version": {
             "type": "integer",
@@ -5761,13 +5008,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "relationshipId",
-          "status",
-          "verificationStatus",
-          "version",
-          "affectedLinks"
-        ],
+        "required": ["relationshipId", "status", "verificationStatus", "version", "affectedLinks"],
         "additionalProperties": false
       },
       "CreateGuardianLinkRequest": {
@@ -5779,9 +5020,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "membershipId"
-        ],
+        "required": ["membershipId"],
         "additionalProperties": false
       },
       "VerifyGuardianLinkRequest": {
@@ -5790,10 +5029,7 @@
           "method": {
             "default": "V1_IN_PERSON_ORIGINALS",
             "type": "string",
-            "enum": [
-              "V1_IN_PERSON_ORIGINALS",
-              "V2_PRIOR_ENROLLMENT_RECORDS"
-            ]
+            "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
           },
           "evidenceTypes": {
             "minItems": 1,
@@ -5801,12 +5037,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "birth_certificate",
-                "guardianship_decision",
-                "guardian_id_document",
-                "other"
-              ]
+              "enum": ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]
             }
           },
           "note": {
@@ -5815,10 +5046,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "method",
-          "evidenceTypes"
-        ],
+        "required": ["method", "evidenceTypes"],
         "additionalProperties": false
       },
       "RejectGuardianLinkRequest": {
@@ -5826,12 +5054,7 @@
         "properties": {
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "identity_not_confirmed",
-              "not_this_guardian",
-              "duplicate_request",
-              "other"
-            ]
+            "enum": ["identity_not_confirmed", "not_this_guardian", "duplicate_request", "other"]
           },
           "note": {
             "type": "string",
@@ -5839,9 +5062,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "reasonCode"
-        ],
+        "required": ["reasonCode"],
         "additionalProperties": false
       },
       "RevokeGuardianLinkRequest": {
@@ -5849,11 +5070,7 @@
         "properties": {
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "guardian_request",
-              "account_deactivated",
-              "manual"
-            ]
+            "enum": ["guardian_request", "account_deactivated", "manual"]
           },
           "note": {
             "type": "string",
@@ -5861,9 +5078,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "reasonCode"
-        ],
+        "required": ["reasonCode"],
         "additionalProperties": false
       },
       "GuardianLink": {
@@ -5889,12 +5104,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "verified",
-              "rejected",
-              "revoked"
-            ]
+            "enum": ["pending", "verified", "rejected", "revoked"]
           },
           "verifiedAt": {
             "type": "string",
@@ -5910,14 +5120,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": [
-          "id",
-          "relationshipId",
-          "membershipId",
-          "accountName",
-          "status",
-          "createdAt"
-        ],
+        "required": ["id", "relationshipId", "membershipId", "accountName", "status", "createdAt"],
         "additionalProperties": false
       },
       "LinkableParentsResponse": {
@@ -5937,17 +5140,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "membershipId",
-                "displayName"
-              ],
+              "required": ["membershipId", "displayName"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "MyChildrenResponse": {
@@ -5974,11 +5172,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "intake",
-                    "active",
-                    "paused"
-                  ]
+                  "enum": ["intake", "active", "paused"]
                 },
                 "assignees": {
                   "type": "array",
@@ -5992,10 +5186,7 @@
                         "type": "string"
                       }
                     },
-                    "required": [
-                      "displayName",
-                      "careRole"
-                    ],
+                    "required": ["displayName", "careRole"],
                     "additionalProperties": false
                   }
                 },
@@ -6003,13 +5194,7 @@
                   "type": "object",
                   "additionalProperties": {
                     "type": "string",
-                    "enum": [
-                      "granted",
-                      "refused",
-                      "withdrawn",
-                      "conflict",
-                      "none"
-                    ]
+                    "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
                   }
                 },
                 "isSynthetic": {
@@ -6017,15 +5202,7 @@
                 },
                 "level": {
                   "type": "string",
-                  "enum": [
-                    "S0",
-                    "S1",
-                    "S2",
-                    "S2F",
-                    "S3M",
-                    "S3",
-                    "P0"
-                  ]
+                  "enum": ["S0", "S1", "S2", "S2F", "S3M", "S3", "P0"]
                 }
               },
               "required": [
@@ -6047,10 +5224,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "items",
-          "pendingLinks"
-        ],
+        "required": ["items", "pendingLinks"],
         "additionalProperties": false
       },
       "AccessLogPage": {
@@ -6077,22 +5251,14 @@
                 },
                 "actorType": {
                   "type": "string",
-                  "enum": [
-                    "user",
-                    "system",
-                    "platform_admin"
-                  ]
+                  "enum": ["user", "system", "platform_admin"]
                 },
                 "action": {
                   "type": "string"
                 },
                 "outcome": {
                   "type": "string",
-                  "enum": [
-                    "success",
-                    "denied",
-                    "failure"
-                  ]
+                  "enum": ["success", "denied", "failure"]
                 },
                 "section": {
                   "type": "string"
@@ -6105,15 +5271,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "occurredAt",
-                "actorName",
-                "actorType",
-                "action",
-                "outcome",
-                "branchName"
-              ],
+              "required": ["id", "occurredAt", "actorName", "actorType", "action", "outcome", "branchName"],
               "additionalProperties": false
             }
           },
@@ -6122,10 +5280,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "items",
-          "nextCursor"
-        ],
+        "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
       "ExportRequest": {
@@ -6147,10 +5302,7 @@
           },
           "format": {
             "type": "string",
-            "enum": [
-              "csv",
-              "xlsx"
-            ]
+            "enum": ["csv", "xlsx"]
           },
           "branchId": {
             "type": "string",
@@ -6158,10 +5310,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "exportKey",
-          "format"
-        ],
+        "required": ["exportKey", "format"],
         "additionalProperties": false
       },
       "FullExportRequest": {
@@ -6169,11 +5318,7 @@
         "properties": {
           "reasonCode": {
             "type": "string",
-            "enum": [
-              "guardian_access_request",
-              "school_transfer",
-              "other_legal_basis"
-            ]
+            "enum": ["guardian_access_request", "school_transfer", "other_legal_basis"]
           },
           "dataRequestId": {
             "type": "string",
@@ -6181,9 +5326,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "reasonCode"
-        ],
+        "required": ["reasonCode"],
         "additionalProperties": false
       },
       "FullExportCreated": {
@@ -6196,19 +5339,13 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "queued"
-            ]
+            "enum": ["queued"]
           },
           "includesS3": {
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "status",
-          "includesS3"
-        ],
+        "required": ["id", "status", "includesS3"],
         "additionalProperties": false
       },
       "StudentAccessResponse": {
@@ -6231,10 +5368,7 @@
             }
           }
         },
-        "required": [
-          "accessibleStudentIds",
-          "revokedSince"
-        ],
+        "required": ["accessibleStudentIds", "revokedSince"],
         "additionalProperties": false
       },
       "PurposeCode": {
@@ -6249,13 +5383,7 @@
       },
       "ConsentState": {
         "type": "string",
-        "enum": [
-          "granted",
-          "refused",
-          "withdrawn",
-          "conflict",
-          "none"
-        ]
+        "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
       },
       "ConsentDenyReason": {
         "type": "string",
@@ -6279,16 +5407,11 @@
           },
           "status": {
             "type": "number",
-            "enum": [
-              409
-            ]
+            "enum": [409]
           },
           "code": {
             "type": "string",
-            "enum": [
-              "consent_required",
-              "real_data_locked"
-            ]
+            "enum": ["consent_required", "real_data_locked"]
           },
           "errors": {
             "type": "array",
@@ -6299,9 +5422,7 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": [
-                        "purpose"
-                      ]
+                      "enum": ["purpose"]
                     },
                     "message": {
                       "type": "string",
@@ -6314,10 +5435,7 @@
                       ]
                     }
                   },
-                  "required": [
-                    "path",
-                    "message"
-                  ],
+                  "required": ["path", "message"],
                   "additionalProperties": false
                 },
                 {
@@ -6325,9 +5443,7 @@
                   "properties": {
                     "path": {
                       "type": "string",
-                      "enum": [
-                        "reason"
-                      ]
+                      "enum": ["reason"]
                     },
                     "message": {
                       "type": "string",
@@ -6341,10 +5457,7 @@
                       ]
                     }
                   },
-                  "required": [
-                    "path",
-                    "message"
-                  ],
+                  "required": ["path", "message"],
                   "additionalProperties": false
                 }
               ]
@@ -6353,13 +5466,7 @@
             "maxItems": 2
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "errors"
-        ],
+        "required": ["type", "title", "status", "code", "errors"],
         "additionalProperties": false
       },
       "CloseDataRequestRequest": {
@@ -6367,10 +5474,7 @@
         "properties": {
           "outcome": {
             "type": "string",
-            "enum": [
-              "completed",
-              "rejected"
-            ]
+            "enum": ["completed", "rejected"]
           },
           "resolutionNote": {
             "type": "string",
@@ -6383,10 +5487,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "outcome",
-          "resolutionNote"
-        ],
+        "required": ["outcome", "resolutionNote"],
         "additionalProperties": false
       },
       "ConsentDecisionInput": {
@@ -6399,11 +5500,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "paper_signed",
-              "in_person_minutes",
-              "other_recorded"
-            ]
+            "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
           },
           "signedOn": {
             "type": "string",
@@ -6428,16 +5525,10 @@
                 },
                 "decision": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused"
-                  ]
+                  "enum": ["granted", "refused"]
                 }
               },
-              "required": [
-                "purpose",
-                "decision"
-              ],
+              "required": ["purpose", "decision"],
               "additionalProperties": false
             }
           },
@@ -6451,12 +5542,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "formVersionId",
-          "method",
-          "signedOn",
-          "items"
-        ],
+        "required": ["formVersionId", "method", "signedOn", "items"],
         "additionalProperties": false
       },
       "ConsentFormVersionView": {
@@ -6494,10 +5580,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "code",
-                "version"
-              ],
+              "required": ["code", "version"],
               "additionalProperties": false
             }
           },
@@ -6568,10 +5651,7 @@
                         "maximum": 9007199254740991
                       }
                     },
-                    "required": [
-                      "code",
-                      "version"
-                    ],
+                    "required": ["code", "version"],
                     "additionalProperties": false
                   }
                 },
@@ -6604,9 +5684,7 @@
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "ConsentItemInput": {
@@ -6624,25 +5702,15 @@
           },
           "decision": {
             "type": "string",
-            "enum": [
-              "granted",
-              "refused"
-            ]
+            "enum": ["granted", "refused"]
           }
         },
-        "required": [
-          "purpose",
-          "decision"
-        ],
+        "required": ["purpose", "decision"],
         "additionalProperties": false
       },
       "ConsentMethod": {
         "type": "string",
-        "enum": [
-          "paper_signed",
-          "in_person_minutes",
-          "other_recorded"
-        ]
+        "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
       },
       "ConsentPurposeView": {
         "type": "object",
@@ -6670,23 +5738,13 @@
           },
           "legalStatus": {
             "type": "string",
-            "enum": [
-              "sample",
-              "approved"
-            ]
+            "enum": ["sample", "approved"]
           },
           "isAiProcessing": {
             "type": "boolean"
           }
         },
-        "required": [
-          "code",
-          "version",
-          "titleVi",
-          "descriptionVi",
-          "legalStatus",
-          "isAiProcessing"
-        ],
+        "required": ["code", "version", "titleVi", "descriptionVi", "legalStatus", "isAiProcessing"],
         "additionalProperties": false
       },
       "ConsentPurposesResponse": {
@@ -6720,30 +5778,18 @@
                 },
                 "legalStatus": {
                   "type": "string",
-                  "enum": [
-                    "sample",
-                    "approved"
-                  ]
+                  "enum": ["sample", "approved"]
                 },
                 "isAiProcessing": {
                   "type": "boolean"
                 }
               },
-              "required": [
-                "code",
-                "version",
-                "titleVi",
-                "descriptionVi",
-                "legalStatus",
-                "isAiProcessing"
-              ],
+              "required": ["code", "version", "titleVi", "descriptionVi", "legalStatus", "isAiProcessing"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "ConsentRecordView": {
@@ -6756,10 +5802,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "decision",
-              "withdrawal"
-            ]
+            "enum": ["decision", "withdrawal"]
           },
           "relationshipId": {
             "type": "string",
@@ -6785,11 +5828,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "paper_signed",
-              "in_person_minutes",
-              "other_recorded"
-            ]
+            "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
           },
           "signedOn": {
             "type": "string",
@@ -6827,18 +5866,10 @@
                 },
                 "decision": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused",
-                    "withdrawn"
-                  ]
+                  "enum": ["granted", "refused", "withdrawn"]
                 }
               },
-              "required": [
-                "purpose",
-                "purposeVersion",
-                "decision"
-              ],
+              "required": ["purpose", "purposeVersion", "decision"],
               "additionalProperties": false
             }
           }
@@ -6865,13 +5896,7 @@
           "properties": {
             "state": {
               "type": "string",
-              "enum": [
-                "granted",
-                "refused",
-                "withdrawn",
-                "conflict",
-                "none"
-              ]
+              "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
             },
             "formVersionId": {
               "type": "string",
@@ -6879,9 +5904,7 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
-          "required": [
-            "state"
-          ],
+          "required": ["state"],
           "additionalProperties": false
         },
         "required": [
@@ -6928,10 +5951,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "code",
-                "version"
-              ],
+              "required": ["code", "version"],
               "additionalProperties": false
             }
           },
@@ -6944,13 +5964,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "versionLabel",
-          "bodyText",
-          "purposeVersions",
-          "effectiveFrom",
-          "isSample"
-        ],
+        "required": ["versionLabel", "bodyText", "purposeVersions", "effectiveFrom", "isSample"],
         "additionalProperties": false
       },
       "CreateDataRequestRequest": {
@@ -6963,12 +5977,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "access",
-              "rectification",
-              "export",
-              "erasure"
-            ]
+            "enum": ["access", "rectification", "export", "erasure"]
           },
           "requesterRelationshipId": {
             "type": "string",
@@ -6977,12 +5986,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "in_person",
-              "paper",
-              "phone",
-              "email"
-            ]
+            "enum": ["in_person", "paper", "phone", "email"]
           },
           "receivedOn": {
             "type": "string",
@@ -7053,11 +6057,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "userId",
-          "displayName",
-          "role"
-        ],
+        "required": ["userId", "displayName", "role"],
         "additionalProperties": false
       },
       "DataRequestAssigneesResponse": {
@@ -7080,29 +6080,17 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "userId",
-                "displayName",
-                "role"
-              ],
+              "required": ["userId", "displayName", "role"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "DataRequestChannel": {
         "type": "string",
-        "enum": [
-          "in_person",
-          "paper",
-          "phone",
-          "email",
-          "system"
-        ]
+        "enum": ["in_person", "paper", "phone", "email", "system"]
       },
       "DataRequestListResponse": {
         "type": "object",
@@ -7130,13 +6118,7 @@
                 },
                 "requestType": {
                   "type": "string",
-                  "enum": [
-                    "access",
-                    "rectification",
-                    "export",
-                    "erasure",
-                    "withdrawal_followup"
-                  ]
+                  "enum": ["access", "rectification", "export", "erasure", "withdrawal_followup"]
                 },
                 "requesterRelationshipId": {
                   "nullable": true,
@@ -7153,13 +6135,7 @@
                 },
                 "channel": {
                   "type": "string",
-                  "enum": [
-                    "in_person",
-                    "paper",
-                    "phone",
-                    "email",
-                    "system"
-                  ]
+                  "enum": ["in_person", "paper", "phone", "email", "system"]
                 },
                 "receivedOn": {
                   "type": "string",
@@ -7171,12 +6147,7 @@
                 },
                 "dueState": {
                   "type": "string",
-                  "enum": [
-                    "overdue",
-                    "due_soon",
-                    "ok",
-                    "closed"
-                  ]
+                  "enum": ["overdue", "due_soon", "ok", "closed"]
                 },
                 "assigneeUserId": {
                   "nullable": true,
@@ -7190,13 +6161,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "new",
-                    "verifying_requester",
-                    "in_progress",
-                    "completed",
-                    "rejected"
-                  ]
+                  "enum": ["new", "verifying_requester", "in_progress", "completed", "rejected"]
                 },
                 "relatedPurposeCode": {
                   "nullable": true,
@@ -7265,11 +6230,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "items",
-          "warningDays",
-          "canProcess"
-        ],
+        "required": ["items", "warningDays", "canProcess"],
         "additionalProperties": false
       },
       "DataRequestQuery": {
@@ -7277,15 +6238,7 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "open",
-              "closed",
-              "new",
-              "verifying_requester",
-              "in_progress",
-              "completed",
-              "rejected"
-            ]
+            "enum": ["open", "closed", "new", "verifying_requester", "in_progress", "completed", "rejected"]
           },
           "dueWithinDays": {
             "type": "integer",
@@ -7296,9 +6249,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "me"
-                ]
+                "enum": ["me"]
               },
               {
                 "type": "string",
@@ -7329,31 +6280,16 @@
             "maximum": 30
           }
         },
-        "required": [
-          "dsrDueDays",
-          "dsrWarningDays"
-        ],
+        "required": ["dsrDueDays", "dsrWarningDays"],
         "additionalProperties": false
       },
       "DataRequestStatus": {
         "type": "string",
-        "enum": [
-          "new",
-          "verifying_requester",
-          "in_progress",
-          "completed",
-          "rejected"
-        ]
+        "enum": ["new", "verifying_requester", "in_progress", "completed", "rejected"]
       },
       "DataRequestType": {
         "type": "string",
-        "enum": [
-          "access",
-          "rectification",
-          "export",
-          "erasure",
-          "withdrawal_followup"
-        ]
+        "enum": ["access", "rectification", "export", "erasure", "withdrawal_followup"]
       },
       "DataRequestView": {
         "type": "object",
@@ -7376,13 +6312,7 @@
           },
           "requestType": {
             "type": "string",
-            "enum": [
-              "access",
-              "rectification",
-              "export",
-              "erasure",
-              "withdrawal_followup"
-            ]
+            "enum": ["access", "rectification", "export", "erasure", "withdrawal_followup"]
           },
           "requesterRelationshipId": {
             "nullable": true,
@@ -7399,13 +6329,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "in_person",
-              "paper",
-              "phone",
-              "email",
-              "system"
-            ]
+            "enum": ["in_person", "paper", "phone", "email", "system"]
           },
           "receivedOn": {
             "type": "string",
@@ -7417,12 +6341,7 @@
           },
           "dueState": {
             "type": "string",
-            "enum": [
-              "overdue",
-              "due_soon",
-              "ok",
-              "closed"
-            ]
+            "enum": ["overdue", "due_soon", "ok", "closed"]
           },
           "assigneeUserId": {
             "nullable": true,
@@ -7436,13 +6355,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "new",
-              "verifying_requester",
-              "in_progress",
-              "completed",
-              "rejected"
-            ]
+            "enum": ["new", "verifying_requester", "in_progress", "completed", "rejected"]
           },
           "relatedPurposeCode": {
             "nullable": true,
@@ -7503,12 +6416,7 @@
       },
       "EvidenceType": {
         "type": "string",
-        "enum": [
-          "birth_certificate",
-          "guardianship_decision",
-          "guardian_id_document",
-          "other"
-        ]
+        "enum": ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]
       },
       "IntakeVerifyAndConsentRequest": {
         "type": "object",
@@ -7523,10 +6431,7 @@
             "properties": {
               "method": {
                 "type": "string",
-                "enum": [
-                  "V1_IN_PERSON_ORIGINALS",
-                  "V2_PRIOR_ENROLLMENT_RECORDS"
-                ]
+                "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
               },
               "evidenceTypes": {
                 "minItems": 1,
@@ -7534,12 +6439,7 @@
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "birth_certificate",
-                    "guardianship_decision",
-                    "guardian_id_document",
-                    "other"
-                  ]
+                  "enum": ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]
                 }
               },
               "note": {
@@ -7547,10 +6447,7 @@
                 "maxLength": 300
               }
             },
-            "required": [
-              "method",
-              "evidenceTypes"
-            ],
+            "required": ["method", "evidenceTypes"],
             "additionalProperties": false
           },
           "consent": {
@@ -7563,11 +6460,7 @@
               },
               "method": {
                 "type": "string",
-                "enum": [
-                  "paper_signed",
-                  "in_person_minutes",
-                  "other_recorded"
-                ]
+                "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
               },
               "signedOn": {
                 "type": "string",
@@ -7592,16 +6485,10 @@
                     },
                     "decision": {
                       "type": "string",
-                      "enum": [
-                        "granted",
-                        "refused"
-                      ]
+                      "enum": ["granted", "refused"]
                     }
                   },
-                  "required": [
-                    "purpose",
-                    "decision"
-                  ],
+                  "required": ["purpose", "decision"],
                   "additionalProperties": false
                 }
               },
@@ -7615,20 +6502,11 @@
                 "maxLength": 300
               }
             },
-            "required": [
-              "formVersionId",
-              "method",
-              "signedOn",
-              "items"
-            ],
+            "required": ["formVersionId", "method", "signedOn", "items"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "relationshipId",
-          "verification",
-          "consent"
-        ],
+        "required": ["relationshipId", "verification", "consent"],
         "additionalProperties": false
       },
       "IntakeVerifyAndConsentResponse": {
@@ -7651,13 +6529,7 @@
               "properties": {
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused",
-                    "withdrawn",
-                    "conflict",
-                    "none"
-                  ]
+                  "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
                 },
                 "formVersionId": {
                   "type": "string",
@@ -7665,9 +6537,7 @@
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
-              "required": [
-                "state"
-              ],
+              "required": ["state"],
               "additionalProperties": false
             },
             "required": [
@@ -7679,11 +6549,7 @@
             ]
           }
         },
-        "required": [
-          "relationshipId",
-          "recordId",
-          "states"
-        ],
+        "required": ["relationshipId", "recordId", "states"],
         "additionalProperties": false
       },
       "OutdatedConsentItem": {
@@ -7814,10 +6680,7 @@
             }
           }
         },
-        "required": [
-          "currentFormVersionId",
-          "items"
-        ],
+        "required": ["currentFormVersionId", "items"],
         "additionalProperties": false
       },
       "PurposeStateView": {
@@ -7825,13 +6688,7 @@
         "properties": {
           "state": {
             "type": "string",
-            "enum": [
-              "granted",
-              "refused",
-              "withdrawn",
-              "conflict",
-              "none"
-            ]
+            "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
           },
           "formVersionId": {
             "type": "string",
@@ -7839,9 +6696,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "state"
-        ],
+        "required": ["state"],
         "additionalProperties": false
       },
       "PurposeVersionRef": {
@@ -7863,10 +6718,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "code",
-          "version"
-        ],
+        "required": ["code", "version"],
         "additionalProperties": false
       },
       "RecordConsentRequest": {
@@ -7879,11 +6731,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "paper_signed",
-              "in_person_minutes",
-              "other_recorded"
-            ]
+            "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
           },
           "signedOn": {
             "type": "string",
@@ -7908,16 +6756,10 @@
                 },
                 "decision": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused"
-                  ]
+                  "enum": ["granted", "refused"]
                 }
               },
-              "required": [
-                "purpose",
-                "decision"
-              ],
+              "required": ["purpose", "decision"],
               "additionalProperties": false
             }
           },
@@ -7936,13 +6778,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "formVersionId",
-          "method",
-          "signedOn",
-          "items",
-          "relationshipId"
-        ],
+        "required": ["formVersionId", "method", "signedOn", "items", "relationshipId"],
         "additionalProperties": false
       },
       "RecordConsentResponse": {
@@ -7960,13 +6796,7 @@
               "properties": {
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused",
-                    "withdrawn",
-                    "conflict",
-                    "none"
-                  ]
+                  "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
                 },
                 "formVersionId": {
                   "type": "string",
@@ -7974,9 +6804,7 @@
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
-              "required": [
-                "state"
-              ],
+              "required": ["state"],
               "additionalProperties": false
             },
             "required": [
@@ -7988,10 +6816,7 @@
             ]
           }
         },
-        "required": [
-          "recordId",
-          "states"
-        ],
+        "required": ["recordId", "states"],
         "additionalProperties": false
       },
       "RunbookStep": {
@@ -8017,15 +6842,10 @@
           },
           "confirmText": {
             "type": "string",
-            "enum": [
-              "XÁC NHẬN"
-            ]
+            "enum": ["XÁC NHẬN"]
           }
         },
-        "required": [
-          "reason",
-          "confirmText"
-        ],
+        "required": ["reason", "confirmText"],
         "additionalProperties": false
       },
       "StudentConsentsResponse": {
@@ -8038,13 +6858,7 @@
               "properties": {
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused",
-                    "withdrawn",
-                    "conflict",
-                    "none"
-                  ]
+                  "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
                 },
                 "formVersionId": {
                   "type": "string",
@@ -8052,9 +6866,7 @@
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
-              "required": [
-                "state"
-              ],
+              "required": ["state"],
               "additionalProperties": false
             },
             "required": [
@@ -8077,10 +6889,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "decision",
-                    "withdrawal"
-                  ]
+                  "enum": ["decision", "withdrawal"]
                 },
                 "relationshipId": {
                   "type": "string",
@@ -8106,11 +6915,7 @@
                 },
                 "method": {
                   "type": "string",
-                  "enum": [
-                    "paper_signed",
-                    "in_person_minutes",
-                    "other_recorded"
-                  ]
+                  "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
                 },
                 "signedOn": {
                   "type": "string",
@@ -8148,18 +6953,10 @@
                       },
                       "decision": {
                         "type": "string",
-                        "enum": [
-                          "granted",
-                          "refused",
-                          "withdrawn"
-                        ]
+                        "enum": ["granted", "refused", "withdrawn"]
                       }
                     },
-                    "required": [
-                      "purpose",
-                      "purposeVersion",
-                      "decision"
-                    ],
+                    "required": ["purpose", "purposeVersion", "decision"],
                     "additionalProperties": false
                   }
                 }
@@ -8181,10 +6978,7 @@
             }
           }
         },
-        "required": [
-          "states",
-          "history"
-        ],
+        "required": ["states", "history"],
         "additionalProperties": false
       },
       "UpdateDataRequestRequest": {
@@ -8198,11 +6992,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "new",
-              "verifying_requester",
-              "in_progress"
-            ]
+            "enum": ["new", "verifying_requester", "in_progress"]
           },
           "requesterVerified": {
             "type": "boolean"
@@ -8218,27 +7008,19 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "version"
-        ],
+        "required": ["version"],
         "additionalProperties": false
       },
       "VerificationMethod": {
         "type": "string",
-        "enum": [
-          "V1_IN_PERSON_ORIGINALS",
-          "V2_PRIOR_ENROLLMENT_RECORDS"
-        ]
+        "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
       },
       "VerifyRelationshipRequest": {
         "type": "object",
         "properties": {
           "method": {
             "type": "string",
-            "enum": [
-              "V1_IN_PERSON_ORIGINALS",
-              "V2_PRIOR_ENROLLMENT_RECORDS"
-            ]
+            "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
           },
           "evidenceTypes": {
             "minItems": 1,
@@ -8246,12 +7028,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "birth_certificate",
-                "guardianship_decision",
-                "guardian_id_document",
-                "other"
-              ]
+              "enum": ["birth_certificate", "guardianship_decision", "guardian_id_document", "other"]
             }
           },
           "note": {
@@ -8259,10 +7036,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "method",
-          "evidenceTypes"
-        ],
+        "required": ["method", "evidenceTypes"],
         "additionalProperties": false
       },
       "VerifyRelationshipResponse": {
@@ -8275,27 +7049,17 @@
           },
           "verificationStatus": {
             "type": "string",
-            "enum": [
-              "verified"
-            ]
+            "enum": ["verified"]
           },
           "verificationMethod": {
             "type": "string",
-            "enum": [
-              "V1_IN_PERSON_ORIGINALS",
-              "V2_PRIOR_ENROLLMENT_RECORDS"
-            ]
+            "enum": ["V1_IN_PERSON_ORIGINALS", "V2_PRIOR_ENROLLMENT_RECORDS"]
           },
           "verifiedAt": {
             "type": "string"
           }
         },
-        "required": [
-          "relationshipId",
-          "verificationStatus",
-          "verificationMethod",
-          "verifiedAt"
-        ],
+        "required": ["relationshipId", "verificationStatus", "verificationMethod", "verifiedAt"],
         "additionalProperties": false
       },
       "WithdrawConsentRequest": {
@@ -8323,11 +7087,7 @@
           },
           "method": {
             "type": "string",
-            "enum": [
-              "paper_signed",
-              "in_person_minutes",
-              "other_recorded"
-            ]
+            "enum": ["paper_signed", "in_person_minutes", "other_recorded"]
           },
           "signedOn": {
             "type": "string",
@@ -8338,12 +7098,7 @@
             "maxLength": 300
           }
         },
-        "required": [
-          "relationshipId",
-          "purposes",
-          "method",
-          "signedOn"
-        ],
+        "required": ["relationshipId", "purposes", "method", "signedOn"],
         "additionalProperties": false
       },
       "WithdrawConsentResponse": {
@@ -8371,10 +7126,7 @@
             "type": "object",
             "additionalProperties": {
               "type": "string",
-              "enum": [
-                "applied",
-                "deferred"
-              ]
+              "enum": ["applied", "deferred"]
             }
           },
           "states": {
@@ -8384,13 +7136,7 @@
               "properties": {
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "granted",
-                    "refused",
-                    "withdrawn",
-                    "conflict",
-                    "none"
-                  ]
+                  "enum": ["granted", "refused", "withdrawn", "conflict", "none"]
                 },
                 "formVersionId": {
                   "type": "string",
@@ -8398,9 +7144,7 @@
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
-              "required": [
-                "state"
-              ],
+              "required": ["state"],
               "additionalProperties": false
             },
             "required": [
@@ -8412,12 +7156,7 @@
             ]
           }
         },
-        "required": [
-          "recordId",
-          "followupRequestId",
-          "followupRequestIds",
-          "states"
-        ],
+        "required": ["recordId", "followupRequestId", "followupRequestIds", "states"],
         "additionalProperties": false
       },
       "ConfirmImportRequest": {
@@ -8430,9 +7169,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "version"
-        ],
+        "required": ["version"],
         "additionalProperties": false
       },
       "ConfirmMappingRequest": {
@@ -8473,22 +7210,14 @@
                   ]
                 }
               },
-              "required": [
-                "index",
-                "field"
-              ],
+              "required": ["index", "field"],
               "additionalProperties": false
             }
           },
           "dateFormat": {
             "default": "dmy",
             "type": "string",
-            "enum": [
-              "dmy",
-              "ymd",
-              "mdy",
-              "auto"
-            ]
+            "enum": ["dmy", "ymd", "mdy", "auto"]
           },
           "s2SourceCodes": {
             "default": {},
@@ -8514,11 +7243,7 @@
             "maxLength": 100
           }
         },
-        "required": [
-          "mapping",
-          "dateFormat",
-          "s2SourceCodes"
-        ],
+        "required": ["mapping", "dateFormat", "s2SourceCodes"],
         "additionalProperties": false
       },
       "CreateImportResponse": {
@@ -8531,15 +7256,10 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "checking"
-            ]
+            "enum": ["checking"]
           }
         },
-        "required": [
-          "batchId",
-          "status"
-        ],
+        "required": ["batchId", "status"],
         "additionalProperties": false
       },
       "CreateMappingTemplateRequest": {
@@ -8585,21 +7305,13 @@
                       ]
                     }
                   },
-                  "required": [
-                    "header",
-                    "field"
-                  ],
+                  "required": ["header", "field"],
                   "additionalProperties": false
                 }
               },
               "dateFormat": {
                 "type": "string",
-                "enum": [
-                  "dmy",
-                  "ymd",
-                  "mdy",
-                  "auto"
-                ]
+                "enum": ["dmy", "ymd", "mdy", "auto"]
               },
               "s2SourceCodes": {
                 "type": "object",
@@ -8614,18 +7326,11 @@
                 }
               }
             },
-            "required": [
-              "columns",
-              "dateFormat",
-              "s2SourceCodes"
-            ],
+            "required": ["columns", "dateFormat", "s2SourceCodes"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "name",
-          "mapping"
-        ],
+        "required": ["name", "mapping"],
         "additionalProperties": false
       },
       "EditRowRequest": {
@@ -8639,9 +7344,7 @@
             }
           }
         },
-        "required": [
-          "values"
-        ],
+        "required": ["values"],
         "additionalProperties": false
       },
       "ImportBatch": {
@@ -8667,10 +7370,7 @@
           },
           "fileFormat": {
             "type": "string",
-            "enum": [
-              "xlsx",
-              "csv"
-            ]
+            "enum": ["xlsx", "csv"]
           },
           "sheetName": {
             "nullable": true,
@@ -8679,19 +7379,12 @@
           "csvEncoding": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              "utf-8",
-              "windows-1258"
-            ]
+            "enum": ["utf-8", "windows-1258"]
           },
           "csvDelimiter": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              ",",
-              ";",
-              "\t"
-            ]
+            "enum": [",", ";", "\t"]
           },
           "rowCount": {
             "type": "integer",
@@ -8801,10 +7494,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "batchId",
-              "completedAt"
-            ],
+            "required": ["batchId", "completedAt"],
             "additionalProperties": false
           },
           "createdAt": {
@@ -8891,10 +7581,7 @@
                 },
                 "fileFormat": {
                   "type": "string",
-                  "enum": [
-                    "xlsx",
-                    "csv"
-                  ]
+                  "enum": ["xlsx", "csv"]
                 },
                 "sheetName": {
                   "nullable": true,
@@ -8903,19 +7590,12 @@
                 "csvEncoding": {
                   "nullable": true,
                   "type": "string",
-                  "enum": [
-                    "utf-8",
-                    "windows-1258"
-                  ]
+                  "enum": ["utf-8", "windows-1258"]
                 },
                 "csvDelimiter": {
                   "nullable": true,
                   "type": "string",
-                  "enum": [
-                    ",",
-                    ";",
-                    "\t"
-                  ]
+                  "enum": [",", ";", "\t"]
                 },
                 "rowCount": {
                   "type": "integer",
@@ -9025,10 +7705,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "batchId",
-                    "completedAt"
-                  ],
+                  "required": ["batchId", "completedAt"],
                   "additionalProperties": false
                 },
                 "createdAt": {
@@ -9089,9 +7766,7 @@
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "ImportBatchStatus": {
@@ -9142,11 +7817,7 @@
             ]
           }
         },
-        "required": [
-          "index",
-          "header",
-          "field"
-        ],
+        "required": ["index", "header", "field"],
         "additionalProperties": false
       },
       "ImportCounts": {
@@ -9213,45 +7884,26 @@
       },
       "ImportCsvDelimiter": {
         "type": "string",
-        "enum": [
-          ",",
-          ";",
-          "\t"
-        ]
+        "enum": [",", ";", "\t"]
       },
       "ImportCsvEncoding": {
         "type": "string",
-        "enum": [
-          "utf-8",
-          "windows-1258"
-        ]
+        "enum": ["utf-8", "windows-1258"]
       },
       "ImportDateFormat": {
         "type": "string",
-        "enum": [
-          "dmy",
-          "ymd",
-          "mdy",
-          "auto"
-        ]
+        "enum": ["dmy", "ymd", "mdy", "auto"]
       },
       "ImportDecision": {
         "type": "string",
-        "enum": [
-          "skip",
-          "fill_empty",
-          "create_new"
-        ]
+        "enum": ["skip", "fill_empty", "create_new"]
       },
       "ImportDuplicateCandidate": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
-            "enum": [
-              "existing",
-              "in_file"
-            ]
+            "enum": ["existing", "in_file"]
           },
           "studentId": {
             "type": "string",
@@ -9273,10 +7925,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "kind",
-          "inScope"
-        ],
+        "required": ["kind", "inScope"],
         "additionalProperties": false
       },
       "ImportFailureCode": {
@@ -9329,15 +7978,11 @@
           },
           "status": {
             "type": "number",
-            "enum": [
-              422
-            ]
+            "enum": [422]
           },
           "code": {
             "type": "string",
-            "enum": [
-              "file_rejected"
-            ]
+            "enum": ["file_rejected"]
           },
           "errors": {
             "minItems": 1,
@@ -9347,9 +7992,7 @@
               "properties": {
                 "path": {
                   "type": "string",
-                  "enum": [
-                    "file"
-                  ]
+                  "enum": ["file"]
                 },
                 "message": {
                   "type": "string",
@@ -9369,21 +8012,12 @@
                   ]
                 }
               },
-              "required": [
-                "path",
-                "message"
-              ],
+              "required": ["path", "message"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "errors"
-        ],
+        "required": ["type", "title", "status", "code", "errors"],
         "additionalProperties": false
       },
       "ImportMappingTemplate": {
@@ -9432,21 +8066,13 @@
                       ]
                     }
                   },
-                  "required": [
-                    "header",
-                    "field"
-                  ],
+                  "required": ["header", "field"],
                   "additionalProperties": false
                 }
               },
               "dateFormat": {
                 "type": "string",
-                "enum": [
-                  "dmy",
-                  "ymd",
-                  "mdy",
-                  "auto"
-                ]
+                "enum": ["dmy", "ymd", "mdy", "auto"]
               },
               "s2SourceCodes": {
                 "type": "object",
@@ -9461,23 +8087,14 @@
                 }
               }
             },
-            "required": [
-              "columns",
-              "dateFormat",
-              "s2SourceCodes"
-            ],
+            "required": ["columns", "dateFormat", "s2SourceCodes"],
             "additionalProperties": false
           },
           "createdByMe": {
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "mapping",
-          "createdByMe"
-        ],
+        "required": ["id", "name", "mapping", "createdByMe"],
         "additionalProperties": false
       },
       "ImportMappingTemplateList": {
@@ -9531,21 +8148,13 @@
                             ]
                           }
                         },
-                        "required": [
-                          "header",
-                          "field"
-                        ],
+                        "required": ["header", "field"],
                         "additionalProperties": false
                       }
                     },
                     "dateFormat": {
                       "type": "string",
-                      "enum": [
-                        "dmy",
-                        "ymd",
-                        "mdy",
-                        "auto"
-                      ]
+                      "enum": ["dmy", "ymd", "mdy", "auto"]
                     },
                     "s2SourceCodes": {
                       "type": "object",
@@ -9560,30 +8169,19 @@
                       }
                     }
                   },
-                  "required": [
-                    "columns",
-                    "dateFormat",
-                    "s2SourceCodes"
-                  ],
+                  "required": ["columns", "dateFormat", "s2SourceCodes"],
                   "additionalProperties": false
                 },
                 "createdByMe": {
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "name",
-                "mapping",
-                "createdByMe"
-              ],
+              "required": ["id", "name", "mapping", "createdByMe"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "ImportRejectedField": {
@@ -9600,38 +8198,22 @@
           },
           "field": {
             "type": "string",
-            "enum": [
-              "profile.strength",
-              "profile.interest",
-              "profile.supportNeed"
-            ]
+            "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
           },
           "reason": {
             "type": "string",
-            "enum": [
-              "consent_missing",
-              "consent_withdrawn"
-            ]
+            "enum": ["consent_missing", "consent_withdrawn"]
           },
           "messageVi": {
             "type": "string"
           }
         },
-        "required": [
-          "column",
-          "columnHeader",
-          "field",
-          "reason",
-          "messageVi"
-        ],
+        "required": ["column", "columnHeader", "field", "reason", "messageVi"],
         "additionalProperties": false
       },
       "ImportRejectionCode": {
         "type": "string",
-        "enum": [
-          "consent_missing",
-          "consent_withdrawn"
-        ]
+        "enum": ["consent_missing", "consent_withdrawn"]
       },
       "ImportResult": {
         "type": "object",
@@ -9737,27 +8319,14 @@
                 },
                 "field": {
                   "type": "string",
-                  "enum": [
-                    "profile.strength",
-                    "profile.interest",
-                    "profile.supportNeed"
-                  ]
+                  "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
                 },
                 "reason": {
                   "type": "string",
-                  "enum": [
-                    "consent_missing",
-                    "consent_withdrawn"
-                  ]
+                  "enum": ["consent_missing", "consent_withdrawn"]
                 }
               },
-              "required": [
-                "rowNumber",
-                "column",
-                "columnHeader",
-                "field",
-                "reason"
-              ],
+              "required": ["rowNumber", "column", "columnHeader", "field", "reason"],
               "additionalProperties": false
             }
           },
@@ -9775,10 +8344,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "rowNumber",
-                "messageVi"
-              ],
+              "required": ["rowNumber", "messageVi"],
               "additionalProperties": false
             }
           },
@@ -9805,11 +8371,7 @@
                   }
                 }
               },
-              "required": [
-                "rowNumber",
-                "studentId",
-                "reasons"
-              ],
+              "required": ["rowNumber", "studentId", "reasons"],
               "additionalProperties": false
             }
           },
@@ -9846,12 +8408,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "valid",
-              "warning",
-              "error",
-              "duplicate"
-            ]
+            "enum": ["valid", "warning", "error", "duplicate"]
           },
           "cells": {
             "nullable": true,
@@ -9902,22 +8459,13 @@
                 },
                 "severity": {
                   "type": "string",
-                  "enum": [
-                    "error",
-                    "warning"
-                  ]
+                  "enum": ["error", "warning"]
                 },
                 "messageVi": {
                   "type": "string"
                 }
               },
-              "required": [
-                "column",
-                "columnHeader",
-                "code",
-                "severity",
-                "messageVi"
-              ],
+              "required": ["column", "columnHeader", "code", "severity", "messageVi"],
               "additionalProperties": false
             }
           },
@@ -9937,30 +8485,17 @@
                 },
                 "field": {
                   "type": "string",
-                  "enum": [
-                    "profile.strength",
-                    "profile.interest",
-                    "profile.supportNeed"
-                  ]
+                  "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
                 },
                 "reason": {
                   "type": "string",
-                  "enum": [
-                    "consent_missing",
-                    "consent_withdrawn"
-                  ]
+                  "enum": ["consent_missing", "consent_withdrawn"]
                 },
                 "messageVi": {
                   "type": "string"
                 }
               },
-              "required": [
-                "column",
-                "columnHeader",
-                "field",
-                "reason",
-                "messageVi"
-              ],
+              "required": ["column", "columnHeader", "field", "reason", "messageVi"],
               "additionalProperties": false
             }
           },
@@ -9974,10 +8509,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "existing",
-                    "in_file"
-                  ]
+                  "enum": ["existing", "in_file"]
                 },
                 "studentId": {
                   "type": "string",
@@ -9999,21 +8531,14 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "kind",
-                "inScope"
-              ],
+              "required": ["kind", "inScope"],
               "additionalProperties": false
             }
           },
           "decision": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              "skip",
-              "fill_empty",
-              "create_new"
-            ]
+            "enum": ["skip", "fill_empty", "create_new"]
           },
           "targetStudentId": {
             "nullable": true,
@@ -10024,12 +8549,7 @@
           "result": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              "created",
-              "filled",
-              "skipped",
-              "failed"
-            ]
+            "enum": ["created", "filled", "skipped", "failed"]
           },
           "appliedAt": {
             "nullable": true,
@@ -10091,22 +8611,13 @@
           },
           "severity": {
             "type": "string",
-            "enum": [
-              "error",
-              "warning"
-            ]
+            "enum": ["error", "warning"]
           },
           "messageVi": {
             "type": "string"
           }
         },
-        "required": [
-          "column",
-          "columnHeader",
-          "code",
-          "severity",
-          "messageVi"
-        ],
+        "required": ["column", "columnHeader", "code", "severity", "messageVi"],
         "additionalProperties": false
       },
       "ImportRowPage": {
@@ -10124,12 +8635,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "valid",
-                    "warning",
-                    "error",
-                    "duplicate"
-                  ]
+                  "enum": ["valid", "warning", "error", "duplicate"]
                 },
                 "cells": {
                   "nullable": true,
@@ -10180,22 +8686,13 @@
                       },
                       "severity": {
                         "type": "string",
-                        "enum": [
-                          "error",
-                          "warning"
-                        ]
+                        "enum": ["error", "warning"]
                       },
                       "messageVi": {
                         "type": "string"
                       }
                     },
-                    "required": [
-                      "column",
-                      "columnHeader",
-                      "code",
-                      "severity",
-                      "messageVi"
-                    ],
+                    "required": ["column", "columnHeader", "code", "severity", "messageVi"],
                     "additionalProperties": false
                   }
                 },
@@ -10215,30 +8712,17 @@
                       },
                       "field": {
                         "type": "string",
-                        "enum": [
-                          "profile.strength",
-                          "profile.interest",
-                          "profile.supportNeed"
-                        ]
+                        "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
                       },
                       "reason": {
                         "type": "string",
-                        "enum": [
-                          "consent_missing",
-                          "consent_withdrawn"
-                        ]
+                        "enum": ["consent_missing", "consent_withdrawn"]
                       },
                       "messageVi": {
                         "type": "string"
                       }
                     },
-                    "required": [
-                      "column",
-                      "columnHeader",
-                      "field",
-                      "reason",
-                      "messageVi"
-                    ],
+                    "required": ["column", "columnHeader", "field", "reason", "messageVi"],
                     "additionalProperties": false
                   }
                 },
@@ -10252,10 +8736,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "enum": [
-                          "existing",
-                          "in_file"
-                        ]
+                        "enum": ["existing", "in_file"]
                       },
                       "studentId": {
                         "type": "string",
@@ -10277,21 +8758,14 @@
                         "maximum": 9007199254740991
                       }
                     },
-                    "required": [
-                      "kind",
-                      "inScope"
-                    ],
+                    "required": ["kind", "inScope"],
                     "additionalProperties": false
                   }
                 },
                 "decision": {
                   "nullable": true,
                   "type": "string",
-                  "enum": [
-                    "skip",
-                    "fill_empty",
-                    "create_new"
-                  ]
+                  "enum": ["skip", "fill_empty", "create_new"]
                 },
                 "targetStudentId": {
                   "nullable": true,
@@ -10302,12 +8776,7 @@
                 "result": {
                   "nullable": true,
                   "type": "string",
-                  "enum": [
-                    "created",
-                    "filled",
-                    "skipped",
-                    "failed"
-                  ]
+                  "enum": ["created", "filled", "skipped", "failed"]
                 },
                 "appliedAt": {
                   "nullable": true,
@@ -10335,41 +8804,23 @@
             "type": "string"
           }
         },
-        "required": [
-          "items",
-          "nextCursor"
-        ],
+        "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
       "ImportRowResult": {
         "type": "string",
-        "enum": [
-          "created",
-          "filled",
-          "skipped",
-          "failed"
-        ]
+        "enum": ["created", "filled", "skipped", "failed"]
       },
       "ImportRowStatus": {
         "type": "string",
-        "enum": [
-          "valid",
-          "warning",
-          "error",
-          "duplicate"
-        ]
+        "enum": ["valid", "warning", "error", "duplicate"]
       },
       "ImportRowsQuery": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "valid",
-              "warning",
-              "error",
-              "duplicate"
-            ]
+            "enum": ["valid", "warning", "error", "duplicate"]
           },
           "cursor": {
             "type": "integer",
@@ -10383,18 +8834,12 @@
             "maximum": 200
           }
         },
-        "required": [
-          "limit"
-        ],
+        "required": ["limit"],
         "additionalProperties": false
       },
       "ImportS2Field": {
         "type": "string",
-        "enum": [
-          "profile.strength",
-          "profile.interest",
-          "profile.supportNeed"
-        ]
+        "enum": ["profile.strength", "profile.interest", "profile.supportNeed"]
       },
       "ImportS2SourceCode": {
         "type": "string",
@@ -10421,27 +8866,15 @@
           "csvEncoding": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              "utf-8",
-              "windows-1258"
-            ]
+            "enum": ["utf-8", "windows-1258"]
           },
           "csvDelimiter": {
             "nullable": true,
             "type": "string",
-            "enum": [
-              ",",
-              ";",
-              "\t"
-            ]
+            "enum": [",", ";", "\t"]
           }
         },
-        "required": [
-          "sheets",
-          "selected",
-          "csvEncoding",
-          "csvDelimiter"
-        ],
+        "required": ["sheets", "selected", "csvEncoding", "csvDelimiter"],
         "additionalProperties": false
       },
       "MappingSuggestion": {
@@ -10510,24 +8943,13 @@
                   ]
                 }
               },
-              "required": [
-                "index",
-                "header",
-                "field",
-                "forbidden",
-                "suggested"
-              ],
+              "required": ["index", "header", "field", "forbidden", "suggested"],
               "additionalProperties": false
             }
           },
           "dateFormat": {
             "type": "string",
-            "enum": [
-              "dmy",
-              "ymd",
-              "mdy",
-              "auto"
-            ]
+            "enum": ["dmy", "ymd", "mdy", "auto"]
           },
           "fields": {
             "type": "array",
@@ -10566,12 +8988,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "field",
-                "label",
-                "s2",
-                "allowed"
-              ],
+              "required": ["field", "label", "s2", "allowed"],
               "additionalProperties": false
             }
           },
@@ -10589,20 +9006,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "name"
-              ],
+              "required": ["id", "name"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "columns",
-          "dateFormat",
-          "fields",
-          "templates"
-        ],
+        "required": ["columns", "dateFormat", "fields", "templates"],
         "additionalProperties": false
       },
       "RowDecisionRequest": {
@@ -10610,11 +9019,7 @@
         "properties": {
           "decision": {
             "type": "string",
-            "enum": [
-              "skip",
-              "fill_empty",
-              "create_new"
-            ]
+            "enum": ["skip", "fill_empty", "create_new"]
           },
           "targetStudentId": {
             "type": "string",
@@ -10622,9 +9027,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": [
-          "decision"
-        ],
+        "required": ["decision"],
         "additionalProperties": false
       },
       "SelectSheetRequest": {
@@ -10637,23 +9040,14 @@
           },
           "csvEncoding": {
             "type": "string",
-            "enum": [
-              "utf-8",
-              "windows-1258"
-            ]
+            "enum": ["utf-8", "windows-1258"]
           },
           "csvDelimiter": {
             "type": "string",
-            "enum": [
-              ",",
-              ";",
-              "\t"
-            ]
+            "enum": [",", ";", "\t"]
           }
         },
-        "required": [
-          "sheetName"
-        ],
+        "required": ["sheetName"],
         "additionalProperties": false
       }
     }

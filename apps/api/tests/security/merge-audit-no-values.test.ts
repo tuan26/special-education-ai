@@ -33,7 +33,11 @@ describe("merge audit without values", () => {
     const dst = await insertStudent(admin, w.org, { label: "Bảo Mật Đích" });
     await admin
       .updateTable("students")
-      .set({ full_name: VALUES.srcName, name_search: "ten rat rieng nguon zeta", preferred_name: VALUES.srcNick })
+      .set({
+        full_name: VALUES.srcName,
+        name_search: "ten rat rieng nguon zeta",
+        preferred_name: VALUES.srcNick,
+      })
       .where("id", "=", src)
       .execute();
     await admin

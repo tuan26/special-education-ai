@@ -84,7 +84,9 @@ describe("merge duplicate profiles (FR-006)", () => {
       const r = await (await w.as(role)).post(`/api/v1/students/${world.studentId}/merge`, body);
       expect(r.statusCode, `${role} ${r.body}`).toBe(404);
     }
-    const self = await (await w.as("owner")).post(`/api/v1/students/${target}/merge-preview`, {
+    const self = await (
+      await w.as("owner")
+    ).post(`/api/v1/students/${target}/merge-preview`, {
       mergeIntoId: target,
     });
     expect(self.statusCode, self.body).toBe(409);

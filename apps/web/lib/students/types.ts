@@ -124,6 +124,8 @@ export interface StudentDetail extends StudentListItem {
   completeness: Completeness;
   warnings: StudentWarning[];
   version: number;
+  /** Merged profile only: code of the kept profile ("Đã gộp vào [mã]", FR-006). */
+  mergedIntoCode?: string;
 }
 
 export interface GuardianInput {
@@ -415,4 +417,50 @@ export type ImportReason =
 export interface ImportPreview {
   counts: { total: number; ok: number; warning: number; error: number; rejectedFields: number };
   rows: ImportRowPreview[];
+}
+
+// ---- Merge with preview (T195/T196, FR-006a) -------------------------------------------------------------------
+
+export type MergeFieldState = "same" | "kept" | "fill" | "conflict";
+export interface MergePreview {
+  kept: MergeProfileSummary;
+  merged: MergeProfileSummary;
+  fields: { field: string; state: MergeFieldState; keptValue: string | null; mergedValue: string | null }[];
+  history: Record<string, number>;
+  guardians: {
+    relationshipId: string;
+    guardianName: string | null;
+    outcome: "move" | "merge";
+    verificationLowered: boolean;
+    restrictionKept: boolean;
+  }[];
+  consentRecords: number;
+  assignments: {
+    assignmentId: string;
+    memberName: string | null;
+    careRole: string;
+    outcome: "move" | "duplicate" | "second_lead" | "no_role_in_branch";
+  }[];
+  previewToken: string;
+  expiresAt: string;
+}
+export interface MergeProfileSummary {
+  id: string;
+  studentCode: string;
+  fullName: string;
+  branchName: string;
+  status: string;
+}
+export interface MergeInput {
+  mergeIntoId: string;
+  reason: "duplicate_profile" | "duplicate_import" | "other";
+  previewToken: string;
+  choices: Record<string, "kept" | "merged">;
+  skipFill: string[];
+}
+export interface MergeResult {
+  mergedId: string;
+  mergedIntoId: string;
+  moved: Record<string, number>;
+  takenFromMerged?: string[];
 }

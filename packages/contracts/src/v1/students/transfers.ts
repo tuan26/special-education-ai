@@ -13,7 +13,11 @@ export const MergeReasonCode = z.enum(["duplicate_profile", "duplicate_import", 
  * Field names a merge compares (FR-006a): identity fields + one entry per development domain (`domain.<code>`).
  * A choice says which profile's value the kept profile ends up with: `kept` (its own) or `merged` (the other one's).
  */
-export const MergeFieldName = z.string().regex(/^(full_name|preferred_name|date_of_birth|gender|home_language|group_label|admin_note|domain\.[A-Za-z][A-Za-z0-9_]{1,40})$/);
+export const MergeFieldName = z
+  .string()
+  .regex(
+    /^(full_name|preferred_name|date_of_birth|gender|home_language|group_label|admin_note|domain\.[A-Za-z][A-Za-z0-9_]{1,40})$/,
+  );
 export const MergeChoice = z.enum(["kept", "merged"]);
 /**
  * Additive (D-40): `previewToken` (from POST /students/{id}/merge-preview) is REQUIRED by the service — a merge without

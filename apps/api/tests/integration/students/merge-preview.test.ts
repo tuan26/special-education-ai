@@ -22,7 +22,11 @@ const SRC_GROUP = "Lớp Mầm Nguồn (GIẢ LẬP)";
 const SRC_DOMAIN = "Mô tả giao tiếp riêng của hồ sơ nguồn (GIẢ LẬP)";
 const DST_NOTE = "Ghi chú hồ sơ giữ lại (GIẢ LẬP)";
 
-const count = async (table: "consent_records" | "external_assessments", studentId: string, verified = false) => {
+const count = async (
+  table: "consent_records" | "external_assessments",
+  studentId: string,
+  verified = false,
+) => {
   let q = admin
     .selectFrom(table)
     .select((eb) => eb.fn.countAll<string>().as("n"))
@@ -80,7 +84,12 @@ type Preview = {
   merged: { id: string };
   fields: { field: string; state: string; keptValue: string | null; mergedValue: string | null }[];
   history: Record<string, number>;
-  guardians: { relationshipId: string; outcome: string; verificationLowered: boolean; guardianName: string }[];
+  guardians: {
+    relationshipId: string;
+    outcome: string;
+    verificationLowered: boolean;
+    guardianName: string;
+  }[];
   consentRecords: number;
   assignments: { outcome: string }[];
   previewToken: string;
@@ -112,7 +121,11 @@ describe("merge preview (FR-006a)", () => {
     expect(p.history.timelineEvents).toBeGreaterThan(0);
     expect(p.consentRecords).toBeGreaterThan(0);
     expect(p.guardians).toEqual([
-      expect.objectContaining({ relationshipId: src.relationshipId, outcome: "merge", verificationLowered: true }),
+      expect.objectContaining({
+        relationshipId: src.relationshipId,
+        outcome: "merge",
+        verificationLowered: true,
+      }),
     ]);
     // Same three people in the same roles on both profiles → each kept once.
     expect(p.assignments.map((a) => a.outcome).sort()).toEqual(["duplicate", "duplicate", "duplicate"]);
@@ -121,7 +134,9 @@ describe("merge preview (FR-006a)", () => {
 
   it("teacher, admin staff, out-of-scope manager → 404", async () => {
     for (const role of ["teacherA", "adminStaff", "managerB"] as const) {
-      const r = await (await w.as(role)).post(`/api/v1/students/${src.studentId}/merge-preview`, {
+      const r = await (
+        await w.as(role)
+      ).post(`/api/v1/students/${src.studentId}/merge-preview`, {
         mergeIntoId: dst.studentId,
       });
       expect(r.statusCode, role).toBe(404);
@@ -154,7 +169,9 @@ describe("merge with choices (FR-006a)", () => {
       choices: { full_name: "kept" },
     });
     expect(missing.statusCode).toBe(400);
-    expect(missing.json().errors).toContainEqual(expect.objectContaining({ path: "choices.domain.COMMUNICATION" }));
+    expect(missing.json().errors).toContainEqual(
+      expect.objectContaining({ path: "choices.domain.COMMUNICATION" }),
+    );
     // Another person cannot reuse the owner's token.
     const other = await (
       await w.as("managerA")
@@ -195,13 +212,18 @@ describe("merge with choices (FR-006a)", () => {
 
   it("applies the choices; keeps both verified records, every consent, one guardian relationship (lower state)", async () => {
     const owner = await w.as("owner");
-    const consentBefore = (await count("consent_records", src.studentId)) + (await count("consent_records", dst.studentId));
+    const consentBefore =
+      (await count("consent_records", src.studentId)) + (await count("consent_records", dst.studentId));
     const { merge } = await previewAndMerge(owner, src.studentId, dst.studentId, {
       choices: { full_name: "merged", "domain.COMMUNICATION": "merged" },
       skipFill: ["group_label"],
     });
     expect(merge.statusCode, merge.body).toBe(200);
-    expect(merge.json().takenFromMerged.sort()).toEqual(["domain.COMMUNICATION", "full_name", "preferred_name"]);
+    expect(merge.json().takenFromMerged.sort()).toEqual([
+      "domain.COMMUNICATION",
+      "full_name",
+      "preferred_name",
+    ]);
 
     const kept = await admin
       .selectFrom("students as s")
@@ -298,7 +320,10 @@ describe("merge with choices (FR-006a)", () => {
     const keptRel = await rel(b, false);
     const owner = await w.as("owner");
     const { preview, merge } = await previewAndMerge(owner, a, b);
-    expect((preview.json() as Preview).guardians[0]).toMatchObject({ outcome: "merge", restrictionKept: true });
+    expect((preview.json() as Preview).guardians[0]).toMatchObject({
+      outcome: "merge",
+      restrictionKept: true,
+    });
     expect(merge.statusCode, merge.body).toBe(200);
     const k = await admin
       .selectFrom("guardian_relationships")
@@ -323,7 +348,9 @@ describe("concurrent merges (FR-006a: lock both profiles + preview version)", ()
         mergeIntoId: z,
         reason: "duplicate_profile",
         previewToken: p.previewToken,
-        choices: Object.fromEntries(p.fields.filter((f) => f.state === "conflict").map((f) => [f.field, "kept"])),
+        choices: Object.fromEntries(
+          p.fields.filter((f) => f.state === "conflict").map((f) => [f.field, "kept"]),
+        ),
       });
     const results = await Promise.all([send(x!, px), send(y!, py)]);
     const codes = results.map((r) => r.statusCode).sort();
@@ -351,7 +378,9 @@ describe("concurrent merges (FR-006a: lock both profiles + preview version)", ()
         mergeIntoId: t,
         reason: "duplicate_profile",
         previewToken: p.previewToken,
-        choices: Object.fromEntries(p.fields.filter((f) => f.state === "conflict").map((f) => [f.field, "kept"])),
+        choices: Object.fromEntries(
+          p.fields.filter((f) => f.state === "conflict").map((f) => [f.field, "kept"]),
+        ),
       });
     const results = await Promise.all([send(a!, b!, pab), send(b!, a!, pba)]);
     expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
