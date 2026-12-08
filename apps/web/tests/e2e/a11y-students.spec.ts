@@ -57,7 +57,13 @@ test.describe("owner", () => {
       await check(page, `chi tiết tab ${tab} (chủ TT)`);
     }
     await page.goto(`/hoc-sinh/${specialistChild}?tab=ho-so-kham`);
-    await page.getByRole("button", { name: "Mở nội dung có lý do" }).click();
+    // The owner's 30-minute reason window may still be open from an earlier spec in this run (e.g. 002-ho-so-kham on
+    // the other viewport); close it so this check does not depend on spec order.
+    const close = page.getByRole("button", { name: "Đóng nội dung" });
+    const open = page.getByRole("button", { name: "Mở nội dung có lý do" });
+    await expect(close.or(open).first()).toBeVisible();
+    if (await close.isVisible()) await close.click();
+    await open.click();
     await check(page, "hộp thoại mở có lý do", { dialog: true });
     await page.keyboard.press("Escape");
     // Lane H: the new create form (US4) and the relationship edit dialog (US3 intake).
