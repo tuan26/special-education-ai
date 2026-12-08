@@ -993,6 +993,8 @@ export const vi = {
     requestedAt: "Yêu cầu lúc {date}",
     expiresAt: "Tải được đến {date}",
     failedHint: "Hãy thử tạo lại tệp.",
+    // 002 T193 (FR-065a): permission/scope changed after the request.
+    scopeChangedHint: "Quyền đã thay đổi — hãy tạo lại bản xuất.",
     noPermission: "Vai trò của bạn không xuất được dữ liệu.",
   },
 

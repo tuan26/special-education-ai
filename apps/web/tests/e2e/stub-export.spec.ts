@@ -94,3 +94,44 @@ test("branch manager: only the audit dataset; failed and expired jobs explained"
   await expect(page.getByRole("link", { name: /Tải về/ })).toHaveCount(0);
   await expectNoA11yViolations(page);
 });
+
+test("permission changed after the request (FR-065a): download refused in the page; failed job explained", async ({
+  page,
+}) => {
+  await stubSession(page, () => MANAGER_SESSION);
+  await stubApi(page, "GET", "/exports", (r) =>
+    r.fulfill(
+      json({
+        items: [
+          {
+            ...JOB,
+            exportKey: "audit_events",
+            status: "ready",
+            expiresAt: "2026-12-03T07:05:00Z",
+            errorCode: null,
+          },
+          {
+            ...JOB,
+            id: "j3",
+            exportKey: "audit_events",
+            format: "csv",
+            status: "failed",
+            errorCode: "export_scope_changed",
+          },
+        ],
+      }),
+    ),
+  );
+  let mode: string | null = null;
+  await stubApi(page, "GET", `/exports/${JOB.id}/download`, (r, req) => {
+    mode = new URL(req.url()).searchParams.get("mode");
+    return r.fulfill(problem(409, "export_scope_changed"));
+  });
+  await page.goto("/cai-dat/xuat-du-lieu");
+  await expect(page.getByText("Quyền đã thay đổi — hãy tạo lại bản xuất.")).toHaveCount(1); // failed job hint
+  await page.getByRole("link", { name: "Tải về Nhật ký kiểm toán (XLSX)" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Quyền đã thay đổi — hãy tạo lại bản xuất." })).toBeVisible();
+  expect(mode).toBe("link");
+  await expect(page).toHaveURL(/\/cai-dat\/xuat-du-lieu$/);
+  await expectNoA11yViolations(page);
+});

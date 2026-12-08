@@ -225,6 +225,13 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
 | `POST /exports` 🔐Ⓜ | `{ exportKey: "students.list"\|"students.guardians"\|"students.enrollments"\|"students.assignments"\|"students.consents"\|"students.profile"\|"students.pseudonymized", format, branchId? }` | QL: chỉ CN mình; S3 không bao giờ có | `export.students_list` / `export.students_pseudonymized` | `export.requested` |
 | `POST /students/{id}/full-export` 🔐Ⓜ | `{ reasonCode, dataRequestId? }` | ZIP: JSON + CSV + PDF + tệp gốc; S3 chỉ khi có phiên mở có lý do (lý do 5) | `export.student_bundle` | `export.student_bundle_requested` |
 
+**Kiểm lại quyền 4 bước (FR-065a, T193, bổ sung tương thích ngược).** Mỗi bản xuất (001 và 002) lưu `scope_stamp` lúc
+yêu cầu; cùng một kiểm tra chạy ở: yêu cầu, job, cấp link (`GET /exports/{id}/download?mode=link` → `{ url }`; không có
+`mode` thì chuyển hướng 302 như cũ), tải thật (`/files/blob`). Quyền/phạm vi hiện tại không còn bao trùm dấu → `409
+export_scope_changed` "Quyền đã thay đổi — hãy tạo lại bản xuất", audit `export.scope_changed` (lý do `<bước>:<mã>`),
+không bao giờ cắt bớt tệp; job bị từ chối → `status: "failed"`, `errorCode: "export_scope_changed"` (trường mới, tùy chọn
+trong `GET /exports`).
+
 ## 10. Danh mục action audit mới
 
 `access.denied`, `student.{created,updated,status_changed,merged,deleted,viewed,section.viewed,settings_updated,photo_set}`,
