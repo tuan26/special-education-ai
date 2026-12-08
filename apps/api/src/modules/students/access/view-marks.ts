@@ -41,7 +41,8 @@ export async function claimViewMark(
 }
 
 /**
- * Records `student.viewed` (section "profile") or `student.section.viewed` once per window, in the caller's transaction.
+ * Records `student.viewed` (section "profile") or `student.section.viewed` once per window, in the caller's transaction
+ * — every time for a withdrawn child (FR-007a), with `enrollmentStatus: "withdrawn"` in the snapshot.
  * `branch_id` is the child's branch now (FR-076/FR-077); the only snapshot field is the section name.
  */
 export async function recordStudentView(
@@ -49,12 +50,16 @@ export async function recordStudentView(
   ctx: Pick<TenantContext, "organizationId" | "userId" | "requestId">,
   input: { studentId: string; section: string; now: Date },
 ): Promise<boolean> {
-  if (!(await claimViewMark(trx, ctx, input.studentId, input.section, input.now))) return false;
   const child = await trx
     .selectFrom("students")
-    .select("current_branch_id")
+    .select(["current_branch_id", "enrollment_status"])
     .where("id", "=", input.studentId)
     .executeTakeFirst();
+  // FR-007a: EVERY view of a withdrawn child's historical record is logged (no 15-minute aggregation); the mark is
+  // still claimed so the window restarts if the child is reopened.
+  const withdrawn = child?.enrollment_status === "withdrawn";
+  const claimed = await claimViewMark(trx, ctx, input.studentId, input.section, input.now);
+  if (!claimed && !withdrawn) return false;
   await recordAudit(trx, {
     organizationId: ctx.organizationId,
     branchId: child?.current_branch_id ?? null,
@@ -64,7 +69,7 @@ export async function recordStudentView(
     targetType: "student",
     targetId: input.studentId,
     outcome: "success",
-    after: { section: input.section },
+    after: withdrawn ? { section: input.section, enrollmentStatus: "withdrawn" } : { section: input.section },
     requestId: ctx.requestId,
   });
   return true;

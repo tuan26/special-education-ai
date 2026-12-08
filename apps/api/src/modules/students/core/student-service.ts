@@ -687,7 +687,7 @@ export async function changeStatus(
   id: string,
   input: ChangeStatusInput,
   meta: Meta,
-): Promise<StudentDetailView> {
+): Promise<StudentDetailView | StatusChangedWithoutAccess> {
   assertCan(ctx, "student.set_status");
   await assertStudentLevel(deps.db, ctx, id, "S1");
   // Read-only check first, so a refused reopen never reaches the consent gate.
@@ -714,7 +714,7 @@ export async function changeStatus(
     // FR-017: "Đang học" needs consent M1 (409 consent_required + audit consent.gate.denied).
     await assertProcessing(deps.db, ctx, id, "M1_EDUCATION_RECORD");
   }
-  await inStudentTx(deps, ctx, async (trx) => {
+  const version = await inStudentTx(deps, ctx, async (trx) => {
     const s = await lockStudent(trx, id);
     if (s.enrollment_status !== from) throw VersionConflictError();
     const open = await trx
@@ -758,12 +758,6 @@ export async function changeStatus(
         })
         .execute();
     }
-    // FR-007: withdrawing ends assignments and revokes parent links in the database (trigger, migration 0021).
-    await trx
-      .updateTable("students")
-      .set({ enrollment_status: input.status, version: sql`version + 1` })
-      .where("id", "=", id)
-      .execute();
     await recordAudit(
       trx,
       studentAudit(ctx, meta, {
@@ -784,8 +778,29 @@ export async function changeStatus(
       refId: id,
       params: { fromStatus: from, toStatus: input.status },
     });
+    // Last write of the transaction: once withdrawn, administrative staff no longer hold S1 for the child (FR-007a,
+    // migration 0034), so the audit/timeline writes above must come first.
+    // FR-007: withdrawing ends assignments and revokes parent links in the database (trigger, migration 0021).
+    await trx
+      .updateTable("students")
+      .set({ enrollment_status: input.status, version: sql`version + 1` })
+      .where("id", "=", id)
+      .execute();
+    return s.version + 1;
   });
+  // FR-007a: withdrawing can end the caller's own access (administrative staff) — the change is committed, so answer
+  // 200 with the new status only, never the record.
+  if (input.status === "withdrawn" && !(await getStudentLevels(deps.db, ctx, id)).has("S0"))
+    return { id, enrollmentStatus: "withdrawn", version, accessEnded: true };
   return readAfterWrite(deps, ctx, id);
+}
+
+/** Answer of POST /students/{id}/status when the change itself removed the caller's access (FR-007a, T194). */
+export interface StatusChangedWithoutAccess {
+  id: string;
+  enrollmentStatus: "withdrawn";
+  version: number;
+  accessEnded: true;
 }
 
 /** Response after a committed change, with the caller's CURRENT levels (a status change can remove some). */

@@ -504,6 +504,15 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
   nên rút đồng ý M1 không chặn; hồ sơ/ẩn danh/gói một trẻ dùng S2 nên bị chặn. Người dùng mất hết vai trò bị chặn sớm
   hơn ở bước dựng ngữ cảnh tenant (403, quy tắc 001). Job gói của người đã mất vai trò bị bộ chạy job từ chối
   (`requireActiveRole`) nên đứng ở `queued` cho tới khi hết hạn — hành vi có sẵn, không bao giờ tạo tệp.
+- **Ghi chú triển khai Lane J (T194):** migration 0034 thay thân `app_student_levels_compute` (cùng chữ ký): trẻ
+  `withdrawn` → `admin_staff` không còn mức nào; Chủ TT và QL chi nhánh hiện tại của hồ sơ (= chi nhánh của đoạn theo
+  học cuối, vì không chuyển chi nhánh được trẻ đã nghỉ) giữ mức, vẫn bị gỡ theo rút đồng ý từng mục đích (FR-018c; Chủ
+  TT giữ như quy tắc hiện có). GV/CG (kể cả từng phụ trách) và phụ huynh vốn đã bị từ chối ở 0019; phụ huynh bị từ chối
+  cả khi liên kết được xác minh lại (chặt hơn FR-007a, vì FR-007/FR-026 thu hồi liên kết khi nghỉ). Hàm TS
+  `computeStudentLevels` đổi cùng commit (parity T010). Audit: mỗi lần xem hồ sơ trẻ đã nghỉ đều ghi `student.viewed` /
+  `student.section.viewed` kèm `enrollmentStatus: "withdrawn"` (không gộp 15 phút); export đã có audit riêng. Hành
+  chính chuyển trẻ sang "Đã nghỉ" vẫn được: ghi trạng thái là lệnh cuối của transaction và phản hồi chỉ gồm trạng thái
+  mới (`accessEnded: true`).
 
 ## Rủi ro và cách giảm thiểu
 

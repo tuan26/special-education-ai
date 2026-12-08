@@ -61,7 +61,9 @@ export async function requestBundleExport(
   // FR-065a stage "request": scope stamp (a single-child bundle depends on that child's branch and levels).
   const stamp: ScopeStamp = {
     ...buildScopeStamp(ctx, input.exportKey, action, { narrowTo: input.subject?.branchId }),
-    ...(input.subject ? { subjects: [{ id: input.subject.studentId, levels: [...input.subject.levels] }] } : {}),
+    ...(input.subject
+      ? { subjects: [{ id: input.subject.studentId, levels: [...input.subject.levels] }] }
+      : {}),
   };
   await withDbContext(
     deps.db,

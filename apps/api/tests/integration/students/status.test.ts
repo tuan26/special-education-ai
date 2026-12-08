@@ -132,7 +132,7 @@ describe("status transitions", () => {
     expect(res.json().code).toBe("invalid_transition");
   });
 
-  it("withdrawn: assignments end, parent links revoked, teacher loses access, read-only for admin staff; reopen = new segment", async () => {
+  it("withdrawn: assignments end, parent links revoked, teacher and admin staff lose access; reopen = new segment", async () => {
     const id = await insertStudent(admin, w.org, { label: "Nghỉ Học", status: "active" });
     const aid = await assign(admin, w.org, id, w.staff.teacherAMembershipId, "lead_teacher");
     const rid = await insertGuardianRelationship(admin, w.org.orgId, id, w.org.ownerUserId);
@@ -160,6 +160,13 @@ describe("status transitions", () => {
       status({ status: "withdrawn", reasonCode: "moved" }),
     );
     expect(res.statusCode, res.body).toBe(200);
+    // FR-007a (T194): administrative staff no longer see a withdrawn child — the answer carries the new status only.
+    expect(res.json()).toEqual({
+      id,
+      enrollmentStatus: "withdrawn",
+      version: expect.any(Number),
+      accessEnded: true,
+    });
 
     const a = await admin
       .selectFrom("student_assignments")
@@ -176,20 +183,20 @@ describe("status transitions", () => {
     expect(l).toEqual({ status: "revoked", revoke_reason_code: "student_withdrawn" });
     expect((await t.get(`/api/v1/students/${id}`)).statusCode).toBe(404);
 
-    // read-only for admin staff (FR-007): no edit, no reopen
+    // admin staff: no edit, no reopen — since FR-007a (T194) the withdrawn child is not even visible to them (404)
     const s = await admin
       .selectFrom("students")
       .select("version")
       .where("id", "=", id)
       .executeTakeFirstOrThrow();
     const edit = await hc.patch(`/api/v1/students/${id}`, { groupLabel: "Lớp Mầm", version: s.version });
-    expect(edit.statusCode).toBe(409);
-    expect(edit.json().code).toBe("invalid_transition");
+    expect(edit.statusCode).toBe(404);
+    expect((await hc.get(`/api/v1/students/${id}`)).statusCode).toBe(404);
     const reopenHc = await hc.post(
       `/api/v1/students/${id}/status`,
       status({ status: "intake", reasonCode: "returning" }),
     );
-    expect(reopenHc.statusCode).toBe(409);
+    expect(reopenHc.statusCode).toBe(404);
 
     // the branch manager reopens: new segment, assignments NOT restored (FR-008)
     const m = await w.as("managerA");

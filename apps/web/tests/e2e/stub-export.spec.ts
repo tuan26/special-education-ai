@@ -130,7 +130,9 @@ test("permission changed after the request (FR-065a): download refused in the pa
   await page.goto("/cai-dat/xuat-du-lieu");
   await expect(page.getByText("Quyền đã thay đổi — hãy tạo lại bản xuất.")).toHaveCount(1); // failed job hint
   await page.getByRole("link", { name: "Tải về Nhật ký kiểm toán (XLSX)" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Quyền đã thay đổi — hãy tạo lại bản xuất." })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Quyền đã thay đổi — hãy tạo lại bản xuất." }),
+  ).toBeVisible();
   expect(mode).toBe("link");
   await expect(page).toHaveURL(/\/cai-dat\/xuat-du-lieu$/);
   await expectNoA11yViolations(page);

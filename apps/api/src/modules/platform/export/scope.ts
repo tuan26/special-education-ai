@@ -37,11 +37,7 @@ export interface ScopeStamp {
 }
 
 /** Hook of the exporter owning the data: are these children still covered with these levels for `ctx` now? */
-export type SubjectsCheck = (
-  trx: Transaction<DB>,
-  ctx: TenantContext,
-  stamp: ScopeStamp,
-) => Promise<boolean>;
+export type SubjectsCheck = (trx: Transaction<DB>, ctx: TenantContext, stamp: ScopeStamp) => Promise<boolean>;
 
 export const SCOPE_CHANGED_TITLE = "Quyền đã thay đổi — hãy tạo lại bản xuất";
 

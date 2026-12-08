@@ -32,7 +32,9 @@ describe("buildScopeStamp", () => {
       scope: [A],
       branchId: A,
     });
-    expect(buildScopeStamp(m, "students.full_bundle", "export.student_bundle", { narrowTo: B }).scope).toEqual([B]);
+    expect(
+      buildScopeStamp(m, "students.full_bundle", "export.student_bundle", { narrowTo: B }).scope,
+    ).toEqual([B]);
   });
 });
 
@@ -41,19 +43,27 @@ describe("scopeChangeReason", () => {
   const stamp = buildScopeStamp(m2, "audit_events", "export.audit_events");
   it("covered while role and scope still hold (a wider scope is fine)", () => {
     expect(scopeChangeReason(m2, stamp, "export.audit_events", "audit_events")).toBeNull();
-    expect(scopeChangeReason(ctx("branch_manager", [A, B, "c"]), stamp, "export.audit_events", "audit_events")).toBeNull();
+    expect(
+      scopeChangeReason(ctx("branch_manager", [A, B, "c"]), stamp, "export.audit_events", "audit_events"),
+    ).toBeNull();
   });
   it("role switched, role lost, scope narrowed, branch filter out of scope, wrong key", () => {
-    expect(scopeChangeReason(ctx("teacher", [A]), stamp, "export.audit_events", "audit_events")).toBe("role_switched");
-    expect(scopeChangeReason(ctx("branch_manager", []), stamp, "export.audit_events", "audit_events")).toBe("role_lost");
+    expect(scopeChangeReason(ctx("teacher", [A]), stamp, "export.audit_events", "audit_events")).toBe(
+      "role_switched",
+    );
+    expect(scopeChangeReason(ctx("branch_manager", []), stamp, "export.audit_events", "audit_events")).toBe(
+      "role_lost",
+    );
     expect(scopeChangeReason(ctx("branch_manager", [A]), stamp, "export.audit_events", "audit_events")).toBe(
       "scope_narrowed",
     );
     const perBranch = buildScopeStamp(m2, "students.list", "export.students_list", { branchId: B });
-    expect(scopeChangeReason(ctx("branch_manager", [A]), perBranch, "export.students_list", "students.list")).toBe(
-      "branch_out_of_scope",
-    );
-    expect(scopeChangeReason(ctx("branch_manager", [B]), perBranch, "export.students_list", "students.list")).toBeNull();
+    expect(
+      scopeChangeReason(ctx("branch_manager", [A]), perBranch, "export.students_list", "students.list"),
+    ).toBe("branch_out_of_scope");
+    expect(
+      scopeChangeReason(ctx("branch_manager", [B]), perBranch, "export.students_list", "students.list"),
+    ).toBeNull();
     expect(scopeChangeReason(m2, stamp, "export.audit_events", "org_admin")).toBe("export_key");
     expect(scopeChangeReason(m2, stamp, undefined, "audit_events")).toBe("export_key");
   });

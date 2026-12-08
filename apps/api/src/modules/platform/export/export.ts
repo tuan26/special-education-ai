@@ -157,7 +157,12 @@ const exportFileRule = {
       ])
       .where("file_object_id", "=", file.id)
       .executeTakeFirst();
-    if (!(exp && exp.requested_by === ctx.userId && exp.expires_at && exp.expires_at.getTime() > at.now.getTime()))
+    if (!(
+      exp &&
+      exp.requested_by === ctx.userId &&
+      exp.expires_at &&
+      exp.expires_at.getTime() > at.now.getTime()
+    ))
       return false;
     await assertExportStillAllowed(trx, ctx, exp, "download", hooksFor(exp), { requestId: ctx.requestId });
     return true;
@@ -393,7 +398,14 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
         return void (await fail("not_allowed"));
       // FR-065a stage "job": same check as link issue and download, against the requester's permission NOW.
       try {
-        await assertExportStillAllowed(trx, ctx, exp, "job", { action: exporter.action }, { requestId: ctx.requestId });
+        await assertExportStillAllowed(
+          trx,
+          ctx,
+          exp,
+          "job",
+          { action: exporter.action },
+          { requestId: ctx.requestId },
+        );
       } catch (err) {
         if (!(err instanceof ExportScopeChangedError)) throw err;
         await recordAudit(trx, err.auditEvent);
