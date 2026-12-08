@@ -82,7 +82,9 @@
           "source_not_verified",
           "document_in_use",
           "has_dependent_data",
-          "self_verification"
+          "self_verification",
+          "merge_preview_required",
+          "merge_preview_stale"
         ]
       },
       "HealthResponse": {
@@ -565,6 +567,12 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "hasConsentAuthority": {
+                "type": "boolean"
+              },
+              "mayBeContacted": {
+                "type": "boolean"
               }
             },
             "required": ["fullName", "phone", "relationType"],
@@ -711,6 +719,11 @@
           "verifiedByName": {
             "type": "string"
           },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "accountLinks": {
             "type": "array",
             "items": {
@@ -743,6 +756,7 @@
           "isPrimaryContact",
           "status",
           "verificationStatus",
+          "version",
           "accountLinks"
         ],
         "additionalProperties": false
@@ -4340,6 +4354,26 @@
           "reason": {
             "type": "string",
             "enum": ["duplicate_profile", "duplicate_import", "other"]
+          },
+          "previewToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4000
+          },
+          "choices": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["kept", "merged"]
+            }
+          },
+          "skipFill": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(full_name|preferred_name|date_of_birth|gender|home_language|group_label|admin_note|domain\\.[A-Za-z][A-Za-z0-9_]{1,40})$"
+            }
           }
         },
         "required": ["mergeIntoId", "reason"],
@@ -4365,9 +4399,200 @@
               "minimum": 0,
               "maximum": 9007199254740991
             }
+          },
+          "takenFromMerged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["mergedId", "mergedIntoId", "moved"],
+        "additionalProperties": false
+      },
+      "MergePreviewRequest": {
+        "type": "object",
+        "properties": {
+          "mergeIntoId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["mergeIntoId"],
+        "additionalProperties": false
+      },
+      "MergePreviewResponse": {
+        "type": "object",
+        "properties": {
+          "kept": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "studentCode": {
+                "type": "string"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "branchName": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "studentCode", "fullName", "branchName", "status"],
+            "additionalProperties": false
+          },
+          "merged": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "studentCode": {
+                "type": "string"
+              },
+              "fullName": {
+                "type": "string"
+              },
+              "branchName": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "studentCode", "fullName", "branchName", "status"],
+            "additionalProperties": false
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "^(full_name|preferred_name|date_of_birth|gender|home_language|group_label|admin_note|domain\\.[A-Za-z][A-Za-z0-9_]{1,40})$"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["same", "kept", "fill", "conflict"]
+                },
+                "keptValue": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "mergedValue": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": ["field", "state", "keptValue", "mergedValue"],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "guardians": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "relationshipId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "guardianName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": ["move", "merge"]
+                },
+                "verificationLowered": {
+                  "type": "boolean"
+                },
+                "restrictionKept": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "relationshipId",
+                "guardianName",
+                "outcome",
+                "verificationLowered",
+                "restrictionKept"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "consentRecords": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assignmentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "memberName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "careRole": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": ["move", "duplicate", "second_lead", "no_role_in_branch"]
+                }
+              },
+              "required": ["assignmentId", "memberName", "careRole", "outcome"],
+              "additionalProperties": false
+            }
+          },
+          "previewToken": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "kept",
+          "merged",
+          "fields",
+          "history",
+          "guardians",
+          "consentRecords",
+          "assignments",
+          "previewToken",
+          "expiresAt"
+        ],
         "additionalProperties": false
       },
       "DeleteStudentRequest": {

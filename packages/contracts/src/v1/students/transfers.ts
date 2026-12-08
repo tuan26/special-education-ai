@@ -9,12 +9,82 @@ const DateOnly = z.iso.date();
 
 /** POST /students/{id}/merge 🔐Ⓜ — the path child is merged INTO `mergeIntoId` (the kept profile). */
 export const MergeReasonCode = z.enum(["duplicate_profile", "duplicate_import", "other"]);
-export const MergeStudentRequest = z.object({ mergeIntoId: z.uuid(), reason: MergeReasonCode }).strict();
-/** Counts of moved rows per kind (no IDs, no content). */
+/**
+ * Field names a merge compares (FR-006a): identity fields + one entry per development domain (`domain.<code>`).
+ * A choice says which profile's value the kept profile ends up with: `kept` (its own) or `merged` (the other one's).
+ */
+export const MergeFieldName = z
+  .string()
+  .regex(
+    /^(full_name|preferred_name|date_of_birth|gender|home_language|group_label|admin_note|domain\.[A-Za-z][A-Za-z0-9_]{1,40})$/,
+  );
+export const MergeChoice = z.enum(["kept", "merged"]);
+/**
+ * Additive (D-40): `previewToken` (from POST /students/{id}/merge-preview) is REQUIRED by the service — a merge without
+ * a fresh preview is refused with 409 `merge_preview_required`; `choices` must cover every conflicting field;
+ * `skipFill` lists proposed fills the person unticked.
+ */
+export const MergeStudentRequest = z
+  .object({
+    mergeIntoId: z.uuid(),
+    reason: MergeReasonCode,
+    previewToken: z.string().min(20).max(4000).optional(),
+    choices: z.record(MergeFieldName, MergeChoice).optional(),
+    skipFill: z.array(MergeFieldName).max(60).optional(),
+  })
+  .strict();
+/** Counts of moved rows per kind (no IDs, no content); field NAMES that took the merged profile's value. */
 export const MergeStudentResponse = z.object({
   mergedId: z.uuid(),
   mergedIntoId: z.uuid(),
   moved: z.record(z.string(), z.number().int().min(0)),
+  takenFromMerged: z.array(z.string()).optional(),
+});
+
+/** POST /students/{id}/merge-preview 🔐-free, Ⓜ — the path child would be merged INTO `mergeIntoId`. */
+export const MergePreviewRequest = z.object({ mergeIntoId: z.uuid() }).strict();
+const MergeProfileSummary = z.object({
+  id: z.uuid(),
+  studentCode: z.string(),
+  fullName: z.string(),
+  branchName: z.string(),
+  status: z.string(),
+});
+export const MergeFieldState = z.enum(["same", "kept", "fill", "conflict"]);
+export const MergePreviewResponse = z.object({
+  kept: MergeProfileSummary,
+  merged: MergeProfileSummary,
+  fields: z.array(
+    z.object({
+      field: MergeFieldName,
+      state: MergeFieldState,
+      /** Display values for the person merging (never written to the audit log); null = empty or not visible. */
+      keptValue: z.string().nullable(),
+      mergedValue: z.string().nullable(),
+    }),
+  ),
+  /** Rows that move to the kept profile, per kind. */
+  history: z.record(z.string(), z.number().int().min(0)),
+  guardians: z.array(
+    z.object({
+      relationshipId: z.uuid(),
+      guardianName: z.string().nullable(),
+      outcome: z.enum(["move", "merge"]),
+      verificationLowered: z.boolean(),
+      restrictionKept: z.boolean(),
+    }),
+  ),
+  consentRecords: z.number().int().min(0),
+  assignments: z.array(
+    z.object({
+      assignmentId: z.uuid(),
+      memberName: z.string().nullable(),
+      careRole: z.string(),
+      outcome: z.enum(["move", "duplicate", "second_lead", "no_role_in_branch"]),
+    }),
+  ),
+  previewToken: z.string(),
+  expiresAt: z.iso.datetime(),
 });
 
 /** DELETE /students/{id} 🔐Ⓜ — FR-064: a profile created by mistake (≤ 7 days, no dependent data). */

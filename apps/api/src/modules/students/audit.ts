@@ -103,6 +103,11 @@ export const STUDENT_AUDIT_FIELDS = [
   "decision",
   "essential",
   "shared",
+  // T195 (FR-006a): merge — counts per kind and field NAMES (never values).
+  "movedCounts",
+  "takenFromMerged",
+  "keptOwn",
+  "skippedFill",
 ] as const;
 export const GUARDIAN_AUDIT_FIELDS = [
   "status",
