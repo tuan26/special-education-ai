@@ -60,6 +60,9 @@ export const ErrorCode = z.enum([
   "has_dependent_data",
   // 002 US6 (Lane E): the account holder cannot verify their own parent link (FR-027).
   "self_verification",
+  // 002 T195 (Lane I, D-40): merge without a preview / data changed (or preview expired) since the preview.
+  "merge_preview_required",
+  "merge_preview_stale",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

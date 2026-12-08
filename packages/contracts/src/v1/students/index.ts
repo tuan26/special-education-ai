@@ -55,6 +55,8 @@ import {
   DecideTransferRequest,
   DeleteStudentRequest,
   DependentDataCode,
+  MergePreviewRequest,
+  MergePreviewResponse,
   MergeStudentRequest,
   MergeStudentResponse,
   TransferTargetBranchList,
@@ -111,6 +113,9 @@ export const studentsComponents: Record<string, z.ZodType> = {
   TimelinePage,
   MergeStudentRequest,
   MergeStudentResponse,
+  // T195 (Lane I, D-40)
+  MergePreviewRequest,
+  MergePreviewResponse,
   DeleteStudentRequest,
   DependentDataCode,
   CreateTransferRequest,
