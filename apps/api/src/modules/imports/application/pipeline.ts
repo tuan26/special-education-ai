@@ -676,7 +676,8 @@ async function finishApply(
     .updateTable("import_batches")
     .set({
       status,
-      completed_at: deps.now(),
+      // Database clock: undo_deadline = completed_at + 48 h is checked in the database (FR-063b, FR-086a).
+      completed_at: sql<Date>`now()`,
       failure_code: cancelled ? "cancelled_by_user" : null,
       version: sql`version + 1`,
     })
@@ -702,15 +703,36 @@ async function finishApply(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Undo (FR-063)
+// Undo (FR-063, FR-063b)
 
+/**
+ * Undo job body. Database clock only: `imports_undo_begin` locks the batch and refuses a run that starts after the
+ * deadline (late worker, queue backlog); the work runs under a savepoint; `imports_undo_finish` marks the batch undone
+ * only if the deadline has not passed by the database wall clock at that moment — otherwise the savepoint is rolled
+ * back (nothing undone) and the refusal is audited. Children with data added after the import are kept and listed.
+ * Returns "undone", "expired" or "skipped" (not allowed / not in an undoable state).
+ */
 export async function runUndo(
   deps: PipelineDeps,
   trx: Transaction<DB>,
   ctx: TenantContext,
   batch: BatchRow,
   requestId: string,
-): Promise<void> {
+): Promise<"undone" | "expired" | "skipped"> {
+  const begin = await sql<{ ok: boolean }>`select imports_undo_begin(${batch.id}::uuid) as ok`.execute(trx);
+  if (!begin.rows[0]?.ok) {
+    const b = await trx
+      .selectFrom("import_batches")
+      .select(["status", "undone_at", sql<boolean>`undo_deadline < now()`.as("expired")])
+      .where("id", "=", batch.id)
+      .executeTakeFirst();
+    if (b?.expired && b.undone_at === null && ["completed", "partially_completed"].includes(b.status)) {
+      await refuseExpiredUndo(trx, ctx, batch, batch.row_count);
+      return "expired";
+    }
+    return "skipped";
+  }
+  await sql`savepoint import_undo`.execute(trx);
   const rows = await trx
     .selectFrom("import_rows")
     .select(["id", "row_number", "result", "result_refs", "filled_fields", "issues"])
@@ -750,11 +772,14 @@ export async function runUndo(
       })
       .where("id", "=", id)
       .execute();
-  await trx
-    .updateTable("import_batches")
-    .set({ status: "undone", undone_at: deps.now(), version: sql`version + 1` })
-    .where("id", "=", batch.id)
-    .execute();
+  const finish = await sql<{ ok: boolean }>`select imports_undo_finish(${batch.id}::uuid) as ok`.execute(trx);
+  if (!finish.rows[0]?.ok) {
+    // The deadline passed while the job was running: nothing of this run is kept.
+    await sql`rollback to savepoint import_undo`.execute(trx);
+    await refuseExpiredUndo(trx, ctx, batch, rows.length);
+    return "expired";
+  }
+  await sql`release savepoint import_undo`.execute(trx);
   await recordAudit(trx, {
     organizationId: ctx.organizationId,
     actorType: "user",
@@ -764,6 +789,32 @@ export async function runUndo(
     targetId: batch.id,
     outcome: "success",
     after: { status: "undone", rowCount: rows.length, count: outcome.removed.length },
+  });
+  return "undone";
+}
+
+/** The request is released (the batch stays imported) and the refusal is audited with the reason `undo_expired`. */
+async function refuseExpiredUndo(
+  trx: Transaction<DB>,
+  ctx: TenantContext,
+  batch: BatchRow,
+  rowCount: number,
+) {
+  await trx
+    .updateTable("import_batches")
+    .set({ undo_requested_at: null, undo_requested_by: null })
+    .where("id", "=", batch.id)
+    .execute();
+  await recordAudit(trx, {
+    organizationId: ctx.organizationId,
+    actorType: "user",
+    actorUserId: ctx.userId,
+    action: "import.undone",
+    targetType: "import_batch",
+    targetId: batch.id,
+    outcome: "failure",
+    reason: "undo_expired",
+    after: { status: "expired", rowCount },
   });
 }
 
