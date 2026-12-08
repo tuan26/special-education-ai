@@ -38,14 +38,14 @@ xanh trước khi mở lane.
 - [ ] T005 [P] Isolation test lớp `shared_catalog` trong `apps/api/tests/isolation/library-shared-catalog.test.ts`: tổ chức B không đọc/ghi hàng của A; mục chung chưa Published không đọc được qua `app_user`; tham chiếu chéo tổ chức bị trigger từ chối; registry phủ mọi bảng `library_*` (TC-06, SC-005)
 - [ ] T006 [P] Unit test vòng đời trong `apps/api/tests/unit/library/lifecycle.test.ts`: 6 trạng thái, chuyển hợp lệ/không hợp lệ, độc lập tác giả–kiểm định, cần kiểm định chuyên ngành (FR-030, FR-031, FR-018)
 - [ ] T007 [P] Unit test kiểm tra tự động trong `apps/api/tests/unit/library/validation.test.ts`: trường bắt buộc theo loại, động từ mơ hồ, nguồn + nhóm giấy phép, an toàn/điều kiện dừng, nội dung cấm (FR-012, FR-015, FR-016, FR-032, TC-11)
-- [ ] T008 [P] Unit test chỉ số và tiêu chí trong `apps/api/tests/unit/library/measurement.test.ts`: 11 loại, `%` chỉ hợp lệ với 3 loại, `min_opportunities`, `steps`, đúng một chỉ số chính, giá trị đặc biệt khác 0 (FR-020 → FR-024, TC-05)
+- [ ] T008 [P] Unit test chỉ số và tiêu chí trong `apps/api/tests/unit/library/measurement.test.ts`: 11 loại, `%` chỉ hợp lệ với 3 loại, `min_opportunities`, `steps`, đúng một chỉ số chính, giá trị đặc biệt khác 0; mục tiêu giao tiếp mặc định chấp nhận mọi phương thức (FR-013); tham số mặc định của mẫu mục tiêu (FR-011) (FR-020 → FR-024, TC-05)
 - [ ] T009 [P] Unit test chuẩn hóa tìm kiếm trong `apps/api/tests/unit/library/search-normalize.test.ts`: bỏ dấu, `đ→d`, chữ thường, gộp khoảng trắng (FR-050)
 - [ ] T010 [P] Integration test tầng dữ liệu trong `apps/api/tests/integration/library/db-guards.test.ts`: partial UNIQUE một Published mỗi mục, trigger bất biến từ Approved, `library_transition` từ chối tự duyệt (TC-02 tầng dữ liệu), chu trình DAG bị từ chối (TC-04)
 
 ### Triển khai
 
 - [ ] T011 Thêm lớp registry `shared_catalog` vào `apps/api/src/db/table-registry.ts` + kiểm tra RLS ENABLE/FORCE cho lớp này trong `apps/api/tests/security/registry-shared-catalog.test.ts` (contract #1, R3-01)
-- [ ] T012 Migration `apps/api/src/db/migrations/0040_library_core.ts` theo data-model.md §2 và §4: `library_skill_groups` (`code`, `status`), `library_items` (`kind`, `code` UNIQUE theo phạm vi, `share_scope`, `skill_group_id` bắt buộc khi `kind = skill`), `library_item_branches`, `library_item_versions` (`status`, `change_kind`, `evidence_level` CHECK D chỉ khi `organization_id IS NOT NULL`, `specialist_required`, `deprecated_reason`, `row_version`), bảng con §2.4 (`library_version_tags.tag_type`, `library_version_tags.polarity`, `library_skill_prerequisites.kind`), `library_sources.license_group`, `library_sources.source_type`, `library_reviews` (`review_type`, `decision`, `comment_vi` bắt buộc khi `request_changes`, append-only), danh mục §2.8, bảng tổ chức §2.9, `platform_library_roles.role` §2.10; RLS + chính sách data-model §1; trigger `library_same_scope_ref`, `library_versions_immutable`; seed `library_support_scale` (D-18 + 3 giá trị đặc biệt)
+- [ ] T012 Migration `apps/api/src/db/migrations/0040_library_core.ts` theo data-model.md §2 và §4: `library_skill_groups` (`code`, `status`), `library_items` (`kind`, `code` UNIQUE theo phạm vi, `share_scope`, `skill_group_id` bắt buộc khi `kind = skill`), `library_item_branches`, `library_item_versions` (`status`, `change_kind`, `evidence_level` CHECK D chỉ khi `organization_id IS NOT NULL`, `specialist_required`, `deprecated_reason`, `row_version`), bảng con §2.4 (`library_version_tags.tag_type`, `library_version_tags.polarity`, `library_skill_prerequisites.kind`), `library_sources.license_group`, `library_sources.source_type`, `library_reviews` (`review_type`, `decision`, `comment_vi` bắt buộc khi `request_changes`, append-only), danh mục §2.8 (`library_catalog_entries.catalog`, `library_terms.synonyms_norm`), bảng tổ chức §2.9 (`library_feedback.kind`, `library_import_batches.row_errors`), `platform_library_roles.role` §2.10; RLS + chính sách data-model §1; trigger `library_same_scope_ref`, `library_versions_immutable`; seed `library_support_scale` (D-18 + 3 giá trị đặc biệt)
 - [ ] T013 Migration `apps/api/src/db/migrations/0041_library_search.ts`: `library_item_versions.search_text` + index GIN `gin_trgm_ops`, index `(tag_type, tag_code)`, hàm tìm kiếm phân trang (R3-04)
 - [ ] T014 Migration `apps/api/src/db/migrations/0042_library_query.ts`: `library_version_events` (`event`, append-only), hàm `library_transition`, `library_check_cycle`, `library_query_goals`, `library_query_activities`, `library_query_version`, `library_query_events_since` (SECURITY DEFINER, guard `session_user`/`app_current_org()`), quyền EXECUTE (data-model §4)
 - [ ] T015 [P] Thêm action `library.read|author|review|publish|manage|import|export` và vai trò bổ sung "Biên soạn thư viện", "Kiểm định thư viện" vào ma trận quyền `apps/api/src/modules/authz/` + seed vai trò; vai trò nền tảng `platform_library_roles` (MFA, audit) trong `apps/api/src/modules/platform/` (contract #2, #3)
@@ -64,13 +64,15 @@ xanh trước khi mở lane.
 **Mục tiêu**: Draft → Review Requested → Approved → Published → Deprecated/Archived, độc lập, phiên bản bất biến.
 **Independent Test**: đưa mục mẫu qua đủ vòng đời trong tổ chức giả lập; người biên soạn không tự duyệt được (UI, API, DB).
 
-- [ ] T021 [P] [US3] Integration test `apps/api/tests/integration/library/authoring-review.test.ts`: tạo/sửa Draft (khóa lạc quan), validate, submit (`independence_ack`), review (`403 self_review_forbidden`), publish (`409 specialist_review_missing`), new-version → công bố → bản cũ `deprecated` lý do `superseded`, deprecate khẩn cấp, archive, audit đầy đủ (TC-02, TC-03, TC-10, TC-11)
+- [ ] T021 [P] [US3] Integration test `apps/api/tests/integration/library/authoring-review.test.ts`: tạo/sửa Draft (khóa lạc quan), validate, submit (`independence_ack`), review (`403 self_review_forbidden`), publish (`409 specialist_review_missing`), new-version → công bố → bản cũ `deprecated` lý do `superseded`, deprecate khẩn cấp, archive, so sánh hai phiên bản (`versions/compare`), mục Published có nguồn + nhóm giấy phép + mức bằng chứng + giới hạn + kiểm định viên ≠ người biên soạn (SC-006), audit đầy đủ (TC-02, TC-03, TC-10, TC-11)
 - [ ] T022 [US3] Service `apps/api/src/modules/library/application/authoring.ts` (tạo mục, sửa Draft, phiên bản mới với `library_item_versions.change_kind`, validate) và `review.ts` (hàng đợi, quyết định + checklist 8 điểm theo `library_reviews.checklist`, publish/deprecate/archive qua `library_transition`)
-- [ ] T023 [US3] Routes `apps/api/src/modules/library/http/authoring-routes.ts` theo contracts/api-v1.md §2 (🔐 cho publish)
-- [ ] T024 [US3] Sự kiện phiên bản: ghi `library_version_events` khi publish/deprecate; thông báo cho người biên soạn khi cần sửa (khung thông báo 001)
-- [ ] T025 [P] [US3] Web biên soạn `apps/web/app/(app)/thu-vien/bien-soan/` (form theo loại, kiểm tra tự động hiện lỗi theo trường, cam kết độc lập, cảnh báo không nhập dữ liệu trẻ FR-072)
-- [ ] T026 [P] [US3] Web kiểm định `apps/web/app/(app)/thu-vien/kiem-dinh/` (hàng đợi, checklist, yêu cầu sửa có lý do) và lịch sử phiên bản + so sánh `apps/web/app/(app)/thu-vien/[itemId]/lich-su/` (FR-035)
-- [ ] T027 [US3] Phản hồi thực địa (FR-036): service + route `POST /library/versions/{id}/feedback`, hiển thị cho người biên soạn
+- [ ] T023 [US3] Nguồn và giấy phép: service + route quản lý nguồn (data-model.md `library_sources.source_type`, `library_sources.license_group`, `library_sources.checked_on`) và liên kết `library_version_sources` trong `apps/api/src/modules/library/application/sources.ts`; chọn nguồn trong form biên soạn (FR-057, FR-058, SC-006)
+- [ ] T024 [US3] Routes `apps/api/src/modules/library/http/authoring-routes.ts` theo contracts/api-v1.md §2 (🔐 cho publish)
+- [ ] T025 [US3] Sự kiện phiên bản: ghi `library_version_events` khi publish/deprecate; thông báo cho người biên soạn khi cần sửa (khung thông báo 001)
+- [ ] T026 [P] [US3] Web biên soạn `apps/web/app/(app)/thu-vien/bien-soan/` (form theo loại, kiểm tra tự động hiện lỗi theo trường, cam kết độc lập, gắn thẻ phương pháp/thực hành/chương trình/công cụ FR-059, cảnh báo không nhập dữ liệu trẻ FR-072)
+- [ ] T027 [P] [US3] Web kiểm định `apps/web/app/(app)/thu-vien/kiem-dinh/` (hàng đợi, checklist, yêu cầu sửa có lý do) và lịch sử phiên bản + so sánh `apps/web/app/(app)/thu-vien/[itemId]/lich-su/` (FR-035)
+- [ ] T028 [US3] Thư viện hệ thống (D-42, contracts/api-v1.md §4): routes `/platform/library/…` trong `apps/api/src/modules/library/http/platform-routes.ts` (ghi hàng `organization_id IS NULL` qua `app_platform`, Ⓜ, luôn kiểm định độc lập), gán/thu hồi vai trò (data-model.md `platform_library_roles.role`) 🔐, web `apps/web/app/(platform)/thu-vien-he-thong/` (biên soạn, kiểm định, vai trò); integration test `apps/api/tests/integration/library/platform-library.test.ts`
+- [ ] T029 [US3] Phản hồi thực địa (FR-036): service + route `POST /library/versions/{id}/feedback`, hiển thị cho người biên soạn
 
 ---
 
@@ -78,9 +80,9 @@ xanh trước khi mở lane.
 
 **Independent Test**: tạo mục tiêu với mỗi loại chỉ số; tiêu chí không tương thích bị từ chối; giá trị đặc biệt không tính là 0.
 
-- [ ] T028 [P] [US4] Integration test `apps/api/tests/integration/library/measurement-api.test.ts`: 11 loại qua API, `422 validation_failed` khi "80%" cho `FREQUENCY`, đúng một chỉ số chính, nhãn thang theo tổ chức (TC-05)
-- [ ] T029 [US4] Gắn kiểm tra chỉ số vào validate/submit (T022) và cấu hình nhãn thang `library_support_scale_labels` qua `GET/PUT /library/settings` trong `apps/api/src/modules/library/application/settings.ts`
-- [ ] T030 [P] [US4] Thành phần web chọn loại chỉ số + tiêu chí động `apps/web/components/library/measurement-editor.tsx` và hiển thị ở trang mục tiêu
+- [ ] T030 [P] [US4] Integration test `apps/api/tests/integration/library/measurement-api.test.ts`: 11 loại qua API, `422 validation_failed` khi "80%" cho `FREQUENCY`, đúng một chỉ số chính, nhãn thang theo tổ chức (TC-05)
+- [ ] T031 [US4] Gắn kiểm tra chỉ số vào validate/submit (T022) và cấu hình nhãn thang `library_support_scale_labels` qua `GET/PUT /library/settings` trong `apps/api/src/modules/library/application/settings.ts`
+- [ ] T032 [P] [US4] Thành phần web chọn loại chỉ số + tiêu chí động `apps/web/components/library/measurement-editor.tsx` và hiển thị ở trang mục tiêu
 
 ---
 
@@ -88,9 +90,9 @@ xanh trước khi mở lane.
 
 **Independent Test**: ngừng dùng một kỹ năng → không xóa, không cấp lại mã, mục tiêu liên quan nhận cảnh báo.
 
-- [ ] T031 [P] [US7] Integration test `apps/api/tests/integration/library/taxonomy.test.ts`: `library_skill_groups.status = retired` giữ mã, không tái cấp; cảnh báo mục tiêu liên quan; danh mục có phiên bản; từ đồng nghĩa (FR-001 → FR-008, FR-071)
-- [ ] T032 [US7] Service + routes danh mục `apps/api/src/modules/library/application/catalogs.ts` (`GET /library/catalogs`; quản lý danh mục chung dưới `/platform/library/catalogs|terms`), đọc 9 lĩnh vực / nhóm sở thích / nhóm nhu cầu hỗ trợ qua `students/index.ts`
-- [ ] T033 [P] [US7] Web quản lý danh mục `apps/web/app/(platform)/thu-vien-he-thong/danh-muc/` và cây kỹ năng (đồ thị kỹ năng nền REQUIRED/SUPPORTIVE)
+- [ ] T033 [P] [US7] Integration test `apps/api/tests/integration/library/taxonomy.test.ts`: `library_skill_groups.status = retired` giữ mã, không tái cấp; cảnh báo mục tiêu liên quan; danh mục có phiên bản; từ đồng nghĩa (FR-001 → FR-008, FR-071)
+- [ ] T034 [US7] Service + routes danh mục `apps/api/src/modules/library/application/catalogs.ts` (`GET /library/catalogs`; quản lý danh mục chung dưới `/platform/library/catalogs|terms`), đọc 9 lĩnh vực / nhóm sở thích / nhóm nhu cầu hỗ trợ qua `students/index.ts`
+- [ ] T035 [P] [US7] Web quản lý danh mục `apps/web/app/(platform)/thu-vien-he-thong/danh-muc/` và cây kỹ năng (đồ thị kỹ năng nền REQUIRED/SUPPORTIVE)
 
 ---
 
@@ -98,11 +100,11 @@ xanh trước khi mở lane.
 
 **Independent Test**: với nội dung mẫu đã công bố, giáo viên tìm không dấu, lọc, mở hoạt động; an toàn hiện trước các bước; 360 px.
 
-- [ ] T034 [P] [US1] Integration test `apps/api/tests/integration/library/search.test.ts`: tìm không dấu/lỗi gõ, đồng nghĩa, lọc theo thẻ, giáo viên không thấy Draft/Review Requested/Approved/Deprecated/Archived, xếp hạng mã > tên > mô tả, mục chung bị tổ chức ẩn không hiện (TC-01, FR-044)
-- [ ] T035 [P] [US1] Kiểm tra hiệu năng `apps/api/tests/integration/library/search-perf.test.ts`: 2.000 mục giả lập, trung vị ≤ 1 giây phía server (SC-003)
-- [ ] T036 [US1] Service + route `POST /library/search`, `GET /library/items/{id}` (`apps/api/src/modules/library/application/search.ts`, `http/read-routes.ts`) theo contracts/api-v1.md §1
-- [ ] T037 [P] [US1] Web tìm kiếm + bộ lọc `apps/web/app/(app)/thu-vien/page.tsx` (tìm tiếng Việt, bộ lọc gọn trên điện thoại, nhãn nguồn + trạng thái kiểm định)
-- [ ] T038 [P] [US1] Web trang hoạt động `apps/web/app/(app)/thu-vien/hoat-dong/[itemId]/page.tsx`: an toàn trước các bước, bước đánh số, hỗ trợ theo mức, điều kiện dừng, cách ghi kết quả (FR-053)
+- [ ] T036 [P] [US1] Integration test `apps/api/tests/integration/library/search.test.ts`: tìm không dấu/lỗi gõ, đồng nghĩa, lọc theo thẻ, giáo viên không thấy Draft/Review Requested/Approved/Deprecated/Archived, xếp hạng mã > tên > mô tả, mục chung bị tổ chức ẩn không hiện; người biên soạn/kiểm định lọc thêm theo trạng thái (FR-052) (TC-01, FR-044)
+- [ ] T037 [P] [US1] Kiểm tra hiệu năng `apps/api/tests/integration/library/search-perf.test.ts`: 2.000 mục giả lập, trung vị ≤ 1 giây phía server (SC-003)
+- [ ] T038 [US1] Service + route `POST /library/search`, `GET /library/items/{id}` (`apps/api/src/modules/library/application/search.ts`, `http/read-routes.ts`) theo contracts/api-v1.md §1
+- [ ] T039 [P] [US1] Web tìm kiếm + bộ lọc `apps/web/app/(app)/thu-vien/page.tsx` (tìm tiếng Việt, bộ lọc gọn trên điện thoại, nhãn nguồn + trạng thái kiểm định)
+- [ ] T040 [P] [US1] Web trang hoạt động `apps/web/app/(app)/thu-vien/hoat-dong/[itemId]/page.tsx`: an toàn trước các bước, bước đánh số, hỗ trợ theo mức, điều kiện dừng, cách ghi kết quả (FR-053)
 
 ---
 
@@ -110,8 +112,8 @@ xanh trước khi mở lane.
 
 **Independent Test**: đi từ kỹ năng → kỹ năng nền/kế tiếp → mục tiêu → hoạt động liên quan; thấy nguồn, mức bằng chứng, giới hạn.
 
-- [ ] T039 [P] [US2] Integration test `apps/api/tests/integration/library/goal-detail.test.ts`: chi tiết mục tiêu có `prerequisites`/`nextSkills`/`relatedActivities`/`sources`, cảnh báo kỹ năng nền không chặn (FR-005, FR-010, FR-054)
-- [ ] T040 [P] [US2] Web trang mục tiêu `apps/web/app/(app)/thu-vien/muc-tieu/[itemId]/page.tsx` và trang kỹ năng `apps/web/app/(app)/thu-vien/ky-nang/[itemId]/page.tsx` (nguồn, `library_item_versions.evidence_level`, giới hạn, liên kết)
+- [ ] T041 [P] [US2] Integration test `apps/api/tests/integration/library/goal-detail.test.ts`: chi tiết mục tiêu có `prerequisites`/`nextSkills`/`relatedActivities`/`sources`, cảnh báo kỹ năng nền không chặn (FR-005, FR-010, FR-054)
+- [ ] T042 [P] [US2] Web trang mục tiêu `apps/web/app/(app)/thu-vien/muc-tieu/[itemId]/page.tsx` và trang kỹ năng `apps/web/app/(app)/thu-vien/ky-nang/[itemId]/page.tsx` (nguồn, `library_item_versions.evidence_level`, giới hạn, liên kết)
 
 ---
 
@@ -119,12 +121,12 @@ xanh trước khi mở lane.
 
 **Independent Test**: tổ chức A tạo mục riêng; tổ chức B không tìm thấy, không truy cập bằng id (API, contract, DB).
 
-- [ ] T041 [P] [US5] Integration test `apps/api/tests/integration/library/private-library.test.ts`: sao chép mục chung thành Draft `ORG-…` + `library_items.derived_from_version_id`; phạm vi `library_items.share_scope` (`org|branches`); ẩn mục chung; 404 chéo tổ chức (TC-06, FR-040 → FR-044)
-- [ ] T042 [P] [US5] Integration test `apps/api/tests/integration/library/documents-import-export.test.ts`: tài liệu chưa quét `409 file_not_clean` (TC-08); nhập dòng hợp lệ → Draft, dòng lỗi có lý do, 0 dòng Published; xuất chống chèn công thức + kiểm quyền 4 bước (TC-09)
-- [ ] T043 [US5] Service sao chép/ẩn/phạm vi chia sẻ `apps/api/src/modules/library/application/private-library.ts` + routes `copy-to-draft`, `hide/unhide`
-- [ ] T044 [US5] Tài liệu nội bộ `apps/api/src/modules/library/application/documents.ts` (tải lên → quét → liên kết ≤ 5 phút khi `clean`)
-- [ ] T045 [US5] Nhập `apps/api/src/modules/library/infra/importer.ts` (dùng `spreadsheetReader` qua `imports/index.ts`, bảng `library_import_batches`) và xuất `infra/exporter.ts` (khung xuất 001, contract #5)
-- [ ] T046 [P] [US5] Web thư viện riêng: nút "Sao chép thành bản nháp", "Tạo mục riêng", nhập/xuất, tài liệu (`apps/web/app/(app)/thu-vien/rieng/`)
+- [ ] T043 [P] [US5] Integration test `apps/api/tests/integration/library/private-library.test.ts`: sao chép mục chung thành Draft `ORG-…` + `library_items.derived_from_version_id`; phạm vi `library_items.share_scope` (`org|branches`); ẩn mục chung; 404 chéo tổ chức (TC-06, FR-040 → FR-044)
+- [ ] T044 [P] [US5] Integration test `apps/api/tests/integration/library/documents-import-export.test.ts`: tài liệu chưa quét `409 file_not_clean` (TC-08); nhập dòng hợp lệ → Draft, dòng lỗi có lý do, 0 dòng Published; xuất chống chèn công thức + kiểm quyền 4 bước (TC-09)
+- [ ] T045 [US5] Service sao chép/ẩn/phạm vi chia sẻ `apps/api/src/modules/library/application/private-library.ts` + routes `copy-to-draft`, `hide/unhide`
+- [ ] T046 [US5] Tài liệu nội bộ `apps/api/src/modules/library/application/documents.ts` (tải lên → quét → liên kết ≤ 5 phút khi `clean`)
+- [ ] T047 [US5] Nhập `apps/api/src/modules/library/infra/importer.ts` (dùng `spreadsheetReader` qua `imports/index.ts`, bảng `library_import_batches`) và xuất `infra/exporter.ts` (khung xuất 001, contract #5)
+- [ ] T048 [P] [US5] Web thư viện riêng: nút "Sao chép thành bản nháp", "Tạo mục riêng", nhập/xuất, tài liệu (`apps/web/app/(app)/thu-vien/rieng/`)
 
 ---
 
@@ -132,24 +134,24 @@ xanh trước khi mở lane.
 
 **Independent Test**: gọi contract với bộ lọc giả lập; 100% Published, cùng tenant hoặc chung, A–C khi `purpose = "ai"`.
 
-- [ ] T047 [P] [US6] Contract test `apps/api/tests/integration/library/library-query.contract.test.ts` theo contracts/library-query.md §Quy tắc 1–7: Published-only, loại D khi AI, tenant, ẩn mục chung, loại `unsuitable`, rỗng có `reason`, `getVersion` bất biến, không có tham số định danh trẻ/chẩn đoán (TC-07, SC-004)
-- [ ] T048 [P] [US6] Test IEP giả lập `apps/api/tests/integration/library/iep-stability.test.ts`: tham chiếu `(mã, phiên bản)` không đổi khi công bố bản mới; `listVersionEventsSince` trả sự kiện (TC-03, SC-008)
-- [ ] T049 [US6] Triển khai `LibraryQuery` trong `apps/api/src/modules/library/application/library-query.ts`, xuất qua `apps/api/src/modules/library/index.ts`
+- [ ] T049 [P] [US6] Contract test `apps/api/tests/integration/library/library-query.contract.test.ts` theo contracts/library-query.md §Quy tắc 1–7: Published-only, loại D khi AI, tenant, ẩn mục chung, loại `unsuitable`, rỗng có `reason`, `getVersion` bất biến, không có tham số định danh trẻ/chẩn đoán (TC-07, SC-004)
+- [ ] T050 [P] [US6] Test IEP giả lập `apps/api/tests/integration/library/iep-stability.test.ts`: tham chiếu `(mã, phiên bản)` không đổi khi công bố bản mới; `listVersionEventsSince` trả sự kiện (TC-03, SC-008)
+- [ ] T051 [US6] Triển khai `LibraryQuery` trong `apps/api/src/modules/library/application/library-query.ts`, xuất qua `apps/api/src/modules/library/index.ts`
 
 ---
 
 ## Phase 10: Nội dung mẫu, kiểm định chuyên môn thật, ghép
 
-- [ ] T050 Seed `apps/api/src/db/seed/library-sample.ts` + script `db:seed:library-sample`: 15 mục từ `docs/research/003-sample-content-draft.md`, trạng thái Draft, cờ `library_items.is_sample`, nhãn "Mẫu — chưa kiểm định", chặn production (FR-070)
-- [ ] T051 [P] Security test `apps/api/tests/security/library-leak-scan.test.ts`: mở rộng `leak-scan.test.ts` của 002 sang bảng 003; không cột chẩn đoán/độ tuổi chuẩn (FR-006, FR-072)
-- [ ] T052 E2E `apps/web/tests/e2e/full-003-library-flow.spec.ts` + `playwright.full-003.config.ts`: Q1–Q11 quickstart.md qua giao diện thật (TC-12)
-- [ ] T053 [P] Axe + 360 px `apps/web/tests/e2e/a11y-library.spec.ts` cho tìm kiếm, hoạt động, mục tiêu, biên soạn, kiểm định, lịch sử (TC-13, FR-056)
-- [ ] T054 Ảnh giao diện 360/1280 px `docs/screenshots/003/` + gallery (DoD 5)
-- [ ] T055 Ghép: isolation đầy đủ + regression 001/002/003 + E2E; CI xanh trên commit cuối; cập nhật `implementation-status.md` và `acceptance-report.md`
-- [ ] T056 [HUMAN] Hai chuyên gia thật (biên soạn ≠ kiểm định) đưa 15 mục mẫu Draft → Published trên dữ liệu giả lập, ghi thời gian kiểm định trung bình mỗi mục (SC-007, D-09) — không chặn phát triển
-- [ ] T057 [HUMAN] Buổi thử với giáo viên 7 chi nhánh: tìm hoạt động ≤ 60 giây trên điện thoại, nêu đúng bước/hỗ trợ/cách ghi (SC-001, SC-002)
-- [ ] T058 [HUMAN] Kiểm định viên chuyên ngành (OT/SLP/hành vi) duyệt các mục mẫu có cờ chuyên ngành (D-44, D-45, FR-018)
-- [ ] T059 [HUMAN] Rà soát bản quyền/giấy phép nguồn trước khi thương mại hóa (Q9, Q13 — mở host tra cứu) (FR-057 → FR-060)
+- [ ] T052 Seed `apps/api/src/db/seed/library-sample.ts` + script `db:seed:library-sample`: 15 mục từ `docs/research/003-sample-content-draft.md`, trạng thái Draft, cờ `library_items.is_sample`, nhãn "Mẫu — chưa kiểm định", chặn production (FR-070)
+- [ ] T053 [P] Security test `apps/api/tests/security/library-leak-scan.test.ts`: mở rộng `leak-scan.test.ts` của 002 sang bảng 003; không cột chẩn đoán/độ tuổi chuẩn (FR-006, FR-072)
+- [ ] T054 E2E `apps/web/tests/e2e/full-003-library-flow.spec.ts` + `playwright.full-003.config.ts`: Q1–Q11 quickstart.md qua giao diện thật (TC-12)
+- [ ] T055 [P] Axe + 360 px `apps/web/tests/e2e/a11y-library.spec.ts` cho tìm kiếm, hoạt động, mục tiêu, biên soạn, kiểm định, lịch sử (TC-13, FR-056)
+- [ ] T056 Ảnh giao diện 360/1280 px `docs/screenshots/003/` + gallery (DoD 5)
+- [ ] T057 Ghép: isolation đầy đủ + regression 001/002/003 + E2E; CI xanh trên commit cuối; cập nhật `implementation-status.md` và `acceptance-report.md`
+- [ ] T058 [HUMAN] Hai chuyên gia thật (biên soạn ≠ kiểm định) đưa 15 mục mẫu Draft → Published trên dữ liệu giả lập, ghi thời gian kiểm định trung bình mỗi mục (SC-007, D-09) — không chặn phát triển
+- [ ] T059 [HUMAN] Buổi thử với giáo viên 7 chi nhánh: tìm hoạt động ≤ 60 giây trên điện thoại, nêu đúng bước/hỗ trợ/cách ghi (SC-001, SC-002)
+- [ ] T060 [HUMAN] Kiểm định viên chuyên ngành (OT/SLP/hành vi) duyệt các mục mẫu có cờ chuyên ngành (D-44, D-45, FR-018)
+- [ ] T061 [HUMAN] Rà soát bản quyền/giấy phép nguồn trước khi thương mại hóa (Q9, Q13 — mở host tra cứu) (FR-057 → FR-060)
 
 ---
 
@@ -164,8 +166,8 @@ xanh trước khi mở lane.
 ## Parallel Examples
 
 - Phase 2: T005–T010 cùng lúc; sau migration: T015, T016, T017, T018 cùng lúc.
-- Lane A ∥ Lane B: T021 + T034 + T035 cùng lúc; T025/T026 ∥ T037/T038.
-- Lane C: T041 ∥ T042 ∥ T047 ∥ T048.
+- Lane A ∥ Lane B: T021 + T036 + T037 cùng lúc; T026/T027 ∥ T039/T040.
+- Lane C: T043 ∥ T044 ∥ T049 ∥ T050.
 
 ## Implementation Strategy
 
