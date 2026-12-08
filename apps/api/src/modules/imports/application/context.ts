@@ -32,6 +32,8 @@ export async function inImportTx<T>(
 
 export const RealDataLockedError = () =>
   new AppError(409, "real_data_locked", "Trung tâm chưa được bật dữ liệu thật; chỉ dùng dữ liệu giả lập");
+export const UndoExpiredError = () =>
+  new AppError(409, "undo_expired", "Đã quá 48 giờ kể từ khi nhập; không thể hoàn tác cả lô");
 export const InvalidStateError = (title = "Lô nhập không ở trạng thái cho phép thao tác này") =>
   new AppError(409, "invalid_transition", title);
 
@@ -40,6 +42,10 @@ function mapDbError(err: unknown): unknown {
   const code = (err as { code?: string }).code;
   if (code === "P0021") return RealDataLockedError();
   if (code === "42501") return NotFoundError();
+  // Import undo (migration 0036, FR-063b): the database decides with its own clock.
+  if (code === "P0044") return UndoExpiredError();
+  if (code === "P0045") return InvalidStateError();
+  if (code === "P0043") return new AppError(409, "conflict", "Yêu cầu hoàn tác lô này đã được gửi");
   if (code === "40001" || code === "40P01")
     return new AppError(409, "conflict", "Có thay đổi đồng thời, vui lòng thử lại");
   return err;

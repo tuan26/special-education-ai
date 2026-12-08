@@ -114,8 +114,14 @@ async function enqueueDailyPurge(deps: Deps, ctx: TenantContext) {
 // ---------------------------------------------------------------------------------------------------------------
 // Views
 
-export async function batchView(trx: Transaction<DB>, ctx: TenantContext, id: string, now: Date) {
-  const b = await trx.selectFrom("import_batches").selectAll().where("id", "=", id).executeTakeFirst();
+export async function batchView(trx: Transaction<DB>, ctx: TenantContext, id: string) {
+  // canUndo uses the database clock, like imports_undo_request (FR-086a: one time source per flow).
+  const b = await trx
+    .selectFrom("import_batches")
+    .selectAll()
+    .select(sql<boolean>`coalesce(undo_deadline >= now(), false)`.as("undo_open"))
+    .where("id", "=", id)
+    .executeTakeFirst();
   if (!b) throw NotFoundError();
   const previous = await trx
     .selectFrom("import_batches")
@@ -163,8 +169,9 @@ export async function batchView(trx: Transaction<DB>, ctx: TenantContext, id: st
     canUndo:
       mayUndo &&
       (b.status === "completed" || b.status === "partially_completed") &&
-      undoDeadline !== null &&
-      now <= undoDeadline,
+      b.undone_at === null &&
+      b.undo_requested_at === null &&
+      b.undo_open,
     createdByMe: b.created_by === ctx.userId,
     version: b.version,
   };
@@ -341,14 +348,14 @@ export async function listBatches(deps: Deps, ctx: TenantContext) {
       .limit(50)
       .execute();
     const items = [];
-    for (const { id } of ids) items.push(await batchView(trx, ctx, id, deps.clock.now()));
+    for (const { id } of ids) items.push(await batchView(trx, ctx, id));
     return { items };
   });
 }
 
 export async function getBatch(deps: Deps, ctx: TenantContext, id: string) {
   assertCan(ctx, "import.run");
-  return inImportTx(deps.db, ctx, (trx) => batchView(trx, ctx, id, deps.clock.now()));
+  return inImportTx(deps.db, ctx, (trx) => batchView(trx, ctx, id));
 }
 
 /** The batch's source file is gone (purged after 7 days, cancelled, or never stored): a controlled 409, never 500. */
@@ -429,7 +436,7 @@ export async function selectSheet(
       })
       .where("id", "=", id)
       .execute();
-    return batchView(trx, ctx, id, deps.clock.now());
+    return batchView(trx, ctx, id);
   });
 }
 
@@ -875,18 +882,21 @@ export async function cancelBatch(deps: Deps, ctx: TenantContext, id: string, me
   return getBatch(deps, ctx, id);
 }
 
+/**
+ * Undo request (FR-063, FR-063b). The 48-hour window, the batch state, the role rule and "one request per batch" are
+ * decided by `imports_undo_request` in the database with the DATABASE clock (migration 0036), whoever calls this
+ * service; the undo job checks again when it starts and before it commits (pipeline.runUndo).
+ */
 export async function undoBatch(deps: Deps, ctx: TenantContext, id: string, meta: Meta) {
   await inImportTx(deps.db, ctx, async (trx) => {
     const b = await trx
       .selectFrom("import_batches")
-      .select(["status", "created_by", "undo_deadline"])
+      .select(["status", "created_by"])
       .where("id", "=", id)
       .executeTakeFirst();
     if (!b) throw NotFoundError();
     assertCan(ctx, "import.undo", { ownerUserId: b.created_by });
-    if (b.status !== "completed" && b.status !== "partially_completed") throw InvalidStateError();
-    if (!b.undo_deadline || deps.clock.now() > new Date(b.undo_deadline))
-      throw new AppError(409, "undo_expired", "Đã quá 48 giờ kể từ khi nhập; không thể hoàn tác cả lô");
+    await sql`select imports_undo_request(${id}::uuid)`.execute(trx);
     await recordAudit(trx, audit(ctx, meta, "import.undone", id, { status: "requested" }));
   });
   await enqueue(deps, ctx, UNDO_JOB, { batchId: id }, `${UNDO_JOB}:${id}`);
@@ -899,7 +909,7 @@ export async function undoBatch(deps: Deps, ctx: TenantContext, id: string, meta
 export async function batchResult(deps: Deps, ctx: TenantContext, id: string) {
   assertCan(ctx, "import.run");
   return inImportTx(deps.db, ctx, async (trx) => {
-    const view = await batchView(trx, ctx, id, deps.clock.now());
+    const view = await batchView(trx, ctx, id);
     const b = await requireBatch(trx, id);
     const mapping = b.mapping as BatchMapping | null;
     const rows = await trx

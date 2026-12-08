@@ -1,4 +1,5 @@
 import { ImportBatch, ImportResult } from "@sea/contracts";
+import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signIn } from "../../support/auth.ts";
 import { dbAs } from "../../support/db.ts";
@@ -366,6 +367,12 @@ describe("undo (FR-063)", () => {
     expect(stale.statusCode).toBe(403);
     expect(stale.json().code).toBe("reauth_required");
     w.env.clock.advance(48 * 3600_000);
+    // FR-063b / FR-086a (T199): the window is decided by the DATABASE clock, so 48 h pass in database time.
+    await admin
+      .updateTable("import_batches")
+      .set({ completed_at: sql<Date>`now() - interval '48 hours 1 minute'` })
+      .where("id", "=", batchId)
+      .execute();
     const fresh = await signIn(admin, new Browser(w.env.app), w.env.clock, w.org.ownerUserId);
     expect((await batch(fresh, batchId)).canUndo).toBe(false);
     const late = await fresh.post(`/api/v1/imports/${batchId}/undo`, {});
