@@ -20,6 +20,7 @@ const MANAGE = [
   "import.run",
   "transfer.request",
   "transfer.decide",
+  "student.merge",
 ];
 
 export const DEMO_ROLES = {

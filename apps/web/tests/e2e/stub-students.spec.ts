@@ -18,7 +18,7 @@ test.describe("manager list (FR-009a)", () => {
     await page.goto("/hoc-sinh");
     await expect(page.getByRole("heading", { level: 1, name: "Học sinh" })).toBeVisible();
     await expect(page.getByText("Bản thử giao diện với dữ liệu giả lập.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "14 trẻ" })).toBeVisible();
     await expect(page.getByTitle("Dữ liệu giả lập, không phải trẻ thật").first()).toBeVisible();
     await expect(page.getByText(/Hồ sơ đủ \d\/8 nhóm/).first()).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -44,7 +44,7 @@ test.describe("manager list (FR-009a)", () => {
     await page.getByLabel("Trạng thái").selectOption({ label: "Tạm nghỉ" });
     await expect(page.getByText("Không có trẻ nào khớp")).toBeVisible();
     await page.getByRole("button", { name: "Bỏ lọc" }).click();
-    await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "14 trẻ" })).toBeVisible();
   });
 });
 
@@ -246,5 +246,5 @@ test("interactive demo: pick a synthetic role without the API", async ({ page })
   await expect(page.getByText("Đang dùng thử với vai trò: Giáo viên (Cô Mai Anh)")).toBeVisible();
   await expectNoA11yViolations(page);
   await page.getByRole("button", { name: "Chủ trung tâm — thấy mọi chi nhánh" }).click();
-  await expect(page.getByRole("heading", { name: "13 trẻ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "14 trẻ" })).toBeVisible();
 });

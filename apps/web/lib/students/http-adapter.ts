@@ -12,6 +12,8 @@ import {
   BranchTransfer as BranchTransferSchema,
   BranchTransferList as BranchTransferListSchema,
   TransferTargetBranchList,
+  MergePreviewResponse,
+  MergeStudentResponse,
 } from "@sea/contracts";
 import { z } from "zod";
 import { api } from "@/lib/api/instance";
@@ -206,4 +208,11 @@ export const httpStudentData: StudentDataSource = {
     await api.post(`/imports/${bid}/mapping`, { body: { mapping } });
     return api.get(`/imports/${bid}/rows`, { schema: body<ImportPreview>() });
   },
+  mergePreview: (sourceId, keptId) =>
+    api.post(`/students/${sourceId}/merge-preview`, {
+      body: { mergeIntoId: keptId },
+      schema: MergePreviewResponse,
+    }),
+  merge: (sourceId, input) =>
+    api.post(`/students/${sourceId}/merge`, { body: input, schema: MergeStudentResponse }),
 };

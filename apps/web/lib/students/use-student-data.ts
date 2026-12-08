@@ -37,6 +37,8 @@ function lazyMock(viewer: MockViewer): StudentDataSource {
     uploadImport: call("uploadImport"),
     getMappingSuggestion: call("getMappingSuggestion"),
     confirmMapping: call("confirmMapping"),
+    mergePreview: call("mergePreview"),
+    merge: call("merge"),
   } as unknown as StudentDataSource;
 }
 
