@@ -23,9 +23,9 @@ import type {
 const id = (n: number) => `00000000-0000-7002-8000-${String(n).padStart(12, "0")}`;
 
 export const MOCK_BRANCHES: BranchOption[] = [
-  { id: id(901), name: "Chi nhánh Hoa Sen (GIẢ LẬP)", status: "active" },
-  { id: id(902), name: "Chi nhánh Bình Minh (GIẢ LẬP)", status: "active" },
-  { id: id(903), name: "Chi nhánh Sao Mai (GIẢ LẬP)", status: "inactive" },
+  { id: id(901), code: "CN001", name: "Chi nhánh Hoa Sen (GIẢ LẬP)", status: "active" },
+  { id: id(902), code: "CN002", name: "Chi nhánh Bình Minh (GIẢ LẬP)", status: "active" },
+  { id: id(903), code: "CN003", name: "Chi nhánh Sao Mai (GIẢ LẬP)", status: "inactive" },
 ];
 const [B1, B2, B3] = [MOCK_BRANCHES[0]!, MOCK_BRANCHES[1]!, MOCK_BRANCHES[2]!];
 

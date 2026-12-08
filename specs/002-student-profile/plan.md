@@ -488,6 +488,31 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
 - **Thời gian (FR-086a):** điều kiện ghi/kiểm tại DB dùng `now()` của DB; app chỉ dùng đồng hồ cho hiển thị và cho điều kiện không ghi xuống DB. Bảng luồng → nguồn thời gian do Lane K điền dưới đây.
 - **Nháp offline (FR-073):** khóa lưu theo user id; giới hạn: không xóa từ xa khi thiết bị mất mạng — giảm thiểu bằng hạn 7 ngày, xóa khi đăng nhập tài khoản khác, không lưu S3/tệp, kiểm lại quyền khi đồng bộ.
 - **CI (D-37):** job riêng `e2e-full-002`, chỉ `pull_request`; repo công khai → runner chuẩn miễn phí.
+- **Ghi chú triển khai Lane J (T191):** cột `code` lưu kiểu `text` + UNIQUE `(organization_id, lower(code))` + CHECK
+  thay cho kiểu `citext` — cùng bảo đảm "duy nhất không phân biệt hoa thường" mà không cần cài extension (chưa có
+  extension nào; hàm tổng hợp của `citext` làm hỏng phép so sánh catalog của test nâng cấp migration). Mã tự sinh bằng
+  trigger `BEFORE INSERT` (`CN` + số lớn nhất hiện có + 1, tối thiểu 3 chữ số, khóa tư vấn theo tổ chức) nên mọi đường
+  tạo chi nhánh (API, seed, fixture) đều có mã. Audit dùng khóa `branchCode` vì danh sách cho phép của audit luôn bỏ
+  khóa chứa "code" (mã kích hoạt/khôi phục); chỉ riêng `branchCode` được giữ.
+- **Ghi chú triển khai Lane J (T193):** `scope_stamp` lưu `{ v, requestedBy, role, scope: "org" | [branchId…],
+  branchId?, exportKey, subjects? }`; `subjects` = các trẻ có trong tệp kèm mức dữ liệu đã dùng cho từng trẻ (mức mã hóa
+  căn cứ đồng ý: S2/S2F ← M1), do job ghi một lần. Trigger `data_exports_stamp_write_once` bảo đảm phần yêu cầu không đổi
+  và `subjects` chỉ ghi một lần. `assertExportStillAllowed` (platform/export/scope.ts) chạy ở yêu cầu, job, cấp link
+  (`GET /exports/{id}/download?mode=link`, bổ sung) và khi đọc tệp thật (`/files/blob`). Lý do audit
+  `export.scope_changed`: `<bước>:<role_switched|role_lost|branch_out_of_scope|scope_narrowed|subjects|no_stamp|…>`.
+  Từ chối bên trong transaction được ghi audit tách rời (transaction bị hoàn tác). Bản xuất danh sách chỉ dùng S0–S1
+  nên rút đồng ý M1 không chặn; hồ sơ/ẩn danh/gói một trẻ dùng S2 nên bị chặn. Người dùng mất hết vai trò bị chặn sớm
+  hơn ở bước dựng ngữ cảnh tenant (403, quy tắc 001). Job gói của người đã mất vai trò bị bộ chạy job từ chối
+  (`requireActiveRole`) nên đứng ở `queued` cho tới khi hết hạn — hành vi có sẵn, không bao giờ tạo tệp.
+- **Ghi chú triển khai Lane J (T194):** migration 0034 thay thân `app_student_levels_compute` (cùng chữ ký): trẻ
+  `withdrawn` → `admin_staff` không còn mức nào; Chủ TT và QL chi nhánh hiện tại của hồ sơ (= chi nhánh của đoạn theo
+  học cuối, vì không chuyển chi nhánh được trẻ đã nghỉ) giữ mức, vẫn bị gỡ theo rút đồng ý từng mục đích (FR-018c; Chủ
+  TT giữ như quy tắc hiện có). GV/CG (kể cả từng phụ trách) và phụ huynh vốn đã bị từ chối ở 0019; phụ huynh bị từ chối
+  cả khi liên kết được xác minh lại (chặt hơn FR-007a, vì FR-007/FR-026 thu hồi liên kết khi nghỉ). Hàm TS
+  `computeStudentLevels` đổi cùng commit (parity T010). Audit: mỗi lần xem hồ sơ trẻ đã nghỉ đều ghi `student.viewed` /
+  `student.section.viewed` kèm `enrollmentStatus: "withdrawn"` (không gộp 15 phút); export đã có audit riêng. Hành
+  chính chuyển trẻ sang "Đã nghỉ" vẫn được: ghi trạng thái là lệnh cuối của transaction và phản hồi chỉ gồm trạng thái
+  mới (`accessEnded: true`).
 
 ## Rủi ro và cách giảm thiểu
 

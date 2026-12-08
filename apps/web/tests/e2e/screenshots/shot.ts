@@ -14,12 +14,13 @@ export async function shot(
   info: TestInfo,
   group: string,
   name: string,
-  opts: { full?: boolean; dialog?: boolean } = {},
+  opts: { full?: boolean; dialog?: boolean; modal?: boolean } = {},
 ) {
   const dir = join(ROOT, "docs/screenshots/002", group);
   mkdirSync(dir, { recursive: true });
   // An open modal hides the page (aria-hidden), so wait for the dialog instead of the page heading.
   if (opts.dialog) await page.getByRole("alertdialog").waitFor();
+  else if (opts.modal) await page.getByRole("dialog").first().waitFor();
   else await page.getByRole("heading", { level: 1 }).first().waitFor();
   await page.waitForTimeout(400);
   const project = info.project.name;

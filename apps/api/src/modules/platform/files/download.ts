@@ -4,6 +4,7 @@ import type { ServiceDeps } from "../../../shared/deps.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
 import { can, type TenantContext } from "../../authz/index.ts";
 import { getFilePurpose, isReadable, registerFilePurpose } from "./purposes.ts";
+import { ExportScopeChangedError } from "../export/scope.ts";
 import { FileNotReadyError } from "./store.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, verifyDownload } from "./storage.ts";
 
@@ -28,21 +29,27 @@ export async function checkFileAccess(
   ctx: TenantContext,
   id: string,
 ) {
-  return withDbContext(
-    deps.db,
-    { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
-    async (trx) => {
-      const file = await trx
-        .selectFrom("file_objects")
-        .selectAll()
-        .where("id", "=", id)
-        .where("deleted_at", "is", null)
-        .executeTakeFirst();
-      if (!file) return null;
-      const rule = getFilePurpose(file.purpose);
-      return rule && (await rule.canRead(trx, ctx, file, { now: deps.clock.now() })) ? file : null;
-    },
-  );
+  try {
+    return await withDbContext(
+      deps.db,
+      { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+      async (trx) => {
+        const file = await trx
+          .selectFrom("file_objects")
+          .selectAll()
+          .where("id", "=", id)
+          .where("deleted_at", "is", null)
+          .executeTakeFirst();
+        if (!file) return null;
+        const rule = getFilePurpose(file.purpose);
+        return rule && (await rule.canRead(trx, ctx, file, { now: deps.clock.now() })) ? file : null;
+      },
+    );
+  } catch (err) {
+    // FR-065a stage "download" of an export: refused with 409, audited outside the rolled-back transaction.
+    if (err instanceof ExportScopeChangedError) await recordAuditDetached(deps.db, err.auditEvent);
+    throw err;
+  }
 }
 
 const EXT_BY_TYPE: [RegExp, string][] = [

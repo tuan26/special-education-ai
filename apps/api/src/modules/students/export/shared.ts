@@ -2,6 +2,7 @@ import { type Transaction, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
 import { recordAudit } from "../../audit/index.ts";
 import type { TenantContext } from "../../authz/index.ts";
+import type { ExportOptions, ExportSubject, ScopeStamp } from "../../platform/index.ts";
 
 /**
  * Helpers shared by the 002 exporters (T153–T155). Every query runs in the requester's transaction (job with the
@@ -103,6 +104,7 @@ export async function visibleChildren(trx: Transaction<DB>, branchId?: string) {
       "s.enrollment_status",
       "s.is_synthetic",
       "s.current_branch_id",
+      "b.code as branch_code",
       "b.name as branch_name",
     ])
     .where("s.enrollment_status", "<>", "merged");
@@ -147,4 +149,39 @@ export async function auditChildrenIncluded(
       ...(exportId ? { after: { exportId } } : {}),
       requestId: ctx.requestId ?? null,
     });
+}
+
+/**
+ * 002 T193 (FR-065a) — per-child part of the export scope stamp. `stamp`: the children of the file (same selection as
+ * visibleChildren, under the requester's RLS) with the levels the content used for each, i.e. their current levels
+ * intersected with the levels the export reads. `covered`: at every later stage, each child must still give the
+ * requester at least those levels (role scope covers the child's current branch, consent basis still there — the
+ * FR-018c rules live in app_student_levels). A child that left the scope, was deleted or lost a level → not covered.
+ */
+export function childSubjects(levelsRead: readonly string[]) {
+  return {
+    async stamp(trx: Transaction<DB>, _ctx: TenantContext, options: ExportOptions): Promise<ExportSubject[]> {
+      let q = trx
+        .selectFrom("students as s")
+        .select((eb) => ["s.id", eb.fn<string[]>("app_student_levels", [eb.ref("s.id")]).as("l")])
+        .where("s.enrollment_status", "<>", "merged");
+      if (options.branchId) q = q.where("s.current_branch_id", "=", options.branchId);
+      const rows = await q.orderBy("s.id").execute();
+      return rows.map((r) => ({ id: r.id, levels: levelsRead.filter((x) => r.l.includes(x)) }));
+    },
+    async covered(trx: Transaction<DB>, _ctx: TenantContext, stamp: ScopeStamp): Promise<boolean> {
+      const subjects = stamp.subjects;
+      if (!subjects) return false; // a ready student export always carries its children (fail closed)
+      if (subjects.length === 0) return true;
+      const r = await sql<{ id: string; l: string[] }>`
+        select x.id, app_student_levels(x.id) as l from unnest(${subjects.map((s) => s.id)}::uuid[]) as x(id)`.execute(
+        trx,
+      );
+      const now = new Map(r.rows.map((row) => [row.id, row.l]));
+      return subjects.every((s) => {
+        const l = now.get(s.id) ?? [];
+        return l.includes("S0") && s.levels.every((x) => l.includes(x));
+      });
+    },
+  };
 }

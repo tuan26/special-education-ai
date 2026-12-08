@@ -62,8 +62,9 @@ function expected(s: Scenario): Set<AccessLevel> {
   for (const lvl of ACCESS_LEVELS) {
     if (row[lvl] === "yes" || (row[lvl] === "reason" && s.session)) out.add(lvl);
   }
-  // "trẻ withdrawn: GV/CG mất mọi mức; PH mất P0" (+ parent only for intake/active/paused, data-model §3.1).
-  if (s.child.status === "withdrawn" && ["teacher", "specialist", "parent"].includes(role)) return new Set();
+  // "trẻ withdrawn (FR-007a): GV/CG/HC mất mọi mức; PH mất P0" (+ parent only for intake/active/paused, §3.1).
+  if (s.child.status === "withdrawn" && ["teacher", "specialist", "admin_staff", "parent"].includes(role))
+    return new Set();
   if (s.child.status === "merged" && role === "parent") return new Set();
   // Consent withdrawal (FR-018c): M1 → S2, S2F; M2 → S3M, S3; except owner and the follow-up handler.
   const handler = s.child.handler === s.relation;

@@ -11,7 +11,13 @@ import { Alert, EmptyState, PageSkeleton } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/field";
 import { formatDate } from "@/lib/format";
 import { toApiError } from "@/lib/forms";
-import type { BranchOption, BranchTransfer, StudentListItem, TransferReason } from "@/lib/students/types";
+import {
+  branchLabel,
+  type BranchOption,
+  type BranchTransfer,
+  type StudentListItem,
+  type TransferReason,
+} from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
 import { PrototypeNotice } from "../prototype-notice";
@@ -254,7 +260,7 @@ export function TransfersScreen() {
               { value: "", label: t.chooseBranch },
               ...loaded.branches
                 .filter((b) => b.status !== "inactive")
-                .map((b) => ({ value: b.id, label: b.name })),
+                .map((b) => ({ value: b.id, label: branchLabel(b) })),
             ]}
           />
           <TextField

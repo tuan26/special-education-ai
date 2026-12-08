@@ -48,6 +48,8 @@ export const ExportListItem = z.object({
   exportKey: z.string(),
   format: z.string(),
   status: z.string(),
+  /** 002 T193 (additive): reason of a failed export, e.g. `export_scope_changed` (FR-065a); null otherwise. */
+  errorCode: z.string().nullable().optional(),
   createdAt: z.string(),
   expiresAt: z.string().nullable(),
 });

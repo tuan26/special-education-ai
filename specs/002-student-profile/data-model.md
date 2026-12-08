@@ -479,7 +479,7 @@ còn hiệu lực. Trẻ `merged` → chỉ đọc (mức giữ nguyên, ghi b�
 | specialist | phân công `consulting_specialist` hiệu lực (như trên) | S0, S1, S2, S2F, S3M; +S3 khi có phiên mở có lý do |
 | specialist | không phân công, vai trò bao phủ chi nhánh | S0 |
 | teacher | phân công `lead_teacher`/`teacher` hiệu lực + vai trò bao phủ chi nhánh + trẻ không `withdrawn` | S0, S2 |
-| admin_staff | chi nhánh ∈ phạm vi | S0, S1 |
+| admin_staff | chi nhánh ∈ phạm vi + trẻ không `withdrawn` (FR-007a, migration 0034) | S0, S1 |
 | parent | liên kết `verified` + quan hệ `verified`+`active` + vai trò `parent` bao phủ chi nhánh + trẻ `intake/active/paused` | P0 |
 | khác / thiếu ngữ cảnh | | ∅ |
 

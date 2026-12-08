@@ -636,6 +636,16 @@ export const vi = {
     colManagers: "Quản lý",
     colStatus: "Trạng thái",
     colActions: "Thao tác",
+    // 002 T192 (FR-078a, D-38): branch code.
+    code: "Mã chi nhánh",
+    codeHint: "2–20 ký tự chữ, số hoặc dấu gạch ngang. Để trống khi thêm mới: hệ thống tự cấp (CN001…).",
+    codeHintEdit: "2–20 ký tự chữ, số hoặc dấu gạch ngang; không trùng chi nhánh khác của trung tâm.",
+    codeInvalid: "Mã chi nhánh gồm 2–20 ký tự chữ (không dấu), số hoặc dấu gạch ngang.",
+    codeTaken: "Mã chi nhánh này đã được dùng trong trung tâm.",
+    colCode: "Mã",
+    codeLabel: "Mã {code}",
+    search: "Tìm chi nhánh theo mã hoặc tên",
+    searchEmpty: "Không có chi nhánh khớp với từ khóa.",
   },
 
   staff: {
@@ -983,6 +993,8 @@ export const vi = {
     requestedAt: "Yêu cầu lúc {date}",
     expiresAt: "Tải được đến {date}",
     failedHint: "Hãy thử tạo lại tệp.",
+    // 002 T193 (FR-065a): permission/scope changed after the request.
+    scopeChangedHint: "Quyền đã thay đổi — hãy tạo lại bản xuất.",
     noPermission: "Vai trò của bạn không xuất được dữ liệu.",
   },
 
@@ -1866,6 +1878,9 @@ export const vi = {
     document_in_use: "Tài liệu đang là căn cứ của hồ sơ khám còn hiệu lực nên không xóa được.",
     has_dependent_data:
       "Hồ sơ đã có dữ liệu phát sinh (đồng ý, hồ sơ khám, tài liệu…) nên không xóa được. Hãy gộp hồ sơ hoặc chuyển sang Đã nghỉ.",
+    // 002 Phase 15 (Lane J): FR-078a, FR-065a.
+    branch_code_taken: "Mã chi nhánh này đã được dùng trong trung tâm.",
+    export_scope_changed: "Quyền đã thay đổi — hãy tạo lại bản xuất.",
     network_error: "Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng rồi thử lại.",
     invalid_response: "Hệ thống trả về dữ liệu không như mong đợi. Vui lòng thử lại.",
     unknown: "Đã có lỗi xảy ra. Vui lòng thử lại.",

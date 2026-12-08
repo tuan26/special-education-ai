@@ -22,7 +22,7 @@
 | `POST /students` | `{ fullName, dateOfBirth, dobPrecision, branchId, startsOn, preferredName?, gender?, homeLanguage?, groupLabel?, adminNote?, guardian?: {…3 trường bắt buộc…, guardianId?}, duplicateAcknowledged?: boolean, draftId? }` | `201 Student` hoặc `409 possible_duplicate { candidates: [{ studentId?, studentCode, branchName, inScope }] }` | `student.create` | `student.created` |
 | `GET /students/{id}` | — | `StudentDetail` (theo mức: S0 luôn; S1/S2… nếu có) + `tabs[]` được phép + `completeness` (FR-043a) + `warnings[]` | `student.read_minimal` | `student.viewed` (gộp 15') |
 | `PATCH /students/{id}` | trường S0/S1 + `version` | `200` / `409 version_conflict` | `student.update_basic` | `student.updated` |
-| `POST /students/{id}/status` | `{ status, effectiveOn, reasonCode, reasonNote? }` | `200` | `student.set_status` (+ M1 khi `active`) | `student.status_changed` |
+| `POST /students/{id}/status` | `{ status, effectiveOn, reasonCode, reasonNote? }` | `200` (hồ sơ; khi chính việc chuyển "Đã nghỉ" làm người gọi mất quyền xem — Hành chính, FR-007a — chỉ `{ id, enrollmentStatus, version, accessEnded: true }`) | `student.set_status` (+ M1 khi `active`) | `student.status_changed` |
 | `GET /students/{id}/enrollments` | — | đoạn theo học | S1 | — |
 | `POST /students/{id}/merge` 🔐Ⓜ | `{ mergeIntoId, reason }` | `200` | `student.merge` | `student.merged` |
 | `DELETE /students/{id}` 🔐Ⓜ | `{ reason }` | `204` / `409 has_dependent_data` | `student.delete_mistaken` | `student.deleted` |
@@ -90,8 +90,17 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
   response `BranchTransfer` (tên trẻ chỉ có khi người gọi thấy trẻ ở S0; `canDecide`, `canCancel`,
   `parentRoleReminder`). `POST /branch-transfers/{tid}/accept` body `{ keepAssignmentIds? }`. Thêm
   `GET /students/{id}/transfers` (lịch sử, S1 — FR-080). Resource route mới: `transfer` (`/branch-transfers/{id}`).
-- `GET /branches?purpose=transfer_target` → mảng `{ id, name }` (chưa có `code`: bảng `branches` không có cột mã —
-  chờ founder).
+- `GET /branches?purpose=transfer_target` → mảng `{ id, code, name }` (`code` có từ T191, D-38 — xem §1c).
+
+### 1c. Mã chi nhánh (T191–T192, FR-078a, D-38, 2026-12-08) — chỉ thêm, tương thích ngược
+
+- Cột `branches.code` (migration 0032): duy nhất trong tổ chức không phân biệt hoa thường, 2–20 ký tự `[A-Za-z0-9-]`,
+  chi nhánh cũ được cấp `CN001…` theo thứ tự tạo; tạo mới không có mã → hệ thống tự sinh `CNnnn` kế tiếp.
+- Mọi phản hồi chi nhánh thêm trường `code` (không bỏ trường cũ). `POST /branches` nhận `code?`; `PATCH /branches/{id}`
+  nhận `code?` (quyền `branch.update`); trùng → `409 branch_code_taken`; sai định dạng → `400 validation_failed`
+  (`errors[].path = "code"`). Đổi mã ghi audit `org.branch_code_changed` (`before/after.branchCode`; mã chi nhánh không
+  là dữ liệu cá nhân). `GET /branches?q=` tìm theo mã hoặc tên.
+- Mã không là khóa chính/khóa ngoại; đổi mã không ảnh hưởng dữ liệu liên quan.
 
 ## 2. Phân công (students/core)
 
@@ -215,6 +224,13 @@ Schema Zod: `packages/contracts/src/v1/students/transfers.ts`.
 |---|---|---|---|---|
 | `POST /exports` 🔐Ⓜ | `{ exportKey: "students.list"\|"students.guardians"\|"students.enrollments"\|"students.assignments"\|"students.consents"\|"students.profile"\|"students.pseudonymized", format, branchId? }` | QL: chỉ CN mình; S3 không bao giờ có | `export.students_list` / `export.students_pseudonymized` | `export.requested` |
 | `POST /students/{id}/full-export` 🔐Ⓜ | `{ reasonCode, dataRequestId? }` | ZIP: JSON + CSV + PDF + tệp gốc; S3 chỉ khi có phiên mở có lý do (lý do 5) | `export.student_bundle` | `export.student_bundle_requested` |
+
+**Kiểm lại quyền 4 bước (FR-065a, T193, bổ sung tương thích ngược).** Mỗi bản xuất (001 và 002) lưu `scope_stamp` lúc
+yêu cầu; cùng một kiểm tra chạy ở: yêu cầu, job, cấp link (`GET /exports/{id}/download?mode=link` → `{ url }`; không có
+`mode` thì chuyển hướng 302 như cũ), tải thật (`/files/blob`). Quyền/phạm vi hiện tại không còn bao trùm dấu → `409
+export_scope_changed` "Quyền đã thay đổi — hãy tạo lại bản xuất", audit `export.scope_changed` (lý do `<bước>:<mã>`),
+không bao giờ cắt bớt tệp; job bị từ chối → `status: "failed"`, `errorCode: "export_scope_changed"` (trường mới, tùy chọn
+trong `GET /exports`).
 
 ## 10. Danh mục action audit mới
 

@@ -162,6 +162,7 @@ export const MANAGER_SESSION = {
 export const BRANCHES = [
   {
     id: BRANCH_1,
+    code: "CN001",
     name: "Chi nhánh 1 (giả lập)",
     address: "Số 1 Phố Mẫu, Hà Nội (giả lập)",
     phone: "0240000001",
@@ -172,6 +173,7 @@ export const BRANCHES = [
   },
   {
     id: BRANCH_2,
+    code: "CN002",
     name: "Chi nhánh 2 (giả lập)",
     address: null,
     phone: null,

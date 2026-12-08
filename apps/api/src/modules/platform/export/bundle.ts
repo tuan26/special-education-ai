@@ -7,13 +7,19 @@ import { withDbContext } from "../../../db/context.ts";
 import type { DB } from "../../../db/types.ts";
 import { newId } from "../../../shared/ids.ts";
 import { recordAudit } from "../../audit/index.ts";
-import { can, type Scope, type TenantContext } from "../../authz/index.ts";
+import type { Scope, TenantContext } from "../../authz/index.ts";
 import type { FileStorage } from "../files/storage.ts";
 import { enqueueTenantJob, registerJob, type JobQueue } from "../jobs/jobs.ts";
 import type { JobKeyRing } from "../jobs/signing.ts";
 import { notifyUser } from "../notifications/index.ts";
 import { getBundleExporter, type BundleEntry } from "./bundle-registry.ts";
 import { assertExportAction, EXPORT_TTL_MS } from "./export.ts";
+import {
+  assertExportStillAllowed,
+  buildScopeStamp,
+  ExportScopeChangedError,
+  type ScopeStamp,
+} from "./scope.ts";
 
 /**
  * ZIP bundle export (T032, 002 contract change #4, research R2-14, FR-066, Constitution XIII).
@@ -42,16 +48,23 @@ export async function requestBundleExport(
     exportKey: string;
     params: Record<string, string>;
     /** Required for exporters with `canDownload` (single-child bundles, 002 T155). */
-    subject?: { studentId: string; levels: readonly string[] };
+    subject?: { studentId: string; levels: readonly string[]; branchId?: string };
   },
   meta: { ip: string; requestId: string },
 ) {
-  assertExportAction(ctx, input.exportKey);
+  const action = assertExportAction(ctx, input.exportKey);
   const exporter = getBundleExporter(input.exportKey);
   if (!exporter) throw new Error("not a bundle exporter");
   if (exporter.canDownload && !input.subject) throw new Error("bundle subject required");
   const params = Params.parse(input.params);
   const id = newId();
+  // FR-065a stage "request": scope stamp (a single-child bundle depends on that child's branch and levels).
+  const stamp: ScopeStamp = {
+    ...buildScopeStamp(ctx, input.exportKey, action, { narrowTo: input.subject?.branchId }),
+    ...(input.subject
+      ? { subjects: [{ id: input.subject.studentId, levels: [...input.subject.levels] }] }
+      : {}),
+  };
   await withDbContext(
     deps.db,
     { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
@@ -69,6 +82,7 @@ export async function requestBundleExport(
           error_code: null,
           completed_at: null,
           expires_at: null,
+          scope_stamp: JSON.stringify(stamp),
           ...(input.subject
             ? { student_id: input.subject.studentId, student_levels: [...input.subject.levels] }
             : {}),
@@ -185,7 +199,27 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
         mfaVerified: true,
         lastAuthAt: deps.now(),
       };
-      if (!can(ctx, exporter.action).allowed) return void (await fail("not_allowed"));
+      // FR-065a stage "job": the shared check (role, scope, the child and its levels) against permission NOW.
+      try {
+        await assertExportStillAllowed(
+          trx,
+          ctx,
+          exp,
+          "job",
+          {
+            action: exporter.action,
+            subjects: exporter.canDownload
+              ? (t, c) =>
+                  exporter.canDownload!(t, c, { studentId: exp.student_id, levels: exp.student_levels })
+              : undefined,
+          },
+          { requestId: ctx.requestId },
+        );
+      } catch (err) {
+        if (!(err instanceof ExportScopeChangedError)) throw err;
+        await recordAudit(trx, err.auditEvent);
+        return void (await fail("export_scope_changed"));
+      }
       let data: Buffer;
       try {
         data = await zip(exporter.build(trx, ctx, p.params));

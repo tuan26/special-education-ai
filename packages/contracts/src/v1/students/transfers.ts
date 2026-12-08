@@ -91,9 +91,9 @@ export const BranchTransferList = z.object({ items: z.array(BranchTransfer) });
 export const BranchTransferListQuery = z.object({ status: TransferStatus.optional() }).strict();
 
 /**
- * GET /branches?purpose=transfer_target (D-36): active branches of the organization, identifier + name only.
- * D-36 also names a branch "code", but `branches` (001 data-model §2.2) has no code column: `code` stays absent until
- * the founder decides whether to add one (open question in implementation-status.md).
+ * GET /branches?purpose=transfer_target (D-36): active branches of the organization, identifier + code + name only.
+ * `code` = branch code (FR-078a, D-38, migration 0032), shown as "code — name" when choosing the destination. Kept
+ * optional in the schema so older clients/fixtures stay valid (additive change).
  */
 export const TransferTargetBranch = z.object({ id: z.uuid(), code: z.string().optional(), name: z.string() });
 export const TransferTargetBranchList = z.array(TransferTargetBranch);

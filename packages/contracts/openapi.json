@@ -82,7 +82,9 @@
           "source_not_verified",
           "document_in_use",
           "has_dependent_data",
-          "self_verification"
+          "self_verification",
+          "branch_code_taken",
+          "export_scope_changed"
         ]
       },
       "HealthResponse": {
@@ -565,6 +567,12 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "hasConsentAuthority": {
+                "type": "boolean"
+              },
+              "mayBeContacted": {
+                "type": "boolean"
               }
             },
             "required": ["fullName", "phone", "relationType"],
@@ -711,6 +719,11 @@
           "verifiedByName": {
             "type": "string"
           },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "accountLinks": {
             "type": "array",
             "items": {
@@ -743,6 +756,7 @@
           "isPrimaryContact",
           "status",
           "verificationStatus",
+          "version",
           "accountLinks"
         ],
         "additionalProperties": false

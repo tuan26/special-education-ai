@@ -60,6 +60,10 @@ export const ErrorCode = z.enum([
   "has_dependent_data",
   // 002 US6 (Lane E): the account holder cannot verify their own parent link (FR-027).
   "self_verification",
+  // 002 Phase 15 (Lane J): duplicate branch code (FR-078a, D-38); export no longer covered by the requester's current
+  // permission/scope (FR-065a, D-39).
+  "branch_code_taken",
+  "export_scope_changed",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
