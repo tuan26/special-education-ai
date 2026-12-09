@@ -68,7 +68,8 @@ describe("relationship change history (FR-011a)", () => {
     });
     expect(restrict.statusCode, restrict.body).toBe(200);
     const end = await m.post(`/api/v1/guardian-relationships/${rid}/end`, {
-      endsOn: "2026-12-08",
+      // Relative to today: the relationship starts on the day the test runs (a fixed date breaks on a later day).
+      endsOn: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
       reasonCode: "guardian_request",
     });
     expect(end.statusCode, end.body).toBe(200);

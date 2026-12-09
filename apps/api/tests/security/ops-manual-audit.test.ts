@@ -124,6 +124,7 @@ describe("ops.manual_erasure (R3.4, FR-064)", () => {
     expect(events.map((e) => e.action)).toEqual(["student.created", "ops.manual_erasure"]);
     const ev = events[1]!;
     expect(ev.id).toBe(out.auditId);
+    expect(ev.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(ev).toMatchObject({
       organization_id: org.orgId,
       branch_id: org.branchA,
@@ -207,18 +208,30 @@ describe("ops.manual_erasure (R3.4, FR-064)", () => {
           {
             students: [c.studentId],
           },
-        )}::jsonb, 'Mẹ bé Xoa3 yêu cầu', 'PHIEU-1', ${org.ownerUserId}::uuid, 'op', ${"a".repeat(64)}, null)`.execute(
+        )}::jsonb, 'Mẹ bé Xoa3 yêu cầu', 'PHIEU-1', ${org.ownerUserId}::uuid, 'op', ${"a".repeat(64)}, null, ${uuidv7()}::uuid)`.execute(
           trx,
         );
       }),
     ).rejects.toThrow(/allowed codes/);
+    // The audit id must be a UUID v7 from the application (never a random v4 generated in SQL).
+    await expect(
+      owner.transaction().execute(async (trx) => {
+        await sql`select ops_manual_begin('erasure', ${org.orgId}::uuid, ${c.studentId}::uuid)`.execute(trx);
+        await sql`select ops_manual_record('erasure', ${org.orgId}::uuid, ${c.studentId}::uuid, null, ${JSON.stringify(
+          {
+            students: [c.studentId],
+          },
+        )}::jsonb, 'guardian_request', 'PHIEU-1', ${org.ownerUserId}::uuid, 'op', ${"a".repeat(64)}, null,
+          gen_random_uuid())`.execute(trx);
+      }),
+    ).rejects.toThrow(/UUID v7/);
     // Without ops_manual_begin in the same transaction there is no audit (and no maintenance window).
     await expect(
       sql`select ops_manual_record('erasure', ${org.orgId}::uuid, ${c.studentId}::uuid, null, ${JSON.stringify(
         {
           students: [c.studentId],
         },
-      )}::jsonb, 'guardian_request', 'PHIEU-1', ${org.ownerUserId}::uuid, 'op', ${"a".repeat(64)}, null)`.execute(
+      )}::jsonb, 'guardian_request', 'PHIEU-1', ${org.ownerUserId}::uuid, 'op', ${"a".repeat(64)}, null, ${uuidv7()}::uuid)`.execute(
         owner,
       ),
     ).rejects.toThrow(/ops_manual_begin/);
@@ -248,7 +261,7 @@ describe("ops.manual_erasure (R3.4, FR-064)", () => {
   it("no application role can run the manual operation functions", async () => {
     for (const f of [
       "ops_manual_begin(text, uuid, uuid)",
-      "ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid)",
+      "ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid, uuid)",
     ])
       for (const role of ["app_user", "app_job", "app_platform"]) {
         const { rows } = await sql<{ ok: boolean }>`

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { type Kysely, sql } from "kysely";
 import type { DB } from "../../../db/types.ts";
+import { newId } from "../../../shared/ids.ts";
 
 /**
  * Manual operations of runbooks R3 (permanent erasure, FR-064) and R6 (split of a wrongly merged profile, FR-006),
@@ -81,7 +82,7 @@ export async function runManualOperation(
         select ops_manual_record(${input.kind}, ${input.organizationId}::uuid, ${input.studentId}::uuid,
           ${begin.rows[0]?.branch ?? null}::uuid, ${JSON.stringify(input.scope)}::jsonb, ${input.reason},
           ${input.approvalRef}, ${input.approverUserId}::uuid, ${input.operator}, ${scriptSha256},
-          ${input.keptStudentId ?? null}::uuid) as id`.execute(trx);
+          ${input.keptStudentId ?? null}::uuid, ${newId()}::uuid) as id`.execute(trx);
       auditId = rec.rows[0]!.id;
       if (input.dryRun) throw new DryRun();
     });

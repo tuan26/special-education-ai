@@ -72,11 +72,12 @@ const UP = `
 
   CREATE FUNCTION ops_manual_record(
     p_kind text, p_org uuid, p_student uuid, p_branch uuid, p_scope jsonb, p_reason text, p_approval_ref text,
-    p_approver uuid, p_operator text, p_script_sha256 text, p_related_student uuid
+    p_approver uuid, p_operator text, p_script_sha256 text, p_related_student uuid, p_id uuid
   ) RETURNS uuid
   LANGUAGE plpgsql VOLATILE SET search_path = public, pg_temp AS $$
   DECLARE
-    v_id uuid := gen_random_uuid();
+    -- The audit id comes from the caller (application UUID v7, like every other identifier — leak-scan test).
+    v_id uuid := p_id;
     v_key text;
     v_ids jsonb;
     v_total integer := 0;
@@ -87,6 +88,9 @@ const UP = `
     END IF;
     IF NOT EXISTS (SELECT 1 FROM maintenance_windows WHERE xact = pg_current_xact_id() AND op = 'manual_' || p_kind) THEN
       RAISE EXCEPTION 'ops_manual_begin was not called in this transaction' USING ERRCODE = 'P0042';
+    END IF;
+    IF p_id IS NULL OR substr(p_id::text, 15, 1) <> '7' THEN
+      RAISE EXCEPTION 'audit id must be a UUID v7' USING ERRCODE = '22023';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM organizations WHERE id = p_org) THEN
       RAISE EXCEPTION 'unknown organization' USING ERRCODE = '22023';
@@ -142,11 +146,11 @@ const UP = `
     PERFORM app_maintenance_close();
     RETURN v_id;
   END $$;
-  REVOKE ALL ON FUNCTION ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid) FROM PUBLIC;
+  REVOKE ALL ON FUNCTION ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid, uuid) FROM PUBLIC;
 `;
 
 const DOWN = `
-  DROP FUNCTION ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid);
+  DROP FUNCTION ops_manual_record(text, uuid, uuid, uuid, jsonb, text, text, uuid, text, text, uuid, uuid);
   DROP FUNCTION ops_manual_begin(text, uuid, uuid);
   ALTER TABLE maintenance_windows DROP CONSTRAINT maintenance_windows_op_check;
   ALTER TABLE maintenance_windows ADD CONSTRAINT maintenance_windows_op_check
