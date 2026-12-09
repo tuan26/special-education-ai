@@ -1,6 +1,7 @@
 import { Kysely, PostgresDialect } from "kysely";
 import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
 import pg from "pg";
+import { newPool } from "./pool.ts";
 import * as m0001 from "./migrations/0001_roles_and_extensions.ts";
 import * as m0002 from "./migrations/0002_identity.ts";
 import * as m0003 from "./migrations/0003_tenancy.ts";
@@ -80,7 +81,8 @@ export const migrations: Record<string, Migration> = {
  * the NOLOGIN owner role and never by a login role (FR-022a).
  */
 export function createMigratorDb(connection: pg.PoolConfig): Kysely<unknown> {
-  const pool = new pg.Pool({ ...connection, max: 1 });
+  // newPool keeps an idle client terminated by the server from becoming an unhandled error.
+  const pool = newPool({ ...connection, max: 1 });
   pool.on("connect", (client) => {
     void client.query("SET ROLE app_owner");
   });

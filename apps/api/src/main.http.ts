@@ -1,7 +1,7 @@
 import { Kysely, PostgresDialect } from "kysely";
-import pg from "pg";
 import { buildApp } from "./app.ts";
 import { connectionFor, loadConfig } from "./config/index.ts";
+import { newPool } from "./db/pool.ts";
 import type { DB } from "./db/types.ts";
 import { registerIdentityJobs } from "./modules/identity/index.ts";
 import {
@@ -23,7 +23,11 @@ import { registerFeature002 } from "./startup.ts";
 const config = loadConfig();
 const pool = (role: "app_user" | "app_platform", max: number) =>
   new Kysely<DB>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ ...connectionFor(config, role), max }) }),
+    dialect: new PostgresDialect({
+      pool: newPool({ ...connectionFor(config, role), max }, (code) =>
+        process.stderr.write(`${JSON.stringify({ level: "warn", msg: "db idle client error", code })}\n`),
+      ),
+    }),
   });
 const db = pool("app_user", 10);
 const platformDb = pool("app_platform", 3);

@@ -1,6 +1,6 @@
 import { Kysely, PostgresDialect } from "kysely";
-import pg from "pg";
 import { connectionFor, loadConfig } from "./config/index.ts";
+import { newPool } from "./db/pool.ts";
 import type { DB } from "./db/types.ts";
 import { keyRings } from "./config/keys.ts";
 import { registerIdentityJobs } from "./modules/identity/index.ts";
@@ -35,7 +35,11 @@ import { registerFeature002 } from "./startup.ts";
 const config = loadConfig();
 const log = createLogger();
 const conn = connectionFor(config, "app_job");
-const db = new Kysely<DB>({ dialect: new PostgresDialect({ pool: new pg.Pool({ ...conn, max: 5 }) }) });
+const db = new Kysely<DB>({
+  dialect: new PostgresDialect({
+    pool: newPool({ ...conn, max: 5 }, (code) => log.warn({ code }, "db idle client error")),
+  }),
+});
 const reporter = createDbErrorReporter(db);
 const ring = keyRings(config).job;
 const email = smtpEmailSender({ host: config.SMTP_HOST, port: config.SMTP_PORT, from: config.SMTP_FROM });
