@@ -58,9 +58,9 @@ export const recordsApi = {
     api.post(`/external-assessments/${id}/verify`, { body: { documentType: "original" } }),
   openAccess: (sid: string, body: z.input<typeof OpenSensitiveAccessRequest>) =>
     api.post(`/students/${sid}/sensitive-access`, { body, schema: SensitiveAccessSession }),
-  currentAccess: (sid: string) =>
-    api.get(`/students/${sid}/sensitive-access/current`, { schema: CurrentSensitiveAccess }),
-  closeAccess: (sid: string) => api.delete(`/students/${sid}/sensitive-access/current`),
+  // The caller has at most one open window (any child), so "current" is per user, not per child (contract §records).
+  currentAccess: () => api.get(`/sensitive-access/current`, { schema: CurrentSensitiveAccess }),
+  closeAccess: () => api.delete(`/sensitive-access/current`),
   listRecommendations: async (sid: string) =>
     (await api.get(`/students/${sid}/shared-recommendations`, { schema: Recommendations })).items,
   shareRecommendation: (

@@ -129,4 +129,12 @@ describe("records http clients (Lane C)", () => {
     expect(o.familyPriorities).toEqual([]);
     expect(o.recentUpdates[0]!.target).toBe("development_domain");
   });
+
+  it("closing the reason window calls the contract route (DELETE /sensitive-access/current, not per child)", async () => {
+    const calls = stubFetch(() => new Response(null, { status: 204 }));
+    await recordsApi.closeAccess();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.init.method).toBe("DELETE");
+    expect(new URL(calls[0]!.url, "http://x").pathname).toBe("/api/v1/sensitive-access/current");
+  });
 });

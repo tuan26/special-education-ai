@@ -111,7 +111,7 @@ export function ExternalRecordsTab({ studentId }: { studentId: string }) {
             <Button
               variant="secondary"
               onClick={() =>
-                run(async () => (await recordsApi.closeAccess(studentId), setDetail(null), reload()))
+                run(async () => (await recordsApi.closeAccess(), setDetail(null), reload()))
               }
             >
               {t.close}
