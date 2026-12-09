@@ -178,3 +178,5 @@ Không có người thật thao tác. Mỗi kịch bản được chạy bằng 
 | GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (moderate) — mẫu `ignore` tuyệt đối bị bỏ qua khi `root`/`cwd` chứa dấu ngoặc nhọn | `glob` 7.2.3 | `apps/api > exceljs 4.4.0 > archiver 5 > archiver-utils > glob` | Cần gọi `glob` với `ignore` tuyệt đối và `cwd` chứa `{}`. `archiver` chỉ dùng `glob` trong phương thức `archive.glob()`; exceljs chỉ dùng `archiver` để **ghi** XLSX (`append`), không gọi `glob()`; ứng dụng không truyền đường dẫn của người dùng | `glob` ≥ 14.0.6 | **Chưa vá**: bản vá là major 14 (API promise), không tương thích `archiver-utils` (API callback của glob 7) — ép phiên bản có thể làm hỏng xuất XLSX. Giảm thiểu: không gọi `archive.glob()`; ngưỡng CI `--audit-level high` vẫn đạt; theo dõi exceljs bản mới (thay `archiver` 5) hoặc thay thư viện ghi XLSX trước G3. |
 
 Sau khi vá: `pnpm audit --prod` → 1 moderate, 0 high, 0 critical.
+
+Kiểm tra lại 2026-12-09 sau khi ghép Lane I/J/K: `pnpm audit` (gồm cả phụ thuộc dev) → 1 moderate (`glob` GHSA-c6wh-w8c3-cv3g, cùng đường `exceljs > archiver > archiver-utils > glob`), 0 high, 0 critical. Không có lỗ hổng mới.
