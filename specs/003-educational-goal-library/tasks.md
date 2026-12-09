@@ -134,7 +134,7 @@ xanh trước khi mở lane.
 
 **Independent Test**: gọi contract với bộ lọc giả lập; 100% Published, cùng tenant hoặc chung, A–C khi `purpose = "ai"`.
 
-- [ ] T049 [P] [US6] Contract test `apps/api/tests/integration/library/library-query.contract.test.ts` theo contracts/library-query.md §Quy tắc 1–7: Published-only, loại D khi AI, tenant, ẩn mục chung, loại `unsuitable`, rỗng có `reason`, `getVersion` bất biến, không có tham số định danh trẻ/chẩn đoán (TC-07, SC-004)
+- [ ] T049 [P] [US6] Contract test `apps/api/tests/integration/library/library-query.contract.test.ts` theo contracts/library-query.md §Quy tắc 1–12 (FR-065 → FR-067): Published-only, loại D khi AI, tenant, ẩn mục chung, loại `unsuitable`, rỗng có `reason`, `getVersion` bất biến, không có tham số định danh trẻ/chẩn đoán, `insufficient_data` ≠ loại `unsuitable`, kết quả kèm điều kiện áp dụng + an toàn, Deprecated không vào đề xuất mới, D loại khi AI nhưng `measurementOf` vẫn đọc được mục D đã tham chiếu (TC-07, SC-004)
 - [ ] T050 [P] [US6] Test IEP giả lập `apps/api/tests/integration/library/iep-stability.test.ts`: tham chiếu `(mã, phiên bản)` không đổi khi công bố bản mới; `listVersionEventsSince` trả sự kiện (TC-03, SC-008)
 - [ ] T051 [US6] Triển khai `LibraryQuery` trong `apps/api/src/modules/library/application/library-query.ts`, xuất qua `apps/api/src/modules/library/index.ts`
 
@@ -142,7 +142,7 @@ xanh trước khi mở lane.
 
 ## Phase 10: Nội dung mẫu, kiểm định chuyên môn thật, ghép
 
-- [ ] T052 Seed `apps/api/src/db/seed/library-sample.ts` + script `db:seed:library-sample`: 15 mục từ `docs/research/003-sample-content-draft.md`, trạng thái Draft, cờ `library_items.is_sample`, nhãn "Mẫu — chưa kiểm định", chặn production (FR-070)
+- [ ] T052 Seed `apps/api/src/db/seed/library-sample.ts` + script `db:seed:library-sample`: 15 mục từ `docs/research/003-sample-content-draft.md`, trạng thái Draft, cờ `library_items.is_sample`, nhãn "Mẫu — chưa kiểm định", chặn production (FR-070); fixture kiểm thử công bố riêng `apps/api/tests/fixtures/library-test-fixtures.ts` (`library_items.is_test_fixture`, mã `TEST-`, "[KIỂM THỬ]") (FR-073)
 - [ ] T053 [P] Security test `apps/api/tests/security/library-leak-scan.test.ts`: mở rộng `leak-scan.test.ts` của 002 sang bảng 003; không cột chẩn đoán/độ tuổi chuẩn (FR-006, FR-072)
 - [ ] T054 E2E `apps/web/tests/e2e/full-003-library-flow.spec.ts` + `playwright.full-003.config.ts`: Q1–Q11 quickstart.md qua giao diện thật (TC-12)
 - [ ] T055 [P] Axe + 360 px `apps/web/tests/e2e/a11y-library.spec.ts` cho tìm kiếm, hoạt động, mục tiêu, biên soạn, kiểm định, lịch sử (TC-13, FR-056)

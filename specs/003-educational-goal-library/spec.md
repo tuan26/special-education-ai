@@ -384,14 +384,26 @@ cảnh, lưu ý an toàn, thẻ thực hành dựa trên bằng chứng, bảng 
 - **FR-064**: Khi không có nội dung phù hợp, contract trả kết quả rỗng có lý do ("chưa có nội dung đã công bố phù hợp"); 003
   không tự tạo nội dung. AI không ghi vào thư viện trong 003; nếu sau này cho phép AI soạn nháp, bản nháp mang nhãn nguồn "AI
   đề xuất", vào Draft và đi đủ quy trình FR-030.
-- **FR-065**: Mỗi kết quả contract PHẢI kèm mã, phiên bản, tên, nguồn, mức bằng chứng, trạng thái; kết quả không trỏ tới mục cụ
-  thể thì không được dùng để hiển thị gợi ý.
+- **FR-065**: Mỗi kết quả contract PHẢI kèm mã, phiên bản, tên, nguồn, mức bằng chứng, trạng thái, **điều kiện áp dụng, lưu ý an
+  toàn, điều kiện dừng và giới hạn**; kết quả không trỏ tới mục cụ thể thì không được dùng để hiển thị gợi ý.
+- **FR-066** *(founder 2026-12-08 mục IV)*: Contract PHẢI phân biệt **thiếu dữ liệu** với **không phù hợp**: mục chỉ bị loại khi
+  có thẻ "không phù hợp" khớp bộ lọc; khi bộ lọc thiếu thông tin mà điều kiện áp dụng cần, mục được trả với trạng thái "chưa đủ
+  dữ liệu" kèm danh sách trường thiếu. Contract hỗ trợ tìm theo kỹ năng cần dạy, mục tiêu, kỹ năng nền, nhu cầu hỗ trợ, sở thích
+  và giáo cụ.
+- **FR-067** *(founder 2026-12-08 mục IV)*: Nội dung mức D không là bằng chứng chuyên môn và không là nguồn kiến thức cho AI; nếu
+  chuyên gia tự chọn mục tiêu/hoạt động mức D của tổ chức vào IEP, **dữ liệu quan sát đã xác nhận** của trẻ trên mục đó vẫn được
+  004/007/010 dùng để đánh giá tiến bộ. Bản Deprecated chỉ được đọc để hiển thị IEP đã tham chiếu, không dùng cho đề xuất mới.
 
 #### J. Nội dung mẫu, dữ liệu giả lập và an toàn
 
 - **FR-070**: PHẢI có bộ **nội dung khởi tạo mẫu** (tối thiểu 15 mục của `003-sample-content-draft.md`, phủ 9 lĩnh vực) ở
   trạng thái **Draft**, nhãn "Mẫu — chưa kiểm định, không dùng cho trẻ thật"; dùng để thử quy trình kiểm định với chuyên gia 7
-  chi nhánh. Nội dung chính thức do chuyên gia biên soạn (D-09) — không do AI.
+  chi nhánh. Nội dung chính thức do chuyên gia biên soạn (D-09) — không do AI. Mỗi mục mẫu thể hiện: kỹ năng, kỹ năng nền, mục
+  tiêu, hoạt động, cách thực hiện, tiêu chí đo, điều kiện áp dụng, cách điều chỉnh, lưu ý an toàn, nguồn, trạng thái kiểm định,
+  phiên bản. Hệ thống KHÔNG tự chuyển mục mẫu khỏi Draft; chỉ chuyên gia thật làm việc đó (T058).
+- **FR-073** *(founder 2026-12-08 mục V)*: Dữ liệu dùng để **kiểm thử quy trình công bố** là nội dung giả lập tách biệt: cờ
+  `is_test_fixture`, mã tiền tố `TEST-`, tiêu đề bắt đầu "[KIỂM THỬ]", chỉ tạo trong tổ chức/test giả lập; seed bị chặn ở
+  production; không bao giờ trộn với 15 mục mẫu chuyên môn hay hiển thị như nội dung chuyên môn thực tế.
 - **FR-071**: Danh mục dùng chung (nhóm kỹ năng, thẻ nhu cầu hỗ trợ, giáo cụ, bối cảnh, an toàn, thẻ thực hành, bảng thuật ngữ,
   động từ mơ hồ) PHẢI có trạng thái và phiên bản như nội dung; thay đổi danh mục có audit.
 - **FR-072**: Thư viện, nhật ký, phản hồi thực địa KHÔNG ĐƯỢC chứa dữ liệu trẻ; trường văn bản tự do có cảnh báo không nhập tên
