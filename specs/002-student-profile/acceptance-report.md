@@ -180,3 +180,41 @@ Không có người thật thao tác. Mỗi kịch bản được chạy bằng 
 Sau khi vá: `pnpm audit --prod` → 1 moderate, 0 high, 0 critical.
 
 Kiểm tra lại 2026-12-09 sau khi ghép Lane I/J/K: `pnpm audit` (gồm cả phụ thuộc dev) → 1 moderate (`glob` GHSA-c6wh-w8c3-cv3g, cùng đường `exceljs > archiver > archiver-utils > glob`), 0 high, 0 critical. Không có lỗ hổng mới.
+
+## Nghiệm thu đợt 2026-12-08 (T203)
+
+Chạy thật ngày 2026-12-09 trên commit `2cafe41` của nhánh tích hợp `claude/clever-cray-ox09a3`. Chỉ dùng dữ liệu giả lập.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Static (typecheck, lint, depcruise, format) | Đạt |
+| API unit | 241/241 |
+| API integration | 520/520, exit 0. Trước khi sửa pool: 520/520 nhưng exit 1 vì lỗi 57P01 không xử lý |
+| Tenant isolation | 115/115 |
+| Security | 92/92 |
+| Web unit | 173/173 |
+| Build web (`NEXT_PUBLIC_APP_ENV=test`) | Đạt |
+| E2E toàn hệ thống `full-002` (frontend, API, worker, PostgreSQL, ClamAV thật) | 23 đạt, 7 bỏ qua theo thiết kế: luồng đầy đủ chỉ chạy trên mobile-360 |
+| Nâng cấp migration `83f6104` → HEAD (29 → 35) trên dữ liệu giả lập | Đạt: giữ nguyên 141 trẻ, 12/12 chi nhánh được cấp mã |
+| `pnpm audit` | 1 moderate (`glob`, xem T202), 0 high, 0 critical |
+
+### `/speckit-analyze` (chỉ đọc)
+
+- 119 FR và 16 SC. Mọi SC đều có task.
+- 8 FR không được nhắc tên trong tasks.md: FR-027a, FR-035, FR-036, FR-039a, FR-040a, FR-048, FR-052, FR-079. Đã kiểm tra trong code và test, cả 8 đều đã có:
+  - FR-035, FR-036: `external-assessment-integrity.test.ts`
+  - FR-048: `timeline.test.ts`
+  - FR-052: liên kết ≤ 5 phút, `student-files.test.ts`
+  - FR-079: `transfers.test.ts`
+  - FR-027a: `guardian-links.test.ts`
+  - FR-039a, FR-040a: loại mục `motivator` / `applied_approach` trong `profile-items`
+
+  Đây là thiếu sót truy vết, mức LOW.
+- `plan.md` còn ghi "TODO chuyển sang `getStudentLevels`", nhưng `timeline.ts` đã dùng `getStudentLevels` rồi. Ghi chú này đã cũ, mức LOW, đã sửa.
+- Không có Critical, High hay Medium mới.
+
+### Còn mở
+
+- **HUMAN:** T085, T167–T169, T171–T173.
+- **T170:** làm sau T168 và T169.
+- **T190:** job CI `e2e-full-002` đã có trong `ci.yml`. Task chỉ được đánh dấu khi job chạy xanh trên PR.

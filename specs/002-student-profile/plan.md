@@ -301,8 +301,8 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
     `student_bundle_export` đã có nhưng định dạng `zip` chưa có), không tạo migration mới. Tham số job chỉ là mã/ID.
   - Dòng thời gian: tài liệu dùng 3 loại theo nhóm mức (`student.document.added` S1, `student.work.added` S2,
     `student.health_document.added` S3M) để sự kiện không lộ hơn siêu dữ liệu tài liệu; thêm `student.profile.family_updated`
-    (S2F) và `student.milestone.revised`. `queryTimeline` lấy mức bằng `app_student_levels` (TODO chuyển sang
-    `getStudentLevels` của access khi T028 chốt) + RLS; không trả tổng số.
+    (S2F) và `student.milestone.revised`. `queryTimeline` lấy mức bằng `getStudentLevels` của access (trước đây `app_student_levels`; đã chuyển sau
+    khi T028 chốt) + RLS; không trả tổng số.
 
 - (Triển khai Phase 2B — B1, 2026-12-04: T009–T013, T027–T029)
   - **Grant 002 (T027):** ô ma trận có nhiều phương án ("PC; B (chỉ S0)", "PCL; PCT+R") lưu đủ trong `grantRuleFor()`
