@@ -3,46 +3,64 @@ import { NotFoundError } from "../../../shared/errors.ts";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
 import { can, type TenantContext } from "../../authz/index.ts";
-import { exportAllowed } from "../export/export.ts";
+import { getFilePurpose, isReadable, registerFilePurpose } from "./purposes.ts";
+import { ExportScopeChangedError } from "../export/scope.ts";
+import { FileNotReadyError } from "./store.ts";
 import { DOWNLOAD_LINK_TTL_MS, signDownload, verifyDownload } from "./storage.ts";
 
 /**
- * GET /files/{id}/download (T085, FR-031): authorization by purpose at request time, then a ≤ 5-minute link.
- * org_logo → any member (org.read); data_export → only the requester, not expired. Anything else → 404.
+ * GET /files/{id}/download (T085 of 001, FR-031; 002 T030): authorization comes from the purpose registry
+ * (`registerFilePurpose(...).canRead`), evaluated at THIS moment; anything unknown or not allowed → 404.
+ * A visible file whose content is not clean → 409 file_not_ready (FR-051a).
+ *
+ * 001 behaviour kept as is: org_logo → any member with org.read, never scanned (`not_required`), no download
+ * audit; data_export (registered by export.ts) → only the requester, not expired, still allowed to export.
  */
-/**
- * Authorization for one file at THIS moment (FR-031(a)): org_logo → member with org.read; data_export → the
- * requester, not expired, and still allowed to export that dataset with the current role. Otherwise null.
- */
+registerFilePurpose("org_logo", {
+  maxBytes: 1024 * 1024,
+  contentTypes: ["image/png", "image/jpeg", "image/webp"],
+  scan: false,
+  auditDownload: false,
+  canRead: async (_trx, ctx) => can(ctx, "org.read").allowed,
+});
+
 export async function checkFileAccess(
   deps: Pick<ServiceDeps, "db" | "clock">,
   ctx: TenantContext,
   id: string,
 ) {
-  const now = deps.clock.now();
-  return withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
-    const file = await trx
-      .selectFrom("file_objects")
-      .selectAll()
-      .where("id", "=", id)
-      .where("deleted_at", "is", null)
-      .executeTakeFirst();
-    if (!file) return null;
-    if (file.purpose === "org_logo") return can(ctx, "org.read").allowed ? file : null;
-    const exp = await trx
-      .selectFrom("data_exports")
-      .select(["requested_by", "expires_at", "export_key"])
-      .where("file_object_id", "=", id)
-      .executeTakeFirst();
-    return exp &&
-      exp.requested_by === ctx.userId &&
-      exp.expires_at &&
-      exp.expires_at.getTime() > now.getTime() &&
-      exportAllowed(ctx, exp.export_key)
-      ? file
-      : null;
-  });
+  try {
+    return await withDbContext(
+      deps.db,
+      { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
+      async (trx) => {
+        const file = await trx
+          .selectFrom("file_objects")
+          .selectAll()
+          .where("id", "=", id)
+          .where("deleted_at", "is", null)
+          .executeTakeFirst();
+        if (!file) return null;
+        const rule = getFilePurpose(file.purpose);
+        return rule && (await rule.canRead(trx, ctx, file, { now: deps.clock.now() })) ? file : null;
+      },
+    );
+  } catch (err) {
+    // FR-065a stage "download" of an export: refused with 409, audited outside the rolled-back transaction.
+    if (err instanceof ExportScopeChangedError) await recordAuditDetached(deps.db, err.auditEvent);
+    throw err;
+  }
 }
+
+const EXT_BY_TYPE: [RegExp, string][] = [
+  [/png/, "png"],
+  [/jpeg/, "jpg"],
+  [/webp/, "webp"],
+  [/csv/, "csv"],
+  [/pdf/, "pdf"],
+  [/zip/, "zip"],
+  [/heic|heif/, "heic"],
+];
 
 export async function fileDownloadLink(
   deps: Pick<ServiceDeps, "db" | "clock" | "files">,
@@ -53,7 +71,8 @@ export async function fileDownloadLink(
   const now = deps.clock.now();
   const f = await checkFileAccess(deps, ctx, id);
   if (!f) throw NotFoundError();
-  if (f.purpose === "data_export") {
+  if (!isReadable(f)) throw new FileNotReadyError();
+  if (getFilePurpose(f.purpose)?.auditDownload) {
     await recordAuditDetached(deps.db, {
       organizationId: ctx.organizationId,
       actorType: "user",
@@ -66,15 +85,7 @@ export async function fileDownloadLink(
       requestId: meta.requestId,
     });
   }
-  const ext = f.content_type.includes("png")
-    ? "png"
-    : f.content_type.includes("jpeg")
-      ? "jpg"
-      : f.content_type.includes("webp")
-        ? "webp"
-        : f.content_type.includes("csv")
-          ? "csv"
-          : "xlsx";
+  const ext = EXT_BY_TYPE.find(([re]) => re.test(f.content_type))?.[1] ?? "xlsx";
   return signDownload(deps.files.signingKey, {
     orgId: ctx.organizationId,
     fileId: f.id,
@@ -88,7 +99,8 @@ export async function fileDownloadLink(
 
 /**
  * GET /files/blob?t= — the signed link alone is not enough: the current session must be the same person in the
- * same organization, and the file must still be accessible now (revocation after issue takes effect at once).
+ * same organization, the file must still be accessible now (revocation after issue takes effect at once), and
+ * its content must be clean.
  */
 export async function readSignedFile(
   deps: Pick<ServiceDeps, "db" | "clock" | "files">,
@@ -98,7 +110,7 @@ export async function readSignedFile(
   const grant = verifyDownload(deps.files.signingKey, token, deps.clock.now());
   if (!grant || grant.userId !== ctx.userId || grant.orgId !== ctx.organizationId) throw NotFoundError();
   const f = await checkFileAccess(deps, ctx, grant.fileId);
-  if (!f || f.storage_key !== grant.key) throw NotFoundError();
+  if (!f || f.storage_key !== grant.key || !isReadable(f)) throw NotFoundError();
   const data = await deps.files.storage.get(grant.key);
   if (!data) throw NotFoundError();
   return { data, contentType: grant.contentType, fileName: grant.fileName };

@@ -1,3 +1,4 @@
+import type { OrgRole } from "@sea/contracts";
 import type { Kysely, Transaction } from "kysely";
 import { z } from "zod";
 import type { DB } from "../../../db/types.ts";
@@ -17,6 +18,8 @@ export const Envelope = z.object({
   name: z.string(),
   organizationId: z.string().nullable(),
   actor: z.object({ kind: z.enum(["user", "system"]), id: z.string() }).nullable(),
+  /** 002 R2-03: active role of the creating user (signed). Optional: 001 envelopes have none. */
+  activeRole: z.string().min(1).max(40).optional(),
   idempotencyKey: z.string().min(1).max(200),
   payload: z.unknown(),
   kid: z.string(),
@@ -27,6 +30,8 @@ export type Envelope = z.infer<typeof Envelope>;
 export interface JobRunContext {
   organizationId: string | null;
   actor: { kind: "user" | "system"; id: string } | null;
+  /** Signed active role of the creating user (002), or null for system jobs and legacy envelopes. */
+  activeRole: string | null;
   trx: Transaction<DB>;
 }
 
@@ -36,6 +41,12 @@ export interface JobDefinition<P> {
   payload: z.ZodType<P>;
   /** System actors allowed to create this job without a user (allow-list). */
   systemActors?: readonly string[];
+  /**
+   * 002 R2-03: reject the job (`role_revoked`) when the actor no longer holds the signed `activeRole`.
+   * Without it (001 jobs) the handler still runs, but with NO role in the database context (fail closed for
+   * per-child RLS) and re-checks its own permission, as before (e.g. export → `not_allowed`).
+   */
+  requireActiveRole?: boolean;
   handler(ctx: JobRunContext, payload: P): Promise<void>;
 }
 
@@ -69,6 +80,7 @@ export async function enqueueTenantJob<P>(
     name,
     organizationId: ctx.organizationId,
     actor: { kind: "user" as const, id: ctx.userId },
+    activeRole: ctx.activeRole,
     idempotencyKey: opts.idempotencyKey,
     payload,
   };
@@ -167,6 +179,7 @@ export type JobOutcome =
         | "actor_not_allowed"
         | "org_inactive"
         | "actor_inactive"
+        | "role_revoked"
         | "invalid_payload";
     };
 
@@ -193,6 +206,7 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
 
   const orgId = env.organizationId;
   const actorUserId = env.actor?.kind === "user" ? env.actor.id : null;
+  let roleHeld = true;
   if (orgId) {
     const check = await withDbContext(deps.db, { organizationId: orgId, userId: null }, async (trx) => {
       const org = await trx
@@ -204,15 +218,29 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
       if (actorUserId) {
         const m = await trx
           .selectFrom("memberships")
-          .select("status")
+          .select(["id", "status"])
           .where("user_id", "=", actorUserId)
           .executeTakeFirst();
         if (!m || m.status !== "active") return "actor_inactive" as const;
+        // 002 R2-03: the signed role must still be held, otherwise the job would act with powers the user lost.
+        if (env.activeRole) {
+          const role = await trx
+            .selectFrom("role_assignments")
+            .select("id")
+            .where("membership_id", "=", m.id)
+            .where("role", "=", env.activeRole as OrgRole)
+            .where("revoked_at", "is", null)
+            .executeTakeFirst();
+          if (!role) {
+            if (def.requireActiveRole) return "role_revoked" as const;
+            roleHeld = false;
+          }
+        }
       }
       return null;
     });
     if (check) {
-      if (check === "actor_inactive") {
+      if (check === "actor_inactive" || check === "role_revoked") {
         await recordAuditDetached(deps.db, {
           organizationId: orgId,
           actorType: "system",
@@ -225,8 +253,11 @@ export async function runJob(deps: { db: Kysely<DB>; ring: JobKeyRing }, raw: un
       return { status: "rejected", reason: check };
     }
   }
-  await withDbContext(deps.db, { organizationId: orgId, userId: actorUserId }, (trx) =>
-    def.handler({ organizationId: orgId, actor: env.actor, trx }, payload.data),
+  const activeRole = actorUserId && env.activeRole && roleHeld ? env.activeRole : null;
+  await withDbContext(
+    deps.db,
+    { organizationId: orgId, userId: actorUserId, activeRole: activeRole as OrgRole | null },
+    (trx) => def.handler({ organizationId: orgId, actor: env.actor, activeRole, trx }, payload.data),
   );
   return { status: "done" };
 }

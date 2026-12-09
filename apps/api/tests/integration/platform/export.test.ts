@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signIn } from "../../support/auth.ts";
@@ -97,6 +98,12 @@ describe("data export", () => {
     expect((await owner.get(location.replace(/.$/, "x"))).statusCode).toBe(404);
     expect((await owner.get(location)).statusCode).toBe(404);
     env.clock.advance(24 * 3600_000);
+    // FR-086a (002 T200): export expiry is written and checked with the DATABASE clock, so 24 h pass in database time.
+    await admin
+      .updateTable("data_exports")
+      .set({ expires_at: sql<Date>`now() - interval '1 second'` })
+      .where("id", "=", id)
+      .execute();
     await signIn(admin, owner, env.clock, org.ownerUserId);
     expect((await owner.get(`/api/v1/exports/${id}`)).json().status).toBe("expired");
     expect((await owner.get(`/api/v1/exports/${id}/download`)).statusCode).toBe(404);
@@ -130,6 +137,14 @@ describe("data export", () => {
       .select(["status", "error_code"])
       .where("id", "=", res.json().id)
       .executeTakeFirstOrThrow();
-    expect(row).toEqual({ status: "failed", error_code: "not_allowed" });
+    // 002 T193 (FR-065a): the job stage of the shared check refuses and audits the scope change.
+    expect(row).toEqual({ status: "failed", error_code: "export_scope_changed" });
+    const ev = await admin
+      .selectFrom("audit_events")
+      .select(["action", "outcome", "reason"])
+      .where("target_id", "=", res.json().id)
+      .where("action", "=", "export.scope_changed")
+      .execute();
+    expect(ev).toEqual([{ action: "export.scope_changed", outcome: "denied", reason: "job:role_lost" }]);
   });
 });

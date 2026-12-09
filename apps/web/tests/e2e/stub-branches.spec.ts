@@ -142,3 +142,48 @@ test("empty and error states", async ({ page }) => {
   await expect(page.getByText("Chưa có chi nhánh nào")).toBeVisible();
   await expectNoA11yViolations(page);
 });
+
+test("branch code (FR-078a): shown, searchable by code, edited with 409 on a duplicate", async ({
+  page,
+}, info) => {
+  await stubSession(page, () => OWNER_SESSION);
+  await stubApi(page, "GET", "/branches", (r) => r.fulfill(json({ items: BRANCHES })));
+  let patch: Record<string, unknown> | null = null;
+  await stubApi(page, "PATCH", `/branches/${BRANCH_1}`, (r, req) => {
+    patch = req.postDataJSON() as Record<string, unknown>;
+    if (patch.code === "CN002") return r.fulfill(problem(409, "branch_code_taken"));
+    return r.fulfill(json({ ...BRANCHES[0], code: patch.code, version: 3 }));
+  });
+  await page.goto("/chi-nhanh");
+  const scope =
+    info.project.name === "mobile-360"
+      ? page.getByRole("list", { name: "Danh sách chi nhánh" })
+      : page.getByRole("table", { name: "Danh sách chi nhánh" });
+  await expect(scope).toContainText("CN001");
+  await expect(scope).toContainText("CN002");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("cn002");
+  await expect(scope).toContainText("Chi nhánh 2 (giả lập)");
+  await expect(scope).not.toContainText("Chi nhánh 1 (giả lập)");
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("không có");
+  await expect(page.getByText("Không có chi nhánh khớp với từ khóa.")).toBeVisible();
+  await page.getByLabel("Tìm chi nhánh theo mã hoặc tên").fill("");
+
+  await page.getByRole("button", { name: "Sửa Chi nhánh 1 (giả lập)" }).filter({ visible: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Sửa chi nhánh" });
+  const code = dialog.getByLabel("Mã chi nhánh");
+  await expect(code).toHaveValue("CN001");
+  await code.fill("C");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(
+    dialog.getByText("Mã chi nhánh gồm 2–20 ký tự chữ (không dấu), số hoặc dấu gạch ngang."),
+  ).toBeVisible();
+  await code.fill("CN002");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(dialog.getByText("Mã chi nhánh này đã được dùng trong trung tâm.")).toBeVisible();
+  await expect(code).toBeFocused();
+  await expectNoA11yViolations(page);
+  await code.fill("HN-01");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(page.getByText("Đã lưu Chi nhánh 1 (giả lập).")).toBeVisible();
+  expect(patch).toMatchObject({ code: "HN-01", version: 2 });
+});

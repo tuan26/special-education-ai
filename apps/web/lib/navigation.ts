@@ -8,6 +8,9 @@ import { vi } from "@/messages/vi";
  * - the active role has its `permission` (any of the listed actions, from GET /session `permissions`), and
  * - its page is built (`available !== false`).
  * So the UI never offers a feature that is not built or not allowed.
+ *
+ * Student records ("Học sinh", "Yêu cầu dữ liệu") belong to the always-on `core` module (spec 002: "002 không
+ * thêm khóa module mới"), so they are gated by permission only.
  */
 export type NavGroup = "teacher" | "specialist" | "parent" | "management";
 
@@ -48,10 +51,23 @@ export interface NavItem {
 
 const n = vi.nav;
 
+/**
+ * "Học sinh" (T038, Feature 002): shown to roles holding `student.read_minimal` (owner, branch manager, admin staff,
+ * assigned teacher/specialist — contracts/permissions.md). Parents never get it; they have "Con của tôi".
+ */
+export const STUDENT_READ = ["student.read_minimal"] as const;
+
 export const MENUS: Record<NavGroup, NavItem[]> = {
   teacher: [
     { key: "today", label: n.teacher.today, href: "/", icon: "home", module: null },
-    { key: "students", label: n.teacher.students, href: "/hoc-sinh", icon: "students", module: "students" },
+    {
+      key: "students",
+      label: n.teacher.students,
+      href: "/hoc-sinh",
+      icon: "students",
+      module: null,
+      permission: STUDENT_READ,
+    },
     {
       key: "record",
       label: n.teacher.sessionLog,
@@ -78,7 +94,8 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       label: n.specialist.students,
       href: "/hoc-sinh",
       icon: "students",
-      module: "students",
+      module: null,
+      permission: STUDENT_READ,
     },
     {
       key: "assessments",
@@ -100,7 +117,7 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
     { key: "profile", label: n.profile, href: "/ca-nhan", icon: "user", module: null },
   ],
   parent: [
-    { key: "child", label: n.parent.myChild, href: "/", icon: "child", module: null },
+    { key: "child", label: n.parent.myChild, href: "/con-cua-toi", icon: "child", module: null },
     { key: "progress", label: n.parent.progress, href: "/tien-bo", icon: "progress", module: "progress" },
     { key: "reports", label: n.parent.reports, href: "/bao-cao", icon: "reports", module: "reports" },
     {
@@ -124,7 +141,22 @@ export const MENUS: Record<NavGroup, NavItem[]> = {
       module: null,
       permission: ["branch.read"],
     },
-    { key: "students", label: n.manager.students, href: "/hoc-sinh", icon: "students", module: "students" },
+    {
+      key: "students",
+      label: n.manager.students,
+      href: "/hoc-sinh",
+      icon: "students",
+      module: null,
+      permission: STUDENT_READ,
+    },
+    {
+      key: "dataRequests",
+      label: n.manager.dataRequests,
+      href: "/yeu-cau-du-lieu",
+      icon: "review",
+      module: null,
+      permission: ["dsr.record", "dsr.process"],
+    },
     {
       key: "staff",
       label: n.manager.staff,

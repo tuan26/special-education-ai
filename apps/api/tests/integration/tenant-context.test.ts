@@ -1,4 +1,6 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withDbContext } from "../../src/db/context.ts";
 import { resolveTenantContext, TenantContextError } from "../../src/modules/tenancy/index.ts";
 import { dbAs } from "../support/db.ts";
 import { addMember, createOrg, createUser, type OrgFixture } from "../support/fixtures.ts";
@@ -112,5 +114,56 @@ describe("resolveTenantContext", () => {
       ),
       "org_suspended",
     );
+  });
+});
+
+// 002 T016 / R2-03: the active role travels into the database as a transaction-local setting.
+describe("withDbContext activeRole (002 R2-03)", () => {
+  const read = (trx: Parameters<Parameters<typeof withDbContext>[2]>[0]) =>
+    sql<{ role: string | null; raw: string | null }>`
+      select app_current_role() as role, current_setting('app.active_role', true) as raw`
+      .execute(trx)
+      .then((r) => r.rows[0]!);
+
+  it("sets app.active_role inside the transaction and app_current_role() reads it", async () => {
+    const got = await withDbContext(
+      appUser,
+      { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+      read,
+    );
+    expect(got.role).toBe("owner");
+  });
+
+  it("omitting activeRole (001 callers) yields NULL — never a leftover value", async () => {
+    await withDbContext(
+      appUser,
+      { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+      read,
+    );
+    for (let i = 0; i < 6; i++) {
+      const got = await withDbContext(appUser, { organizationId: a.orgId, userId: a.ownerUserId }, read);
+      expect(got.role).toBeNull();
+    }
+  });
+
+  it("the setting is cleared at commit and at rollback (pooled connections never inherit it)", async () => {
+    await withDbContext(
+      appUser,
+      { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+      read,
+    );
+    await expect(
+      withDbContext(
+        appUser,
+        { organizationId: a.orgId, userId: a.ownerUserId, activeRole: "owner" },
+        async () => {
+          throw new Error("rollback");
+        },
+      ),
+    ).rejects.toThrow("rollback");
+    for (let i = 0; i < 6; i++) {
+      const outside = await appUser.transaction().execute(read);
+      expect(outside.role).toBeNull();
+    }
   });
 });

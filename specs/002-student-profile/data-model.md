@@ -1,6 +1,6 @@
 # Data Model — 002 Hồ sơ trẻ và kết quả đánh giá
 
-**Ngày:** 2026-12-03 · Nguồn: [spec.md](./spec.md) (Key Entities, FR, Clarifications lần 2), [research.md](./research.md)
+**Ngày:** 2026-12-03 · Nguồn: [spec.md](./spec.md) (Key Entities, FR, Clarifications lần 2 và lần 3 — founder FQ-1 → FQ-7), [research.md](./research.md)
 
 Quy ước (giống [001 data-model](../001-foundation-auth-tenancy/data-model.md)):
 - Bảng/cột tiếng Anh, `snake_case`. Khóa chính `id uuid` (**UUIDv7** sinh ở ứng dụng — ID ổn định cho 003–010).
@@ -253,7 +253,10 @@ Không dòng = mọi khóa tắt (fail-closed).
 
 ### 2.5 Quyền nhạy cảm (students)
 
-**`sensitive_access_sessions`** — RLS tenant **AND** (`user_id = app_current_user()` **OR** vai trò `owner` đọc toàn bộ)
+**`sensitive_access_sessions`** — RLS tenant **AND** (`user_id = app_current_user()` **OR** vai trò `owner` đọc toàn bộ).
+INSERT (`WITH CHECK`, FQ-2 — lý do không tạo quyền): `user_id = app_current_user()` **AND** `active_role = app_current_role()`
+**AND** `'S3M' = ANY(app_student_levels(student_id))` **AND** (`active_role IN ('owner','branch_manager')` **OR** người dùng có
+phân công `consulting_specialist` hiệu lực với trẻ). Người thiếu điều kiện không tạo được phiên dù gửi lý do.
 
 `id`, `organization_id`, `user_id`, `student_id`, `active_role` (`owner|branch_manager|specialist`), `reason_code`
 `verify_record|data_request|complaint_or_safety|coordination_no_specialist|full_export`, `note` (10–200 ký tự),
@@ -289,7 +292,12 @@ Hiệu lực khi `ended_at IS NULL AND now() < expires_at`.
 | status | text | `active\|ended` (không xóa cứng, FR-041) |
 | occurred_on | date | milestone: ngày xảy ra; khác `created_at` khi nhập bù (US8-4) |
 | recorded_on | date | |
-| needs_consent_review | boolean | đặt khi rút M2 với `safety_note.hasHealthContent` (FQ-4) |
+| essential_safety | boolean | mặc định false; chỉ được true khi `kind = 'safety_note'` (CHECK); đặt/bỏ bởi Chuyên gia phụ trách, QL chi nhánh, Chủ TT — FR-018c nhóm 1 |
+| essential_safety_note | text | 10–300 ký tự, bắt buộc khi `essential_safety`; lý do đánh dấu, không chứa nội dung hồ sơ; **không** đưa vào audit (audit chỉ ghi action + ID, FR-076) |
+| consent_review_status | text | `none\|needs_review\|basis_confirmed\|closed_hidden` (mặc định `none`); thay cờ `needs_consent_review` cũ. Đặt `needs_review` khi mục đích liên quan bị rút (FR-018c) |
+| consent_review_owner_id | uuid | người chịu trách nhiệm xem xét (mặc định QL chi nhánh của trẻ); NOT NULL khi `needs_review`/`basis_confirmed` |
+| safety_basis_confirmed_by, safety_basis_confirmed_at | uuid, timestamptz | người xác nhận căn cứ xử lý; NOT NULL khi `basis_confirmed` |
+| safety_basis_note | text | 10–300 ký tự, không chứa nội dung hồ sơ; bắt buộc khi `basis_confirmed` (danh mục căn cứ chính thức chờ NB-03) |
 | created_by, updated_by, version, timestamps | | |
 | import_row_id | uuid | UNIQUE khi có |
 
@@ -345,6 +353,9 @@ FR-043), `confirmed_by`, `updated_at`.
 **`shared_recommendations`** — RLS trẻ **S2** (Giáo viên được phân công đọc) — FR-033c
 
 `id`, `organization_id`, `student_id`, `assessment_id` FK (phải `verified` lúc chia sẻ), `text` (1–1.000), `facility_name`,
+`source_version int` NOT NULL (= `external_assessments.version` lúc chia sẻ), `source_recommendations_sha256 bytea` NOT NULL
+(băm `external_assessment_contents.recommendations_original` lúc chia sẻ), `confirmed_faithful_at` NOT NULL (Chuyên gia phụ trách
+xác nhận câu chữ không làm sai lệch nội dung chuyên môn — FQ-7; đặt lại mỗi lần sửa),
 `examined_on` (sao chép để hiển thị "Theo [cơ sở], ngày …" mà không đọc S3M), `shared_by` (Chuyên gia phụ trách),
 `shared_at`, `revoked_at`, `revoked_by`, `revoked_reason` (`manual|source_corrected|source_superseded|consent_withdrawn`),
 `version`, `updated_at`. UNIQUE một phần `(assessment_id) WHERE revoked_at IS NULL`.
@@ -361,9 +372,10 @@ FR-043), `confirmed_by`, `updated_at`.
 Không có loại giấy tờ tùy thân (FR-050). Xóa = mềm; không xóa khi là căn cứ hồ sơ khám đang hiệu lực (FR-053).
 
 **Mở rộng `file_objects` (platform, 001)**: thêm `scan_status text NOT NULL default 'not_required'`
-(`not_required|pending|clean|infected|error`), `scanned_at`; mở rộng CHECK `purpose` thêm `student_document`,
-`student_photo`, `import_source`, `import_error_report`, `student_bundle_export`. Bản ghi `pending|error|infected`
-không cấp liên kết tải.
+(`not_required|pending|clean|infected|failed` — FQ-5; `failed` = lỗi/timeout, "chưa xác nhận an toàn"), `scanned_at`,
+`scan_attempts int`, `quarantined boolean` (true tới khi `clean`; khóa lưu trữ `org/{orgId}/quarantine/{uuid}`); mở rộng CHECK `purpose` thêm `student_document`,
+`student_photo`, `import_source`, `import_error_report`, `student_bundle_export`. Chỉ `clean` (hoặc `not_required` của mục đích 001) được đọc nội dung, cấp liên kết tải, xử lý ảnh
+hay nhập (FR-051a); `pending|failed|infected` bị chặn ở `canRead` và ở job.
 
 ### 2.9 Dòng thời gian (students) — FR-045 → FR-049
 
@@ -403,7 +415,8 @@ Sự kiện đồng ý = `S1` (chỉ quản lý thấy, FR-046).
 **`import_rows`** — RLS tenant theo lô (cùng điều kiện `import_batches`); **staging**
 
 `id`, `organization_id`, `batch_id`, `row_number int` (số dòng trong tệp; UNIQUE `(batch_id, row_number)`),
-`raw jsonb` (giá trị đọc được, chuỗi), `normalized jsonb`, `status` `valid|warning|error|duplicate`, `issues jsonb`
+`raw jsonb` (giá trị đọc được, chuỗi; **không** chứa trường S2 bị từ chối — FQ-3), `rejected_fields jsonb`
+(`[{column, field, code: consent_missing|consent_withdrawn}]`, chỉ vị trí + mã lý do, không giá trị), `normalized jsonb`, `status` `valid|warning|error|duplicate`, `issues jsonb`
 (`[{column, code, messageVi}]`, không lặp giá trị nhạy cảm ngoài ô lỗi), `has_formula boolean`,
 `duplicate_candidates jsonb` (`[{studentId, inScope}]`), `decision` `skip|fill_empty|create_new` (mặc định `skip`
 cho dòng trùng), `applied_at`, `result` `created|filled|skipped|failed`, `result_refs jsonb` (ID đã tạo/bổ sung),
@@ -466,13 +479,15 @@ còn hiệu lực. Trẻ `merged` → chỉ đọc (mức giữ nguyên, ghi b�
 | specialist | phân công `consulting_specialist` hiệu lực (như trên) | S0, S1, S2, S2F, S3M; +S3 khi có phiên mở có lý do |
 | specialist | không phân công, vai trò bao phủ chi nhánh | S0 |
 | teacher | phân công `lead_teacher`/`teacher` hiệu lực + vai trò bao phủ chi nhánh + trẻ không `withdrawn` | S0, S2 |
-| admin_staff | chi nhánh ∈ phạm vi | S0, S1 |
+| admin_staff | chi nhánh ∈ phạm vi + trẻ không `withdrawn` (FR-007a, migration 0034) | S0, S1 |
 | parent | liên kết `verified` + quan hệ `verified`+`active` + vai trò `parent` bao phủ chi nhánh + trẻ `intake/active/paused` | P0 |
 | khác / thiếu ngữ cảnh | | ∅ |
 
-Gỡ khi rút đồng ý: M1 `withdrawn|conflict` → bỏ `S2`, `S2F` (trừ owner và người xử lý follow-up; mục `safety_note` vẫn
-đọc được ở mức S2 riêng qua policy bổ sung — **mở rộng FQ-4 sang M1, chưa có trong spec FR-018: chờ founder quyết FQ-6**,
-xem analysis-report; khi founder quyết khác, chỉ sửa policy bổ sung này); M2 `withdrawn|conflict` → bỏ `S3M`, `S3` (trừ owner, người xử lý).
+Gỡ khi rút đồng ý (FR-018c, founder FQ-4/6 — giải quyết I2): M1 `withdrawn|conflict` → bỏ `S2`, `S2F`; M2 `withdrawn|conflict`
+→ bỏ `S3M`, `S3` (trừ owner và người xử lý follow-up). Ngoại lệ duy nhất, **như nhau cho M1 và M2**: policy bổ sung trên
+`student_profile_items` cho đọc ở mức S2 (chỉ cột tối thiểu qua service: `content`, huy hiệu "Cần rà soát") khi
+`essential_safety AND consent_review_status = 'basis_confirmed'` và người xem vẫn có điều kiện phân công/phạm vi nền.
+Mục `safety_note` khác (kể cả có nội dung sức khỏe) ẩn như nhóm dữ liệu của nó; không có xóa tự động.
 Mức `S2` của bảng `shared_recommendations` cũng bị bỏ khi M2 rút (khuyến nghị đã tự thu hồi).
 
 ### 3.2 Ghi dữ liệu S3 khi người ghi chưa có quyền đọc S3 (FR-033, `s3.create`)
@@ -510,6 +525,10 @@ Không role nào có `BYPASSRLS`; không policy chung nào mở bảng 002 cho `
 | `student_profile_items.source_code` | bắt buộc; không `N6_*`; `N1_*` không chọn thủ công | FR-042 |
 | `sensitive_access_sessions.note` | 10–200 ký tự | FR-033a |
 | `shared_recommendations.text` | 1–1.000; nguồn đã xác minh | FR-033c |
+| `shared_recommendations.source_version` | bằng `external_assessments.version` hiện tại khi lưu; lệch → `409 source_changed` | FR-033c (FQ-7) |
+| `student_profile_items.essential_safety` | chỉ `kind = safety_note`; `essential_safety_note` 10–300 bắt buộc khi true | FR-018c |
+| `student_profile_items.safety_basis_note` | 10–300; bắt buộc khi `basis_confirmed` | FR-018c |
+| `import_rows.rejected_fields` | chỉ `{column, field, code}`; không giá trị | FR-056 (FQ-3) |
 | Tệp tài liệu | PDF/JPEG/PNG/HEIC theo nội dung; ≤ 20 MB; ≤ 10 tệp/lần | FR-051 |
 | Tệp nhập | `.xlsx`/`.csv`; ≤ 10 MB; ≤ 5.000 dòng; ZIP ≤ 50 MB sau giải nén | FR-056, FR-056a |
 
@@ -539,7 +558,8 @@ CI chạy up → down → up (TC-26 của 001). `down` của 0019 gỡ policy tr
 | Yếu tố gia đình, mong muốn gia đình chưa chia sẻ (S2F) | Hiểu bối cảnh | CG PC, QL, Chủ TT | DB | Như trên | Không |
 | Hồ sơ khám, tài liệu y tế (S3) | Hỗ trợ giáo dục phù hợp | CG phụ trách; CG tư vấn/QL/Chủ TT qua mở có lý do | DB + kho tệp (mã hóa) | Như trên | Không |
 | Khuyến nghị đã chia sẻ (S2) | Hướng dẫn giáo viên | GV, CG PC, QL, Chủ TT | DB | Như trên | Không |
-| Tệp nhập nguồn + staging | Onboarding | Người nhập, Chủ TT | Kho tệp + DB | ≤ 7 ngày | Không |
+| Tệp nhập nguồn + staging | Onboarding | Người nhập, Chủ TT | Kho tệp + DB | ≤ 7 ngày; trường S2 bị từ chối không lưu (FQ-3) | Không |
+| Tệp mới chưa quét (vùng cách ly) | An toàn tệp | Không ai đọc được tới khi `clean` | Kho tệp (cách ly) | Tới khi quét xong; `infected` xóa nội dung | Không (quét cục bộ) |
 | Nhật ký (không nội dung trẻ) | Truy vết | Chủ TT, QL CN | DB | ≥ 2 năm | Không |
 | Nháp trên thiết bị (S0–S2) | Làm việc khi mạng yếu | Chính người dùng | IndexedDB thiết bị | ≤ 7 ngày / tới khi đăng xuất / mất quyền | Không |
 

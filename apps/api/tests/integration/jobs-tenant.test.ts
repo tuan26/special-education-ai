@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { TenantContext } from "../../src/modules/authz/index.ts";
@@ -237,5 +238,95 @@ describe("pg-boss adapter with the unprivileged app_job role", () => {
     } finally {
       await boss.stop({ graceful: false });
     }
+  });
+});
+
+// 002 T016 / R2-03: the creator's active role is part of the signed envelope and reaches the database.
+describe("tenant jobs carry the signed active role (002)", () => {
+  let roles: (string | null)[];
+  beforeEach(() => {
+    roles = [];
+    registerJob({
+      name: "test.read_role",
+      tenantScoped: true,
+      requireActiveRole: true,
+      payload: z.object({}),
+      async handler(ctx) {
+        const r = await sql<{ role: string | null }>`select app_current_role() as role`.execute(ctx.trx);
+        roles.push(r.rows[0]!.role);
+        expect(ctx.activeRole).toBe(r.rows[0]!.role);
+      },
+    });
+  });
+
+  const teacherCtx = (): TenantContext => ({ ...ctxFor(a, a.teacherAUserId), activeRole: "teacher" });
+
+  it("enqueue signs activeRole and the job runs with app.active_role = that role", async () => {
+    const q = new MemoryQueue();
+    await enqueueTenantJob(q, ring, teacherCtx(), "test.read_role", {}, { idempotencyKey: "r1" });
+    expect(q.sent[0]!.activeRole).toBe("teacher");
+    expect(await runJob({ db: appJob, ring }, q.sent[0])).toEqual({ status: "done" });
+    expect(roles).toEqual(["teacher"]);
+  });
+
+  it("changing or removing the role in the queue invalidates the signature", async () => {
+    const q = new MemoryQueue();
+    await enqueueTenantJob(q, ring, teacherCtx(), "test.read_role", {}, { idempotencyKey: "r2" });
+    const env = q.sent[0]!;
+    expect(await runJob({ db: appJob, ring }, { ...env, activeRole: "owner" })).toEqual({
+      status: "rejected",
+      reason: "bad_signature",
+    });
+    const { activeRole: _drop, ...noRole } = env;
+    void _drop;
+    expect(await runJob({ db: appJob, ring }, noRole)).toEqual({
+      status: "rejected",
+      reason: "bad_signature",
+    });
+    expect(roles).toEqual([]);
+  });
+
+  it("a job whose actor no longer holds the signed role is rejected", async () => {
+    const user = await createUser(admin, "jobrole");
+    await addMember(admin, a.orgId, user, [{ role: "teacher", branchId: a.branchA }]);
+    const q = new MemoryQueue();
+    await enqueueTenantJob(
+      q,
+      ring,
+      { ...ctxFor(a, user), activeRole: "teacher" },
+      "test.read_role",
+      {},
+      {
+        idempotencyKey: "r3",
+      },
+    );
+    const m = await admin
+      .selectFrom("memberships")
+      .select("id")
+      .where("user_id", "=", user)
+      .executeTakeFirstOrThrow();
+    await admin
+      .updateTable("role_assignments")
+      .set({ revoked_at: new Date() })
+      .where("membership_id", "=", m.id)
+      .execute();
+    expect(await runJob({ db: appJob, ring }, q.sent[0])).toEqual({
+      status: "rejected",
+      reason: "role_revoked",
+    });
+    expect(roles).toEqual([]);
+  });
+
+  it("a legacy envelope signed without activeRole (001 format) still runs, with no role in the database", async () => {
+    const fields = {
+      name: "test.read_role",
+      organizationId: a.orgId,
+      actor: { kind: "user" as const, id: a.ownerUserId },
+      idempotencyKey: "legacy",
+      payload: {},
+    };
+    const env = { v: 1 as const, ...fields, ...signEnvelope(ring, fields) };
+    expect(await runJob({ db: appJob, ring }, env)).toEqual({ status: "done" });
+    expect(roles).toEqual([null]);
   });
 });

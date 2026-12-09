@@ -5,6 +5,7 @@ import { createMigratorDb } from "../migrator.ts";
 import type { Kysely } from "kysely";
 import type { DB } from "../types.ts";
 import { DEMO_PASSWORD, seedSynthetic } from "../seed/synthetic.ts";
+import { seedStudentsSynthetic, STUDENTS_SEED_ORG } from "../seed/students-synthetic.ts";
 
 const config = loadConfig();
 const owner = createMigratorDb({
@@ -25,6 +26,12 @@ try {
       "Tổ chức": a.org,
       "Khóa MFA (nhập vào app xác thực)": a.mfaSecret ?? "",
     })),
+  );
+  // 002 (T037): deterministic synthetic children (≥ 140 in 7 branches) in a separate synthetic organization.
+  const kids = await seedStudentsSynthetic(owner, { appEnv: config.APP_ENV });
+  console.log(`Đã tạo ${kids.students} trẻ giả lập trong ${STUDENTS_SEED_ORG} (mật khẩu như trên).`);
+  console.table(
+    kids.accounts.map((a) => ({ "Vai trò": a.role, "Đăng nhập": a.login, "Chi nhánh": a.branch })),
   );
   // Machine-readable line for test tooling (synthetic accounts only).
   if (process.env.SEED_JSON === "1") console.log(`SEED_RESULT ${JSON.stringify(r.accounts)}`);

@@ -2,7 +2,9 @@
 
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { z } from "zod";
 import { useReauth } from "@/components/shell/reauth";
+import { studentExportLabel } from "@/components/students/export-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/field";
@@ -19,9 +21,11 @@ import { SettingsHeader } from "./settings";
 import { useActor } from "./use-actor";
 
 const t = vi.exports;
+const DownloadLink = z.object({ url: z.string().startsWith("/api/v1/files/blob?") });
 const POLL_MS = 3000;
 
-const datasetLabel = (k: ExportJob["exportKey"]) => (k === "org_admin" ? t.datasetOrg : t.datasetAudit);
+const datasetLabel = (k: ExportJob["exportKey"]) =>
+  k === "org_admin" ? t.datasetOrg : k === "audit_events" ? t.datasetAudit : studentExportLabel(k);
 const STATUS: Record<
   ExportJob["status"],
   { label: string; tone: "info" | "success" | "warning" | "neutral" }
@@ -47,6 +51,25 @@ export function Exports() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  /**
+   * FR-065a (T193): ask for the signed link first, so a refusal (409 "Quyền đã thay đổi — hãy tạo lại bản xuất") is
+   * shown on this page; the plain link stays as a fallback without JavaScript.
+   */
+  async function download(id: string) {
+    setDownloadError(null);
+    try {
+      const { url } = await api.get(`/exports/${encodeURIComponent(id)}/download`, {
+        query: { mode: "link" },
+        schema: DownloadLink,
+      });
+      window.location.assign(url);
+    } catch (e) {
+      setDownloadError(toApiError(e).message);
+      void reload();
+    }
+  }
 
   const pending =
     jobs.state.status === "ready" &&
@@ -123,6 +146,11 @@ export function Exports() {
         ) : null}
         {jobs.state.status === "ready" && jobs.state.data.items.length > 0 ? (
           <ul className="flex flex-col gap-2" aria-live="polite">
+            {downloadError ? (
+              <li>
+                <Alert tone="warning">{downloadError}</Alert>
+              </li>
+            ) : null}
             {jobs.state.data.items.map((j) => {
               const name = `${datasetLabel(j.exportKey)} (${j.format.toUpperCase()})`;
               const s = STATUS[j.status];
@@ -141,7 +169,11 @@ export function Exports() {
                         {format(t.expiresAt, { date: formatDateTime(j.expiresAt) })}
                       </p>
                     ) : null}
-                    {j.status === "failed" ? <p className="text-sm text-ink-muted">{t.failedHint}</p> : null}
+                    {j.status === "failed" ? (
+                      <p className="text-sm text-ink-muted">
+                        {j.errorCode === "export_scope_changed" ? t.scopeChangedHint : t.failedHint}
+                      </p>
+                    ) : null}
                     <span>
                       <Badge tone={s.tone}>{s.label}</Badge>
                     </span>
@@ -150,6 +182,10 @@ export function Exports() {
                     <Button asChild variant="secondary">
                       <a
                         href={`/api/v1/exports/${encodeURIComponent(j.id)}/download`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          void download(j.id);
+                        }}
                         aria-label={format(t.downloadLabel, { name })}
                       >
                         <Download className="size-5" aria-hidden />

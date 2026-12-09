@@ -4,7 +4,14 @@ import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { requireRecentAuth } from "../../identity/index.ts";
 import { recordAuditDetached } from "../../audit/index.ts";
-import { createBranch, listBranches, setBranchStatus, updateBranch } from "../application/branches.ts";
+import {
+  BRANCH_CODE_PATTERN,
+  createBranch,
+  listBranches,
+  listTransferTargetBranches,
+  setBranchStatus,
+  updateBranch,
+} from "../application/branches.ts";
 import {
   createUsernameAccount,
   inviteByEmail,
@@ -30,8 +37,53 @@ const RoleInput = z.object({
     .transform((v) => v ?? null),
 });
 const Text = (max: number) => z.string().trim().max(max);
+/** 002 T191 (FR-078a): branch code, 2–20 letters, digits or hyphens; unique per organization (409 branch_code_taken). */
+const BranchCode = z
+  .string()
+  .trim()
+  .regex(BRANCH_CODE_PATTERN, "Mã chi nhánh gồm 2–20 ký tự chữ, số hoặc dấu gạch ngang");
 
-export const TENANT_ROUTES: { method: "GET" | "POST" | "PATCH" | "DELETE" | "PUT"; url: string }[] = [];
+/**
+ * onError hook of the tenant routes. FR-026: every refused access inside an organization context is audited (403,
+ * and 404 used for out-of-scope). Errors already audited where they were raised are skipped, so a refusal is never
+ * logged twice: `tenant_context_mismatch` (requireTenantContext) and errors flagged `audited: true`
+ * (e.g. students.assertStudentLevel, which writes `access.denied` with the child as target).
+ */
+export function auditRefusedAccess(deps: Pick<ServiceDeps, "db">) {
+  return async (req: FastifyRequest, _reply: unknown, err: Error): Promise<void> => {
+    const status = (err as { status?: number }).status;
+    if (!req.tenant || (status !== 403 && status !== 404)) return;
+    if ((err as { code?: string }).code === "tenant_context_mismatch") return;
+    if ((err as { audited?: boolean }).audited === true) return;
+    await recordAuditDetached(deps.db, {
+      organizationId: req.tenant.organizationId,
+      actorType: "user",
+      actorUserId: req.tenant.userId,
+      action: "access.denied",
+      outcome: "denied",
+      reason: `${req.method} ${req.routeOptions.url ?? ""} → ${(err as { code?: string }).code ?? status}`,
+      ipAddress: req.ip,
+      requestId: req.id,
+    }).catch(() => undefined);
+  };
+}
+
+declare module "fastify" {
+  interface FastifyContextConfig {
+    /**
+     * Resource addressed by the route's path parameters (002 T035, SC-003). The isolation route matrix fills the
+     * parameters with an identifier of that resource from ANOTHER organization; every 002 route must declare one.
+     */
+    resource?: string;
+  }
+}
+
+export interface TenantRouteEntry {
+  method: "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
+  url: string;
+  resource: string | null;
+}
+export const TENANT_ROUTES: TenantRouteEntry[] = [];
 
 export function tenancyTenantRoutes(
   app: FastifyInstance,
@@ -40,25 +92,15 @@ export function tenancyTenantRoutes(
 ) {
   app.register(async (r) => {
     r.addHook("preHandler", requireTenantContext(deps));
-    // FR-026: every refused access inside an organization context is audited (403, and 404 used for out-of-scope).
-    r.addHook("onError", async (req, _reply, err) => {
-      const status = (err as { status?: number }).status;
-      if (!req.tenant || (status !== 403 && status !== 404)) return;
-      if ((err as { code?: string }).code === "tenant_context_mismatch") return; // already audited
-      await recordAuditDetached(deps.db, {
-        organizationId: req.tenant.organizationId,
-        actorType: "user",
-        actorUserId: req.tenant.userId,
-        action: "access.denied",
-        outcome: "denied",
-        reason: `${req.method} ${req.routeOptions.url ?? ""} → ${(err as { code?: string }).code ?? status}`,
-        ipAddress: req.ip,
-        requestId: req.id,
-      }).catch(() => undefined);
-    });
+    r.addHook("onError", auditRefusedAccess(deps));
     r.addHook("onRoute", (route) => {
       for (const m of [route.method].flat())
-        if (m !== "HEAD") TENANT_ROUTES.push({ method: m as "GET", url: route.url });
+        if (m !== "HEAD")
+          TENANT_ROUTES.push({
+            method: m as "GET",
+            url: route.url,
+            resource: route.config?.resource ?? null,
+          });
     });
     const ctx = (req: FastifyRequest) => req.tenant!;
     const meta = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });
@@ -98,16 +140,27 @@ export function tenancyTenantRoutes(
     });
     r.get("/api/v1/org/modules", async (req) => getModules(deps, ctx(req)));
 
-    r.get("/api/v1/branches", async (req) =>
-      listBranches(
-        deps,
-        ctx(req),
-        z.object({ status: z.enum(["active", "inactive"]).optional() }).parse(req.query),
-      ),
-    );
+    r.get("/api/v1/branches", async (req) => {
+      const q = z
+        .object({
+          status: z.enum(["active", "inactive"]).optional(),
+          // 002 D-36: destination branches for a transfer request (id + name of active branches only).
+          purpose: z.enum(["transfer_target"]).optional(),
+          // 002 T192 (FR-078a): search by branch code or name.
+          q: Text(100).optional(),
+        })
+        .parse(req.query);
+      if (q.purpose === "transfer_target") return listTransferTargetBranches(deps, ctx(req));
+      return listBranches(deps, ctx(req), { status: q.status, q: q.q });
+    });
     r.post("/api/v1/branches", async (req, reply) => {
       const body = z
-        .object({ name: Text(200).min(1), address: Text(500).nullish(), phone: Text(30).nullish() })
+        .object({
+          name: Text(200).min(1),
+          address: Text(500).nullish(),
+          phone: Text(30).nullish(),
+          code: BranchCode.nullish(),
+        })
         .parse(req.body);
       return reply.code(201).send(await createBranch(deps, ctx(req), body, meta(req)));
     });
@@ -117,6 +170,7 @@ export function tenancyTenantRoutes(
           name: Text(200).min(1).optional(),
           address: Text(500).nullish(),
           phone: Text(30).nullish(),
+          code: BranchCode.optional(),
           version: z.number().int(),
         })
         .parse(req.body);

@@ -21,8 +21,9 @@ registerFilePurpose(purpose: FilePurpose, rule: {
   canRead(db: TenantDb, ctx: TenantContext, file: FileRow): Promise<boolean>;   // gọi mỗi lần cấp liên kết
   auditDownload: boolean;
 }): void;
-storeUpload(db, ctx, input: { purpose; bytes: Readable; declaredName?: string }): Promise<FileRef>; // kiểm tra nội dung, giới hạn, đặt scan_status
-interface MalwareScanner { scan(input: Readable): Promise<"clean" | "infected" | "error">; } // ClamdScanner | FakeScanner
+storeUpload(db, ctx, input: { purpose; bytes: Readable; declaredName?: string }): Promise<FileRef>; // kiểm tra nội dung, giới hạn, lưu vào vùng cách ly, scan_status = pending
+interface MalwareScanner { scan(input: Readable, opts: { timeoutMs: number }): Promise<"clean" | "infected" | "error">; } // ClamdScanner | FakeScanner; "error"/timeout → scan_status "failed" (FR-051a)
+readFileContent(db, ctx, fileId): Promise<Readable>; // ném FileNotReadyError khi scan_status ∉ {clean, not_required} — dùng bởi tải xuống, xử lý ảnh, imports
 
 // platform/export — xuất dạng gói (ZIP) cho trọn bộ một trẻ
 registerBundleExporter(def: {
@@ -109,6 +110,12 @@ checkProcessing(ctx, studentId, purpose: PurposeCode): Promise<{ allowed: true; 
 assertProcessing(ctx, studentId, purpose): Promise<void>;     // ném ConsentRequiredError (→ 409 consent_required) + audit "consent.gate.denied"
 getConsentStates(ctx, studentId): Promise<Record<PurposeCode, { state: "granted" | "refused" | "withdrawn" | "conflict" | "none"; formVersionId?: string }>>;
 // Fail-closed: lỗi DB/thiếu dữ liệu/không xác định → allowed:false reason "unknown".
+
+// Kiểm tra lại trong tác vụ nền (FR-017b, FQ-4/6) — BẮT BUỘC cho mọi job xử lý dữ liệu trẻ theo mục đích (002 imports.apply,
+// files.normalize_image ảnh trẻ; 006/010 job AI). Mỗi assert đọc trạng thái mới nhất từ DB, không cache.
+openConsentCheckpoint(ctx, studentId, purposes: PurposeCode[]): Promise<{
+  assertStillAllowed(): Promise<void>; // ném ConsentWithdrawnDuringJobError → job dừng phần thuộc mục đích đó, audit "consent.gate.denied"
+}>; // ném ngay khi gate đã chặn lúc job bắt đầu (job đang chờ không chạy)
 // M5: thêm điều kiện org_data_controls.real_data_enabled || student.is_synthetic (FR-017a). 002 không gọi AI.
 
 // Khóa nền tảng
@@ -118,7 +125,7 @@ getDataControls(ctx): Promise<{ realDataEnabled: boolean; guardianV2Enabled: boo
 interface ConsentSubjectDirectory {
   studentExistsInScope(db, ctx, studentId): Promise<{ branchId: string; isSynthetic: boolean } | null>;
   relationshipCanConsent(db, ctx, relationshipId, studentId): Promise<boolean>; // active + authority + verified
-  onPurposeWithdrawn(db, ctx, studentId, purpose: PurposeCode): Promise<void>;   // thu hồi khuyến nghị chia sẻ, gắn cờ safety_note
+  onPurposeWithdrawn(db, ctx, studentId, purpose: PurposeCode): Promise<void>;   // thu hồi khuyến nghị chia sẻ; mục essential_safety → consent_review_status "needs_review" + người chịu trách nhiệm (FR-018c)
 }
 registerConsentSubjectDirectory(d: ConsentSubjectDirectory): void;
 
@@ -141,9 +148,9 @@ interface SpreadsheetReader { // thay được exceljs bằng thư viện khác 
 
 | Job | Tenant | Idempotency key | Ghi chú |
 |---|---|---|---|
-| `files.scan` | ✔ | `fileId` | quét ClamAV, cập nhật `scan_status` |
-| `files.normalize_image` | ✔ | `fileId` | HEIC → JPEG, bỏ metadata |
-| `imports.inspect` / `imports.validate` / `imports.apply` / `imports.undo` | ✔ | `batchId:stage:n` | chạy với vai trò người nhập (payload đã ký có `activeRole`) |
+| `files.scan` | ✔ | `fileId` | hàng đợi riêng, `CLAMD_MAX_CONCURRENCY` (mặc định 1), timeout/tệp; `clean` → rời vùng cách ly; lỗi/timeout → `failed` (thử lại có giới hạn), không bao giờ coi là sạch (FR-051a) |
+| `files.normalize_image` | ✔ | `fileId` | chỉ sau `clean`; HEIC → JPEG, bỏ metadata; ảnh trẻ: `openConsentCheckpoint` M3 trước khi ghi |
+| `imports.inspect` / `imports.validate` / `imports.apply` / `imports.undo` | ✔ | `batchId:stage:n` | chạy với vai trò người nhập (payload đã ký có `activeRole`); chỉ đọc tệp `clean`; `validate` loại trường S2 thiếu M1 trước khi ghi staging; `apply` dùng `openConsentCheckpoint` M1 cho mỗi trẻ (FR-017b, FQ-3) |
 | `imports.purge` | ✔ (system) | `orgId:date` | xóa tệp nguồn/staging > 7 ngày, báo cáo lỗi > 24 giờ |
 | `students.purge_drafts` | ✔ (system) | `orgId:date` | nháp > 7 ngày |
 | `students.expire_transfers` / `students.apply_transfer` | ✔ (system) | `transferId` | 14 ngày / ngày hiệu lực |

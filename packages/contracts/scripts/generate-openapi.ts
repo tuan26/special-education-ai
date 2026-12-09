@@ -4,14 +4,35 @@
  */
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
-import { HealthResponse, ProblemDetail } from "../src/index.ts";
+import {
+  consentComponents,
+  ErrorCode,
+  HealthResponse,
+  importsComponents,
+  ProblemDetail,
+  studentsComponents,
+} from "../src/index.ts";
 
 const json = (schema: z.ZodType) => z.toJSONSchema(schema, { target: "openapi-3.0" });
+
+/** Feature 002 schemas (students, consent, imports): common schemas from T036, the rest added per user story. */
+const feature002 = Object.fromEntries(
+  Object.entries({ ...studentsComponents, ...consentComponents, ...importsComponents }).map(
+    ([name, schema]) => [name, json(schema)],
+  ),
+);
 
 const doc = {
   openapi: "3.1.0",
   info: { title: "Special Education AI API", version: "1.0.0" },
-  components: { schemas: { ProblemDetail: json(ProblemDetail), HealthResponse: json(HealthResponse) } },
+  components: {
+    schemas: {
+      ProblemDetail: json(ProblemDetail),
+      ErrorCode: json(ErrorCode),
+      HealthResponse: json(HealthResponse),
+      ...feature002,
+    },
+  },
   paths: {
     "/api/v1/health/live": {
       get: {

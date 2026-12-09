@@ -23,6 +23,8 @@ export const ModuleList = z.array(z.object({ moduleKey: z.string(), enabled: z.b
 
 export const Branch = z.object({
   id: z.string(),
+  /** Branch code (002 T191/T192, FR-078a), e.g. CN001. */
+  code: z.string(),
   name: z.string(),
   address: z.string().nullable(),
   phone: z.string().nullable(),
@@ -116,9 +118,12 @@ export const AuditPage = z.object({ items: z.array(AuditEvent), nextCursor: z.st
 
 export const ExportJob = z.object({
   id: z.string(),
-  exportKey: z.enum(["org_admin", "audit_events"]),
-  format: z.enum(["csv", "xlsx"]),
+  // 002 adds student list keys and the per-child bundle (format "zip"); unknown keys must not break the list.
+  exportKey: z.string(),
+  format: z.string(),
   status: z.enum(["queued", "running", "ready", "failed", "expired"]),
+  /** 002 T193: reason of a failed export (e.g. export_scope_changed, FR-065a). */
+  errorCode: z.string().nullable().optional(),
   createdAt: z.string(),
   expiresAt: z.string().nullable(),
 });

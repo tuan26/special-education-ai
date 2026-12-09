@@ -8,6 +8,7 @@ import type { AppConfig } from "./config/index.ts";
 import type { DB } from "./db/types.ts";
 import { accountRoutes, COOKIE, identityRoutes, mfaRoutes } from "./modules/identity/index.ts";
 import type { ErrorReporter, JobKeyRing, JobQueue } from "./modules/platform/index.ts";
+import { consentPlatformRoutes } from "./modules/consent/index.ts";
 import { platformRoutes } from "./modules/tenancy/index.ts";
 import { tenantRoutes } from "./tenant-routes.ts";
 import type { ServiceDeps } from "./shared/deps.ts";
@@ -102,6 +103,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     mfaRoutes(root, services);
     accountRoutes(root, services);
     platformRoutes(root, services);
+    consentPlatformRoutes(root, services); // US3 T079: platform data controls (SaaS admin only)
     tenantRoutes(root, services);
   });
   return app;

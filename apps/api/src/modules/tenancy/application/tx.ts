@@ -19,7 +19,8 @@ export async function inTenant<T>(
     try {
       return await withDbContext(
         deps.db,
-        { organizationId: ctx.organizationId, userId: ctx.userId },
+        // 002 R2-03: the tenant transaction always carries the active role (per-child RLS needs it).
+        { organizationId: ctx.organizationId, userId: ctx.userId, activeRole: ctx.activeRole },
         fn,
         opts,
       );

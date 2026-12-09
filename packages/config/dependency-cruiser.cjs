@@ -12,6 +12,21 @@ module.exports = {
       },
     },
     {
+      name: "consent-not-on-students",
+      comment:
+        "002 R2-01: consent must not depend on students (students registers ConsentSubjectDirectory at startup).",
+      severity: "error",
+      from: { path: "^apps/api/src/modules/consent/" },
+      to: { path: "^apps/api/src/modules/students/" },
+    },
+    {
+      name: "students-not-on-imports",
+      comment: "002 R2-01: imports uses students through its public interface; never the other way round.",
+      severity: "error",
+      from: { path: "^apps/api/src/modules/students/" },
+      to: { path: "^apps/api/src/modules/imports/" },
+    },
+    {
       name: "no-vendor-sdk-in-domain",
       comment: "Domain/application code must not import provider SDKs directly; use infra adapters.",
       severity: "error",
