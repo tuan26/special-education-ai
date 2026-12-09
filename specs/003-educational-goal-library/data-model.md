@@ -32,7 +32,8 @@ ghi khác. Không bảng nào chứa dữ liệu trẻ.
 | skill_group_id | uuid NULL | bắt buộc khi `kind = skill` |
 | derived_from_version_id | uuid NULL | sao chép từ thư viện chung (FR-041) |
 | share_scope | text | riêng: `org \| branches`; chung: `global` |
-| is_sample | boolean | nội dung mẫu FR-070 |
+| is_sample | boolean | nội dung mẫu FR-070 (luôn Draft cho tới khi chuyên gia thật kiểm định) |
+| is_test_fixture | boolean | dữ liệu kiểm thử quy trình FR-073 (mã `TEST-`); CHECK không đồng thời `is_sample` |
 | hidden | boolean | Archived ẩn khỏi danh sách |
 | created_at, created_by | | |
 

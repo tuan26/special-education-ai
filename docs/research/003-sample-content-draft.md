@@ -41,6 +41,13 @@
   nhỏ hơn khoảng 3 cm với trẻ còn cho đồ vào miệng; dừng hoạt động khi trẻ có dấu hiệu quá tải/đau/sợ; không dùng
   hình phạt, cách ly, ép buộc thể chất; hỏi gia đình về dị ứng trước khi dùng đồ ăn.
 
+## Phân biệt nội dung mẫu và dữ liệu kiểm thử
+
+- 15 mục dưới đây là **nội dung chuyên môn mẫu** (cờ `is_sample`), luôn ở **Draft** cho tới khi chuyên gia thật kiểm định (T058).
+  Hệ thống và agent không tự chuyển trạng thái.
+- Việc kiểm thử tự động quy trình Draft → Published dùng **dữ liệu kiểm thử riêng** (cờ `is_test_fixture`, mã `TEST-`, tiêu đề
+  "[KIỂM THỬ]") — không phải nội dung chuyên môn, không nằm trong tài liệu này (spec FR-073).
+
 ## Bảng tổng hợp
 
 | ID | Lĩnh vực chính (phụ) | Kỹ năng | Hoạt động | Chỉ số chính | Cờ chuyên ngành |
@@ -70,6 +77,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | Kỹ năng `COM.REQ.001` · Mục tiêu `G-COM.REQ.001-01` v1 · Hoạt động `A-0001` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `COMMUNICATION`; phụ `SOCIAL_INTERACTION` | |
 | Kỹ năng nền | Thể hiện ưa thích đồ vật (với lấy, nhìn lâu, vui khi nhận) — `PLY.EXP.001`; hướng chú ý tới người lớn vài giây — `SOC.RSP.002` | |
 | Mục tiêu (ABCD) | *Khi* đồ vật/hoạt động trẻ thích ở trong tầm nhìn nhưng ngoài tầm với, *trẻ* yêu cầu bằng phương thức bất kỳ, hướng về người lớn, *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* ≥ 80% cơ hội trong 3 buổi liên tiếp, với ≥ 2 người lớn | |
@@ -90,6 +98,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `COM.REC.001` · `G-COM.REC.001-01` v1 · `A-0008` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `COMMUNICATION`; phụ `LEARNING_SKILLS` | |
 | Kỹ năng nền | Đáp lại khi được gọi tên — `SOC.RSP.001` (S03); nhìn theo hướng chỉ — `SOC.JA.001` (S04) | |
 | Mục tiêu (ABCD) | *Khi* người lớn đưa một chỉ dẫn 1 bước quen thuộc trong sinh hoạt (ví dụ "đưa cô cái cốc", "ngồi xuống", "bỏ vào thùng"), *trẻ* thực hiện đúng trong ≤ 5 giây, *với mức hỗ trợ* `VERBAL` trở xuống (không kèm cử chỉ chỉ hướng), *đạt* ≥ 80% cơ hội trên ≥ 5 chỉ dẫn khác nhau, 3 buổi liên tiếp | |
@@ -110,6 +119,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `SOC.RSP.001` · `G-SOC.RSP.001-01` v1 · `A-0002` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `SOCIAL_INTERACTION` | |
 | Kỹ năng nền | Hướng chú ý tới người lớn vài giây — `SOC.RSP.002` | |
 | Mục tiêu (ABCD) | *Khi* người lớn quen gọi tên trẻ từ 1–2 m trong lúc trẻ đang chơi, *trẻ* quay đầu, hướng người về phía người gọi hoặc đáp lời trong ≤ 5 giây, *độc lập*, *đạt* ≥ 4/5 cơ hội trong 3 buổi liên tiếp, với ≥ 2 người | |
@@ -129,6 +139,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `SOC.JA.001` · `G-SOC.JA.001-01` v1 · `A-0009` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `SOCIAL_INTERACTION`; phụ `COMMUNICATION` | |
 | Kỹ năng nền | Đáp lại khi được gọi tên — `SOC.RSP.001` (S03) | |
 | Mục tiêu (ABCD) | *Khi* người lớn nói "nhìn kìa" và chỉ tay vào một vật thú vị cách 1–3 m, *trẻ* hướng mắt/đầu về phía vật trong ≤ 3 giây, *với mức hỗ trợ* `GESTURE_VISUAL` (chính cử chỉ chỉ tay) và không cần chạm/xoay người trẻ, *đạt* ≥ 4/5 cơ hội trong 3 buổi liên tiếp | |
@@ -149,6 +160,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `PLY.SOC.001` · `G-PLY.SOC.001-01` v1 · `A-0003` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `PLAY_ENGAGEMENT`; phụ `SOCIAL_INTERACTION` | |
 | Kỹ năng nền | Chơi chức năng với đồ vật — `PLY.EXP.002`; chờ ngắn (vài giây) — `EMO.TOL.001` | |
 | Mục tiêu (ABCD) | *Trong* trò chơi hai người với một đồ chơi (lăn bóng, xếp tháp), *trẻ* thực hiện lượt của mình và chờ lượt người lớn, duy trì ≥ 4 lượt liên tiếp, *với mức hỗ trợ* `VERBAL` trở xuống, trong 3 buổi liên tiếp | |
@@ -167,6 +179,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `PLY.SYM.001` · `G-PLY.SYM.001-01` v1 · `A-0010` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `PLAY_ENGAGEMENT`; phụ `COMMUNICATION` | |
 | Kỹ năng nền | Bắt chước hành động với đồ vật — `LRN.IMI.001` (S11); chơi chức năng với đồ vật — `PLY.EXP.002` | |
 | Mục tiêu (ABCD) | *Khi* có bộ đồ chơi giả vờ (búp bê/thú bông, thìa, bát, cốc), *trẻ* tự thực hiện ≥ 1 hành động giả vờ hướng vào búp bê/người khác (cho ăn, cho uống, đắp chăn), *với mức hỗ trợ* `MODEL` trở xuống lúc đầu, mục tiêu `INDEPENDENT`, *đạt* ≥ 3 hành động giả vờ tự phát trong một buổi 10 phút, ở 3 buổi liên tiếp | |
@@ -185,6 +198,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `SLF.HYG.001` · `G-SLF.HYG.001-01` v1 · `A-0004` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `SELF_CARE`; phụ `ADAPTIVE` | |
 | Kỹ năng nền | Làm theo chỉ dẫn 1 bước — `COM.REC.001` (S02); đứng vững ở bồn rửa/bục — `MOT.GRS.002` | |
 | Mục tiêu (ABCD) | *Khi* được nhắc "đi rửa tay" trước bữa ăn tại bồn quen thuộc, *trẻ* thực hiện chuỗi 7 bước *với* mọi bước ở mức `INDEPENDENT` hoặc `GESTURE_VISUAL` (bảng hình), *đạt* 100% bước trong 3 lần liên tiếp, ở ≥ 2 bồn rửa (trung tâm và nhà) | |
@@ -203,6 +217,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `SLF.DRS.001` · `G-SLF.DRS.001-01` v1 · `A-0011` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `SELF_CARE`; phụ `MOTOR` | |
 | Kỹ năng nền | Ngồi/đứng giữ thăng bằng khi cúi — `MOT.GRS.002`; dùng hai tay phối hợp kéo/đẩy — `MOT.FIN.002` | |
 | Mục tiêu (ABCD) | *Khi* đến cửa lớp/cửa nhà, *trẻ* cởi dép/giày (loại không buộc dây) và đặt vào đúng ô/kệ, *với* mọi bước ở mức `GESTURE_VISUAL` trở xuống, *đạt* 100% bước trong 4/5 lần đến lớp liên tiếp | |
@@ -224,6 +239,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia (ưu tiên OT) |
 |---|---|---|
 | Mã | `MOT.GRS.001` · `G-MOT.GRS.001-01` v1 · `A-0012` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `MOTOR`; phụ `PLAY_ENGAGEMENT` | |
 | Kỹ năng nền | Đứng vững không vịn — `MOT.GRS.002`; cầm và thả vật có chủ đích — `MOT.FIN.001` | |
 | Mục tiêu (ABCD) | *Khi* đứng cách thùng rộng miệng 1 m, *trẻ* ném bóng mềm (đường kính khoảng 10–15 cm) bằng một hoặc hai tay về phía thùng, bóng chạm/vào thùng, *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* ≥ 3/5 lần ném trong 3 buổi liên tiếp | |
@@ -244,6 +260,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia (ưu tiên OT) |
 |---|---|---|
 | Mã | `MOT.FIN.001` · `G-MOT.FIN.001-01` v1 · `A-0013` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `MOTOR`; phụ `LEARNING_SKILLS` | |
 | Kỹ năng nền | Với lấy và cầm vật — `MOT.FIN.000` (kỹ năng nền sớm, chuyên gia đặt mã); ngồi vững ở bàn — `LRN.RDY.001` | |
 | Mục tiêu (ABCD) | *Khi* ngồi ở bàn với hộp có lỗ (hoặc dây xâu đầu cứng và hạt to), *trẻ* dùng ngón cái–ngón trỏ nhặt và bỏ/xâu ≥ 5 vật liên tiếp, *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* 4/5 lần thử trong 3 buổi liên tiếp | |
@@ -262,6 +279,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `LRN.IMI.001` · `G-LRN.IMI.001-01` v1 · `A-0005` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `LEARNING_SKILLS`; phụ `SOCIAL_INTERACTION` | |
 | Kỹ năng nền | Hướng chú ý tới người lớn vài giây — `SOC.RSP.002`; cầm và thả vật có chủ đích — `MOT.FIN.001` | |
 | Mục tiêu (ABCD) | *Khi* người lớn làm mẫu một hành động với đồ vật (gõ trống, cho khối vào hộp, đẩy xe) và nói "con làm đi", *trẻ* bắt chước trong ≤ 5 giây, *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* ≥ 80% cơ hội trên ≥ 5 hành động khác nhau, 3 buổi liên tiếp | |
@@ -280,6 +298,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `LRN.MTC.001` · `G-LRN.MTC.001-01` v1 · `A-0014` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `LEARNING_SKILLS` | |
 | Kỹ năng nền | Bắt chước hành động với đồ vật — `LRN.IMI.001` (S11); ngồi ở bàn vài phút — `LRN.RDY.001` | |
 | Mục tiêu (ABCD) | *Khi* có 3 ảnh mẫu trên bàn và được đưa 1 ảnh giống một trong 3 ảnh, kèm lời "tìm giống", *trẻ* đặt ảnh lên đúng ảnh giống, *với mức hỗ trợ* `VERBAL` trở xuống, *đạt* ≥ 80% lượt trên ≥ 10 cặp ảnh khác nhau, 3 buổi liên tiếp | |
@@ -301,6 +320,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `EMO.HLP.001` · `G-EMO.HLP.001-01` v1 · `A-0007` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `EMOTION_REGULATION`; phụ `COMMUNICATION` | |
 | Kỹ năng nền | Yêu cầu đồ vật ưa thích — `COM.REQ.001` (S01); dùng thẻ hình hoặc lời có chức năng | |
 | Mục tiêu (ABCD) | *Khi* có dấu hiệu mệt/khó chịu trong hoạt động (do chuyên gia mô tả cho từng trẻ trong IEP), *trẻ* xin nghỉ bằng cách đưa/chạm thẻ "nghỉ" hoặc nói "nghỉ", *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* ≥ 80% tình huống được ghi nhận trong 2 tuần | |
@@ -319,6 +339,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia |
 |---|---|---|
 | Mã | `ADP.TRN.001` · `G-ADP.TRN.001-01` v1 · `A-0006` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `ADAPTIVE`; phụ `EMOTION_REGULATION` | |
 | Kỹ năng nền | Ghép cặp ảnh — `LRN.MTC.001` (S12) hoặc hiểu ảnh đại diện hoạt động; làm theo chỉ dẫn 1 bước — `COM.REC.001` (S02) | |
 | Mục tiêu (ABCD) | *Khi* người lớn báo kết thúc hoạt động và chỉ vào lịch trình hình ảnh, *trẻ* đến hoạt động tiếp theo trong ≤ 1 phút không cần hỗ trợ thể chất, *đạt* ≥ 4/5 lần chuyển tiếp trong 3 buổi liên tiếp | |
@@ -340,6 +361,7 @@
 | Trường | Nội dung nháp | Góp ý chuyên gia (ưu tiên OT) |
 |---|---|---|
 | Mã | `SEN.SLF.001` · `G-SEN.SLF.001-01` v1 · `A-0015` v1 | |
+| Trạng thái kiểm định · phiên bản | **Draft · v1** — mẫu, chưa được chuyên gia thật kiểm định; không dùng cho trẻ thật | |
 | Lĩnh vực | Chính `SENSORY`; phụ `EMOTION_REGULATION`, `COMMUNICATION` | |
 | Kỹ năng nền | Yêu cầu đồ vật ưa thích — `COM.REQ.001` (S01) | |
 | Mục tiêu (ABCD) | *Khi* môi trường ồn (tiếng máy, tiếng hát tập thể) và trẻ có dấu hiệu khó chịu đã được chuyên gia mô tả trong hồ sơ, *trẻ* yêu cầu điều chỉnh (đưa thẻ "ồn quá", xin tai nghe chống ồn, hoặc xin sang góc yên tĩnh) bằng phương thức bất kỳ, *với mức hỗ trợ* `GESTURE_VISUAL` trở xuống, *đạt* ≥ 70% tình huống được ghi nhận trong 2 tuần | |
