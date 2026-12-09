@@ -4,11 +4,15 @@
  * - Only S0–S2 data needed for the task in progress: the level is declared by the caller and anything else (S2F,
  *   S3M, S3, P0) is refused; payloads are plain JSON values (strings, numbers, booleans, arrays, objects) — files,
  *   blobs, binary buffers or other objects are refused, so no attachment can ever be kept on the device.
- * - Keyed by user: a draft is only listed for the user who saved it.
+ * - Bound to the account (T201): stored under `userId:id`, only listed for the user who saved it, and ERASED (not just
+ *   hidden) when another account signs in on the device (`claimDevice`, run by the signed-in shell).
  * - Erased: on logout (`clearAll`, the whole device store), 7 days after the last local save without sync (checked on
  *   every read), when `GET /me/student-access` no longer lists the child or lists it as revoked (`reconcileAccess`),
  *   and once synced (`remove`).
- * - No token or session data is ever stored here (001: tokens never in IndexedDB).
+ * - No token or session data is ever stored here (001: tokens never in IndexedDB); no file content either — `data:` /
+ *   `blob:` URLs are refused like binary values.
+ * - A draft that edits an existing server record keeps the version it was based on (`base`); syncing never overwrites
+ *   a record changed since (lib/offline/sync.ts: conflict → the person chooses).
  */
 export const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_DRAFT_BYTES = 64 * 1024;
@@ -27,6 +31,13 @@ export interface OfflineDraft {
   level: OfflineDraftLevel;
   payload: DraftPayload;
   savedAt: string;
+  /** Server record this draft edits and the version (updatedAt) it was based on. */
+  base?: DraftBase;
+}
+
+export interface DraftBase {
+  serverId: string;
+  updatedAt: string;
 }
 
 interface DraftRecord extends OfflineDraft {
@@ -50,7 +61,8 @@ export class OfflineDraftRejectedError extends Error {
 
 function isPlainJson(v: unknown, depth = 0): boolean {
   if (depth > 8) return false;
-  if (v === null || typeof v === "string" || typeof v === "boolean") return true;
+  if (typeof v === "string") return !/^\s*(data|blob):/i.test(v); // embedded file content
+  if (v === null || typeof v === "boolean") return true;
   if (typeof v === "number") return Number.isFinite(v);
   if (Array.isArray(v)) return v.every((x) => isPlainJson(x, depth + 1));
   if (typeof v === "object") {
@@ -69,13 +81,22 @@ const newId = () =>
 export interface OfflineDrafts {
   save(
     userId: string,
-    input: { id?: string; kind: string; studentId?: string; level: OfflineDraftLevel; payload: DraftPayload },
+    input: {
+      id?: string;
+      kind: string;
+      studentId?: string;
+      level: OfflineDraftLevel;
+      payload: DraftPayload;
+      base?: DraftBase;
+    },
   ): Promise<OfflineDraft>;
   list(userId: string): Promise<OfflineDraft[]>;
   get(userId: string, id: string): Promise<OfflineDraft | null>;
   remove(userId: string, id: string): Promise<void>;
   /** Logout: everything on the device, every user. */
   clearAll(): Promise<void>;
+  /** Account switch: erases the drafts of every OTHER account on the device; returns how many were erased. */
+  claimDevice(userId: string): Promise<number>;
   /** Erases drafts of children the user can no longer reach; returns the affected child IDs. */
   reconcileAccess(
     userId: string,
@@ -114,6 +135,7 @@ export function createOfflineDrafts(deps: { backend: DraftBackend; now?: () => n
         level: input.level,
         payload: structuredClone(input.payload),
         savedAt: new Date(now()).toISOString(),
+        ...(input.base ? { base: { serverId: input.base.serverId, updatedAt: input.base.updatedAt } } : {}),
       };
       await backend.put(rec);
       return strip(rec);
@@ -130,6 +152,15 @@ export function createOfflineDrafts(deps: { backend: DraftBackend; now?: () => n
     },
     async clearAll() {
       await backend.clear();
+    },
+    async claimDevice(userId) {
+      let n = 0;
+      for (const r of await backend.all())
+        if (r.userId !== userId) {
+          await backend.delete(r.key);
+          n++;
+        }
+      return n;
     },
     async reconcileAccess(userId, access) {
       const ok = new Set(access.accessibleStudentIds);

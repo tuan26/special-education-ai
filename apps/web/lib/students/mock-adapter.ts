@@ -30,6 +30,7 @@ import {
   type CompletenessGroup,
   type ImportField,
   type StudentAssignment,
+  type StudentDraft,
   type StudentListItem,
   type StudentTab,
 } from "./types";
@@ -56,6 +57,7 @@ const state = {
   students: MOCK_STUDENTS.map((s) => ({ ...s })),
   assignments: structuredClone(MOCK_ASSIGNMENT_HISTORY) as Record<number, StudentAssignment[]>,
   transfers: structuredClone(MOCK_TRANSFERS) as BranchTransfer[],
+  drafts: [] as StudentDraft[],
   seq: 100,
 };
 
@@ -64,19 +66,24 @@ export function resetMockStore() {
   state.students = MOCK_STUDENTS.map((s) => ({ ...s }));
   state.assignments = structuredClone(MOCK_ASSIGNMENT_HISTORY);
   state.transfers = structuredClone(MOCK_TRANSFERS);
+  state.drafts = [];
   state.seq = 100;
 }
+
+/** Server draft used by the `xung-dot` scenario (T201). */
+export const CONFLICT_DRAFT_ID = "draft-xung-dot";
 
 const notFound = () => new ApiError({ status: 404, code: "not_found" });
 /**
  * Demo/test scenarios from the address bar (synthetic adapter only): `?gia-lap=cho` keeps loading, `?gia-lap=loi`
  * fails like a server error, `?gia-lap=rong` returns empty lists. Lets every screen show its loading/error/empty state.
+ * `?gia-lap=xung-dot` (T201): the server draft `draft-xung-dot` was changed elsewhere after the device draft was saved.
  */
-export type MockScenario = "cho" | "loi" | "rong" | null;
+export type MockScenario = "cho" | "loi" | "rong" | "xung-dot" | null;
 export function mockScenario(): MockScenario {
   if (typeof window === "undefined") return null;
   const v = new URLSearchParams(window.location.search).get("gia-lap");
-  return v === "cho" || v === "loi" || v === "rong" ? v : null;
+  return v === "cho" || v === "loi" || v === "rong" || v === "xung-dot" ? v : null;
 }
 const empty = () => mockScenario() === "rong";
 async function pause() {
@@ -444,12 +451,28 @@ export function createMockStudentData(viewer: MockViewer): StudentDataSource {
     async saveDraft(draft) {
       await pause();
       const now = new Date();
-      return {
+      const saved: StudentDraft = {
         id: draft.id ?? `draft-${state.seq++}`,
         payload: draft.payload,
         updatedAt: now.toISOString(),
         expiresAt: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
       };
+      state.drafts = [...state.drafts.filter((d) => d.id !== saved.id), saved];
+      return saved;
+    },
+
+    async listDrafts() {
+      await pause();
+      if (mockScenario() === "xung-dot" && !state.drafts.some((d) => d.id === CONFLICT_DRAFT_ID)) {
+        const now = new Date();
+        state.drafts.push({
+          id: CONFLICT_DRAFT_ID,
+          payload: { fullName: "Bản trên máy chủ (GIẢ LẬP)", dateOfBirth: "2020-01-15" },
+          updatedAt: now.toISOString(),
+          expiresAt: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+        });
+      }
+      return state.drafts.map((d) => structuredClone(d));
     },
 
     async importTemplateUrl() {

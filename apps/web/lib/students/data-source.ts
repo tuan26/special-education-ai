@@ -58,6 +58,8 @@ export interface StudentDataSource {
   createStudent(input: CreateStudentInput): Promise<CreateStudentResult>;
   /** POST /student-drafts or PUT /student-drafts/{id} */
   saveDraft(draft: { id?: string; payload: Partial<CreateStudentInput> }): Promise<StudentDraft>;
+  /** GET /student-drafts — the caller's live server drafts (offline sync compares versions, T201). */
+  listDrafts(): Promise<StudentDraft[]>;
   /** GET /branch-transfers?status=pending */
   listTransfers(): Promise<BranchTransfer[]>;
   /** POST /students/{id}/transfers — `applied` when the caller manages both branches, else `pending`. */
