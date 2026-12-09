@@ -217,4 +217,4 @@ Chạy thật ngày 2026-12-09 trên commit `2cafe41` của nhánh tích hợp `
 
 - **HUMAN:** T085, T167–T169, T171–T173.
 - **T170:** làm sau T168 và T169.
-- **T190:** job CI `e2e-full-002` đã có trong `ci.yml`. Task chỉ được đánh dấu khi job chạy xanh trên PR.
+- **T190, T203:** CI của PR tuan26/special-education-ai#2 trên commit `369acc7` xanh 8/8 job (gồm `Full-stack E2E Feature 002 (TC-19 + axe)`, migration roundtrip, quét image, test API, E2E 001) ngày 2026-12-09 → đã đánh dấu.
