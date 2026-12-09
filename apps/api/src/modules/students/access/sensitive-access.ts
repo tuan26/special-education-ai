@@ -87,12 +87,10 @@ async function endOpenSessions(
       .updateTable("sensitive_access_sessions")
       .set({
         ended_at: sql`least(now(), expires_at)` as never,
-        end_reason:
-          new Date(s.expires_at).getTime() <= Date.now()
-            ? "expired"
-            : keepStudent && s.student_id !== keepStudent
-              ? "switched_student"
-              : "left",
+        // FR-086a: "expired" is decided by the database clock, like the window itself (RLS / app_student_levels).
+        end_reason: sql`case when expires_at <= now() then 'expired'
+          when ${keepStudent}::uuid is not null and student_id <> ${keepStudent}::uuid then 'switched_student'
+          else 'left' end` as never,
       })
       .where("id", "=", s.id)
       .where("user_id", "=", ctx.userId)

@@ -1,4 +1,5 @@
 import { RelationType } from "@sea/contracts";
+import { sql } from "kysely";
 import { z } from "zod";
 import type { ServiceDeps } from "../../../shared/deps.ts";
 import { NotFoundError, ValidationError } from "../../../shared/errors.ts";
@@ -63,6 +64,8 @@ export async function listDrafts(deps: Deps, ctx: TenantContext) {
       .selectFrom("student_profile_drafts")
       .select(["id", "payload", "updated_at", "expires_at"])
       .where("created_by", "=", ctx.userId)
+      // FR-082a / FR-086a: a draft past its expiry (database clock) is gone even before the daily purge runs.
+      .where(sql<boolean>`expires_at > now()`)
       .orderBy("updated_at", "desc")
       .execute();
     return { items: rows.map(view) };
@@ -96,6 +99,7 @@ export async function updateDraft(deps: Deps, ctx: TenantContext, id: string, pa
       .select("id")
       .where("id", "=", id)
       .where("created_by", "=", ctx.userId)
+      .where(sql<boolean>`expires_at > now()`)
       .forUpdate()
       .executeTakeFirst();
     if (!own) throw NotFoundError();

@@ -444,7 +444,6 @@ export async function listTransfers(deps: Deps, ctx: TenantContext, q: { status?
     let query = baseQuery(trx).orderBy("t.created_at", "desc").limit(200);
     if (q.status) query = query.where("t.status", "=", q.status);
     const rows = await query.execute();
-    const now = deps.clock.now();
     return {
       items: rows
         .filter((r) => covers(ctx, r.from_branch_id) || covers(ctx, r.to_branch_id))
@@ -462,7 +461,6 @@ export async function listStudentTransfers(deps: Deps, ctx: TenantContext, stude
       .where("t.student_id", "=", studentId)
       .orderBy("t.created_at", "desc")
       .execute();
-    const now = deps.clock.now();
     return { items: rows.map((r) => toView(ctx, r, null)) };
   });
 }

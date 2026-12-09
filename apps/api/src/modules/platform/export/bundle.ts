@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { OrgRole } from "@sea/contracts";
 import { ZipArchive } from "archiver";
-import type { Kysely } from "kysely";
+import { type Kysely, sql } from "kysely";
 import { z } from "zod";
 import { withDbContext } from "../../../db/context.ts";
 import type { DB } from "../../../db/types.ts";
@@ -230,7 +230,6 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
       const fileId = newId();
       const key = `org/${orgId}/student_bundle_export/${fileId}`;
       await deps.storage.put(key, data);
-      const now = deps.now();
       await trx
         .insertInto("file_objects")
         .values({
@@ -250,8 +249,9 @@ export function registerBundleJobs(deps: { storage: FileStorage | null; now: () 
         .set({
           status: "ready",
           file_object_id: fileId,
-          completed_at: now,
-          expires_at: new Date(now.getTime() + EXPORT_TTL_MS),
+          // Database clock: the expiry is checked by the cleanup job in the database (FR-086a).
+          completed_at: sql<Date>`now()`,
+          expires_at: sql<Date>`now() + make_interval(secs => ${EXPORT_TTL_MS / 1000})`,
         })
         .where("id", "=", p.exportId)
         .execute();

@@ -514,6 +514,37 @@ dependency-cruiser ép chỉ import qua index; `consent` không import `students
   chính chuyển trẻ sang "Đã nghỉ" vẫn được: ghi trạng thái là lệnh cuối của transaction và phản hồi chỉ gồm trạng thái
   mới (`accessEnded: true`).
 
+### Nguồn thời gian theo luồng (FR-086a, Lane K T200 — rà soát 2026-12-09)
+
+Quy tắc: điều kiện được **ghi và kiểm tại DB** dùng `now()` của DB; điều kiện chỉ ghi/kiểm ở API dùng đồng hồ API
+(`deps.clock`). Lưu `timestamptz` (UTC); web hiển thị theo `Asia/Ho_Chi_Minh` (`apps/web/lib/format.ts`). Chỉ sửa nơi
+một luồng **ghi bằng một đồng hồ và kiểm bằng đồng hồ khác** (cột "Sửa").
+
+| # | Luồng | Ghi hạn (nguồn) | Kiểm ở đâu (nguồn) | Sửa |
+|---|---|---|---|---|
+| 1a | Phiên đăng nhập 001 (access/refresh, idle, tuyệt đối, xác thực lại 15 phút) | `identity/infra/sessions.ts` (API) | `authenticate`, `requireRecentAuth` (API); DB không kiểm | Không — một nguồn |
+| 1b | Phiên mở S3 có lý do (30 phút) | `sensitive_access_sessions` DEFAULT `now()` (DB) | `app_student_levels*`, RLS, CHECK (DB) | **Có:** lý do kết thúc "expired" trước dùng `Date.now()` → tính bằng SQL `expires_at <= now()` |
+| 2 | Khôi phục MFA / mã khôi phục / token đặt lại mật khẩu, mở khóa, đổi email, lời mời | `identity/*`, `tenancy/*` (API) | cùng service (API) | Không — một nguồn |
+| 3 | Hết hạn đồng ý | 002 không có hạn theo giờ (đồng ý có hiệu lực tới khi rút; thời hạn pháp lý chờ NB-03). Rút đồng ý: trạng thái trong DB; `signed_on <= current_date` (DB) | `app_consent_*`, gate (DB, theo trạng thái) | Không |
+| 4a | Lưu giữ tệp nhập 7 ngày | `import_batches.purge_after` DEFAULT `now() + 7 days` (DB) | `imports_job_purge()` (DB) | Không |
+| 4b | Báo cáo lỗi nhập 24 giờ | `mapping_confirmed_at` (API) | `errorReport` (API) | Không — một nguồn |
+| 4c | Hoàn tác nhập 48 giờ | trước: `completed_at` (API) → `undo_deadline` (trigger DB) | trước: chỉ route/service (API) | **Có (T199, 0036):** `completed_at = now()`; kiểm ở `imports_undo_request` / `_begin` / `_finish` / `imports_undo_created_student` + trigger (DB); `canUndo` theo DB |
+| 5a | Hết hạn export 24 giờ (001 + 002) | trước: `completed_at`, `expires_at` (API) | trước: xem/tải/cấp link (API) **và** job dọn `platform_expired_export_files` (DB) | **Có:** ghi `now()` / `now() + 24 h`; xem, tải, cấp link, đọc tệp so `expires_at <= now()` trong SQL |
+| 5b | Link tải ký 5 phút | `signDownload` (API) | `verifyDownload` (API) | Không — một nguồn |
+| 6 | Dọn tệp (export hết hạn, tệp nhập, tệp nhiễm) | `platform_mark_exports_expired`, `imports_job_purge` (DB) | cùng hàm (DB) | Không |
+| 7 | Hết hạn đề nghị chuyển 14 ngày | trước: `expires_at` (API) | trước: chấp nhận/xem (API) **và** job ngày `students_platform_transfers_daily` (DB) | **Có:** ghi bằng DEFAULT `now() + 14 days`; chấp nhận/`canDecide` so trong SQL |
+| 8 | Lịch job | khóa idempotency `tên:ngày/giờ` theo đồng hồ worker (chỉ chống chạy trùng) | điều kiện trong job dùng `now()`/`current_date` (DB) | Không — job chạy chậm vẫn quyết định theo thời điểm chạy (test) |
+| 9a | Nháp hồ sơ trên máy chủ 7 ngày | DEFAULT + trigger `now() + 7 days` (DB) | purge ngày (DB); trước: danh sách/sửa không lọc | **Có:** danh sách/sửa lọc `expires_at > now()` |
+| 9b | Nháp offline trên thiết bị 7 ngày | đồng hồ thiết bị (web) | web, chỉ để **xóa** (không cấp quyền) | Không (T201: máy chủ kiểm lại khi đồng bộ) |
+| 10 | Hạn yêu cầu dữ liệu | `due_on` = ngày UTC (`todayOf`, API) + N ngày | nhắc hạn `due_on <= current_date + N` (DB, ngày UTC) | Không — cùng "ngày UTC" |
+
+Ghi chú: "hôm nay" ở API (`todayOf`) và DB (`current_date`, máy chủ UTC) đều là **ngày UTC** — nhất quán giữa app và DB,
+nhưng 00:00–07:00 giờ Việt Nam là ngày hôm trước (ảnh hưởng hạn yêu cầu dữ liệu, ngày hiệu lực chuyển chi nhánh, ngày
+phân công). Đổi sang ngày theo múi giờ tổ chức là thay đổi ngữ nghĩa → trình founder, chưa sửa. Web hiển thị cố định
+`Asia/Ho_Chi_Minh`, chưa theo cài đặt `organizations.timezone`.
+Test: `apps/api/tests/integration/clock-sources.test.ts` (sát hạn 2 s trước / 1 s sau, đồng hồ app lệch ±hàng trăm
+ngày so với DB, job ngày chạy trễ), `apps/api/tests/integration/imports/undo-db-time.test.ts` (hoàn tác).
+
 ## Rủi ro và cách giảm thiểu
 
 | Rủi ro | Mức | Giảm thiểu |
