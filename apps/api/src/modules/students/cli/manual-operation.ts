@@ -9,11 +9,11 @@
  * scope.json: { "<table>": ["<id>", …] } — identifiers only (allow-listed tables, checked in the database).
  */
 import { readFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import { parseArgs } from "node:util";
 import type { Kysely } from "kysely";
 import { createMigratorDb } from "../../../db/migrator.ts";
 import type { DB } from "../../../db/types.ts";
-import { operatorName } from "../../identity/cli/operator.ts";
 import {
   MANUAL_OPERATION_REASONS,
   type ManualOperationKind,
@@ -97,4 +97,15 @@ try {
   process.exitCode = 1;
 } finally {
   await owner.destroy();
+}
+
+/** Who ran the command (same rule as the identity CLIs): SEA_OPERATOR, else the OS account. Never a secret. */
+function operatorName(): string {
+  const fromEnv = process.env.SEA_OPERATOR?.trim();
+  if (fromEnv) return fromEnv.slice(0, 120);
+  try {
+    return process.env.SUDO_USER || userInfo().username;
+  } catch {
+    return "unknown";
+  }
 }
