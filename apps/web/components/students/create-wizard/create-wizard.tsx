@@ -11,13 +11,15 @@ import { useCurrentSession } from "@/components/shell/session-gate";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { toApiError } from "@/lib/forms";
-import { deviceDrafts, type DraftPayload } from "@/lib/offline/drafts";
+import { resolveConflict, syncOfflineDraft, type SyncDeps } from "@/lib/offline/draft-sync";
+import { deviceDrafts, type DraftBase, type DraftPayload, type OfflineDraft } from "@/lib/offline/drafts";
 import {
   branchLabel,
   type BranchOption,
   type CreateStudentInput,
   type DuplicateCandidate,
   type RelationType,
+  type StudentDraft,
 } from "@/lib/students/types";
 import { useStudentData } from "@/lib/students/use-student-data";
 import { format, vi } from "@/messages/vi";
@@ -40,6 +42,9 @@ const today = () => new Date().toISOString().slice(0, 10);
  * that can be skipped ("Bổ sung sau"), draft saved on leaving a field and with "Lưu nháp", duplicate check on save.
  * Without network (T056, US1-6, FR-073) the draft is kept on the device (S1 fields only, never files), shown as
  * "Đã lưu trên máy", and sent as soon as the device is back online ("Đã đồng bộ"); the device copy is then removed.
+ * T201: the device draft remembers the server draft version it was based on; if the server draft changed meanwhile
+ * nothing is overwritten — both versions are shown and the person chooses. A refusal for lost access / missing consent
+ * erases the device copy; sending goes through the ordinary endpoint (re-checked by the server).
  */
 const DEVICE_DRAFT_KIND = "student.create";
 const isNetworkFailure = (e: unknown) =>
@@ -51,6 +56,10 @@ export function CreateWizard() {
   const userId = useCurrentSession().session.user.id;
   const localId = useRef<string | null>(null);
   const [draftWhere, setDraftWhere] = useState<{ where: "device" | "server"; savedAt: string } | null>(null);
+  const [conflict, setConflict] = useState<{ device: OfflineDraft; server: StudentDraft | null } | null>(
+    null,
+  );
+  const [draftNotice, setDraftNotice] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [branches, setBranches] = useState<BranchOption[]>([]);
   const [child, setChild] = useState<ChildForm>({
@@ -118,11 +127,13 @@ export function CreateWizard() {
     const store = deviceDrafts();
     if (!store) return;
     const formState: DraftPayload = { child: { ...child }, guardian: { ...guardian }, guardianSkipped };
+    const base: DraftBase | undefined = draft ? { serverId: draft.id, updatedAt: draft.savedAt } : undefined;
     const d = await store.save(userId, {
       ...(localId.current ? { id: localId.current } : {}),
       kind: DEVICE_DRAFT_KIND,
       level: "S1",
       payload: formState,
+      ...(base ? { base } : {}),
     });
     localId.current = d.id;
     setDraftWhere({ where: "device", savedAt: d.savedAt });
@@ -136,13 +147,87 @@ export function CreateWizard() {
     localId.current = null;
   }
 
+  /** Sends the device draft through the ordinary draft endpoint (T201: version check, never overwrite). */
+  function syncDeps(device: OfflineDraft): SyncDeps<StudentDraft> | null {
+    const store = deviceDrafts();
+    if (!store) return null;
+    return {
+      store,
+      userId,
+      draft: device,
+      current: async (serverId) => {
+        const d = (await data.listDrafts()).find((x) => x.id === serverId);
+        return d ? { updatedAt: d.updatedAt } : null;
+      },
+      send: (_d, serverId) => data.saveDraft({ ...(serverId ? { id: serverId } : {}), payload: payload() }),
+    };
+  }
+
+  function synced(d: StudentDraft) {
+    localId.current = null;
+    setDraft({ id: d.id, savedAt: d.updatedAt });
+    setDraftWhere({ where: "server", savedAt: d.updatedAt });
+  }
+
+  async function syncDeviceDraft(): Promise<boolean> {
+    const store = deviceDrafts();
+    if (!store || !localId.current) return false;
+    const device = await store.get(userId, localId.current);
+    if (!device) {
+      localId.current = null;
+      return false;
+    }
+    const deps = syncDeps(device);
+    if (!deps) return false;
+    const out = await syncOfflineDraft(deps);
+    if (out.kind === "synced") synced(out.result);
+    else if (out.kind === "conflict") {
+      const server = device.base
+        ? ((await data.listDrafts().catch(() => [])).find((x) => x.id === device.base!.serverId) ?? null)
+        : null;
+      setConflict({ device, server });
+    } else if (out.kind === "denied") {
+      localId.current = null;
+      setDraftWhere(null);
+      setDraftNotice(t.draftDenied);
+    }
+    return true;
+  }
+
+  async function chooseVersion(choice: "server" | "device") {
+    if (!conflict) return;
+    const deps = syncDeps(conflict.device);
+    if (!deps) return;
+    const out = await resolveConflict(deps, choice);
+    if (out.kind === "discarded") {
+      localId.current = null;
+      const p = (conflict.server?.payload ?? {}) as Partial<CreateStudentInput>;
+      setChild((c) => ({
+        ...c,
+        fullName: p.fullName ?? "",
+        dateOfBirth: p.dateOfBirth ?? "",
+        branchId: p.branchId ?? c.branchId,
+        startsOn: p.startsOn ?? c.startsOn,
+        preferredName: p.preferredName ?? "",
+      }));
+      if (conflict.server) synced(conflict.server);
+    } else if (out.kind === "synced") synced(out.result);
+    setConflict(null);
+  }
+
   async function saveDraft() {
     if (!child.fullName.trim() && !child.dateOfBirth) return;
+    if (conflict) return; // the person must choose first: nothing is sent while a conflict is shown
     setSavingDraft(true);
     try {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         await saveOnDevice().catch(() => undefined);
         return;
+      }
+      if (localId.current) {
+        // Save the latest form on the device first, then send it with the version check.
+        await saveOnDevice().catch(() => undefined);
+        if (await syncDeviceDraft()) return;
       }
       const d = await data.saveDraft({ ...(draft ? { id: draft.id } : {}), payload: payload() });
       setDraft({ id: d.id, savedAt: d.updatedAt });
@@ -159,6 +244,9 @@ export function CreateWizard() {
   // Restore a device draft left by a previous visit without network, then sync it when the network comes back.
   const saveDraftRef = useRef(saveDraft);
   saveDraftRef.current = saveDraft;
+  const syncRef = useRef(syncDeviceDraft);
+  syncRef.current = syncDeviceDraft;
+  const restoredRef = useRef(false);
   useEffect(() => {
     const store = deviceDrafts();
     if (!store) return;
@@ -173,11 +261,13 @@ export function CreateWizard() {
         if (p.child) setChild(p.child);
         if (p.guardian) setGuardian(p.guardian);
         setGuardianSkipped(!!p.guardianSkipped);
+        if (d.base) setDraft({ id: d.base.serverId, savedAt: d.base.updatedAt });
         setDraftWhere({ where: "device", savedAt: d.savedAt });
+        if (typeof navigator === "undefined" || navigator.onLine) restoredRef.current = true;
       })
       .catch(() => undefined);
     const online = () => {
-      if (localId.current) void saveDraftRef.current();
+      if (localId.current) void syncRef.current().catch(() => undefined);
     };
     window.addEventListener("online", online);
     return () => {
@@ -185,6 +275,12 @@ export function CreateWizard() {
       window.removeEventListener("online", online);
     };
   }, [userId]);
+  // A draft restored while online is sent right away (with the version check).
+  useEffect(() => {
+    if (!restoredRef.current || !localId.current) return;
+    restoredRef.current = false;
+    void syncRef.current().catch(() => undefined);
+  }, [child, draftWhere]);
 
   function next(event: FormEvent) {
     event.preventDefault();
@@ -262,6 +358,8 @@ export function CreateWizard() {
       </div>
       <PrototypeNotice />
       {step < 2 ? <FormAlert message={formError} /> : null}
+      {draftNotice ? <Alert tone="warning">{draftNotice}</Alert> : null}
+      {conflict ? <DraftConflict conflict={conflict} onChoose={(c) => void chooseVersion(c)} /> : null}
 
       {step === 0 ? (
         <form
@@ -482,6 +580,66 @@ function Stepper({ step }: { step: number }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+const hhmm = (iso: string) =>
+  new Date(iso).toLocaleString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Asia/Ho_Chi_Minh",
+  });
+
+/** T201 / FR-073: both versions side by side; nothing is sent until the person chooses. */
+function DraftConflict({
+  conflict,
+  onChoose,
+}: {
+  conflict: { device: OfflineDraft; server: StudentDraft | null };
+  onChoose: (choice: "server" | "device") => void;
+}) {
+  const dev = ((conflict.device.payload as { child?: Partial<ChildForm> }).child ?? {}) as Partial<ChildForm>;
+  const srv = (conflict.server?.payload ?? {}) as Partial<CreateStudentInput>;
+  const line = (name?: string, dob?: string) =>
+    [name?.trim() || t.conflictEmpty, dob?.trim() || ""].filter(Boolean).join(" · ");
+  return (
+    <section
+      role="alertdialog"
+      aria-labelledby="draft-conflict-title"
+      aria-describedby="draft-conflict-body"
+      className="flex flex-col gap-3 rounded-control border border-warning bg-surface p-4"
+    >
+      <h2 id="draft-conflict-title" className="text-lg font-semibold">
+        {t.conflictTitle}
+      </h2>
+      <p id="draft-conflict-body" className="text-sm">
+        {t.conflictBody}
+      </p>
+      <dl className="grid gap-2 text-sm">
+        <div>
+          <dt className="font-semibold">
+            {format(t.conflictDevice, { time: hhmm(conflict.device.savedAt) })}
+          </dt>
+          <dd>{line(dev.fullName, dev.dateOfBirth)}</dd>
+        </div>
+        <div>
+          <dt className="font-semibold">
+            {format(t.conflictServer, { time: conflict.server ? hhmm(conflict.server.updatedAt) : "—" })}
+          </dt>
+          <dd>{line(srv.fullName, srv.dateOfBirth)}</dd>
+        </div>
+      </dl>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="button" onClick={() => onChoose("device")}>
+          {t.conflictKeepDevice}
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => onChoose("server")}>
+          {t.conflictKeepServer}
+        </Button>
+      </div>
+    </section>
   );
 }
 

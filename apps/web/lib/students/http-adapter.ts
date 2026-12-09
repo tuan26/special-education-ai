@@ -7,6 +7,7 @@ import {
   TeacherCard as TeacherCardSchema,
   StudentDetail as StudentDetailSchema,
   StudentDraft as StudentDraftSchema,
+  StudentDraftList as StudentDraftListSchema,
   StudentSearchResponse,
   SpecialistOverview as SpecialistOverviewSchema,
   BranchTransfer as BranchTransferSchema,
@@ -198,6 +199,10 @@ export const httpStudentData: StudentDataSource = {
       ? await api.put(`/student-drafts/${draft.id}`, req)
       : await api.post("/student-drafts", req);
     return { ...d, payload: d.payload as Partial<CreateStudentInput> };
+  },
+  listDrafts: async (): Promise<StudentDraft[]> => {
+    const r = await api.get("/student-drafts", { schema: StudentDraftListSchema });
+    return r.items.map((d) => ({ ...d, payload: d.payload as Partial<CreateStudentInput> }));
   },
   listTransfers: async () => {
     const r = await api.get("/branch-transfers", {
