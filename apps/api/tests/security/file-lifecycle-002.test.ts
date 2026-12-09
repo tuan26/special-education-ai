@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { Readable } from "node:stream";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -245,6 +246,12 @@ describe("ZIP export: permission at creation AND at download", () => {
     expect(audit.find((a) => a.action === "export.requested")?.reason).toBe("test.child_bundle:zip");
 
     env.clock.advance(24 * 3600_000 + 1000);
+    // FR-086a (002 T200): export expiry is written and checked with the DATABASE clock, so 24 h pass in database time.
+    await admin
+      .updateTable("data_exports")
+      .set({ expires_at: sql<Date>`now() - interval '1 second'` })
+      .where("file_object_id", "=", fileId)
+      .execute();
     expect(await checkFileAccess(deps(), owner, fileId)).toBeNull();
     expect(await status(fileDownloadLink(deps(), owner, fileId, meta))).toBe("404:not_found");
   });

@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PASSWORD, signIn } from "../support/auth.ts";
@@ -141,6 +142,12 @@ describe("file download", () => {
     const ownerB = await signIn(admin, new Browser(env.app), env.clock, b.ownerUserId);
     expect((await ownerB.get(`/api/v1/files/${fileId}/download`)).statusCode).toBe(404);
     env.clock.advance(24 * 3600_000 + 1000);
+    // FR-086a (002 T200): export expiry is written and checked with the DATABASE clock, so 24 h pass in database time.
+    await admin
+      .updateTable("data_exports")
+      .set({ expires_at: sql<Date>`now() - interval '1 second'` })
+      .where("file_object_id", "=", fileId)
+      .execute();
     const again = await signIn(admin, new Browser(env.app), env.clock, a.ownerUserId);
     expect((await again.get(`/api/v1/files/${fileId}/download`)).statusCode).toBe(404);
   });
