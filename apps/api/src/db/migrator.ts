@@ -34,6 +34,8 @@ import * as m0030 from "./migrations/0030_students_merge_preview.ts";
 import * as m0032 from "./migrations/0032_branch_code.ts";
 import * as m0033 from "./migrations/0033_export_scope_stamp.ts";
 import * as m0034 from "./migrations/0034_withdrawn_record_access.ts";
+import * as m0035 from "./migrations/0035_ops_manual_audit.ts";
+import * as m0036 from "./migrations/0036_import_undo_db_time.ts";
 
 export const migrations: Record<string, Migration> = {
   "0001_roles_and_extensions": m0001,
@@ -69,6 +71,8 @@ export const migrations: Record<string, Migration> = {
   "0032_branch_code": m0032,
   "0033_export_scope_stamp": m0033,
   "0034_withdrawn_record_access": m0034,
+  "0035_ops_manual_audit": m0035,
+  "0036_import_undo_db_time": m0036,
 };
 
 /**

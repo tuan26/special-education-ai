@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { registerBundleJobs } from "../../../src/modules/platform/index.ts";
 import { registerStudentExporters } from "../../../src/modules/students/index.ts";
@@ -133,6 +134,12 @@ describe("list exports (students.*)", () => {
     const o = await signIn(admin, new Browser(w.env.app), w.env.clock, w.org.ownerUserId);
     expect((await o.get(`/api/v1/exports/${id}/download`)).statusCode).toBe(404);
     w.env.clock.advance(24 * 3600 * 1000 + 1000);
+    // FR-086a (002 T200): export expiry is written and checked with the DATABASE clock, so 24 h pass in database time.
+    await admin
+      .updateTable("data_exports")
+      .set({ expires_at: sql<Date>`now() - interval '1 second'` })
+      .where("id", "=", id)
+      .execute();
     expect((await (await fresh()).get(`/api/v1/exports/${id}/download`)).statusCode).toBe(404);
   });
 });

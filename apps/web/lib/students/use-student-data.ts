@@ -30,6 +30,7 @@ function lazyMock(viewer: MockViewer): StudentDataSource {
     listBranches: call("listBranches"),
     createStudent: call("createStudent"),
     saveDraft: call("saveDraft"),
+    listDrafts: call("listDrafts"),
     listTransfers: call("listTransfers"),
     requestTransfer: call("requestTransfer"),
     decideTransfer: call("decideTransfer"),

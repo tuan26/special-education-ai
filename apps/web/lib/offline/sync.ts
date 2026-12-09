@@ -32,12 +32,17 @@ export async function reconcileDrafts(
 export const fetchStudentAccess = (since: string) =>
   api.get(`/me/student-access?since=${encodeURIComponent(since)}`, { schema: StudentAccessResponse });
 
-/** Runs the reconciliation when the session (user or active role) changes and when the device comes back online. */
+/** Runs the account claim + reconciliation when the session (user or active role) changes and when the device comes back online. */
 export function useOfflineDraftsGuard(userId: string, activeRole: string | null): void {
   useEffect(() => {
     const store = deviceDrafts();
     if (!store) return;
-    const run = () => void reconcileDrafts(store, userId, fetchStudentAccess).catch(() => undefined);
+    // T201: drafts of another account that used this device are erased first (account switch), then access loss.
+    const run = () =>
+      void store
+        .claimDevice(userId)
+        .then(() => reconcileDrafts(store, userId, fetchStudentAccess))
+        .catch(() => undefined);
     run();
     window.addEventListener("online", run);
     return () => window.removeEventListener("online", run);

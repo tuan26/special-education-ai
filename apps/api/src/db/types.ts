@@ -825,6 +825,8 @@ export interface ImportBatchesTable {
   completed_at: NullableTimestamp;
   undo_deadline: NullableTimestamp;
   undone_at: NullableTimestamp;
+  undo_requested_at: NullableTimestamp;
+  undo_requested_by: string | null;
   purge_after: Generated<Date>;
   purged_at: NullableTimestamp;
   version: Generated<number>;

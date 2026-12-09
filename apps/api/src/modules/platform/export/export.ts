@@ -1,5 +1,5 @@
 import type { OrgRole } from "@sea/contracts";
-import type { Transaction } from "kysely";
+import { sql, type Transaction } from "kysely";
 import { z } from "zod";
 import { withDbContext } from "../../../db/context.ts";
 import type { DB } from "../../../db/types.ts";
@@ -143,13 +143,15 @@ const exportFileRule = {
   ],
   scan: false,
   auditDownload: true,
-  async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, at: { now: Date }) {
+  async canRead(trx: Transaction<DB>, ctx: TenantContext, file: { id: string }, _at: { now: Date }) {
     const exp = await trx
       .selectFrom("data_exports")
       .select([
         "id",
         "requested_by",
         "expires_at",
+        // FR-086a: expiry by the database clock (same source as the cleanup job platform_expired_export_files).
+        sql<boolean>`coalesce(expires_at <= now(), false)`.as("expired_now"),
         "export_key",
         "student_id",
         "student_levels",
@@ -157,13 +159,7 @@ const exportFileRule = {
       ])
       .where("file_object_id", "=", file.id)
       .executeTakeFirst();
-    if (!(
-      exp &&
-      exp.requested_by === ctx.userId &&
-      exp.expires_at &&
-      exp.expires_at.getTime() > at.now.getTime()
-    ))
-      return false;
+    if (!(exp && exp.requested_by === ctx.userId && exp.expires_at && !exp.expired_now)) return false;
     await assertExportStillAllowed(trx, ctx, exp, "download", hooksFor(exp), { requestId: ctx.requestId });
     return true;
   },
@@ -249,6 +245,7 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
         "d.created_at",
         "d.completed_at",
         "d.expires_at",
+        sql<boolean>`coalesce(d.expires_at <= now(), false)`.as("expired_now"),
         "d.requested_by",
         "d.student_id",
         "d.student_levels",
@@ -266,8 +263,7 @@ async function loadOwn(deps: Deps, ctx: TenantContext, id: string) {
 
 export async function getExport(deps: Deps, ctx: TenantContext, id: string) {
   const e = await loadOwn(deps, ctx, id);
-  const expired =
-    e.status === "expired" || (e.expires_at !== null && e.expires_at.getTime() <= deps.clock.now().getTime());
+  const expired = e.status === "expired" || e.expired_now;
   return {
     id: e.id,
     exportKey: e.export_key,
@@ -285,18 +281,26 @@ export async function listOwnExports(deps: Deps, ctx: TenantContext) {
   return withDbContext(deps.db, { organizationId: ctx.organizationId, userId: ctx.userId }, async (trx) => {
     const rows = await trx
       .selectFrom("data_exports")
-      .select(["id", "export_key", "format", "status", "error_code", "created_at", "expires_at"])
+      .select([
+        "id",
+        "export_key",
+        "format",
+        "status",
+        "error_code",
+        "created_at",
+        "expires_at",
+        sql<boolean>`coalesce(expires_at <= now(), false)`.as("expired_now"),
+      ])
       .where("requested_by", "=", ctx.userId)
       .orderBy("created_at", "desc")
       .limit(20)
       .execute();
-    const now = deps.clock.now().getTime();
     return {
       items: rows.map((r) => ({
         id: r.id,
         exportKey: r.export_key,
         format: r.format,
-        status: r.expires_at && r.expires_at.getTime() <= now ? "expired" : r.status,
+        status: r.expired_now ? "expired" : r.status,
         errorCode: r.status === "failed" ? r.error_code : null,
         createdAt: r.created_at,
         expiresAt: r.expires_at,
@@ -313,9 +317,8 @@ export async function exportDownloadLink(
   meta: Meta,
 ): Promise<string> {
   const e = await loadOwn(deps, ctx, id);
-  const now = deps.clock.now();
-  if (e.status !== "ready" || !e.storage_key || !e.expires_at || e.expires_at.getTime() <= now.getTime())
-    throw NotFoundError();
+  if (e.status !== "ready" || !e.storage_key || !e.expires_at || e.expired_now) throw NotFoundError();
+  const now = deps.clock.now(); // 5-minute signed link: written and checked by the API clock only
   // FR-065a stage "link": the stamp must still be covered by the requester's current permission (else 409, audited).
   await checkExportStage(deps.db, ctx, e, "link", meta);
   await recordAuditDetached(deps.db, {
@@ -426,7 +429,6 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
       const key = `org/${orgId}/data_export/${fileId}`;
       await deps.storage.put(key, data);
       const { createHash } = await import("node:crypto");
-      const now = deps.now();
       await trx
         .insertInto("file_objects")
         .values({
@@ -449,8 +451,9 @@ export function registerExportJobs(deps: { storage: FileStorage | null; now: () 
         .set({
           status: "ready",
           file_object_id: fileId,
-          completed_at: now,
-          expires_at: new Date(now.getTime() + EXPORT_TTL_MS),
+          // Database clock: the expiry is checked by the cleanup job in the database (FR-086a).
+          completed_at: sql<Date>`now()`,
+          expires_at: sql<Date>`now() + make_interval(secs => ${EXPORT_TTL_MS / 1000})`,
         })
         .where("id", "=", p.exportId)
         .execute();

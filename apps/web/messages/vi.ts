@@ -1169,6 +1169,16 @@ export const vi = {
       draftSaved: "Đã lưu nháp lúc {time} · Đã đồng bộ. Chỉ bạn thấy nháp này, tự xóa sau 7 ngày.",
       draftLocal:
         "Đã lưu nháp lúc {time} · Đã lưu trên máy (đang mất mạng). Sẽ tự gửi khi có mạng; bị xóa khi đăng xuất hoặc sau 7 ngày.",
+      conflictTitle: "Nháp đã được sửa ở nơi khác",
+      conflictBody:
+        "Bản nháp trên máy chủ đã thay đổi sau khi bạn lưu nháp trên máy này. Hệ thống không tự ghi đè — hãy chọn bản muốn giữ.",
+      conflictDevice: "Bản trên máy này (lưu lúc {time})",
+      conflictServer: "Bản trên máy chủ (sửa lúc {time})",
+      conflictKeepDevice: "Giữ bản trên máy này",
+      conflictKeepServer: "Dùng bản trên máy chủ",
+      conflictEmpty: "(chưa nhập)",
+      draftDenied:
+        "Nháp trên máy đã bị xóa vì máy chủ không chấp nhận (bạn không còn quyền hoặc chưa có đồng ý cần thiết).",
       submit: "Lưu hồ sơ",
       submitting: "Đang lưu hồ sơ…",
       created: "Đã tạo hồ sơ {name} (mã {code}).",

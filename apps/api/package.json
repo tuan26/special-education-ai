@@ -17,7 +17,9 @@
     "db:bootstrap": "tsx src/db/cli/bootstrap.ts",
     "platform:add-admin": "tsx src/modules/identity/cli/bootstrap-platform-admin.ts",
     "ops:revoke-sessions": "tsx src/modules/identity/cli/revoke-sessions.ts",
-    "ops:reencrypt-mfa": "tsx src/modules/identity/cli/reencrypt-mfa.ts"
+    "ops:reencrypt-mfa": "tsx src/modules/identity/cli/reencrypt-mfa.ts",
+    "ops:manual-erasure": "tsx src/modules/students/cli/manual-operation.ts erasure",
+    "ops:manual-split": "tsx src/modules/students/cli/manual-operation.ts split"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",
